@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { inboxOf, track } from '@/lib/analytics'
 import { telHref } from '@/lib/format'
 import { routes } from '@/lib/routes'
+import { useModalGuard } from '@/lib/use-modal-guard'
 import type { SiteMenuItem } from '@/lib/nav-links'
 import { LogoLink } from './LogoLink'
 import styles from './MobileMenu.module.css'
@@ -13,7 +14,8 @@ import { NavDisclosure } from './NavDisclosure'
 import { NavLink } from './NavLink'
 
 // Mobile menu (121:1399): a modal <dialog>, so focus stays inside, Esc closes it and the page
-// behind is inert. Closing returns focus to the menu button. Labels come from the server, so no
+// behind is inert. Closing returns focus to the menu button. Widened past the header's breakpoint
+// while open, it closes (`useModalGuard`). Labels come from the server, so no
 // translation runtime ships to the browser.
 
 type MobileMenuProps = {
@@ -30,6 +32,7 @@ export function MobileMenu({ links, labels, phone, email, className }: MobileMen
   const opener = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
+  useModalGuard(dialog)
 
   // A link to another page closes the menu once the page changes.
   useEffect(() => {

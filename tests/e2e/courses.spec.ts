@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { routes } from '@/lib/routes'
+import { expectUsable } from './usable'
 
 // The course listing (PR 9) on the seeded database, which has no courses: the filters, the URL and
 // the sheet. The queries themselves are tested against a database with courses in
@@ -73,6 +74,18 @@ test.describe('filters sheet (mobile)', () => {
 
     const { violations } = await new AxeBuilder({ page }).analyze()
     expect(violations).toEqual([])
+  })
+
+  // Trello #25: the sheet is hidden from 1024px; left open past it, it froze the page.
+  test('closes when the window grows past 1024px', async ({ page }) => {
+    await page.goto(routes.courses())
+    await page.getByRole('button', { name: /^Филтри/ }).click()
+    await expect(page.getByRole('dialog', { name: 'Филтри' })).toBeVisible()
+
+    await page.setViewportSize({ width: 1440, height: 900 })
+
+    await expect(page.locator('dialog[open]')).toHaveCount(0)
+    await expectUsable(page)
   })
 
   test('closes with Escape', async ({ page }) => {

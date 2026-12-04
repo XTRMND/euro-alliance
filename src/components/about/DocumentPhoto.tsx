@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { useModalGuard } from '@/lib/use-modal-guard'
 import styles from './DocumentPhoto.module.css'
 
 // Document photo (193:351): a real scan, taped and tilted 2°, with its caption. Hover and focus
@@ -20,6 +21,7 @@ type DocumentPhotoProps = {
 
 export function DocumentPhoto({ title, image, full, alt, labels, className }: DocumentPhotoProps) {
   const dialog = useRef<HTMLDialogElement>(null)
+  useModalGuard(dialog)
   const [opened, setOpened] = useState(false)
   return (
     <figure className={[styles.document, className].filter(Boolean).join(' ')}>
