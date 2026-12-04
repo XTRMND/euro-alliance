@@ -648,6 +648,11 @@ From the header's breakpoint (v0.30.3, 04.12.2026; Trello #24 step 1; branch `fi
 - The links are the client's: one more link on the left needs about another 90px, and the header then runs into the logo below roughly 1240px. Nothing guards that yet; the tablet design (#32) is the place to decide it (its option 3, «Още ▾», would).
 - Step 2 (768px up to 1140px) waits on the tablet design (#32). Until then the hamburger shows below 1140px. Open: does iPad mini portrait (744px) get the tablet header?
 
+From the hero's new photo (v0.31.0, 04.12.2026; Trello #26; branch `feat/hero-photo-hands`, on top of `fix/header-breakpoint`):
+- The homepage hero's photo shows no faces (the client's wish, through the user): pupils seen from behind raising their hands, the teacher out of focus at the board. Pexels 12716111 (Pexels licence: free to use, no attribution), the third of the card's three candidates; the user picked it from crops in the slot's shape and kept the hero's own tint (88%, `blend`) over the navy duotone. Cropped from the original file (5142 × 3428) to 2868 × 3428 and stored 1600 wide (`src/seed/home/hero-hands.jpg`). Alt: «Ученици вдигат ръце по време на час».
+- The base seed replaces v0.27.1's smiling pupils (`hero-students.jpg`, now in `replacedHomePhotos`) in the hero and the default sharing image at the next start; a photo chosen in the admin stays. Checked on a copy of the staging-seed database: the swap at start, and the tinted file served at 640px for a 2× screen.
+- Figma still shows the old photo (48:184): for the user to mirror.
+
 - Halftone is applied only to art, never to photos (resolves a conflict in the brief; see `docs/cms-schema.md`).
 - Amounts in лв: Bulgaria has used the euro since 01.01.2026. Course prices are converted (the import rules above). Funded-project amounts: ask whether they show the contracted лв amount, the euro amount, or both; never convert them silently.
 - Inquiry routing for non-language programmes (default: office@).
