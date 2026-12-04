@@ -1,7 +1,9 @@
 'use client'
 
 import { Link } from '@payloadcms/ui'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { AvailabilityControl } from '@/components/admin/availability/AvailabilityControl'
 import bulgarian from '@/assets/flags/bulgarian.svg'
 import english from '@/assets/flags/english.svg'
 import french from '@/assets/flags/french.svg'
@@ -34,6 +36,7 @@ const Chevron = ({ open }: { open: boolean }) => (
 type CourseGroupsProps = { groups: CourseGroupRows[]; editBase: string; empty: string }
 
 export function CourseGroups({ groups, editBase, empty }: CourseGroupsProps) {
+  const router = useRouter()
   const [toggled, setToggled] = useState<Record<string, boolean>>({})
   const isOpen = (group: CourseGroupRows) => toggled[group.key] ?? group.rows.length > 0
   const grouped = groups.length !== 1 || groups[0].label !== ''
@@ -49,6 +52,7 @@ export function CourseGroups({ groups, editBase, empty }: CourseGroupsProps) {
           <col style={{ width: 156 }} />
           <col style={{ width: 86 }} />
           <col style={{ width: 160 }} />
+          <col style={{ width: 176 }} />
         </colgroup>
         <thead>
           <tr>
@@ -58,13 +62,14 @@ export function CourseGroups({ groups, editBase, empty }: CourseGroupsProps) {
             <th scope="col">Начало</th>
             <th scope="col">Места</th>
             <th scope="col">Цена</th>
+            <th scope="col">Провежда се</th>
           </tr>
         </thead>
         {groups.map((group) => (
           <tbody key={group.key}>
             {grouped && (
               <tr className={styles.group}>
-                <td colSpan={6}>
+                <td colSpan={7}>
                   <button
                     type="button"
                     className={styles.groupButton}
@@ -116,6 +121,16 @@ export function CourseGroups({ groups, editBase, empty }: CourseGroupsProps) {
                       <Dash label="няма цена" />
                     )}
                     {row.priceLabel && <span className={styles.small}>{row.priceLabel}</span>}
+                  </td>
+                  <td>
+                    <AvailabilityControl
+                      collection="courses"
+                      id={row.id}
+                      value={row.availability}
+                      title={row.title}
+                      compact
+                      onChange={() => router.refresh()}
+                    />
                   </td>
                 </tr>
               ))}

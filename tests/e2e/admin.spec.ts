@@ -173,6 +173,7 @@ test('the course list is one card, grouped by language, under its branch', async
     'Начало',
     'Места',
     'Цена',
+    'Провежда се',
   ])
   // Every language has its group, in the list's order; the seeded database has no courses.
   const groups = page.locator('[data-admin="card"] tbody button')
@@ -835,5 +836,62 @@ test('a published project shows on About without being picked there', async ({ p
   } finally {
     await visitor.close()
     await page.request.delete(`/api/funded-projects/${doc.id}`)
+  }
+})
+
+// Trello #28: «Скрий…» offers both ways of switching a course off; either applies at once.
+test('a course is switched off from its row: with its notice, or altogether', async ({
+  page,
+  browser,
+}) => {
+  await logIn(page)
+  const title = 'Тестов курс E2E'
+  const slug = 'testov-kurs-e2e'
+  const created = await page.request.post('/api/courses?locale=bg', {
+    data: { title, slug, category: 'languages', topic: 'english', _status: 'published' },
+  })
+  expect(created.ok()).toBe(true)
+  const { doc } = (await created.json()) as { doc: { id: number } }
+  const start = new Date(Date.now() + 30 * 86_400_000).toISOString()
+  expect((await page.request.post('/api/groups', { data: { course: doc.id, start } })).ok()).toBe(
+    true,
+  )
+  const visitor = await browser.newContext()
+  const site = await visitor.newPage()
+  try {
+    await site.goto('/kursove')
+    await expect(site.getByText(title)).toBeVisible()
+
+    await page.goto('/admin/collections/courses')
+    const row = page.getByRole('row').filter({ hasText: title })
+    await row.getByRole('button', { name: `Скрий: ${title}` }).click()
+    const dialog = page.getByRole('dialog', { name: 'Скриване на курса' })
+    await expect(dialog.getByRole('radio')).toHaveCount(2)
+    await expect(dialog.getByRole('radio', { name: /Остави страницата с бележка/ })).toBeChecked()
+    expect(await axe(page, ['dialog[open]'])).toEqual([])
+    await dialog.getByRole('button', { name: 'Скрий', exact: true }).click()
+    await expect(dialog).toBeHidden()
+    await expect(row.getByText('Не се провежда', { exact: true })).toBeVisible()
+
+    await site.goto('/kursove')
+    await expect(site.getByText(title)).toHaveCount(0)
+    const response = await site.goto(`/kursove/${slug}`)
+    expect(response?.status()).toBe(200)
+    await expect(site.getByText('В момента не се провежда').first()).toBeVisible()
+    await expect(site.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow')
+    await expect(
+      site.getByRole('link', { name: 'Уведоми ме за следващия курс' }).first(),
+    ).toBeVisible()
+
+    await row.getByRole('button', { name: `Покажи отново: ${title}` }).click()
+    await expect(row.getByText('Не се провежда', { exact: true })).toHaveCount(0)
+    await row.getByRole('button', { name: `Скрий: ${title}` }).click()
+    await dialog.getByRole('radio', { name: /Скрий напълно/ }).check()
+    await dialog.getByRole('button', { name: 'Скрий', exact: true }).click()
+    await expect(row.getByText('Скрит', { exact: true })).toBeVisible()
+    expect((await site.goto(`/kursove/${slug}`))?.status()).toBe(404)
+  } finally {
+    await visitor.close()
+    await page.request.delete(`/api/courses/${doc.id}`)
   }
 })

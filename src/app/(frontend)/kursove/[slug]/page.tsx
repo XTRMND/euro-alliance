@@ -13,6 +13,7 @@ import { InquiryBand } from '@/components/shell/InquiryBand'
 import { Button } from '@/components/ui/Button'
 import { getCourse, getOffices, getRelatedCourses } from '@/lib/cms'
 import { CourseGroups } from '@/components/courses/CourseGroups'
+import { availabilityOf } from '@/lib/availability'
 import { courseState, currentGroups } from '@/lib/course-state'
 import { courseTags } from '@/lib/courses'
 import { formatDateLong, formatPrice, startOfTodayInSofia } from '@/lib/format'
@@ -34,18 +35,27 @@ export async function generateMetadata({
 }: PageProps<'/kursove/[slug]'>): Promise<Metadata> {
   const course = await getCourse((await params).slug)
   if (!course) return {}
-  return pageMetadata({
+  const metadata = await pageMetadata({
     title: course.title,
     description: course.description,
     path: routes.course(course.slug ?? (await params).slug),
     meta: course.meta,
   })
+  // A course that isn't running keeps its page, out of search engines (Trello #28).
+  return availabilityOf(course) === 'paused'
+    ? { ...metadata, robots: { index: false, follow: true } }
+    : metadata
 }
 
 export default async function CoursePage({ params }: PageProps<'/kursove/[slug]'>) {
   const { slug } = await params
-  const course = await getCourse(slug)
-  if (!course) notFound()
+  const found = await getCourse(slug)
+  if (!found) notFound()
+  // Switched off with «Остави страницата с бележка» (Trello #28): «В момента не се провежда», no
+  // groups or prices (the site doesn't read them; the live preview does), an inquiry or «Уведоми
+  // ме за следващия курс». A course hidden altogether isn't found at all.
+  const paused = availabilityOf(found) === 'paused'
+  const course = paused ? { ...found, groups: [], prices: [] } : found
 
   const [related, offices, t] = await Promise.all([
     getRelatedCourses(course),
@@ -90,7 +100,7 @@ export default async function CoursePage({ params }: PageProps<'/kursove/[slug]'
       <EnrolButton
         href={`#${enrolAnchor}`}
         label={
-          state.status === 'upcoming' && state.seats === 0
+          paused || (state.status === 'upcoming' && state.seats === 0)
             ? t('course.notify')
             : t('course.inquire')
         }
@@ -114,7 +124,7 @@ export default async function CoursePage({ params }: PageProps<'/kursove/[slug]'
 
   return (
     <>
-      <JsonLd data={courseLd(course, today)} />
+      {!paused && <JsonLd data={courseLd(course, today)} />}
       <TrackCourseView
         course={slug}
         language={course.language ?? undefined}
@@ -126,7 +136,7 @@ export default async function CoursePage({ params }: PageProps<'/kursove/[slug]'
           { label: t('courses.breadcrumb'), href: routes.courses() },
           { label: course.title },
         ]}
-        tags={tags}
+        tags={paused ? [t('course.status.paused'), ...tags] : tags}
         title={course.title}
         level={course.level}
         levelLabel={t(course.levelUnit === 'grade' ? 'common.grade' : 'common.level')}
@@ -143,6 +153,7 @@ export default async function CoursePage({ params }: PageProps<'/kursove/[slug]'
         <CourseDetails
           course={course}
           state={state}
+          paused={paused}
           participants={[audience, course.audienceNote].filter(Boolean).join(' ') || undefined}
           format={format || undefined}
           levelCheckHref={levelCheckHref}
@@ -196,11 +207,13 @@ export default async function CoursePage({ params }: PageProps<'/kursove/[slug]'
                 : undefined
         }
         note={
-          state.status === 'upcoming' && state.seats === 0
-            ? t('course.closedNote')
-            : state.status === 'running'
-              ? t('course.status.running')
-              : state.price?.label
+          paused
+            ? t('course.status.paused')
+            : state.status === 'upcoming' && state.seats === 0
+              ? t('course.closedNote')
+              : state.status === 'running'
+                ? t('course.status.running')
+                : state.price?.label
         }
         action={enrol()}
       />

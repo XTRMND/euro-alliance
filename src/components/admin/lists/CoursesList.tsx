@@ -28,6 +28,8 @@ export async function CoursesList({ payload, searchParams }: ListViewServerProps
   const voucher = params.where.voucherEligible === 'true'
   const audience = courseAudiences.find((value) => value === params.get('aud'))
   const query = params.get('q').trim()
+  // «Неактивни» (Trello #28): the courses switched off with «Скрий».
+  const inactive = params.get('act') === 'off'
 
   const branch = voucher ? 'Ваучери' : category ? categoryLabels[category] : 'Всички курсове'
   const fallback: Grouping = category === 'languages' ? 'language' : category ? 'none' : 'category'
@@ -38,6 +40,7 @@ export async function CoursesList({ payload, searchParams }: ListViewServerProps
     ...(voucher ? [{ voucherEligible: { equals: true } }] : []),
     ...(audience ? [{ audience: { equals: audience } }] : []),
     ...(query ? [{ title: { like: query } }] : []),
+    ...(inactive ? [{ availability: { not_equals: 'running' } }] : []),
   ]
   const { docs } = await payload.find({
     collection: 'courses',
@@ -132,6 +135,13 @@ export async function CoursesList({ payload, searchParams }: ListViewServerProps
             {audienceLabels[value]}
           </Link>
         ))}
+        <Link
+          href={params.href({ act: inactive ? undefined : 'off' })}
+          className={styles.chip}
+          aria-current={inactive ? 'true' : undefined}
+        >
+          Неактивни
+        </Link>
         <span className={styles.spacer} />
         <NavSelect
           id="group-by"
@@ -149,7 +159,13 @@ export async function CoursesList({ payload, searchParams }: ListViewServerProps
         <CourseGroups
           groups={rows}
           editBase={`${admin}/collections/courses`}
-          empty={query ? `Няма курс с «${query}» в заглавието.` : 'Тук още няма курсове.'}
+          empty={
+            query
+              ? `Няма курс с «${query}» в заглавието.`
+              : inactive
+                ? 'Няма скрити курсове.'
+                : 'Тук още няма курсове.'
+          }
         />
       </div>
     </div>
