@@ -214,14 +214,14 @@ describe('seed', () => {
       (
         await payload.count({
           collection: 'media',
-          where: { filename: { equals: 'hero-students.jpg' } },
+          where: { filename: { equals: 'hero-hands.jpg' } },
         })
       ).totalDocs,
     ).toBe(1)
   })
 
   it('replaces the hero’s old seeded photo, and leaves a photo the client chose', async () => {
-    const file = await readFile('src/seed/home/hero-students.jpg')
+    const file = await readFile('src/seed/home/hero-hands.jpg')
     const upload = (name: string) =>
       payload.create({
         collection: 'media',
@@ -243,9 +243,9 @@ describe('seed', () => {
     })
     await payload.updateGlobal({ slug: 'site', data: { seoImage: old.id } })
     await seed(payload)
-    expect(await hero()).toBe('hero-students.jpg')
+    expect(await hero()).toBe('hero-hands.jpg')
     const site = await payload.findGlobal({ slug: 'site', depth: 1 })
-    expect((site.seoImage as Media).filename).toBe('hero-students.jpg')
+    expect((site.seoImage as Media).filename).toBe('hero-hands.jpg')
 
     // The soft copy of v0.25.0 is replaced too.
     const soft = await upload('hero-classroom.jpg')
@@ -255,7 +255,17 @@ describe('seed', () => {
       data: { hero: { ...current.hero, photo: soft.id } },
     })
     await seed(payload)
-    expect(await hero()).toBe('hero-students.jpg')
+    expect(await hero()).toBe('hero-hands.jpg')
+
+    // And the smiling pupils of v0.27.1 (Trello #26: no faces).
+    const students = await upload('hero-students.jpg')
+    await payload.updateGlobal({
+      slug: 'home',
+      locale: 'bg',
+      data: { hero: { ...current.hero, photo: students.id } },
+    })
+    await seed(payload)
+    expect(await hero()).toBe('hero-hands.jpg')
 
     const chosen = await upload('test-chosen.jpg')
     await payload.updateGlobal({

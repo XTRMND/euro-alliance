@@ -160,25 +160,26 @@ export const navigation = {
 
 // The homepage (48:184): copy from Figma. The hero's photo is a stock photo since v0.25.0: the
 // client's own (Figma's «Classroom», 261:4025) showed their old logo, and they agreed to a free
-// photo from the internet (23.11.2026). The user picked it: «Happy Students Raising Their Hand in
-// a Classroom», https://www.pexels.com/photo/happy-students-raising-their-hand-in-a-classroom-8617994/
+// photo from the internet (23.11.2026). Since v0.31.0 it shows no faces (Trello #26; the user
+// picked it, 04.12.2026): pupils seen from behind raising their hands, the teacher out of focus,
+// https://www.pexels.com/photo/photo-of-a-pupils-sitting-in-a-classroom-with-raised-hands-12716111/
 // (Pexels licence: free to use, no attribution needed), cropped from the original file to the
-// slot's portrait shape (2379 × 2844 of 5623 × 3749, from x 3244, y 865) and stored 1600 wide.
-// The first copy (v0.25.0) came from Pexels' compressed 2600px version and looked soft. Photo B in the same collage (57:317) is Figma's image fill as
-// it is, 700 × 520, shown in colour: every image in the approved Figma file is approved (the user,
-// 02.11.2026). Courses and news are never seeded: they come from the client or the import (PR 21).
+// slot's portrait shape (2868 × 3428 of 5142 × 3428, from x 895) and stored 1600 wide. Photo B in
+// the same collage (57:317) is Figma's image fill as it is, 700 × 520, shown in colour: every
+// image in the approved Figma file is approved (the user, 02.11.2026). Courses and news are never
+// seeded: they come from the client or the import (PR 21).
 export const homePhoto = {
-  file: 'src/seed/home/hero-students.jpg',
+  file: 'src/seed/home/hero-hands.jpg',
   mimetype: 'image/jpeg',
-  alt: 'Усмихнати ученици вдигат ръка в класна стая',
+  alt: 'Ученици вдигат ръце по време на час',
 }
 
 /**
  * The hero's earlier seeded photos, by file name: a homepage that still shows one gets the new
  * one. `classroom.jpg` had the old logo (before v0.25.0); `hero-classroom.jpg` was the soft copy
- * of today's photo (v0.25.0).
+ * of the smiling pupils (v0.25.0), `hero-students.jpg` the sharp one (v0.27.1).
  */
-export const replacedHomePhotos = ['classroom.jpg', 'hero-classroom.jpg']
+export const replacedHomePhotos = ['classroom.jpg', 'hero-classroom.jpg', 'hero-students.jpg']
 
 export const homePhotoSecondary = {
   file: 'src/seed/home/photo-b.jpg',

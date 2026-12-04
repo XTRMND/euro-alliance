@@ -153,7 +153,7 @@ async function seedHome(payload: Payload) {
     const photo = await uploadOnce(payload, { ...homePhoto, kind: 'photo', altReviewed: false })
     data.hero = { ...home.hero, photo: photo.id }
   } else if (await isReplacedHomePhoto(payload, current.hero?.photo)) {
-    // An earlier seeded photo (the old logo's, or the soft copy); a photo the client chose stays.
+    // An earlier seeded photo (the old logo's, or the smiling pupils'); one the client chose stays.
     const photo = await uploadOnce(payload, { ...homePhoto, kind: 'photo', altReviewed: false })
     data.hero = { ...current.hero, photo: photo.id }
   }
