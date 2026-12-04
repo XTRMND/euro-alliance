@@ -80,6 +80,7 @@ The PR column is where each component is first expected. If a page needs a compo
 | 5 | Shell | Footer Mobile | [`114:311`](https://www.figma.com/design/0DS5cbqWVsErHFWV8hfOxh?node-id=114-311) |  |
 | 5 | Shell | Header | [`79:784`](https://www.figma.com/design/0DS5cbqWVsErHFWV8hfOxh?node-id=79-784) | Torn bottom edge, soft shadow |
 | 5 | Shell | Header Mobile | [`114:295`](https://www.figma.com/design/0DS5cbqWVsErHFWV8hfOxh?node-id=114-295) |  |
+| 5 | Shell | Header Tablet | [`589:317`](https://www.figma.com/design/0DS5cbqWVsErHFWV8hfOxh?node-id=589-317) | 744–1139px (Trello #24, v0.36.0): 768 `589:224`, 834 `589:255`, 1024 `589:286` |
 | 5 | Shell | Inquiry band | [`79:822`](https://www.figma.com/design/0DS5cbqWVsErHFWV8hfOxh?node-id=79-822) | Navy band |
 | 5 | Shell | Inquiry band Mobile | [`114:306`](https://www.figma.com/design/0DS5cbqWVsErHFWV8hfOxh?node-id=114-306) |  |
 | 6 | Patterns | Callout band | [`259:449`](https://www.figma.com/design/0DS5cbqWVsErHFWV8hfOxh?node-id=259-449) | Component set; Layout=Row/Stack |
