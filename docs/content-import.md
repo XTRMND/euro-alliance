@@ -67,78 +67,70 @@ Two steps (`docs/seeding.md` has the commands for the staging box):
 
 `pnpm seed:staging` prints, after the counts per collection (created, updated, skipped), what's missing or estimated: courses without a level or a date, groups without a price, the estimated group ends and converted prices, news without a cover, images in article texts left out, documents the old site no longer serves, the teachers' programmes' hours and credits, the policies' dates, the old site's lists against the CMS's, and the old pages that had photos. `seed/notes.json` keeps what the extraction found.
 
-## 4. URL scheme (agreed 31.10.2026)
+## 4. URL scheme (agreed 31.10.2026; section paths from the old site since v0.35.0)
 
-Transliterated Bulgarian slugs, following the official Bulgarian transliteration (Закон за транслитерацията): а a, б b, в v, г g, д d, е e, ж zh, з z, и i, й y, к k, л l, м m, н n, о o, п p, р r, с s, т t, у u, ф f, х h, ц ts, ч ch, ш sh, щ sht, ъ a, ь y, ю yu, я ya; «ия» at the end of a word becomes «ia». Lowercase, hyphens, no trailing slash. Every internal link is built in `src/lib/routes.ts`; route folders under `src/app/(frontend)` use the same segments, and a unit test keeps the two in sync.
+The section pages keep the old site's addresses, lowercase (Trello #30, the user, 04.12.2026: «just reuse the existing urls from the old site»), so the old links people have saved and search engines know open the same page. Courses and articles keep the transliterated slugs of the import, and the query values stay transliterated, following the official Bulgarian transliteration (Закон за транслитерацията): а a, б b, в v, г g, д d, е e, ж zh, з z, и i, й y, к k, л l, м m, н n, о o, п p, р r, с s, т t, у u, ф f, х h, ц ts, ч ch, ш sh, щ sht, ъ a, ь y, ю yu, я ya; «ия» at the end of a word becomes «ia». Lowercase, hyphens, no trailing slash. Every internal link is built in `src/lib/routes.ts`; route folders under `src/app/(frontend)` use the same segments, and a unit test keeps the two in sync and checks the section paths against the crawl (`scripts/import/legacy-urls.json`).
 
-| Page | Proposed route |
+| Page | Route |
 |---|---|
 | Home | `/` |
-| Course listing | `/kursove`; filters in the query (PR 9): `auditoria`, `kategoria`, `ezik`, `format`, `finansirane=vaucher`, `nachalo=YYYY-MM`, `sortirane=tsena`, `pokazani=18` (values in `src/lib/routes.ts`) |
-| Course | `/kursove/{slug}` |
-| Language program | `/ezitsi/{language}/{audience}`, e.g. `/ezitsi/angliyski/vazrastni`, `/ezitsi/angliyski/uchenitsi` |
-| Languages | `angliyski`, `nemski`, `frenski`, `ispanski`, `italianski`, `balgarski`, `ruski` |
-| Vouchers | `/vaucheri` |
-| Professions (ЦПО) | `/profesionalno-obuchenie/profesii` |
-| Pedagogical specialists | `/profesionalno-obuchenie/pedagogicheski-spetsialisti` |
-| Farmers | `/profesionalno-obuchenie/zemedeltsi` |
-| Computer courses | `/kompyutarni-kursove` |
-| Translations | `/prevodi` |
-| News | `/novini`, article `/novini/{slug}`, pages `/novini?stranitsa={n}` |
-| About | `/za-nas`, sections as anchors (`#istoria`, `#standarti`, `#dokumenti`, `#proekti`; final ids from the Subnav items; `#ekip` and `#elektronno-obuchenie` off the page since Trello #35) |
-| Contact | `/kontakti`, topic preselected with `?tema={topic}` |
-| Privacy | `/poveritelnost` |
-| Cookies | `/biskvitki` |
-| Search | `/tarsene?q=…` |
+| Course listing | `/courses`; filters in the query (PR 9): `auditoria`, `kategoria`, `ezik`, `format`, `finansirane=vaucher`, `nachalo=YYYY-MM`, `sortirane=tsena`, `pokazani=18` (values in `src/lib/routes.ts`) |
+| Course | `/courses/{slug}` |
+| Language program | `/language-education/{audience}/{language}`, e.g. `/language-education/language-education-for-adults/english-language`, `/language-education/language-education-for-students/english-language` |
+| Audiences | `language-education-for-adults`, `language-education-for-students` (the old adults' address had «educations»: fixed, the old one redirects) |
+| Languages | `english-language`, `german-language`, `french-language`, `spanish-language`, `italian-language`, `bulgarian-language`, `russian-language` (the old «french-language-adults» and «Russian-language» redirect or fold) |
+| Vouchers | `/vouchers` |
+| Professions (ЦПО) | `/professional-education/professions-and-specialty` |
+| Pedagogical specialists | `/professional-education/pedagogical-specialists` |
+| Farmers | `/professional-education/training-for-farmers` |
+| Computer courses | `/computer-education` |
+| Translations | `/translations` |
+| News | `/news`, article `/news/{slug}`, pages `/news?page={n}` |
+| About | `/about-us`, sections as anchors (`#istoria`, `#standarti`, `#dokumenti`, `#proekti`; final ids from the Subnav items; `#ekip` and `#elektronno-obuchenie` off the page since Trello #35) |
+| Contact | `/contact-us`, topic preselected with `?tema={topic}` |
+| Privacy | `/about-us/personal-data-gdpr` |
+| Cookies | `/cookies` (no old page) |
+| Search | `/search?q=…` (no old page) |
 | English (later) | `/en/…` with English slugs |
 
-If the page titles in Figma suggest different words, prefer the Figma words and update this table.
+Until v0.35.0 the section pages were transliterated too (`/kursove`, `/novini`, `/ezitsi/angliyski/vazrastni`, `/profesionalno-obuchenie/profesii`, `/za-nas`, `/kontakti`, `/poveritelnost`, `/biskvitki`, `/tarsene` …). They were only on staging, never indexed: the proxy sends each, with whatever follows it, to its page now (`fromTransliterated` in `src/lib/redirects.ts`, `?stranitsa=` becoming `?page=`), and the migration `20261204_153654_old_site_urls` rewrote them where content stored them. Keep that until launch; it can go after.
 
 ## 5. 301 redirect map
 
-Patterns from the old site, mapped to the proposed routes. **Derive the definitive list from the inventory (§ 3.1)**, because the old site may have variations not listed here.
+The old site's addresses, from the crawl of 02.11.2026 (`scripts/import/legacy-urls.json`). Most section pages are now the same address: the old site's capitals (`/Vouchers`, `/Contact-Us`, `/Language-Education/Language-Education-For-Students/English-Language`) fold to the page with one 301, the query kept (`/News?page=12` → `/news?page=12`), a trailing slash with a 308. The rest are in the map (`src/lib/redirects.ts`) and the `redirects` collection.
 
 ### Language education
 
-The real addresses, from the crawl of 02.11.2026 (`scripts/import/legacy-urls.json`); the map is `src/lib/redirects.ts`.
-
 | Old | New |
 |---|---|
-| `/Language-Education/Language-Educations-for-Adults/{English,German,Spanish,Italian,Bulgarian}-Language`, `…/French-Language-Adults` | `/ezitsi/{language}/vazrastni` |
-| `/Language-Education/Language-Education-For-Students/{English,German,French,Spanish,Italian,Bulgarian}-Language`, `…/Russian-language` | `/ezitsi/{language}/uchenitsi` (Bulgarian → the БЕЛ page) |
-| `/Language-Education/Language-Educations-for-Adults`, `/Language-Education/Language-Education-For-Students` | `/kursove?kategoria=ezitsi` (no page of their own) |
-| `…/Language-Certificates` (both), `…/Accreditation-of-Language-Skills` | **Proposed:** `/ezitsi/angliyski/vazrastni#sertifikati` |
-| `…/Entry-Level-Tests`, `…/Entry-Level-Tests-for-Adults` | **Proposed:** `/kontakti?tema=test-za-nivo` |
+| `/Language-Education/Language-Education-For-Students/{English,German,French,Spanish,Italian,Bulgarian}-Language`, `…/Russian-language` | the same address, lowercase (Bulgarian is the БЕЛ page) |
+| `/Language-Education/Language-Educations-for-Adults/{English,German,Spanish,Italian,Bulgarian}-Language`, `…/French-Language-Adults` | `/language-education/language-education-for-adults/{language}-language` |
+| `/Language-Education`, `/Language-Education/Language-Educations-for-Adults`, `/Language-Education/Language-Education-For-Students` (and `…-For-Adults`) | the language course listing (no page of their own), filtered by audience |
+| `…/Language-Certificates` (both), `…/Accreditation-of-Language-Skills` | **Proposed:** `/language-education/language-education-for-adults/english-language#sertifikati` |
+| `…/Entry-Level-Tests`, `…/Entry-Level-Tests-for-Adults` | **Proposed:** `/contact-us?tema=test-za-nivo` |
 
 ### Programmes, translations, about, news
 
 | Old | New |
 |---|---|
-| `/Vouchers` | `/vaucheri` |
-| `/Courses` | `/kursove` |
-| `/Courses/{id}/{slug}` | `/kursove/{new-slug}`, from the import |
-| `/Professional-Education` | **Proposed:** `/profesionalno-obuchenie/profesii` |
-| `/Contact-Us` | `/kontakti` |
-| `/Translations` | `/prevodi` |
-| `/Translations/Interpreting` | `/prevodi#ustni-prevodi` |
-| `/Translations/Translations-Price` | `/prevodi` (prices dropped) |
-| `/en`, `/en/…` (and `/en/en/…`) | **Proposed:** the Bulgarian page of the same address, until the English site exists |
-| `/Professional-Education/Professions-and-specialty` | `/profesionalno-obuchenie/profesii` |
-| `/Professional-Education/Pedagogical-specialists` | `/profesionalno-obuchenie/pedagogicheski-spetsialisti` |
-| `/Professional-Education/Training-for-farmers` | `/profesionalno-obuchenie/zemedeltsi` |
-| `/Computer-Education` | `/kompyutarni-kursove` |
-| `/Translations/Document-Translations` | `/prevodi` |
-| `/Translations/Upload-New-Translation-Document` | `/kontakti?tema=prevodi` (wizard with the translation topic and upload) |
-| `/About-us/Our-History` | `/za-nas#istoria` |
-| `/About-us/Our-Team` | `/za-nas` (`#ekip` until Trello #35) |
-| `/About-us/Standarts` | `/za-nas#standarti` |
-| `/About-us/Documents` | `/za-nas#dokumenti` |
-| `/About-us/Projects` | `/za-nas#proekti` |
-| `/About-us/Online-Education` | `/za-nas` (`#elektronno-obuchenie` until Trello #35) |
+| `/Vouchers`, `/Courses`, `/Contact-Us`, `/Translations`, `/Computer-Education`, `/News`, `/About-us` | the same address, lowercase |
+| `/Professional-Education/Professions-and-specialty`, `…/Pedagogical-specialists`, `…/Training-for-farmers` | the same address, lowercase |
+| `/About-us/Personal-data-GDPR` | the same address, lowercase (the privacy page) |
+| `/Courses/{id}/{slug}` | `/courses/{new-slug}`, from the import (`redirects` collection) |
+| `/Professional-Education` | **Proposed:** `/professional-education/professions-and-specialty` |
+| `/Translations/Interpreting` | `/translations#ustni-prevodi` |
+| `/Translations/Translations-Price`, `/Translations/Document-Translations` | `/translations` (prices dropped) |
+| `/Translations/Upload-New-Translation-Document` | `/contact-us?tema=prevodi` (wizard with the translation topic and upload) |
+| `/en`, `/en/…` (and `/en/en/…`) | **Proposed:** the Bulgarian page of the same address (302), until the English site exists |
+| `/About-us/Our-History` | `/about-us#istoria` |
+| `/About-us/Our-Team` | `/about-us` (`#ekip` until Trello #35) |
+| `/About-us/Standarts` | `/about-us#standarti` |
+| `/About-us/Documents` | `/about-us#dokumenti` |
+| `/About-us/Projects` | `/about-us#proekti` |
+| `/About-us/Online-Education` | `/about-us` (`#elektronno-obuchenie` until Trello #35) |
 | `/About-us/Learning` | **Open:** as above |
-| `/About-us/Personal-data-GDPR` | `/poveritelnost` |
-| `/News` and `/News?page={n}` | `/novini` (page sizes differ, so old page numbers don't line up) |
-| `/News/{id}/{slug}` | `/novini/{new-slug}`, generated per article during import into the `redirects` collection |
+| `/News?page={n}` | `/news?page={n}`: the old site's 27 pages all exist in the new listing (34), though page sizes differ, so the articles on a page don't line up |
+| `/News/{id}/{slug}` | `/news/{new-slug}`, generated per article during import into the `redirects` collection |
 
 ### Rules
 
@@ -147,4 +139,5 @@ The real addresses, from the crawl of 02.11.2026 (`scripts/import/legacy-urls.js
 - A redirect target may include a fragment (`#sertifikati`); browsers keep it.
 - Unknown old URLs return the real 404 page (with search), never a redirect to the homepage. Log them for review after launch.
 - Static patterns are in `src/lib/redirects.ts`, per-article and manual redirects in the `redirects` collection; the proxy (`src/proxy.ts`) answers both (PR 19). Not `next.config` `redirects()`: it can't ignore case, and Next's own trailing-slash redirect would add a hop (`skipTrailingSlashRedirect` is on, the proxy drops the slash).
-- **CI test (PR 19, extended in PR 21):** request every URL in `inventory.json` against the new build and assert a single 301 to a URL that returns 200.
+- A page of the new site is never a redirect source: the map's sources are checked against the pages (unit test), and the `redirects` collection refuses a «От» that is a page of the site (v0.35.0).
+- **CI test (PR 19, extended in PR 21):** request every URL in `inventory.json` against the new build and assert a single 301 to a URL that returns 200 (or a 200 straight away, for an old address that is a page now as written).

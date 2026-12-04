@@ -84,7 +84,7 @@ docker exec staging-postgres psql -U euro_alliance -d euro_alliance -c "
   select legacy_url, count(*) from news group by 1 having count(*) > 1;"
 ```
 
-Expected: 203 news, 55 courses, 20 professions, 29 teacher programmes, 3 offices and 2 legal pages (more only where the client has added their own), the same number of users as in step 1, and no duplicate rows. Then open on https://staging.euro-alliance.net: `/novini` and an article with a cover (Ден на народните будители), `/kursove` and a course page, `/profesionalno-obuchenie/profesii`, `/profesionalno-obuchenie/pedagogicheski-spetsialisti`, `/prevodi` (the translation languages), `/ezitsi/nemski/uchenitsi`, `/poveritelnost` and `/biskvitki`.
+Expected: 203 news, 55 courses, 20 professions, 29 teacher programmes, 3 offices and 2 legal pages (more only where the client has added their own), the same number of users as in step 1, and no duplicate rows. Then open on https://staging.euro-alliance.net: `/news` and an article with a cover (Ден на народните будители), `/courses` and a course page, `/professional-education/professions-and-specialty`, `/professional-education/pedagogical-specialists`, `/translations` (the translation languages), `/language-education/language-education-for-students/german-language`, `/about-us/personal-data-gdpr` and `/cookies`.
 
 The report at the end of `seed-$STAMP.log` lists what's missing or estimated, for the client.
 
