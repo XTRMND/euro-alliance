@@ -21,7 +21,7 @@ test('an unknown address is a real 404, with search and places to start', async 
 
   await page.getByRole('searchbox', { name: 'Търсене в сайта' }).fill('бисквитки')
   await page.getByRole('button', { name: 'Търси' }).click()
-  await expect(page).toHaveURL(/\/tarsene\?q=/)
+  await expect(page).toHaveURL(/\/search\?q=/)
 })
 
 // Next builds the 404 page in the browser from an empty shell, where the layout's inline scripts
@@ -63,7 +63,7 @@ test('every old address redirects once, with a 301, whatever its case', async ({
     // One hop: the target isn't a redirect. Language pages other than English have no content
     // yet, so they're 404s until the client adds them (CLAUDE.md § 12).
     const target = await request.get(to.split('#')[0], { maxRedirects: 0 })
-    const pending = to.startsWith('/ezitsi/') && !to.startsWith('/ezitsi/angliyski/')
+    const pending = to.startsWith('/language-education/') && !to.includes('/english-language')
     expect(pending ? [200, 404] : [200], to).toContain(target.status())
   }
 })
@@ -74,15 +74,15 @@ test('an old address the map doesn’t know is a 404, not the homepage', async (
 })
 
 test('a new address with a trailing slash loses it', async ({ request }) => {
-  const response = await request.get('/kursove/', { maxRedirects: 0 })
+  const response = await request.get('/courses/', { maxRedirects: 0 })
   expect(response.status()).toBe(308)
-  expect(response.headers().location).toMatch(/\/kursove$/)
+  expect(response.headers().location).toMatch(/\/courses$/)
 })
 
 test('the old English copies redirect for now, with a 302', async ({ request }) => {
   for (const [old, to] of [
-    ['/en/Vouchers', '/vaucheri'],
-    ['/en/en/News?page=2', '/novini'],
+    ['/en/Vouchers', '/vouchers'],
+    ['/en/en/News?page=2', '/news'],
     ['/en', '/'],
   ]) {
     const response = await request.get(old, { maxRedirects: 0 })
@@ -91,8 +91,60 @@ test('the old English copies redirect for now, with a 302', async ({ request }) 
   }
 })
 
-test('the old news listing’s pages go to the news, not imported', async ({ request }) => {
+test('the old news listing’s pages go to the same page of the news', async ({ request }) => {
   const response = await request.get('/News?page=12', { maxRedirects: 0 })
   expect(response.status()).toBe(301)
-  expect(new URL(response.headers().location, 'http://localhost').pathname).toBe('/novini')
+  const location = new URL(response.headers().location, 'http://localhost')
+  expect(location.pathname + location.search).toBe('/news?page=12')
+})
+
+// Trello #30: the section pages live at the old site's addresses, lowercased.
+test('an old address that is a page now lands on it in one hop, with its query', async ({
+  request,
+}) => {
+  for (const [old, to] of [
+    ['/Vouchers', '/vouchers'],
+    ['/Contact-Us', '/contact-us'],
+    ['/Courses?kategoria=ezitsi', '/courses?kategoria=ezitsi'],
+    [
+      '/Language-Education/Language-Education-For-Students/English-Language',
+      '/language-education/language-education-for-students/english-language',
+    ],
+    ['/About-us/Personal-data-GDPR', '/about-us/personal-data-gdpr'],
+    // The old spelling, in any case, goes straight to the fixed one.
+    [
+      '/language-education/language-educations-for-adults/english-language',
+      '/language-education/language-education-for-adults/english-language',
+    ],
+  ]) {
+    const response = await request.get(old, { maxRedirects: 0 })
+    expect(response.status(), old).toBe(301)
+    const location = new URL(response.headers().location, 'http://localhost')
+    expect(location.pathname + location.search, old).toBe(to)
+    expect((await request.get(to, { maxRedirects: 0 })).status(), to).toBe(200)
+  }
+})
+
+test('staging’s transliterated addresses go to their pages, until launch', async ({ request }) => {
+  for (const [old, to] of [
+    ['/kursove', '/courses'],
+    [
+      '/kursove?kategoria=ezitsi&auditoria=vazrastni',
+      '/courses?kategoria=ezitsi&auditoria=vazrastni',
+    ],
+    ['/kursove/test-course-a', '/courses/test-course-a'],
+    ['/novini?stranitsa=2', '/news?page=2'],
+    [
+      '/ezitsi/angliyski/vazrastni',
+      '/language-education/language-education-for-adults/english-language',
+    ],
+    ['/za-nas', '/about-us'],
+    ['/poveritelnost', '/about-us/personal-data-gdpr'],
+    ['/kontakti?tema=prevodi', '/contact-us?tema=prevodi'],
+  ]) {
+    const response = await request.get(old, { maxRedirects: 0 })
+    expect(response.status(), old).toBe(301)
+    const location = new URL(response.headers().location, 'http://localhost')
+    expect(location.pathname + location.search, old).toBe(to)
+  }
 })

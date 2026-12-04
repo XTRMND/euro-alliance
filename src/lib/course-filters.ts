@@ -24,12 +24,12 @@ import {
   courseStatusSegments,
   type Language,
   languages,
-  languageSegments,
+  languageValues,
   queryParams,
 } from './routes'
 
 // The course listing's filters, sort and «Покажи още», all in the URL query (docs/motion.md § 8):
-// /kursove?auditoria=vazrastni&ezik=nemski&nachalo=2026-11&pokazani=18. Unknown values are
+// /courses?auditoria=vazrastni&ezik=nemski&nachalo=2026-11&pokazani=18. Unknown values are
 // ignored, so an old or mistyped link still shows a sensible list. The listing shows every
 // published course with its state (src/lib/course-state.ts); the filters and the sort run on the
 // whole list in code: the states come from the groups, which a database query can't order by.
@@ -86,7 +86,7 @@ export function parseCourseFilters(params: SearchParams): CourseFilters {
   return {
     audience: pick(courseAudiences, courseAudienceSegments, all(params, queryParams.audience)),
     category: pick(listingCategories, courseCategories, all(params, queryParams.category)),
-    language: pick(languages, languageSegments, all(params, queryParams.language)),
+    language: pick(languages, languageValues, all(params, queryParams.language)),
     format: pick(courseFormats, courseFormatSegments, all(params, queryParams.format)),
     voucher: all(params, queryParams.funding).includes(courseFilterValues.voucher),
     status: pick(courseStatuses, courseStatusSegments, all(params, queryParams.status))[0],
@@ -105,7 +105,7 @@ export function courseFiltersQuery(filters: CourseFilters): string {
   for (const value of filters.audience)
     query.append(queryParams.audience, courseAudienceSegments[value])
   for (const value of filters.category) query.append(queryParams.category, courseCategories[value])
-  for (const value of filters.language) query.append(queryParams.language, languageSegments[value])
+  for (const value of filters.language) query.append(queryParams.language, languageValues[value])
   for (const value of filters.format) query.append(queryParams.format, courseFormatSegments[value])
   if (filters.voucher) query.append(queryParams.funding, courseFilterValues.voucher)
   if (filters.status) query.append(queryParams.status, courseStatusSegments[filters.status])

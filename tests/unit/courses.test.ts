@@ -45,19 +45,19 @@ describe('upcoming course tabs', () => {
 
 describe('destinations', () => {
   it('give «Изпити и сертификати» and «Компютърни курсове» their fixed targets', () => {
-    expect(destinations.certificates.href).toBe('/kursove?kategoria=izpiti-i-sertifikati')
+    expect(destinations.certificates.href).toBe('/courses?kategoria=izpiti-i-sertifikati')
     expect(destinations.computerCourses.href).toBe(routes.computerCourses())
   })
 
   it('send general labels to a filtered listing, not to one page', () => {
     expect(destinations.languagesStudents.href).toBe(
-      '/kursove?kategoria=ezitsi&auditoria=uchenitsi',
+      '/courses?kategoria=ezitsi&auditoria=uchenitsi',
     )
-    expect(destinations.languagesAdults.href).toBe('/kursove?kategoria=ezitsi&auditoria=vazrastni')
+    expect(destinations.languagesAdults.href).toBe('/courses?kategoria=ezitsi&auditoria=vazrastni')
   })
 
   it('resolve only known destinations', () => {
-    expect(hrefOf('vouchers')).toBe('/vaucheri')
+    expect(hrefOf('vouchers')).toBe('/vouchers')
     expect(hrefOf('nowhere')).toBeUndefined()
     expect(hrefOf(null)).toBeUndefined()
   })

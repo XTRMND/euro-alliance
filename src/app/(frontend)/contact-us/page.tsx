@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)
 
-export default async function ContactPage({ searchParams }: PageProps<'/kontakti'>) {
+export default async function ContactPage({ searchParams }: PageProps<'/contact-us'>) {
   const params = await searchParams
   const [contact, offices, site, languages, t] = await Promise.all([
     getContact(),

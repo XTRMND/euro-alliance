@@ -2,7 +2,14 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { Pool } from 'pg'
 import { measurementIdOf } from '@/lib/analytics'
 import { clientIp } from '@/lib/client-ip'
-import { isSitePath, normalizePath, staticRedirects, withoutEnglish } from '@/lib/redirects'
+import {
+  fromTransliterated,
+  isSitePath,
+  normalizePath,
+  staticRedirects,
+  withCurrentQuery,
+  withoutEnglish,
+} from '@/lib/redirects'
 import { previewHeader, previewTarget } from '@/lib/preview'
 import { contentSecurityPolicy, createNonce, nonceHeader } from '@/lib/security-headers'
 import { signedSession } from '@/lib/session-token'
@@ -47,19 +54,34 @@ async function storedRedirects(): Promise<Map<string, string>> {
 }
 
 /**
- * Where an old address goes, and how: 301 for good, but 302 for the English copies (/en/…), which
- * point at the Bulgarian page only until the English site exists (the user's decision, 02.11.2026).
+ * Where an address that isn't a page as written goes, and how, in one hop:
+ * - an old site's address, from the fixed map or the `redirects` collection: 301;
+ * - a staging address from before v0.35.0 (/kursove/…, Trello #30), with its query: 301;
+ * - a page of the new site in another case or with a trailing slash (/Vouchers, /News?page=2, the
+ *   old site's capitalised addresses that are the new pages now), with its query: 301, or 308
+ *   when only the slash differs, as before;
+ * - 302 instead for the English copies (/en/…), which point at the Bulgarian page only until the
+ *   English site exists (the user's decision, 02.11.2026).
  */
 async function redirectFor(
   pathname: string,
-): Promise<{ target: string; status: 301 | 302 } | undefined> {
+  search: string,
+): Promise<{ target: string; status: 301 | 302 | 308 } | undefined> {
   const english = normalizePath(pathname)
   const path = withoutEnglish(english)
   const status = path === english ? 301 : 302
   // /en on its own is the old English homepage.
   if (path === '/' && english !== '/') return { target: '/', status }
-  const target = staticRedirects[path] ?? (pool ? (await storedRedirects()).get(path) : undefined)
-  return target ? { target, status } : undefined
+  const old = staticRedirects[path] ?? (pool ? (await storedRedirects()).get(path) : undefined)
+  if (old) return { target: old, status }
+  const query = withCurrentQuery(search)
+  const staging = fromTransliterated(path)
+  if (staging) return { target: staging + query, status }
+  if (isSitePath(path)) {
+    const onlySlash = status === 301 && pathname.replace(/\/+$/, '') === path
+    return { target: path + query, status: onlySlash ? 308 : status }
+  }
+  return undefined
 }
 
 /** The page, with a Content-Security-Policy whose nonce Next puts on its scripts. */
@@ -124,13 +146,9 @@ export async function proxy(request: NextRequest) {
     return withPolicy(request)
   }
 
-  const redirect = await redirectFor(pathname)
+  const redirect = await redirectFor(pathname, search)
   if (redirect) return NextResponse.redirect(new URL(redirect.target, request.url), redirect.status)
 
-  // The new site's own addresses never end in a slash.
-  if (pathname.length > 1 && pathname.endsWith('/')) {
-    return NextResponse.redirect(new URL(pathname.replace(/\/+$/, '') + search, request.url), 308)
-  }
   // Anything else gets the 404 page.
   return withPolicy(request)
 }

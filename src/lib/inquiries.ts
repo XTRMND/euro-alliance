@@ -1,7 +1,7 @@
-import { segments } from './routes'
+import { topicValues } from './routes'
 
 // Inquiries from the contact wizard (docs/cms-schema.md § 3, § 5). Topics are keyed as in the
-// links that open the wizard (/kontakti?tema=prevodi), so a link preselects its topic.
+// links that open the wizard (/contact-us?tema=prevodi), so a link preselects its topic.
 
 export const inquiryTopics = [
   'course',
@@ -15,9 +15,9 @@ export type InquiryTopic = (typeof inquiryTopics)[number]
 
 /** The `tema` value of each topic in the URL (the options of Step 1, 100:260). */
 export const topicSegments: Record<InquiryTopic, string> = {
-  course: segments.courses,
-  voucher: segments.vouchers,
-  translation: segments.translations,
+  course: topicValues.course,
+  voucher: topicValues.voucher,
+  translation: topicValues.translation,
   levelTest: 'test-za-nivo',
   corporate: 'firmeno-obuchenie',
   other: 'drugo',

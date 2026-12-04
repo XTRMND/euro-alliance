@@ -56,9 +56,9 @@ describe('cleanSearchTerm', () => {
 describe('the search address', () => {
   it('keeps the tab in the address, except «Всичко»', () => {
     expect(routes.search('английски', 'courses')).toBe(
-      '/tarsene?q=%D0%B0%D0%BD%D0%B3%D0%BB%D0%B8%D0%B9%D1%81%D0%BA%D0%B8&vid=kursove',
+      '/search?q=%D0%B0%D0%BD%D0%B3%D0%BB%D0%B8%D0%B9%D1%81%D0%BA%D0%B8&vid=kursove',
     )
-    expect(routes.search('test', 'all')).toBe('/tarsene?q=test')
+    expect(routes.search('test', 'all')).toBe('/search?q=test')
     expect(searchTabFromParam('novini')).toBe('news')
     expect(searchTabFromParam('anything')).toBe('all')
   })
@@ -86,7 +86,7 @@ describe('the search index', () => {
       title: 'Test course A',
       path: 'Езици › Английски',
       excerpt: 'Test lead',
-      url: '/ezitsi/angliyski/vazrastni',
+      url: '/language-education/language-education-for-adults/english-language',
       source: 'programs:7',
     })
   })

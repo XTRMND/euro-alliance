@@ -12,11 +12,12 @@ import {
 
 describe('language program URLs', () => {
   it('read the language and the audience from their segments', () => {
-    expect(languageFromSegment('angliyski')).toBe('english')
-    expect(languageFromSegment('balgarski')).toBe('bulgarian')
-    expect(languageFromSegment('nyama')).toBeUndefined()
-    expect(audienceFromSegment('vazrastni')).toBe('adults')
-    expect(audienceFromSegment('uchenitsi')).toBe('students')
+    expect(languageFromSegment('english-language')).toBe('english')
+    expect(languageFromSegment('bulgarian-language')).toBe('bulgarian')
+    expect(languageFromSegment('angliyski')).toBeUndefined()
+    expect(audienceFromSegment('language-education-for-adults')).toBe('adults')
+    expect(audienceFromSegment('language-education-for-students')).toBe('students')
+    expect(audienceFromSegment('language-educations-for-adults')).toBeUndefined()
   })
 
   it('have no Russian page for adults', () => {
@@ -51,7 +52,7 @@ describe('upcoming courses of a program page', () => {
 })
 
 describe('hero buttons of a program page', () => {
-  const listing = '/kursove?ezik=angliyski'
+  const listing = '/courses?ezik=angliyski'
 
   it('go to a section of the page by its anchor', () => {
     expect(programCtaHref({ anchor: 'kak-da-kandidatstvate' }, { shown: false, listing })).toBe(
@@ -67,7 +68,7 @@ describe('hero buttons of a program page', () => {
 
   it('go to a fixed destination, and nowhere for an unknown one', () => {
     expect(programCtaHref({ destination: 'levelTest' }, { shown: false, listing })).toBe(
-      '/kontakti?tema=test-za-nivo',
+      '/contact-us?tema=test-za-nivo',
     )
     expect(programCtaHref({ destination: 'nowhere' }, { shown: false, listing })).toBeUndefined()
   })

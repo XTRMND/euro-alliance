@@ -1,4 +1,17 @@
-import { anchors, type Language, routes, segments } from './routes'
+import {
+  anchors,
+  audiences,
+  audienceSegments,
+  audienceValues,
+  devRoutes,
+  hasLanguagePage,
+  type Language,
+  languages,
+  languageValues,
+  queryParams,
+  routes,
+  segments,
+} from './routes'
 
 // The old site's addresses (docs/content-import.md § 5): one 301 straight to the new page, matched
 // without regard to case or a trailing slash. These are the fixed patterns; the `redirects`
@@ -15,52 +28,48 @@ export function normalizePath(pathname: string): string {
   return path.startsWith('/') ? path || '/' : `/${path}`
 }
 
-// The old language pages' addresses (scripts/import/out/inventory.json, 02.11.2026).
-const oldLanguages: Record<string, Language> = {
+// The old language pages' addresses (scripts/import/out/inventory.json, 02.11.2026). The
+// students' pages are now the new pages themselves (Trello #30); the adults' had «educations» in
+// their path and «french-language-adults», fixed in the new addresses.
+const oldLanguages: Record<string, Exclude<Language, 'russian'>> = {
   'english-language': 'english',
   'german-language': 'german',
-  'french-language': 'french',
+  'french-language-adults': 'french',
   'spanish-language': 'spanish',
   'italian-language': 'italian',
   'bulgarian-language': 'bulgarian',
 }
 
-const students = '/language-education/language-education-for-students'
-const adults = '/language-education/language-educations-for-adults'
+const languagesRoot = `/${segments.languages}`
+const students = `${languagesRoot}/${audienceSegments.students}`
+const adults = `${languagesRoot}/${audienceSegments.adults}`
+const oldAdults = `${languagesRoot}/language-educations-for-adults`
 const certificates = `${routes.languageProgram('english', 'adults')}#${anchors.certificates}`
+const studentsListing = routes.courses({ category: 'languages', audience: 'students' })
+const adultsListing = routes.courses({ category: 'languages', audience: 'adults' })
 
-/** The fixed map, old (normalized) → new. */
+/** The fixed map, old (normalized) → new. No source is a page of the new site (unit test). */
 export const staticRedirects: Record<string, string> = Object.fromEntries([
-  ...Object.entries(oldLanguages).flatMap(([old, language]) => [
-    [`${students}/${old}`, routes.languageProgram(language, 'students')],
-    [
-      `${adults}/${old === 'french-language' ? 'french-language-adults' : old}`,
-      routes.languageProgram(language as Exclude<Language, 'russian'>, 'adults'),
-    ],
+  ...Object.entries(oldLanguages).map(([old, language]) => [
+    `${oldAdults}/${old}`,
+    routes.languageProgram(language, 'adults'),
   ]),
-  [`${students}/russian-language`, routes.languageProgram('russian', 'students')],
   // The section pages without a page of their own: the language course listing.
-  [students, routes.courses({ category: 'languages', audience: 'students' })],
-  [adults, routes.courses({ category: 'languages', audience: 'adults' })],
+  [languagesRoot, routes.courses('languages')],
+  [students, studentsListing],
+  [adults, adultsListing],
+  [oldAdults, adultsListing],
   // Open items (CLAUDE.md § 12): the proposed targets.
   [`${students}/language-certificates`, certificates],
-  [`${adults}/language-certificates`, certificates],
-  [`${adults}/accreditation-of-language-skills`, certificates],
+  [`${oldAdults}/language-certificates`, certificates],
+  [`${oldAdults}/accreditation-of-language-skills`, certificates],
   [`${students}/entry-level-tests`, routes.contact('test-za-nivo')],
-  [`${adults}/entry-level-tests-for-adults`, routes.contact('test-za-nivo')],
-  ['/professional-education', routes.professions()],
-  ['/courses', routes.courses()],
-  ['/vouchers', routes.vouchers()],
-  ['/professional-education/professions-and-specialty', routes.professions()],
-  ['/professional-education/pedagogical-specialists', routes.teachers()],
-  ['/professional-education/training-for-farmers', routes.farmers()],
-  ['/computer-education', routes.computerCourses()],
-  ['/translations', routes.translations()],
+  [`${oldAdults}/entry-level-tests-for-adults`, routes.contact('test-za-nivo')],
+  [`/${segments.vocational}`, routes.professions()],
   ['/translations/document-translations', routes.translations()],
   ['/translations/interpreting', `${routes.translations()}#ustni-prevodi`],
   ['/translations/translations-price', routes.translations()],
   ['/translations/upload-new-translation-document', routes.contact('prevodi')],
-  ['/contact-us', routes.contact()],
   ['/about-us/our-history', routes.about('history')],
   ['/about-us/our-team', routes.about()],
   ['/about-us/standarts', routes.about('standards')],
@@ -68,9 +77,50 @@ export const staticRedirects: Record<string, string> = Object.fromEntries([
   ['/about-us/projects', routes.about('projects')],
   ['/about-us/online-education', routes.about()],
   ['/about-us/learning', routes.about()],
-  ['/about-us/personal-data-gdpr', routes.privacy()],
-  ['/news', routes.news()],
 ])
+
+/**
+ * The transliterated addresses the new site had on staging until v0.35.0 (/kursove/…, /novini,
+ * /ezitsi/angliyski/vazrastni …), to their pages now, path for path. Never indexed, but they may be
+ * in bookmarks and the team's notes: kept until launch (CLAUDE.md § 12).
+ */
+const transliterated: [string, string][] = [
+  ...languages.flatMap((language) =>
+    audiences
+      .filter((audience) => hasLanguagePage(language, audience))
+      .map((audience): [string, string] => [
+        `/ezitsi/${languageValues[language]}/${audienceValues[audience]}`,
+        routes.languageProgram(language, audience as never),
+      ]),
+  ),
+  ['/profesionalno-obuchenie/profesii', routes.professions()],
+  ['/profesionalno-obuchenie/pedagogicheski-spetsialisti', routes.teachers()],
+  ['/profesionalno-obuchenie/zemedeltsi', routes.farmers()],
+  ['/kompyutarni-kursove', routes.computerCourses()],
+  ['/kursove', `/${segments.courses}`],
+  ['/novini', `/${segments.news}`],
+  ['/vaucheri', routes.vouchers()],
+  ['/kontakti', `/${segments.contact}`],
+  ['/prevodi', routes.translations()],
+  ['/za-nas', routes.about()],
+  ['/poveritelnost', routes.privacy()],
+  ['/biskvitki', routes.cookies()],
+  ['/tarsene', `/${segments.search}`],
+]
+
+/** A staging address's page now (a course or an article keeps its slug), or undefined. */
+export function fromTransliterated(path: string): string | undefined {
+  for (const [old, now] of transliterated) {
+    if (path === old) return now
+    if (path.startsWith(`${old}/`)) return `${now}${path.slice(old.length)}`
+  }
+  return undefined
+}
+
+/** The old news listing's page parameter (?stranitsa=2) as it is now (?page=2). */
+export function withCurrentQuery(search: string): string {
+  return search.replace(/([?&])stranitsa=/, `$1${queryParams.page}=`)
+}
 
 /**
  * The old site's English copies (/en/…, some linked as /en/en/…) go to the Bulgarian page until
@@ -81,11 +131,36 @@ export function withoutEnglish(path: string): string {
   return stripped || '/'
 }
 
-const siteSegments = new Set<string>([...Object.values(segments), 'dev'])
+// The pages of the new site, exactly as written: lowercase, no trailing slash.
+const fixedPages = new Set<string>([
+  routes.home(),
+  routes.courses(),
+  routes.vouchers(),
+  routes.professions(),
+  routes.teachers(),
+  routes.farmers(),
+  routes.computerCourses(),
+  routes.translations(),
+  routes.news(),
+  routes.about(),
+  `/${segments.contact}`,
+  routes.privacy(),
+  routes.cookies(),
+  `/${segments.search}`,
+  ...languages.flatMap((language) =>
+    audiences
+      .filter((audience) => hasLanguagePage(language, audience))
+      .map((audience) => routes.languageProgram(language, audience as never)),
+  ),
+  ...Object.values(devRoutes),
+])
+const itemPage = new RegExp(`^/(${segments.courses}|${segments.news})/[a-z0-9]+(-[a-z0-9]+)*$`)
 
-/** A page of the new site as written (its first segment, exact case, no trailing slash). */
+/**
+ * A page of the new site as written: a fixed page, or a course or an article by its slug. Anything
+ * else (another case, a trailing slash, an old address under a segment the new site shares, such
+ * as /news/123/zaglavie) goes through the redirects.
+ */
 export function isSitePath(pathname: string): boolean {
-  if (pathname === '/') return true
-  if (pathname.endsWith('/')) return false
-  return siteSegments.has(pathname.split('/')[1] ?? '')
+  return fixedPages.has(pathname) || itemPage.test(pathname)
 }

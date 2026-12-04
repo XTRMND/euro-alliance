@@ -1,5 +1,11 @@
 // The URL scheme (docs/content-import.md § 4). Every internal link is built here. Route folders
 // under src/app/(frontend) use the same segments; tests/unit/routes.test.ts keeps them in sync.
+// The section pages live at the old site's addresses, lowercased (Trello #30, the user,
+// 04.12.2026): /vouchers, /courses, /language-education/language-education-for-students/
+// english-language …, with the old spelling fixed («language-educations-for-adults»,
+// «french-language-adults»). Items keep transliterated slugs (/courses/angliyski-ezik-b2), and the
+// query values stay transliterated (?ezik=angliyski, ?tema=kursove): `languageValues` and
+// `audienceValues` below, not the path segments.
 
 export const languages = [
   'english',
@@ -18,7 +24,12 @@ export type Audience = (typeof audiences)[number]
 /** Russian is taught to students only. */
 export type AudienceFor<L extends Language> = L extends 'russian' ? 'students' : Audience
 
-export const languageSegments: Record<Language, string> = {
+export function hasLanguagePage(language: Language, audience: Audience): boolean {
+  return !(language === 'russian' && audience === 'adults')
+}
+
+/** A language in a query value (?ezik=angliyski, the course filters) and a translation pair. */
+export const languageValues: Record<Language, string> = {
   english: 'angliyski',
   german: 'nemski',
   french: 'frenski',
@@ -28,31 +39,51 @@ export const languageSegments: Record<Language, string> = {
   russian: 'ruski',
 }
 
-export const audienceSegments: Record<Audience, string> = {
+/** An audience in a query value (?auditoria=vazrastni). */
+export const audienceValues: Record<Audience, string> = {
   adults: 'vazrastni',
   students: 'uchenitsi',
 }
 
+/** A language page's last segment, as on the old site. */
+export const languageSegments: Record<Language, string> = {
+  english: 'english-language',
+  german: 'german-language',
+  french: 'french-language',
+  spanish: 'spanish-language',
+  italian: 'italian-language',
+  bulgarian: 'bulgarian-language',
+  russian: 'russian-language',
+}
+
+/** A language page's audience segment, as on the old site («educations» fixed for adults). */
+export const audienceSegments: Record<Audience, string> = {
+  adults: 'language-education-for-adults',
+  students: 'language-education-for-students',
+}
+
 export const segments = {
-  courses: 'kursove',
-  languages: 'ezitsi',
-  vouchers: 'vaucheri',
-  vocational: 'profesionalno-obuchenie',
-  professions: 'profesii',
-  teachers: 'pedagogicheski-spetsialisti',
-  farmers: 'zemedeltsi',
-  computerCourses: 'kompyutarni-kursove',
-  translations: 'prevodi',
-  news: 'novini',
-  about: 'za-nas',
-  contact: 'kontakti',
-  privacy: 'poveritelnost',
-  cookies: 'biskvitki',
-  search: 'tarsene',
+  courses: 'courses',
+  languages: 'language-education',
+  vouchers: 'vouchers',
+  vocational: 'professional-education',
+  professions: 'professions-and-specialty',
+  teachers: 'pedagogical-specialists',
+  farmers: 'training-for-farmers',
+  computerCourses: 'computer-education',
+  translations: 'translations',
+  news: 'news',
+  about: 'about-us',
+  contact: 'contact-us',
+  /** Under About, where the old site's GDPR page was. */
+  privacy: 'personal-data-gdpr',
+  cookies: 'cookies',
+  search: 'search',
 } as const
 
 export const queryParams = {
-  page: 'stranitsa',
+  /** The news listing's page, as the old site wrote it (/News?page=2). */
+  page: 'page',
   topic: 'tema',
   search: 'q',
   /** The search page's tab (PR 18). */
@@ -75,7 +106,7 @@ export const queryParams = {
   to: 'na',
 } as const
 
-/** Course listing filters (/kursove?kategoria=ezitsi&ezik=nemski …): URL values per option. */
+/** Course listing filters (/courses?kategoria=ezitsi&ezik=nemski …): URL values per option. */
 export const courseCategories = {
   languages: 'ezitsi',
   exams: 'izpiti-i-sertifikati',
@@ -87,7 +118,7 @@ export const courseCategories = {
 } as const
 export type CourseCategory = keyof typeof courseCategories
 
-export const courseAudienceSegments = { ...audienceSegments, companies: 'firmi' } as const
+export const courseAudienceSegments = { ...audienceValues, companies: 'firmi' } as const
 
 export const courseFormatSegments = { 'in-person': 'prisastveno', online: 'onlayn' } as const
 
@@ -129,6 +160,13 @@ export const aboutSections = {
 } as const
 export type AboutSection = keyof typeof aboutSections
 
+/** The contact wizard's topics in the address (?tema=kursove): src/lib/inquiries.ts. */
+export const topicValues = {
+  course: 'kursove',
+  voucher: 'vaucheri',
+  translation: 'prevodi',
+} as const
+
 /** Reference pages for development, served only with DEV_PAGES=true. */
 export const devRoutes = {
   tokens: '/dev/tokens',
@@ -165,7 +203,7 @@ export const routes = {
   },
   course: (slug: string) => `/${segments.courses}/${slug}`,
   languageProgram: <L extends Language>(language: L, audience: AudienceFor<L>) =>
-    `/${segments.languages}/${languageSegments[language]}/${audienceSegments[audience]}`,
+    `/${segments.languages}/${audienceSegments[audience]}/${languageSegments[language]}`,
   vouchers: () => `/${segments.vouchers}`,
   professions: () => `/${segments.vocational}/${segments.professions}`,
   teachers: () => `/${segments.vocational}/${segments.teachers}`,
@@ -187,12 +225,12 @@ export const routes = {
   /** Enrolment in a course: the wizard on the courses topic, or the voucher topic. */
   enrol: (course: string, voucher = false) =>
     `/${segments.contact}?${new URLSearchParams({
-      [queryParams.topic]: voucher ? segments.vouchers : segments.courses,
+      [queryParams.topic]: voucher ? topicValues.voucher : topicValues.course,
       [queryParams.course]: course,
     })}`,
   contactLocation: (location: ContactLocation) =>
     `/${segments.contact}#${contactLocations[location]}`,
-  privacy: () => `/${segments.privacy}`,
+  privacy: () => `/${segments.about}/${segments.privacy}`,
   cookies: () => `/${segments.cookies}`,
   search: (query?: string, tab?: SearchTab) => {
     const path = withQuery(`/${segments.search}`, queryParams.search, query)
