@@ -36,6 +36,17 @@ test.describe('open states', () => {
     await noViolations(page)
   })
 
+  test('the tablet header, with its dropdown open', async ({ page }) => {
+    await page.setViewportSize({ width: 834, height: 1194 })
+    await page.goto(routes.home())
+    await noViolations(page)
+    await page
+      .getByRole('navigation', { name: 'Основна навигация' })
+      .getByRole('button', { name: 'Професионално обучение' })
+      .click()
+    await noViolations(page)
+  })
+
   test('the mobile menu, with its group open', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(routes.home())

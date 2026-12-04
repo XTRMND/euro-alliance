@@ -9,8 +9,11 @@ import { MobileMenu } from './MobileMenu'
 import { NavDisclosure } from './NavDisclosure'
 import { NavLink } from './NavLink'
 
-// Header (79:784) from 1140px up; Header Mobile (114:295) with the menu below. White with a torn
-// bottom edge and a soft navy shadow. «EN» stays hidden until English exists.
+// Header (79:784) from 1140px up; Header Tablet (589:317, Trello #24) from 744px: the right side's
+// links, the logo and «Свържете се» on top, a perforation, then the left side's links centred;
+// Header Mobile (114:295) with the menu below 744px. The same links serve all three, placed by
+// Header.module.css. White with a torn bottom edge and a soft navy shadow. «EN» stays hidden
+// until English exists.
 
 type HeaderProps = {
   navigation: SiteNavigation
@@ -24,7 +27,7 @@ export async function Header({ navigation, office }: HeaderProps) {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <nav aria-label={t('navLabel')} className={styles.desktopNav}>
+        <nav aria-label={t('navLabel')} className={styles.primary}>
           <ul className={styles.links}>
             {left?.map((link) => (
               <HeaderItem key={link.id} link={link} />
@@ -49,13 +52,22 @@ export async function Header({ navigation, office }: HeaderProps) {
         <LogoLink theme="light" label={t('logoLabel')} className={styles.logo} />
 
         <div className={styles.end}>
-          <ul className={styles.links}>
+          <ul className={`${styles.links} ${styles.secondary}`}>
             {right?.map((link) => (
               <HeaderItem key={link.id} link={link} />
             ))}
           </ul>
-          <Button href={routes.contact()}>{t('cta')}</Button>
+          <Button href={routes.contact()} className={styles.cta}>
+            {t('cta')}
+          </Button>
         </div>
+
+        {/* Tablet only: the ticket's tear line between the two rows. */}
+        <span className={styles.perforation} aria-hidden="true">
+          <svg width="100%" height="2" focusable="false">
+            <line x1="1" y1="1" x2="100%" y2="1" />
+          </svg>
+        </span>
       </div>
     </header>
   )

@@ -74,9 +74,9 @@ test.describe('desktop', () => {
   })
 })
 
-// The header's controls never run into each other or the logo, on either side of the switch to
-// the desktop header (1140px).
-for (const width of [1440, 1180, 1147, 1140, 1139, 1024, 768, 390, 360]) {
+// The header's controls never run into each other or the logo, on either side of the switches to
+// the tablet header (744px) and the desktop header (1140px).
+for (const width of [1440, 1180, 1147, 1140, 1139, 1024, 834, 820, 768, 744, 743, 390, 360]) {
   test(`header controls don't overlap at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
@@ -152,6 +152,72 @@ for (const width of [1140, 1147, 1180, 1440]) {
     expect(fit.overflow).toBe(0)
   })
 }
+
+// From 744px to 1139px the tablet header (589:317, Trello #24): the right side's links, the logo
+// and the button on top, the logo centred between two sides of equal width; under a perforation the
+// left side's links, centred, on one row. No menu button, nothing on two lines, no overflow.
+for (const width of [744, 768, 820, 834, 1024, 1139]) {
+  test(`the tablet header fits at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    const banner = page.getByRole('banner')
+    await expect(banner.getByRole('button', { name: 'Меню', exact: true })).toBeHidden()
+    await expect(banner.getByRole('link', { name: 'Свържете се' })).toBeVisible()
+
+    const fit = await banner.evaluate((header) => {
+      const visible = (element: Element) => element.getBoundingClientRect().width > 0
+      const logo = [...header.querySelectorAll('img')].find(visible)!.getBoundingClientRect()
+      const nav = header.querySelector('nav ul')!
+      const top = [...header.querySelectorAll('ul')].at(-1)!
+      const cta = [...header.querySelectorAll('a')].find(
+        (a) => a.textContent === 'Свържете се' && visible(a),
+      )!
+      const rows = (list: Element) =>
+        new Set([...list.children].map((item) => Math.round(item.getBoundingClientRect().top))).size
+      const lines = [...nav.querySelectorAll(':scope > li > *'), ...top.querySelectorAll('a')]
+        .filter(visible)
+        .filter((element) => element.getBoundingClientRect().height > 48)
+        .map((element) => element.textContent)
+      const centre = (box: DOMRect) => box.left + box.width / 2
+      const navBox = nav.getBoundingClientRect()
+      return {
+        links: nav.querySelectorAll(':scope > li').length + top.querySelectorAll('a').length,
+        navRows: rows(nav),
+        tall: lines,
+        logoOffCentre: Math.abs(centre(logo) - innerWidth / 2),
+        navOffCentre: Math.abs(centre(navBox) - innerWidth / 2),
+        navBelowLogo: navBox.top >= logo.bottom,
+        topRight: top.getBoundingClientRect().right <= logo.left,
+        ctaLeft: cta.getBoundingClientRect().left >= logo.right,
+        overflow: header.scrollWidth - header.clientWidth,
+      }
+    })
+
+    expect(fit.links).toBeGreaterThanOrEqual(5)
+    expect(fit.navRows).toBe(1)
+    expect(fit.tall).toEqual([])
+    expect(fit.logoOffCentre).toBeLessThanOrEqual(1)
+    expect(fit.navOffCentre).toBeLessThanOrEqual(1)
+    expect(fit.navBelowLogo).toBe(true)
+    expect(fit.topRight).toBe(true)
+    expect(fit.ctaLeft).toBe(true)
+    expect(fit.overflow).toBe(0)
+  })
+}
+
+test.describe('on a touch screen at 834px', () => {
+  test.use({ viewport: { width: 834, height: 1194 }, hasTouch: true })
+
+  test('«Професионално обучение» opens with a tap in the tablet header', async ({ page }) => {
+    await page.goto('/')
+    const nav = page.getByRole('navigation', { name: 'Основна навигация' })
+    const button = nav.getByRole('button', { name: 'Професионално обучение' })
+
+    await button.tap()
+    await expect(button).toHaveAttribute('aria-expanded', 'true')
+    await expect(nav.getByRole('link', { name: 'ЦПО професии' })).toBeVisible()
+  })
+})
 
 test.describe('on a touch screen at 1180px', () => {
   test.use({ viewport: { width: 1180, height: 820 }, hasTouch: true })
