@@ -11,7 +11,12 @@ test('the subnav links the sections and marks the one in view', async ({ page })
   await page.goto(routes.about())
   const subnav = page.getByRole('navigation', { name: 'Раздели на страницата' })
 
-  await expect(subnav.getByRole('link')).toHaveCount(6)
+  await expect(subnav.getByRole('link')).toHaveText([
+    'История',
+    'Стандарти',
+    'Документи',
+    'Проекти',
+  ])
   await expect(subnav.getByRole('link', { name: 'История' })).toHaveAttribute(
     'aria-current',
     'true',
@@ -22,6 +27,22 @@ test('the subnav links the sections and marks the one in view', async ({ page })
     'aria-current',
     'true',
   )
+})
+
+// Trello #35: «Екип» and e-learning are off the page; their old addresses land on About itself.
+test('has no «Екип» or e-learning section, and their old addresses land on About', async ({
+  page,
+}) => {
+  await page.goto(routes.about())
+  await expect(page.locator('#ekip, #elektronno-obuchenie')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Учете откъдето ви е удобно' })).toHaveCount(0)
+
+  for (const old of ['/About-us/Our-Team', '/About-us/Online-Education']) {
+    const response = await page.request.get(old, { maxRedirects: 0 })
+    expect(response.status(), old).toBe(301)
+    const location = new URL(response.headers().location, 'http://localhost')
+    expect(location.pathname + location.hash, old).toBe(routes.about())
+  }
 })
 
 test('the footer’s About links reach their sections', async ({ page }) => {

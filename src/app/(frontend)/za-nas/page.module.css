@@ -93,38 +93,6 @@
   transform: none;
 }
 
-/* Team (194:2878): the quote on a 5px sand bar, then three values. */
-.quote {
-  display: flex;
-  gap: 20px;
-  padding: 4px 0;
-  font: 800 clamp(1.875rem, 1.639rem + 0.952vw, 2.5rem) / 1.04 var(--font-display); /* 30 → 40 */
-  color: var(--color-brand-primary);
-}
-
-.quote::before {
-  content: '';
-  flex: none;
-  width: 5px;
-  background: var(--color-brand-accent);
-}
-
-.values {
-  display: grid;
-  gap: 24px;
-}
-
-.valueTitle {
-  font: 800 clamp(1.0625rem, 0.849rem + 0.876vw, 1.625rem) / 1.6 var(--font-display); /* 17 → 26 */
-  color: var(--color-brand-primary-strong);
-}
-
-.valueText {
-  margin-top: 8px;
-  font: 400 1rem / 1.6 var(--font-body);
-  color: var(--color-text-muted);
-}
-
 /* Standards (194:2900): the licence on the ticket's stub; its title never breaks in a word. */
 .stub > a {
   justify-self: stretch;
@@ -163,7 +131,7 @@
   padding-top: 8px;
 }
 
-/* Documents and e-learning: the text beside the fan or the platforms card from 1024px. */
+/* Documents: the text beside the fan from 1024px. */
 .split {
   align-items: center;
 }
@@ -229,39 +197,9 @@
   align-items: stretch;
 }
 
-/* E-learning (196:2908): the platforms card with filled chips. */
-.platforms {
-  display: grid;
-  gap: 14px;
-  align-content: start;
-  padding: 28px;
-  border: 1px solid var(--color-border-default);
-  border-radius: 16px;
-  background: var(--color-bg-page);
-}
-
-.platformsTitle {
-  font: 800 1.75rem / 1.6 var(--font-display);
-  color: var(--color-brand-primary-strong);
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 @media (min-width: 768px) {
   .section {
     padding-block: 64px;
-  }
-
-  .values {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 32px;
   }
 
   .wall {
@@ -279,11 +217,5 @@
   .split {
     grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
     gap: 64px;
-  }
-
-  .split.elearning {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
-    gap: 48px;
-    align-items: start;
   }
 }
