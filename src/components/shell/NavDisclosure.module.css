@@ -39,17 +39,26 @@
   position: relative;
 }
 
+/* The header sets --nav-* for its tablet row (Header.module.css): 18px bold, the current page on
+   a sand highlighter instead of the underline. */
 .dropdown .button {
-  font: var(--type-label);
-  color: var(--color-text-primary);
+  padding: var(--nav-item-pad, 0);
+  border-radius: 2px;
+  font: var(--nav-font, var(--type-label));
+  color: var(--nav-color, var(--color-text-primary));
   text-underline-offset: 6px;
   text-decoration-thickness: 2px;
   text-decoration-color: var(--color-brand-accent);
 }
 
-.dropdown .button[data-current],
 .dropdown .button:focus-visible {
   text-decoration-line: underline;
+}
+
+.dropdown .button[data-current] {
+  text-decoration-line: var(--nav-current-line, underline);
+  background: var(--nav-current-bg, none);
+  rotate: var(--nav-current-rotate, none);
 }
 
 .dropdown .panel {
