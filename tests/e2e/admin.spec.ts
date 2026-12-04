@@ -378,7 +378,7 @@ test('the live preview shows the page from what is typed, before it is saved', a
   try {
     // The preview is the course's own address with a marker. It's for editors: a visitor gets
     // the 404 page of an unpublished course. Only a preview may be framed, and only by the site.
-    const address = `/kursove/preview?preview=courses.${doc.id}&locale=bg`
+    const address = `/courses/preview?preview=courses.${doc.id}&locale=bg`
     const visitor = await browser.newContext()
     expect((await visitor.request.get(address)).status()).toBe(404)
     await visitor.close()
@@ -569,7 +569,7 @@ test('exams and certificates have a kind and a «Кога», and empty cells are
     await expect(page.locator('label', { hasText: label })).toBeVisible()
 
   // On the site the card reads as before: «12. клас» on its first line.
-  await page.goto('/ezitsi/balgarski/uchenitsi')
+  await page.goto('/language-education/language-education-for-students/bulgarian-language')
   const card = page.getByRole('article').filter({ hasText: 'Държавен зрелостен изпит по БЕЛ' })
   await expect(card.locator('p').first()).toHaveText('12. клас')
 })
@@ -647,7 +647,7 @@ const minimalPdf = Buffer.from(
 // with the name it came with, and served to signed-in staff as a download only.
 test('a visitor’s file reaches staff under a random name, as a download only', async ({ page }) => {
   test.skip(!ready, 'The database already has accounts.')
-  await page.goto('/kontakti?tema=prevodi')
+  await page.goto('/contact-us?tema=prevodi')
   // No stored consent in this file: the banner would cover the wizard's buttons.
   await page
     .getByRole('button', { name: 'Само задължителни' })
@@ -821,14 +821,14 @@ test('a published project shows on About without being picked there', async ({ p
   const visitor = await browser.newContext()
   const about = await visitor.newPage()
   try {
-    await about.goto('/za-nas')
+    await about.goto('/about-us')
     await expect(about.getByRole('heading', { name: title })).toHaveCount(0)
 
     const published = await page.request.patch(`/api/funded-projects/${doc.id}?locale=bg`, {
       data: { _status: 'published' },
     })
     expect(published.ok()).toBe(true)
-    await about.goto('/za-nas')
+    await about.goto('/about-us')
     const section = about.locator('#proekti')
     await expect(section.getByRole('heading', { name: title })).toBeVisible()
     // Last, after the seeded projects: a new project joins the end of the list's order.
@@ -859,7 +859,7 @@ test('a course is switched off from its row: with its notice, or altogether', as
   const visitor = await browser.newContext()
   const site = await visitor.newPage()
   try {
-    await site.goto('/kursove')
+    await site.goto('/courses')
     await expect(site.getByText(title)).toBeVisible()
 
     await page.goto('/admin/collections/courses')
@@ -873,9 +873,9 @@ test('a course is switched off from its row: with its notice, or altogether', as
     await expect(dialog).toBeHidden()
     await expect(row.getByText('Не се провежда', { exact: true })).toBeVisible()
 
-    await site.goto('/kursove')
+    await site.goto('/courses')
     await expect(site.getByText(title)).toHaveCount(0)
-    const response = await site.goto(`/kursove/${slug}`)
+    const response = await site.goto(`/courses/${slug}`)
     expect(response?.status()).toBe(200)
     await expect(site.getByText('В момента не се провежда').first()).toBeVisible()
     await expect(site.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow')
@@ -889,7 +889,7 @@ test('a course is switched off from its row: with its notice, or altogether', as
     await dialog.getByRole('radio', { name: /Скрий напълно/ }).check()
     await dialog.getByRole('button', { name: 'Скрий', exact: true }).click()
     await expect(row.getByText('Скрит', { exact: true })).toBeVisible()
-    expect((await site.goto(`/kursove/${slug}`))?.status()).toBe(404)
+    expect((await site.goto(`/courses/${slug}`))?.status()).toBe(404)
   } finally {
     await visitor.close()
     await page.request.delete(`/api/courses/${doc.id}`)

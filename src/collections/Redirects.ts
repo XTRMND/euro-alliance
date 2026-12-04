@@ -1,13 +1,15 @@
 import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 import { isAdmin, isStaff } from '@/access'
-import { normalizePath, staticRedirects } from '@/lib/redirects'
+import { fromTransliterated, isSitePath, normalizePath, staticRedirects } from '@/lib/redirects'
 
 /** A path or an https address, and never an address that redirects again. */
 const validateTarget: TextFieldSingleValidation = async (value, { req }) => {
   if (!value || !/^(\/|https:\/\/)/.test(value)) return 'Път, започващ с /, или https:// адрес.'
   if (!value.startsWith('/')) return true
   const path = normalizePath(value.split(/[?#]/)[0])
-  if (staticRedirects[path]) return 'Този адрес също се пренасочва: посочете крайния.'
+  if (staticRedirects[path] || fromTransliterated(path)) {
+    return 'Този адрес също се пренасочва: посочете крайния.'
+  }
   const { totalDocs } = await req.payload.count({
     collection: 'redirects',
     where: { from: { equals: path } },
@@ -51,6 +53,8 @@ export const Redirects: CollectionConfig = {
       validate: (value: string | null | undefined) => {
         if (!value?.startsWith('/')) return 'Започва с /.'
         if (staticRedirects[value]) return 'Този адрес вече се пренасочва автоматично.'
+        // The proxy serves a page before it looks at redirects: this one would never apply.
+        if (isSitePath(value)) return 'Това е страница на сайта: не може да се пренасочва.'
         return true
       },
     },
@@ -59,7 +63,7 @@ export const Redirects: CollectionConfig = {
       type: 'text',
       label: 'Нов адрес',
       required: true,
-      admin: { description: 'Път в новия сайт (/novini/…) или пълен адрес.' },
+      admin: { description: 'Път в новия сайт (/news/…) или пълен адрес.' },
       validate: validateTarget,
     },
     {

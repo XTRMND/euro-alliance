@@ -28,7 +28,7 @@ type PageMetadata = {
   /** The page's own title and lead. */
   title: string
   description?: string | null
-  /** The canonical path, e.g. /kursove/test-course-a. */
+  /** The canonical path, e.g. /courses/test-course-a. */
   path: string
   /** The page's own photo for sharing, if it has one. */
   image?: number | Media | null

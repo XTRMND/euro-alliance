@@ -90,8 +90,8 @@ export const LegalPages: CollectionConfig = {
       required: true,
       unique: true,
       options: [
-        { value: 'privacy', label: 'Защита на личните данни (/poveritelnost)' },
-        { value: 'cookies', label: 'Политика за бисквитките (/biskvitki)' },
+        { value: 'privacy', label: 'Защита на личните данни (/about-us/personal-data-gdpr)' },
+        { value: 'cookies', label: 'Политика за бисквитките (/cookies)' },
       ],
       admin: { position: 'sidebar' },
     },

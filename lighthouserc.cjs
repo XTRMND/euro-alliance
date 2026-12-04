@@ -8,17 +8,17 @@ const port = 3100
 // Key pages; each page PR adds its own.
 const paths = [
   '/',
-  '/kursove',
-  '/kontakti',
-  '/ezitsi/angliyski/vazrastni',
-  '/vaucheri',
-  '/profesionalno-obuchenie/profesii',
-  '/profesionalno-obuchenie/pedagogicheski-spetsialisti',
-  '/profesionalno-obuchenie/zemedeltsi',
-  '/kompyutarni-kursove',
-  '/prevodi',
-  '/novini',
-  '/za-nas',
+  '/courses',
+  '/contact-us',
+  '/language-education/language-education-for-adults/english-language',
+  '/vouchers',
+  '/professional-education/professions-and-specialty',
+  '/professional-education/pedagogical-specialists',
+  '/professional-education/training-for-farmers',
+  '/computer-education',
+  '/translations',
+  '/news',
+  '/about-us',
 ]
 
 // Pages flagged for missing the LCP budget: still measured against 2,500 ms, but reported as a
@@ -26,29 +26,29 @@ const paths = [
 // in the notes of the commit that adds it.
 // '/': the placeholder homepage sits on the edge (CI medians 2.38 s and 2.65 s on the same code);
 // the framework's JavaScript lands in the simulated LCP whenever it runs before the first paint.
-// '/ezitsi/angliyski/vazrastni': the H1 paints at first paint, but the simulated LCP counts every
+// The English adults page: the H1 paints at first paint, but the simulated LCP counts every
 // request started before it, the notebook's 127 KB handwriting font among them.
-// '/vaucheri': the LCP element is the hero's sticker, painted one frame after the first paint;
+// '/vouchers': the LCP element is the hero's sticker, painted one frame after the first paint;
 // by then the scripts have arrived, and the simulated LCP counts them.
-// The other course-page heroes ('/profesionalno-obuchenie/…'): the same sticker, preloaded; they
-// pass on a laptop (2.4 s) but not on CI's slower runners (2.86–2.94 s). '/kompyutarni-kursove' is
+// The other course-page heroes ('/professional-education/…'): the same sticker, preloaded; they
+// pass on a laptop (2.4 s) but not on CI's slower runners (2.86–2.94 s). '/computer-education' is
 // flagged with them before CI has measured it: the same hero, 2.42 s on a laptop; so is
-// '/prevodi' (PR 14, 2.48 s on a laptop). '/novini' (PR 15): without news yet its LCP is the
-// hero's text, as on '/kursove' (2.83 s on a laptop). '/za-nas' (PR 16): the torn window over
+// '/translations' (PR 14, 2.48 s on a laptop). '/news' (PR 15): without news yet its LCP is the
+// hero's text, as on '/courses' (2.83 s on a laptop). '/about-us' (PR 16): the torn window over
 // the team photo (3.2 s on a laptop).
 const lcpFlagged = new Set([
   '/',
-  '/kursove',
-  '/kontakti',
-  '/ezitsi/angliyski/vazrastni',
-  '/vaucheri',
-  '/profesionalno-obuchenie/profesii',
-  '/profesionalno-obuchenie/pedagogicheski-spetsialisti',
-  '/profesionalno-obuchenie/zemedeltsi',
-  '/kompyutarni-kursove',
-  '/prevodi',
-  '/novini',
-  '/za-nas',
+  '/courses',
+  '/contact-us',
+  '/language-education/language-education-for-adults/english-language',
+  '/vouchers',
+  '/professional-education/professions-and-specialty',
+  '/professional-education/pedagogical-specialists',
+  '/professional-education/training-for-farmers',
+  '/computer-education',
+  '/translations',
+  '/news',
+  '/about-us',
 ])
 
 /** Lighthouse's CPU slowdown for this machine (lighthouse-reports/cpu.json), or its default 4×. */

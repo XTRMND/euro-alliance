@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({ title: t('title'), description: t('lead'), path: routes.courses() })
 }
 
-export default async function CoursesPage({ searchParams }: PageProps<'/kursove'>) {
+export default async function CoursesPage({ searchParams }: PageProps<'/courses'>) {
   const filters = parseCourseFilters(await searchParams)
   const [{ docs, totalDocs }, months, t] = await Promise.all([
     getListedCourses(filters),

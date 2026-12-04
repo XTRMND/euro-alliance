@@ -39,7 +39,7 @@ test.describe('English for adults', () => {
     await expect(page.locator('#predstoyashti-kursove')).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Виж предстоящите курсове' })).toHaveAttribute(
       'href',
-      /^\/kursove\?.*ezik=angliyski/,
+      /^\/courses\?.*ezik=angliyski/,
     )
     await expect(page.getByRole('link', { name: 'Направи входния тест' })).toHaveAttribute(
       'href',
@@ -269,9 +269,9 @@ test('Bulgarian is one page with two tabs: БЕЛ and За чужденци', as
 
 test('a language or audience without a page is not found', async ({ page }) => {
   for (const path of [
-    '/ezitsi/klingonski/vazrastni',
-    '/ezitsi/angliyski/firmi',
-    '/ezitsi/ruski/vazrastni',
+    '/language-education/language-education-for-adults/klingon-language',
+    '/language-education/language-education-for-companies/english-language',
+    '/language-education/language-education-for-adults/russian-language',
     routes.languageProgram('german', 'adults'),
   ]) {
     const response = await page.goto(path)

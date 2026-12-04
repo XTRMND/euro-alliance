@@ -11,18 +11,18 @@ import { newsPage, newsPageCount } from '@/lib/news'
 import landing from '@/styles/landing.module.css'
 import styles from './page.module.css'
 import { pageMetadata } from '@/lib/seo'
-import { routes } from '@/lib/routes'
+import { queryParams, routes } from '@/lib/routes'
 
 // News (183:2437 / 188:2196): the hero, the newest as the lead story (page 1), then «Всички
 // новини», six a page, with the pagination. A page past the last is a 404. The lead story lands
 // from 60px lower («Prototype · Новини landing», 188:4851) without fading: its photo is the
 // likely LCP element.
 
-type Params = PageProps<'/novini'>
+type Params = PageProps<'/news'>
 
 export async function generateMetadata({ searchParams }: Params): Promise<Metadata> {
-  const [t, { stranitsa }] = await Promise.all([getTranslations('news'), searchParams])
-  const page = Number(stranitsa ?? 1)
+  const [t, query] = await Promise.all([getTranslations('news'), searchParams])
+  const page = Number(query[queryParams.page] ?? 1)
   return pageMetadata({
     title: t('breadcrumb'),
     description: t('lead'),
@@ -32,8 +32,8 @@ export async function generateMetadata({ searchParams }: Params): Promise<Metada
 }
 
 export default async function NewsPage({ searchParams }: Params) {
-  const { stranitsa } = await searchParams
-  const page = stranitsa === undefined ? 1 : Number(stranitsa)
+  const pageParam = (await searchParams)[queryParams.page]
+  const page = pageParam === undefined ? 1 : Number(pageParam)
   const [all, t] = await Promise.all([getNewsList(), getTranslations('news')])
   const pages = newsPageCount(all.length)
   if (!Number.isInteger(page) || page < 1 || page > pages) notFound()

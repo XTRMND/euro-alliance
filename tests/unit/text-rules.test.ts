@@ -53,7 +53,7 @@ describe('checkText', () => {
     expect(checkText('mailto:office@euro-alliance.net', textKinds.url)).toBe(true)
     expect(checkText('javascript:alert(1)', textKinds.url)).toMatch(/^Адрес/)
     expect(checkText('https://a.bg/b c', textKinds.url)).toBe('Знакът U+0020 не е позволен тук.')
-    expect(checkText('/kursove', textKinds.path)).toBe(true)
+    expect(checkText('/courses', textKinds.path)).toBe(true)
     expect(checkText('kursove', textKinds.path)).toBe('Път, който започва с /.')
   })
 })

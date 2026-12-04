@@ -12,9 +12,10 @@ import { metaField } from '@/fields/meta'
 import { adminEditedAtField, markAdminEdit } from '@/hooks/admin-edits'
 
 // Program pages (docs/cms-schema.md § 3). A language program (one per language and audience,
-// /ezitsi/{language}/{audience}) gets the notebook hero with its flag; every other type has one
-// page (/vaucheri, /profesionalno-obuchenie/profesii …, and /prevodi for the translation agency)
-// with the course-page hero: a sticker and a count bubble. The sections are blocks.
+// /language-education/{audience}/{language}) gets the notebook hero with its flag; every other
+// type has one page (/vouchers, /professional-education/professions-and-specialty …, and
+// /translations for the translation agency) with the course-page hero: a sticker and a count
+// bubble. The sections are blocks.
 
 const languageLabels = {
   english: 'Английски',

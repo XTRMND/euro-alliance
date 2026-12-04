@@ -93,7 +93,7 @@ function pageOf(kind: PreviewKind, doc: PreviewedDoc): string | undefined {
 }
 
 /**
- * The address of a document's live preview, for the admin's frame: `/kursove/<slug>?preview=
+ * The address of a document's live preview, for the admin's frame: `/courses/<slug>?preview=
  * courses.25&locale=bg`. Empty when there's nothing to show yet (an unsaved document, a language
  * programme without its language).
  */

@@ -32,7 +32,7 @@ import { courseLd } from '@/lib/structured-data'
 
 export async function generateMetadata({
   params,
-}: PageProps<'/kursove/[slug]'>): Promise<Metadata> {
+}: PageProps<'/courses/[slug]'>): Promise<Metadata> {
   const course = await getCourse((await params).slug)
   if (!course) return {}
   const metadata = await pageMetadata({
@@ -47,7 +47,7 @@ export async function generateMetadata({
     : metadata
 }
 
-export default async function CoursePage({ params }: PageProps<'/kursove/[slug]'>) {
+export default async function CoursePage({ params }: PageProps<'/courses/[slug]'>) {
   const { slug } = await params
   const found = await getCourse(slug)
   if (!found) notFound()

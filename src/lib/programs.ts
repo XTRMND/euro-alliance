@@ -3,13 +3,15 @@ import { hrefOf } from './destinations'
 import {
   type Audience,
   audienceSegments,
+  hasLanguagePage,
   type Language,
   languages,
   languageSegments,
 } from './routes'
 
-// The language program URLs (/ezitsi/{language}/{audience}) back to their keys. Russian is taught
-// to students only, so /ezitsi/ruski/vazrastni is no page.
+// The language program URLs (/language-education/{audience}/{language}) back to their keys.
+// Russian is taught to students only, so …/language-education-for-adults/russian-language is no
+// page.
 
 export function languageFromSegment(segment: string): Language | undefined {
   return languages.find((language) => languageSegments[language] === segment)
@@ -21,9 +23,7 @@ export function audienceFromSegment(segment: string): Audience | undefined {
   )
 }
 
-export function hasLanguagePage(language: Language, audience: Audience): boolean {
-  return !(language === 'russian' && audience === 'adults')
-}
+export { hasLanguagePage }
 
 /** The other audience's page for the Audience tabs, if it exists. */
 export function otherAudience(language: Language, audience: Audience): Audience | undefined {

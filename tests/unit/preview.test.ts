@@ -6,18 +6,20 @@ import { contentSecurityPolicy } from '@/lib/security-headers'
 describe('the preview address', () => {
   it('is the page itself, marked with the document and the content language', () => {
     expect(previewUrl('courses', { id: 12, slug: 'test-course-a' })).toBe(
-      '/kursove/test-course-a?preview=courses.12&locale=bg',
+      '/courses/test-course-a?preview=courses.12&locale=bg',
     )
     expect(previewUrl('home', {}, 'en')).toBe('/?preview=home&locale=en')
     expect(previewUrl('programs', { id: 3, type: 'vouchers' })).toBe(
-      '/vaucheri?preview=programs.3&locale=bg',
+      '/vouchers?preview=programs.3&locale=bg',
     )
     expect(
       previewUrl('programs', { id: 1, type: 'language', language: 'english', audience: 'adults' }),
-    ).toBe('/ezitsi/angliyski/vazrastni?preview=programs.1&locale=bg')
+    ).toBe(
+      '/language-education/language-education-for-adults/english-language?preview=programs.1&locale=bg',
+    )
   })
   it('shows a document without a slug yet, by its marker', () => {
-    expect(previewUrl('news', { id: 7 })).toBe('/novini/preview?preview=news.7&locale=bg')
+    expect(previewUrl('news', { id: 7 })).toBe('/news/preview?preview=news.7&locale=bg')
   })
   it('is empty when there is no page to show yet', () => {
     expect(previewUrl('courses', { slug: 'unsaved' })).toBe('')

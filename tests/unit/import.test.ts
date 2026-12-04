@@ -27,13 +27,13 @@ describe('htmlToLexical', () => {
   it('rewrites links with the mapper and opens other sites in a new tab', () => {
     const { root } = htmlToLexical(
       '<p><a href="https://euro-alliance.net/Vouchers">A</a> <a href="https://example.com">B</a></p>',
-      (href) => (href.includes('Vouchers') ? '/vaucheri' : href),
+      (href) => (href.includes('Vouchers') ? '/vouchers' : href),
     )
     const links = (
       root.children as { children: { type: string; fields?: { url: string; newTab: boolean } }[] }[]
     )[0].children.filter((n) => n.type === 'link')
     expect(links.map((link) => link.fields)).toEqual([
-      { linkType: 'custom', url: '/vaucheri', newTab: false },
+      { linkType: 'custom', url: '/vouchers', newTab: false },
       { linkType: 'custom', url: 'https://example.com', newTab: true },
     ])
   })

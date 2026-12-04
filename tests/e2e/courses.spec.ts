@@ -33,7 +33,7 @@ test.describe('filters (desktop)', () => {
     await expect(page.getByRole('combobox', { name: 'Сортиране:' })).toHaveValue('price')
 
     await filters.getByRole('button', { name: 'Изчисти филтрите' }).click()
-    await expect(page).toHaveURL(/\/kursove\?sortirane=tsena$/)
+    await expect(page).toHaveURL(/\/courses\?sortirane=tsena$/)
     await expect(filters.getByRole('checkbox', { name: 'Езици' })).not.toBeChecked()
   })
 

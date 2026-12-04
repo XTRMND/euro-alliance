@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { isSitePath, normalizePath, staticRedirects, withoutEnglish } from '@/lib/redirects'
+import {
+  fromTransliterated,
+  isSitePath,
+  normalizePath,
+  staticRedirects,
+  withCurrentQuery,
+  withoutEnglish,
+} from '@/lib/redirects'
+import { routes } from '@/lib/routes'
 
 describe('normalizePath', () => {
   it('ignores case and trailing slashes, and decodes', () => {
@@ -12,33 +20,47 @@ describe('normalizePath', () => {
 })
 
 describe('isSitePath', () => {
-  it('knows the new site’s pages by their first segment, as written', () => {
+  it('knows the new site’s pages exactly as written', () => {
     expect(isSitePath('/')).toBe(true)
-    expect(isSitePath('/kursove/test-course-a')).toBe(true)
-    expect(isSitePath('/za-nas')).toBe(true)
+    expect(isSitePath('/courses/test-course-a')).toBe(true)
+    expect(isSitePath('/about-us')).toBe(true)
+    expect(isSitePath('/about-us/personal-data-gdpr')).toBe(true)
+    expect(isSitePath(routes.languageProgram('german', 'adults'))).toBe(true)
+    expect(isSitePath('/dev/tokens')).toBe(true)
     expect(isSitePath('/Vouchers')).toBe(false)
-    expect(isSitePath('/kursove/')).toBe(false)
-    expect(isSitePath('/KURSOVE')).toBe(false)
+    expect(isSitePath('/courses/')).toBe(false)
+    // Old addresses under a segment the new site shares go through the redirects.
+    expect(isSitePath('/news/123/zaglavie')).toBe(false)
+    expect(isSitePath('/language-education/language-educations-for-adults/english-language')).toBe(
+      false,
+    )
+    expect(isSitePath('/language-education/language-education-for-adults/russian-language')).toBe(
+      false,
+    )
+    expect(isSitePath('/about-us/our-history')).toBe(false)
+    expect(isSitePath('/kursove')).toBe(false)
   })
 })
 
 describe('the fixed redirects', () => {
-  it('map the old site’s addresses to the new ones', () => {
-    expect(staticRedirects['/vouchers']).toBe('/vaucheri')
+  it('map the old site’s addresses that aren’t pages now', () => {
     expect(
       staticRedirects['/language-education/language-educations-for-adults/english-language'],
-    ).toBe('/ezitsi/angliyski/vazrastni')
+    ).toBe('/language-education/language-education-for-adults/english-language')
     expect(
       staticRedirects['/language-education/language-educations-for-adults/french-language-adults'],
-    ).toBe('/ezitsi/frenski/vazrastni')
-    expect(
-      staticRedirects['/language-education/language-education-for-students/russian-language'],
-    ).toBe('/ezitsi/ruski/uchenitsi')
+    ).toBe('/language-education/language-education-for-adults/french-language')
     expect(staticRedirects['/language-education/language-educations-for-adults']).toBe(
-      '/kursove?kategoria=ezitsi&auditoria=vazrastni',
+      '/courses?kategoria=ezitsi&auditoria=vazrastni',
     )
-    expect(staticRedirects['/about-us/personal-data-gdpr']).toBe('/poveritelnost')
-    expect(staticRedirects['/contact-us']).toBe('/kontakti')
+    expect(staticRedirects['/about-us/our-history']).toBe('/about-us#istoria')
+    expect(staticRedirects['/professional-education']).toBe(
+      '/professional-education/professions-and-specialty',
+    )
+  })
+
+  it('never start at a page of the new site, which would loop', () => {
+    expect(Object.keys(staticRedirects).filter(isSitePath)).toEqual([])
   })
 
   it('send the English copies to the Bulgarian page', () => {
@@ -52,11 +74,11 @@ describe('the fixed redirects', () => {
     for (const [from, to] of Object.entries(staticRedirects)) {
       expect(normalizePath(from)).toBe(from)
       expect(staticRedirects[normalizePath(to.split(/[?#]/)[0])]).toBeUndefined()
-      expect(isSitePath(to.split(/[?#]/)[0])).toBe(true)
+      expect(isSitePath(to.split(/[?#]/)[0]), to).toBe(true)
     }
   })
 
-  it('cover every content page in the old site’s inventory', () => {
+  it('cover every content page in the old site’s inventory, or it is a page now', () => {
     // News articles and courses get their redirects from the import (the redirects collection).
     const legacy = JSON.parse(
       readFileSync(new URL('../../scripts/import/legacy-urls.json', import.meta.url), 'utf8'),
@@ -64,7 +86,33 @@ describe('the fixed redirects', () => {
     const missing = legacy
       .map((page) => withoutEnglish(normalizePath(new URL(page.url).pathname)))
       .filter((path) => path !== '/' && !/^\/(news|courses)\/\d+/.test(path))
-      .filter((path) => !staticRedirects[path])
+      .filter((path) => !staticRedirects[path] && !isSitePath(path))
     expect([...new Set(missing)]).toEqual([])
+  })
+})
+
+describe('staging’s transliterated addresses', () => {
+  it('go to the same page now, a course or an article with its slug', () => {
+    expect(fromTransliterated('/kursove')).toBe('/courses')
+    expect(fromTransliterated('/kursove/angliyski-ezik-b2')).toBe('/courses/angliyski-ezik-b2')
+    expect(fromTransliterated('/novini/test')).toBe('/news/test')
+    expect(fromTransliterated('/ezitsi/frenski/vazrastni')).toBe(
+      '/language-education/language-education-for-adults/french-language',
+    )
+    expect(fromTransliterated('/ezitsi/ruski/vazrastni')).toBeUndefined()
+    expect(fromTransliterated('/profesionalno-obuchenie/zemedeltsi')).toBe(
+      '/professional-education/training-for-farmers',
+    )
+    expect(fromTransliterated('/poveritelnost')).toBe('/about-us/personal-data-gdpr')
+    expect(fromTransliterated('/kursovete')).toBeUndefined()
+    expect(fromTransliterated('/courses')).toBeUndefined()
+  })
+
+  it('keep their query, the news page under its new name', () => {
+    expect(withCurrentQuery('?stranitsa=2')).toBe('?page=2')
+    expect(withCurrentQuery('?kategoria=ezitsi&auditoria=vazrastni')).toBe(
+      '?kategoria=ezitsi&auditoria=vazrastni',
+    )
+    expect(withCurrentQuery('')).toBe('')
   })
 })
