@@ -679,6 +679,11 @@ From the text limits (v0.34.0, 04.12.2026; Trello #29; branch `feat/text-limits`
 - `pnpm text-limits:report`: on the staging seed's copy nothing fails. Staging has the client's edits since: run it there (seed image) before merging; a value it lists blocks its record's next save until shortened.
 - Not built: the «N / max» counter under a field (the card's nice-to-have: a client component per field, 364 of them).
 
+From the header's torn edge (v0.34.1, 04.12.2026; Trello #38; branch `fix/header-torn-edge`, on top of `feat/text-limits`):
+- Between the breakpoints the edge looked smeared and stopped short of the sides: Figma's two SVGs (398 and 1448px wide, shadow and 4px side margins inside them) were stretched to the header's width, 2.6× at 1048px. Now one seamless 960 × 14 tile (`src/assets/torn-edge-tile.svg`, the card's, both ends at the same height) repeats at its own size at every width, and the shadow is CSS: Figma's dy 3 and blur 2 (4px in CSS), navy at 10%. Its blur would reach above the tile onto the white header, so it's clipped there (`clip-path` after the filter), as Figma's SVG was at its top. `torn-edge.svg` and `torn-edge-mobile.svg` are gone; the 1140px breakpoint no longer touches the edge.
+- Checked at 360, 390, 768, 1024, 1048, 1200, 1440 and 1920 on a local build: the tears keep their size, the edge reaches both sides, no sideways scroll. The other torn shapes keep their proportions (the torn window's box has a fixed aspect ratio, the 404 scrap is an image), so they don't stretch. Every visual snapshot changes with the header.
+- Figma's header components still have the stretched edge: for the user to mirror.
+
 - Halftone is applied only to art, never to photos (resolves a conflict in the brief; see `docs/cms-schema.md`).
 - Amounts in лв: Bulgaria has used the euro since 01.01.2026. Course prices are converted (the import rules above). Funded-project amounts: ask whether they show the contracted лв amount, the euro amount, or both; never convert them silently.
 - Inquiry routing for non-language programmes (default: office@).
