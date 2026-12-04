@@ -46,6 +46,7 @@ Disable GraphQL if nothing uses it. Lock down the REST API to what the site need
 | `topic` | select, required | Language or topic. **Drives the sticker.** Values = the course stickers of set 50:274 (`courseTopics` in `src/lib/courses.ts`; the hero and contact art aren't offered). |
 | `category` | select, required | *(v0.5.0, `docs/admin-redesign.md` decision 4)* The programme branch the course sits under in the admin: languages, vocational, teachers, farmers, computer. The public listing's «Категория» filter (116:1190) keeps its seven options: a course with `voucherEligible` is listed under «Обучение с ваучери», one with `examPrep` under «Изпити и сертификати», the rest under their branch (`listingCategory`, `src/lib/courses.ts`). |
 | `examPrep` | checkbox | *(v0.5.0)* «Подготовка за изпит»: the old `exams` category. |
+| `availability` | select: running / paused / hidden, default running | *(v0.33.0, Trello #28)* «Провежда се», apart from publishing, in the sidebar and the admin list's rows. «Скрий…» opens a dialog with both ways (the user, 04.12.2026): **paused** («Остави страницата с бележка»): out of every list, the search and the sitemap, its groups and prices not read, the page stays with «В момента не се провежда», «Уведоми ме за следващия курс» and `noindex`; **hidden** («Скрий напълно»): read access as if unpublished (a 404, its old addresses and nav links drop out), still published in the admin. Applied at once through `POST /api/courses/:id/availability` (`src/lib/set-availability.ts`), which keeps a draft in progress as the latest version. The dashboard's «започват скоро» counts running courses only. |
 | `language` | select | *(PR 8)* The «Език» filter group; the 7 languages |
 | `audience` | select | Students / adults / companies (the «Аудитория» filter group, 116:1190) |
 | `audienceNote` | text, optional | *(PR 8)* Shown after the audience on the card («Ученици 12 клас») |
@@ -118,7 +119,7 @@ System card 135:389: `name`, `kicker` (the publisher chip, e.g. LONGMAN), `count
 
 ### Professions
 
-Built in PR 13 (`src/collections/Professions.ts`): `directionCode` (3 digits), `directionName`, `name`, `code` (6 digits, unique), `degrees` (multi-select I / II / III, shown «I, II, III степен»). Ordered by dragging in the admin (`orderable`); the page shows a card per direction where its first profession is. Seeded with the 20 professions in 5 directions of the 2026 list (Figma 236:3755).
+Built in PR 13 (`src/collections/Professions.ts`): `directionCode` (3 digits), `directionName`, `name`, `code` (6 digits, unique), `degrees` (multi-select I / II / III, shown «I, II, III степен»). `availability` as on Courses *(v0.33.0, Trello #28)*: a paused profession stays on the ЦПО page greyed out with «не се провежда в момента», a hidden one isn't read; the switch is a column of the admin list. Switching a profession off doesn't touch its courses yet: courses aren't linked to professions until #27. Ordered by dragging in the admin (`orderable`); the page shows a card per direction where its first profession is. Seeded with the 20 professions in 5 directions of the 2026 list (Figma 236:3755).
 
 ### Exams
 
