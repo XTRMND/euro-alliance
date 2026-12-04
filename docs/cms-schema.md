@@ -163,6 +163,7 @@ Built in PR 13 (`src/collections/FundedProjects.ts`): `title`, `code` (e.g. BG16
 
 - Amounts are stored as the official text from the contract (e.g. «175 958 лв»), not as a number to format. **Open item:** since 01.01.2026 Bulgaria uses the euro; ask the client whether to show лв, € or both.
 - The logo strip is rendered exactly as uploaded (§ 4).
+- Ordered by dragging (`orderable`, v0.31.1). The About page lists every published project in that order; nothing is picked in the `about` global (Trello #36). A programme page's «Проекти» block still picks its own.
 
 ### Documents / licences
 
@@ -289,7 +290,7 @@ Every kind also gets a 480 px WebP `thumbnail` for the admin list; it is never u
 | `navigation` | Header, mobile menu and footer links. Nav labels are content, so they live here, not in i18n. *(v0.7.0, `docs/admin-redesign.md` decision 10)* A link is picked, not typed: `type` is `page` (a fixed page or view of the site, `page`: the destinations plus the homepage, the About sections, the contact locations and the search; `src/lib/nav-links.ts`), `program` (a relationship, with an optional `anchor` for a section of the page), `course` (a relationship) or `custom` (`url`: an outside site, a phone, an email). A header or menu link with sub-links has no target. The site resolves each link to its address (`resolveNavigation`): a programme or course link follows its page, and is left out while the page isn't published. |
 | `home` | Homepage hero (heading, highlight, lead, two buttons, the photo and an optional second photo), section titles, program cards, the About island (kicker, heading and its highlighted phrase, lead, the result line, the team photo in a polaroid with its caption, a sticker, a button), the translations block (title, lead, steps, button), featured news count, partner logos. Every link picks a destination from a fixed list (`src/lib/destinations.ts`), which gives «Изпити и сертификати» and «Компютърни курсове» their fixed targets. |
 | `translation` | Languages (PR 8: they fill the language pair of «Изпратете документ»; hidden with fewer than two) and topics (PR 14) |
-| `about` | *(PR 16)* The About page, a group per section in the subnav's order: hero (kicker, title, highlight, lead, photo, two links), history (lead, years, closing), figures, the «Обучили сме…» statement (audiences, note, up to three polaroids), team (quote, values), standards (the ticket's groups and stub), licences (→ Documents, links), documents after a course (list, fees box, → Documents as samples), projects (→ Funded projects), e-learning (benefits, platforms). An empty section hides itself and its subnav item. |
+| `about` | *(PR 16)* The About page, a group per section in the subnav's order: hero (kicker, title, highlight, lead, photo, two links), history (lead, years, closing), figures, the «Обучили сме…» statement (audiences, note, up to three polaroids), team (quote, values), standards (the ticket's groups and stub), licences (→ Documents, links), documents after a course (list, fees box, → Documents as samples), projects (kicker and heading; the cards are every published Funded project, v0.31.1), e-learning (benefits, platforms). An empty section hides itself and its subnav item. |
 | `inquiryRouting` | Routing table (§ 5), admin-only |
 
 ## 8. Search
@@ -302,5 +303,6 @@ Every kind also gets a 480 px WebP `thumbnail` for the admin list; it is never u
 ## 9. Revalidation and caching
 
 - Pages are server-rendered and cached. Each collection's `afterChange` and `afterDelete` hooks call `revalidateTag` for the affected pages (a course change revalidates the course, the listing, its program and search).
+- The tags expire at once (`{ expire: 0 }`, v0.31.1): the next request after a change waits for the fresh read. With `'max'` (stale-while-revalidate) it got the old page, so an editor who published and looked saw nothing until a reload (Trello #36).
 - CDN purge goes through an interface `purge(paths)` that does nothing until the user's CDN is known.
 - Drafts use Payload's preview with draft mode; drafts are never cached publicly.

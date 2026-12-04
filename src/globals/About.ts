@@ -284,16 +284,9 @@ export const About: GlobalConfig = {
         {
           name: 'projects',
           label: 'Проекти',
-          fields: [
-            ...head(false),
-            {
-              name: 'projects',
-              type: 'relationship',
-              relationTo: 'funded-projects',
-              hasMany: true,
-              label: 'Проекти',
-            },
-          ],
+          // The cards are every published project, in «За нас › Проекти»'s drag order.
+          description: 'Всички публикувани проекти',
+          fields: [...head(false)],
         },
         {
           name: 'elearning',

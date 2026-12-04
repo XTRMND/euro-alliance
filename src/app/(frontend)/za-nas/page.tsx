@@ -17,16 +17,17 @@ import { InquiryBand } from '@/components/shell/InquiryBand'
 import { Button } from '@/components/ui/Button'
 import { Chip } from '@/components/ui/Chip'
 import { Tape } from '@/components/visuals/Tape'
-import { getAbout } from '@/lib/cms'
+import { getAbout, getFundedProjects } from '@/lib/cms'
 import { hrefOf } from '@/lib/destinations'
 import { aboutSections, routes } from '@/lib/routes'
-import type { Document, FundedProject, Media } from '@/payload-types'
+import type { Document, Media } from '@/payload-types'
 import styles from './page.module.css'
 import { pageMetadata } from '@/lib/seo'
 
 // About (190:2677 / 210:2395), from the `about` global: the hero, the subnav, then History, the
 // figures, who we train, Team, Standards, the licences, the documents after a course, Projects
-// and e-learning. An empty section isn't shown, nor its subnav item.
+// and e-learning. An empty section isn't shown, nor its subnav item. The projects are every
+// published funded project, not a list kept in the global (Trello #36).
 
 export async function generateMetadata(): Promise<Metadata> {
   const about = await getAbout()
@@ -43,7 +44,11 @@ const objects = <T,>(values: (number | T)[] | null | undefined) =>
   (values ?? []).filter((value): value is T => typeof value === 'object' && value !== null)
 
 export default async function AboutPage() {
-  const [about, t] = await Promise.all([getAbout(), getTranslations('about')])
+  const [about, projectCards, t] = await Promise.all([
+    getAbout(),
+    getFundedProjects(),
+    getTranslations('about'),
+  ])
   const { hero, history, figures, statement, team, standards, licences, documents, projects } =
     about
   const elearning = about.elearning
@@ -51,7 +56,6 @@ export default async function AboutPage() {
 
   const licenceDocs = objects<Document>(licences?.documents)
   const samples = objects<Document>(documents?.samples)
-  const projectCards = objects<FundedProject>(projects?.projects)
   const photos = (statement?.photos ?? []).flatMap((item) => {
     const photo = media(item.photo)
     return photo ? [{ photo, caption: item.caption }] : []

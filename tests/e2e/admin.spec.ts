@@ -807,3 +807,34 @@ test('a link in a text starts with an empty address and keeps the one typed', as
     '/api/files/file/pravilnik-1a2b3c4d.pdf',
   )
 })
+
+// Trello #36: a project added in «За нас › Проекти» shows on the About page once it's published,
+// with nothing to pick in the About global; a draft doesn't.
+test('a published project shows on About without being picked there', async ({ page, browser }) => {
+  await logIn(page)
+  const title = 'Тестов проект E2E'
+  const created = await page.request.post('/api/funded-projects?locale=bg', {
+    data: { title, goals: [{ goal: 'Тестова цел' }], _status: 'draft' },
+  })
+  expect(created.ok()).toBe(true)
+  const { doc } = (await created.json()) as { doc: { id: number } }
+  const visitor = await browser.newContext()
+  const about = await visitor.newPage()
+  try {
+    await about.goto('/za-nas')
+    await expect(about.getByRole('heading', { name: title })).toHaveCount(0)
+
+    const published = await page.request.patch(`/api/funded-projects/${doc.id}?locale=bg`, {
+      data: { _status: 'published' },
+    })
+    expect(published.ok()).toBe(true)
+    await about.goto('/za-nas')
+    const section = about.locator('#proekti')
+    await expect(section.getByRole('heading', { name: title })).toBeVisible()
+    // Last, after the seeded projects: a new project joins the end of the list's order.
+    await expect(section.getByRole('heading', { level: 3 }).last()).toHaveText(title)
+  } finally {
+    await visitor.close()
+    await page.request.delete(`/api/funded-projects/${doc.id}`)
+  }
+})
