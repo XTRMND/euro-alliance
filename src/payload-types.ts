@@ -1506,11 +1506,14 @@ export interface Certificate {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Публикуваните проекти се показват на «За нас» в този ред: влачете ги, за да го смените. Черновите не се показват.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "funded-projects".
  */
 export interface FundedProject {
   id: number;
+  _order?: string | null;
   title: string;
   /**
    * Например BG16RFPR001-1.004-1004. Не се показва в картата.
@@ -1533,7 +1536,7 @@ export interface FundedProject {
       }[]
     | null;
   /**
-   * Файлът точно както е предоставен: без изрязване и промени.
+   * Файлът точно както е предоставен: без изрязване и промени. Само медия от вид «Лого»: картата на проекта няма снимка.
    */
   logoStrip?: (number | null) | Media;
   updatedAt: string;
@@ -2837,6 +2840,7 @@ export interface TeacherProgrammesSelect<T extends boolean = true> {
  * via the `definition` "funded-projects_select".
  */
 export interface FundedProjectsSelect<T extends boolean = true> {
+  _order?: T;
   title?: T;
   code?: T;
   facts?:
@@ -4110,7 +4114,6 @@ export interface About {
   projects?: {
     kicker?: string | null;
     heading?: string | null;
-    projects?: (number | FundedProject)[] | null;
   };
   elearning?: {
     kicker?: string | null;
@@ -4627,7 +4630,6 @@ export interface AboutSelect<T extends boolean = true> {
     | {
         kicker?: T;
         heading?: T;
-        projects?: T;
       };
   elearning?:
     | T

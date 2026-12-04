@@ -5,14 +5,18 @@ import { revalidateCollection } from '@/hooks/revalidate'
 // Funded projects (docs/cms-schema.md § 3), shown in Project cards (259:574): the title, facts as
 // label and value rows, goals as chips, and the EU logo strip exactly as uploaded (publicity
 // rules). Amounts are the official text from the contract («808 140,00 лв (413 195,42 €)»),
-// never a number to convert.
+// never a number to convert. The About page lists every published project, in the list's drag
+// order (Trello #36: it listed only those picked in the About global, so a new one never showed).
 export const FundedProjects: CollectionConfig = {
   slug: 'funded-projects',
   labels: { singular: 'Проект', plural: 'Проекти с финансиране' },
+  orderable: true,
   admin: {
     hideAPIURL: true,
     useAsTitle: 'title',
-    defaultColumns: ['title', 'code'],
+    defaultColumns: ['title', 'code', '_status'],
+    description:
+      'Публикуваните проекти се показват на «За нас» в този ред: влачете ги, за да го смените. Черновите не се показват.',
   },
   access: { read: publishedOrStaff, create: isStaff, update: isStaff, delete: isStaff },
   versions: { drafts: true },
@@ -52,7 +56,10 @@ export const FundedProjects: CollectionConfig = {
       relationTo: 'media',
       label: 'Лента с логата на ЕС',
       filterOptions: { kind: { equals: 'logo' } },
-      admin: { description: 'Файлът точно както е предоставен: без изрязване и промени.' },
+      admin: {
+        description:
+          'Файлът точно както е предоставен: без изрязване и промени. Само медия от вид «Лого»: картата на проекта няма снимка.',
+      },
     },
   ],
 }

@@ -13,9 +13,12 @@ export const tags = {
   collection: (slug: string) => `collection:${slug}`,
 }
 
+// `expire: 0`, not 'max': with 'max' the first visit after a change still got the old page
+// (stale-while-revalidate), so an editor who published and looked saw nothing until a reload
+// (Trello #36). Now that visit waits for the fresh read.
 function revalidate(tag: string) {
   try {
-    revalidateTag(tag, 'max')
+    revalidateTag(tag, { expire: 0 })
   } catch {
     // Not running inside Next.js.
   }

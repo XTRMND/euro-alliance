@@ -465,31 +465,26 @@ async function seedAbout(payload: Payload) {
     documentIds.push(doc.id)
   }
 
-  const projectIds: number[] = []
-  for (const title of [farmersProject.title, pkipProject.title]) {
-    const found = await payload.find({
+  // The ПКИП project, after the farmers' (seeded with its programme): the About page lists every
+  // published project in the list's order (Trello #36).
+  const pkip = await payload.find({
+    collection: 'funded-projects',
+    where: { title: { equals: pkipProject.title } },
+    depth: 0,
+    limit: 1,
+    draft: true,
+  })
+  if (pkip.docs[0]) noteSkipped(payload, 'funded-projects')
+  else
+    await payload.create({
       collection: 'funded-projects',
-      where: { title: { equals: title } },
-      depth: 0,
-      limit: 1,
-      draft: true,
+      locale: 'bg',
+      data: {
+        ...pkipProject,
+        logoStrip: (await uploadOnce(payload, { ...fundingLogo, kind: 'logo' })).id,
+        _status: 'published',
+      },
     })
-    if (found.docs[0]) noteSkipped(payload, 'funded-projects')
-    const project =
-      found.docs[0] ??
-      (title === pkipProject.title
-        ? await payload.create({
-            collection: 'funded-projects',
-            locale: 'bg',
-            data: {
-              ...pkipProject,
-              logoStrip: (await uploadOnce(payload, { ...fundingLogo, kind: 'logo' })).id,
-              _status: 'published',
-            },
-          })
-        : null)
-    if (project) projectIds.push(project.id)
-  }
 
   const photos = []
   for (const [i, file] of [
@@ -519,7 +514,7 @@ async function seedAbout(payload: Payload) {
       },
       licences: { ...about.licences, documents: documentIds.slice(0, 4) },
       documents: { ...about.documents, samples: documentIds.slice(4) },
-      projects: { ...about.projects, projects: projectIds },
+      projects: about.projects,
     } as never,
   })
   payload.logger.info('Seeded the About page.')

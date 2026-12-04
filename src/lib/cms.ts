@@ -365,7 +365,7 @@ const getNewsArticleCached = unstable_cache(
   { tags: [tags.collection('news'), tags.collection('media')] },
 )
 
-/** The About page with its documents, projects and photos (the photos with their tints). */
+/** The About page with its documents and photos (the photos with their tints). */
 const getAboutCached = unstable_cache(
   async () => {
     const about = await (
@@ -376,13 +376,32 @@ const getAboutCached = unstable_cache(
   },
   ['about'],
   {
-    tags: [
-      tags.global('about'),
-      tags.collection('documents'),
-      tags.collection('funded-projects'),
-      tags.collection('media'),
-    ],
+    tags: [tags.global('about'), tags.collection('documents'), tags.collection('media')],
   },
+)
+
+/**
+ * Every published funded project, in the admin list's drag order (`orderable`), with its logo
+ * strip: the About page's project cards. Nothing to pick in the About global (Trello #36).
+ */
+export const getFundedProjects = unstable_cache(
+  async () => {
+    const { docs } = await (
+      await payload()
+    ).find({
+      collection: 'funded-projects',
+      locale: 'bg',
+      depth: 1,
+      sort: '_order',
+      limit: 100,
+      draft: false,
+      overrideAccess: false,
+      where: { _status: { equals: 'published' } },
+    })
+    return docs
+  },
+  ['funded-projects'],
+  { tags: [tags.collection('funded-projects'), tags.collection('media')] },
 )
 
 /** A published legal page (privacy or cookies), with its PDF, or null. */

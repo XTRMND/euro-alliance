@@ -653,6 +653,11 @@ From the hero's new photo (v0.31.0, 04.12.2026; Trello #26; branch `feat/hero-ph
 - The base seed replaces v0.27.1's smiling pupils (`hero-students.jpg`, now in `replacedHomePhotos`) in the hero and the default sharing image at the next start; a photo chosen in the admin stays. Checked on a copy of the staging-seed database: the swap at start, and the tinted file served at 640px for a 2× screen.
 - Figma still shows the old photo (48:184): for the user to mirror.
 
+From the project that didn't show (v0.31.1, 04.12.2026; Trello #36; branch `fix/about-projects`, on top of `feat/hero-photo-hands`):
+- The client's record wasn't looked at: staging's admin needs a sign-in Claude doesn't do. Found in the code, all three can hide a new project: About listed only the projects picked in the About global's «Проекти» tab (nothing in the admin said so); a draft never shows, and Payload saves a draft without validating it, so a photo picked in «Лента с логата на ЕС» (logos only) blocks «Публикувай» but not «Запази чернова»; and every change was revalidated stale-while-revalidate (`'max'`), so the first visit after «Публикувай» still showed the old page.
+- Fixed: About lists every published project in «За нас › Проекти»'s drag order (`orderable`; migration `20261204_130257_about_projects_all` keeps the picked order, then the rest by id, and drops the picks; its down puts them back). The list shows each project's status and says that drafts don't show; the logo strip's help says a project has no photo. Content changes now expire their tags at once (`src/hooks/revalidate.ts`, site-wide): the next visit waits for the fresh read instead of getting the old page. `admin.spec.ts`: a draft isn't on About, the published project is, at the end of the order.
+- Whether projects get a photo is #34's design. #37 (Projects page, About shows two) builds on this order.
+
 - Halftone is applied only to art, never to photos (resolves a conflict in the brief; see `docs/cms-schema.md`).
 - Amounts in лв: Bulgaria has used the euro since 01.01.2026. Course prices are converted (the import rules above). Funded-project amounts: ask whether they show the contracted лв amount, the euro amount, or both; never convert them silently.
 - Inquiry routing for non-language programmes (default: office@).
