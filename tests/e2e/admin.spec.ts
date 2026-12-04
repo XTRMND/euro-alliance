@@ -461,7 +461,6 @@ test('«За нас» is edited by section, and Навигация shows where i
     'Лицензи',
     'Документи',
     'Проекти',
-    'Онлайн обучение',
     'SEO',
   ])
   // The rail stands beside the form, not above it.
