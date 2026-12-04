@@ -11,12 +11,10 @@ export type LinkType = (typeof linkTypes)[number]
 
 const aboutLabels: Record<AboutSection, string> = {
   history: 'история',
-  team: 'екип',
   standards: 'стандарти',
   licences: 'лицензи',
   documents: 'документи',
   projects: 'проекти',
-  elearning: 'електронно обучение',
 }
 
 /** The site's fixed pages and views a link can go to: the destinations, and a few more. */

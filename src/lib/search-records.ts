@@ -183,7 +183,8 @@ export function aboutRecord(about: Record<string, unknown>): SearchRecord | null
     title: str(hero.title),
     path: paths.about,
     excerpt: str(hero.lead),
-    text: bodyText(about),
+    // «Екип» stays in the global but isn't on the page (Trello #35), so it isn't searched.
+    text: bodyText(omit(about, ['team'])),
     url: routes.about(),
     source: 'about',
   }

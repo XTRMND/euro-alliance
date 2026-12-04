@@ -85,7 +85,7 @@ Transliterated Bulgarian slugs, following the official Bulgarian transliteration
 | Computer courses | `/kompyutarni-kursove` |
 | Translations | `/prevodi` |
 | News | `/novini`, article `/novini/{slug}`, pages `/novini?stranitsa={n}` |
-| About | `/za-nas`, sections as anchors (`#istoria`, `#ekip`, `#standarti`, `#dokumenti`, `#proekti`; final ids from the Subnav items) |
+| About | `/za-nas`, sections as anchors (`#istoria`, `#standarti`, `#dokumenti`, `#proekti`; final ids from the Subnav items; `#ekip` and `#elektronno-obuchenie` off the page since Trello #35) |
 | Contact | `/kontakti`, topic preselected with `?tema={topic}` |
 | Privacy | `/poveritelnost` |
 | Cookies | `/biskvitki` |
@@ -130,11 +130,11 @@ The real addresses, from the crawl of 02.11.2026 (`scripts/import/legacy-urls.js
 | `/Translations/Document-Translations` | `/prevodi` |
 | `/Translations/Upload-New-Translation-Document` | `/kontakti?tema=prevodi` (wizard with the translation topic and upload) |
 | `/About-us/Our-History` | `/za-nas#istoria` |
-| `/About-us/Our-Team` | `/za-nas#ekip` |
+| `/About-us/Our-Team` | `/za-nas` (`#ekip` until Trello #35) |
 | `/About-us/Standarts` | `/za-nas#standarti` |
 | `/About-us/Documents` | `/za-nas#dokumenti` |
 | `/About-us/Projects` | `/za-nas#proekti` |
-| `/About-us/Online-Education` | **Open:** check the content in the inventory; closest page or `/za-nas` |
+| `/About-us/Online-Education` | `/za-nas` (`#elektronno-obuchenie` until Trello #35) |
 | `/About-us/Learning` | **Open:** as above |
 | `/About-us/Personal-data-GDPR` | `/poveritelnost` |
 | `/News` and `/News?page={n}` | `/novini` (page sizes differ, so old page numbers don't line up) |

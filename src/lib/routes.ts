@@ -117,16 +117,15 @@ export type ContactLocation = keyof typeof contactLocations
 
 /**
  * The About page's sections: the Subnav's items (189:349), transliterated, and the licences
- * («Виж лицензите» links there; not in the subnav).
+ * («Виж лицензите» links there; not in the subnav). «Екип» (`ekip`) and e-learning
+ * (`elektronno-obuchenie`) are off the page since Trello #35.
  */
 export const aboutSections = {
   history: 'istoria',
-  team: 'ekip',
   standards: 'standarti',
   licences: 'litsenzi',
   documents: 'dokumenti',
   projects: 'proekti',
-  elearning: 'elektronno-obuchenie',
 } as const
 export type AboutSection = keyof typeof aboutSections
 

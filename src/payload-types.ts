@@ -3141,12 +3141,10 @@ export interface Navigation {
                 | 'privacy'
                 | 'cookies'
                 | 'vocationalCourses'
-                | 'about-team'
                 | 'about-standards'
                 | 'about-licences'
                 | 'about-documents'
                 | 'about-projects'
-                | 'about-elearning'
                 | 'contactPlovdiv'
                 | 'contactSofia'
                 | 'search'
@@ -3191,12 +3189,10 @@ export interface Navigation {
                       | 'privacy'
                       | 'cookies'
                       | 'vocationalCourses'
-                      | 'about-team'
                       | 'about-standards'
                       | 'about-licences'
                       | 'about-documents'
                       | 'about-projects'
-                      | 'about-elearning'
                       | 'contactPlovdiv'
                       | 'contactSofia'
                       | 'search'
@@ -3250,12 +3246,10 @@ export interface Navigation {
                 | 'privacy'
                 | 'cookies'
                 | 'vocationalCourses'
-                | 'about-team'
                 | 'about-standards'
                 | 'about-licences'
                 | 'about-documents'
                 | 'about-projects'
-                | 'about-elearning'
                 | 'contactPlovdiv'
                 | 'contactSofia'
                 | 'search'
@@ -3300,12 +3294,10 @@ export interface Navigation {
                       | 'privacy'
                       | 'cookies'
                       | 'vocationalCourses'
-                      | 'about-team'
                       | 'about-standards'
                       | 'about-licences'
                       | 'about-documents'
                       | 'about-projects'
-                      | 'about-elearning'
                       | 'contactPlovdiv'
                       | 'contactSofia'
                       | 'search'
@@ -3360,12 +3352,10 @@ export interface Navigation {
               | 'privacy'
               | 'cookies'
               | 'vocationalCourses'
-              | 'about-team'
               | 'about-standards'
               | 'about-licences'
               | 'about-documents'
               | 'about-projects'
-              | 'about-elearning'
               | 'contactPlovdiv'
               | 'contactSofia'
               | 'search'
@@ -3410,12 +3400,10 @@ export interface Navigation {
                     | 'privacy'
                     | 'cookies'
                     | 'vocationalCourses'
-                    | 'about-team'
                     | 'about-standards'
                     | 'about-licences'
                     | 'about-documents'
                     | 'about-projects'
-                    | 'about-elearning'
                     | 'contactPlovdiv'
                     | 'contactSofia'
                     | 'search'
@@ -3473,12 +3461,10 @@ export interface Navigation {
                     | 'privacy'
                     | 'cookies'
                     | 'vocationalCourses'
-                    | 'about-team'
                     | 'about-standards'
                     | 'about-licences'
                     | 'about-documents'
                     | 'about-projects'
-                    | 'about-elearning'
                     | 'contactPlovdiv'
                     | 'contactSofia'
                     | 'search'
@@ -4115,24 +4101,6 @@ export interface About {
     kicker?: string | null;
     heading?: string | null;
   };
-  elearning?: {
-    kicker?: string | null;
-    heading?: string | null;
-    lead?: string | null;
-    benefits?:
-      | {
-          text: string;
-          id?: string | null;
-        }[]
-      | null;
-    platformsTitle?: string | null;
-    platforms?:
-      | {
-          name: string;
-          id?: string | null;
-        }[]
-      | null;
-  };
   /**
    * По избор. Празно: заглавието, въвеждащият текст и снимката на страницата.
    */
@@ -4630,26 +4598,6 @@ export interface AboutSelect<T extends boolean = true> {
     | {
         kicker?: T;
         heading?: T;
-      };
-  elearning?:
-    | T
-    | {
-        kicker?: T;
-        heading?: T;
-        lead?: T;
-        benefits?:
-          | T
-          | {
-              text?: T;
-              id?: T;
-            };
-        platformsTitle?: T;
-        platforms?:
-          | T
-          | {
-              name?: T;
-              id?: T;
-            };
       };
   meta?:
     | T
