@@ -47,7 +47,10 @@ import * as migration_20261124_111148_files from './20261124_111148_files';
 import * as migration_20261124_143506_file_uploader from './20261124_143506_file_uploader';
 import * as migration_20261125_130745_exam_results_deadline from './20261125_130745_exam_results_deadline';
 import * as migration_20261204_130257_about_projects_all from './20261204_130257_about_projects_all';
+<<<<<<< HEAD
 import * as migration_20261204_131345_about_trim from './20261204_131345_about_trim';
+=======
+>>>>>>> origin/main
 
 export const migrations = [
   {
@@ -293,11 +296,15 @@ export const migrations = [
   {
     up: migration_20261204_130257_about_projects_all.up,
     down: migration_20261204_130257_about_projects_all.down,
+<<<<<<< HEAD
     name: '20261204_130257_about_projects_all',
   },
   {
     up: migration_20261204_131345_about_trim.up,
     down: migration_20261204_131345_about_trim.down,
     name: '20261204_131345_about_trim'
+=======
+    name: '20261204_130257_about_projects_all'
+>>>>>>> origin/main
   },
 ];

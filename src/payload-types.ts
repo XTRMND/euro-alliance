@@ -4100,6 +4100,27 @@ export interface About {
   projects?: {
     kicker?: string | null;
     heading?: string | null;
+<<<<<<< HEAD
+=======
+  };
+  elearning?: {
+    kicker?: string | null;
+    heading?: string | null;
+    lead?: string | null;
+    benefits?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    platformsTitle?: string | null;
+    platforms?:
+      | {
+          name: string;
+          id?: string | null;
+        }[]
+      | null;
+>>>>>>> origin/main
   };
   /**
    * По избор. Празно: заглавието, въвеждащият текст и снимката на страницата.
@@ -4598,6 +4619,29 @@ export interface AboutSelect<T extends boolean = true> {
     | {
         kicker?: T;
         heading?: T;
+<<<<<<< HEAD
+=======
+      };
+  elearning?:
+    | T
+    | {
+        kicker?: T;
+        heading?: T;
+        lead?: T;
+        benefits?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        platformsTitle?: T;
+        platforms?:
+          | T
+          | {
+              name?: T;
+              id?: T;
+            };
+>>>>>>> origin/main
       };
   meta?:
     | T

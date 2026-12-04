@@ -289,6 +289,25 @@ export const About: GlobalConfig = {
           // The cards are every published project, in «За нас › Проекти»'s drag order.
           description: 'Всички публикувани проекти',
           fields: [...head(false)],
+<<<<<<< HEAD
+=======
+        },
+        {
+          name: 'elearning',
+          label: 'Онлайн обучение',
+          description: 'Електронно обучение',
+          fields: [
+            ...head(),
+            lines('benefits', 'Предимства'),
+            text('platformsTitle', 'Заглавие на платформите'),
+            {
+              name: 'platforms',
+              type: 'array',
+              label: 'Платформи',
+              fields: [{ name: 'name', type: 'text', label: 'Име', required: true }],
+            },
+          ],
+>>>>>>> origin/main
         },
         { label: 'SEO', fields: [inForm(metaField())] },
       ],

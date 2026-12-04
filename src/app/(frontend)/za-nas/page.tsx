@@ -24,10 +24,16 @@ import styles from './page.module.css'
 import { pageMetadata } from '@/lib/seo'
 
 // About (190:2677 / 210:2395), from the `about` global: the hero, the subnav, then History, the
+<<<<<<< HEAD
 // figures, who we train, Standards, the licences, the documents after a course and Projects. An
 // empty section isn't shown, nor its subnav item. The projects are every published funded
 // project, not a list kept in the global (Trello #36). «Екип» and e-learning are off the page
 // (Trello #35); the global keeps the team's content for later.
+=======
+// figures, who we train, Team, Standards, the licences, the documents after a course, Projects
+// and e-learning. An empty section isn't shown, nor its subnav item. The projects are every
+// published funded project, not a list kept in the global (Trello #36).
+>>>>>>> origin/main
 
 export async function generateMetadata(): Promise<Metadata> {
   const about = await getAbout()
@@ -49,7 +55,13 @@ export default async function AboutPage() {
     getFundedProjects(),
     getTranslations('about'),
   ])
+<<<<<<< HEAD
   const { hero, history, figures, statement, standards, licences, documents, projects } = about
+=======
+  const { hero, history, figures, statement, team, standards, licences, documents, projects } =
+    about
+  const elearning = about.elearning
+>>>>>>> origin/main
   const media = (value: unknown) => (typeof value === 'object' ? (value as Media | null) : null)
 
   const licenceDocs = objects<Document>(licences?.documents)
