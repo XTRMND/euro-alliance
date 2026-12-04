@@ -82,13 +82,15 @@
     "status": {
       "running": "In progress",
       "none": "No date set",
-      "runningSince": "In progress since {date}"
+      "runningSince": "In progress since {date}",
+      "paused": "Not running at the moment"
     },
     "inquire": "Enquire",
     "inquireTitle": "Ask about joining",
     "groups": "Groups",
     "askPrice": "Ask us",
     "askPriceNote": "for the price and the next group",
+    "pausedNote": "for the next course",
     "free": "Free"
   },
   "courses": {
@@ -375,7 +377,8 @@
     },
     "professions": {
       "code": "Code",
-      "degrees": "degree {degrees}"
+      "degrees": "degree {degrees}",
+      "paused": "not running at the moment"
     },
     "exams": {
       "columns": {

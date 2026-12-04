@@ -82,13 +82,15 @@
     "status": {
       "running": "В ход",
       "none": "Няма насрочена дата",
-      "runningSince": "В ход от {date}"
+      "runningSince": "В ход от {date}",
+      "paused": "В момента не се провежда"
     },
     "inquire": "Запитване",
     "inquireTitle": "Попитайте за записване",
     "groups": "Групи",
     "askPrice": "Попитайте",
     "askPriceNote": "за цена и следваща група",
+    "pausedNote": "за следващия курс",
     "free": "Безплатно"
   },
   "courses": {
@@ -375,7 +377,8 @@
     },
     "professions": {
       "code": "Код",
-      "degrees": "{degrees} степен"
+      "degrees": "{degrees} степен",
+      "paused": "не се провежда в момента"
     },
     "exams": {
       "columns": {

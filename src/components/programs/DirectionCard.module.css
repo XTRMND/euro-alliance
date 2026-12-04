@@ -56,6 +56,18 @@
   color: var(--color-brand-primary-strong);
 }
 
+/* Not running at the moment (Trello #28): the name and the degrees in the muted text colour. */
+.row[data-paused] .profession,
+.row[data-paused] .degrees {
+  color: var(--color-text-muted);
+}
+
+.paused {
+  display: block;
+  font: 500 0.8125rem / 1.4 var(--font-body);
+  color: var(--color-text-muted);
+}
+
 .code {
   font: 500 0.8125rem / 1.55 var(--font-body);
   color: var(--color-text-muted);

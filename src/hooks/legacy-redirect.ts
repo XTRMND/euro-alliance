@@ -4,11 +4,21 @@ import { routes } from '@/lib/routes'
 
 // An imported record's old address (legacyUrl, docs/content-import.md § 5) redirects to it while
 // it's published: publishing writes the redirect, a new slug updates it, unpublishing or deleting
-// removes it, so an old address never leads to a missing page. Used by News and Courses; a
+// removes it, so an old address never leads to a missing page. A course hidden with «Скрий
+// напълно» counts as unpublished; one left with its notice keeps its redirects (Trello #28). Used by News and Courses; a
 // group's old address (several old entries can be one course's groups) redirects to its course,
 // written when the group or its course changes.
 
-type Doc = { id: number | string; _status?: string | null; legacyUrl?: string | null }
+type Doc = {
+  id: number | string
+  _status?: string | null
+  legacyUrl?: string | null
+  availability?: string | null
+}
+
+/** On the site: published, and not hidden with «Скрий напълно» (a course, Trello #28). */
+const isLive = (doc: Doc | null | undefined): doc is Doc =>
+  Boolean(doc && doc._status === 'published' && doc.availability !== 'hidden')
 
 /** The old address as the redirects collection stores it, or null. */
 export function legacyPath(legacyUrl: string | null | undefined): string | null {
@@ -70,7 +80,7 @@ export function legacyRedirectHooks<T extends Doc>(
         : ((await req.payload
             .findByID({ collection, id: doc.id, draft: false, depth: 0, req, disableErrors: true })
             .catch(() => null)) as T | null)
-    const to = live && live._status === 'published' ? urlOf(live) : null
+    const to = isLive(live) ? urlOf(live as T) : null
     for (const from of paths) await save(req, from, to)
     return doc
   }
@@ -111,11 +121,7 @@ export const legacyGroupRedirect = {
         disableErrors: true,
       })
       .catch(() => null)
-    await save(
-      req,
-      from,
-      course && course._status === 'published' && course.slug ? routes.course(course.slug) : null,
-    )
+    await save(req, from, isLive(course) && course.slug ? routes.course(course.slug) : null)
     return doc
   }) satisfies CollectionAfterChangeHook,
   afterDelete: (async ({ doc, req }) => {
