@@ -1,7 +1,10 @@
 /*
- * Header (79:784) and Header Mobile (114:295). The torn edge is Figma's SVG (white, navy shadow),
- * 2px into the header as in Figma. Figma draws it 4px wider on each side for the shadow; here it
- * spans the page exactly, since anything wider makes the page scroll sideways.
+ * Header (79:784) and Header Mobile (114:295). The torn edge is one seamless 960 × 14 tile
+ * (Trello #38), repeated at its own size from the left at every width, 2px into the header as in
+ * Figma; both ends of the tear sit at the same height, so the repeats join without a seam. Its
+ * shadow is CSS: Figma's (dy 3, blur 2 = 4px in CSS, navy at 10%). Before, Figma's two SVGs were
+ * stretched to the header's width with their shadow and side margins inside them, so between
+ * breakpoints the tears became flat waves, the shadow a grey smear and the ends a notch.
  * Desktop layout from 1140px; below that the menu button and the centred logo (Trello #24: it was
  * 1200px, so a 14" MacBook at «Larger text», 1147px, got the menu). Measured with the seeded links
  * (04.12.2026): the left side needs 386px (Курсове · Професионално обучение · Преводи), the right
@@ -22,8 +25,12 @@
   top: calc(100% - 2px);
   left: 0;
   right: 0;
-  height: 18.5px;
-  background: url('../../assets/torn-edge-mobile.svg') center top / 100% 100% no-repeat;
+  height: 14px;
+  background: url('../../assets/torn-edge-tile.svg') left top / 960px 100% repeat-x;
+  filter: drop-shadow(0 3px 4px rgb(var(--shadow-rgb) / 0.1));
+  /* The blur reaches above the tile onto the white header: clip it there, keep it below (a filter
+     is applied before clip-path), as Figma's SVG did at its own top edge. */
+  clip-path: inset(0 0 -12px 0);
   pointer-events: none;
 }
 
@@ -90,11 +97,6 @@
 }
 
 @media (min-width: 1140px) {
-  .header::after {
-    height: 20.8px;
-    background-image: url('../../assets/torn-edge.svg');
-  }
-
   .inner {
     grid-template-columns: 1fr auto 1fr;
     padding: 18px var(--page-margin);
