@@ -28941,7 +28941,7 @@
                 "type": "link",
                 "fields": {
                   "linkType": "custom",
-                  "url": "/kursove/angliyski-ezik-leten-intenziven-kurs-v1",
+                  "url": "/courses/angliyski-ezik-leten-intenziven-kurs-v1",
                   "newTab": false
                 },
                 "format": "",
@@ -50293,7 +50293,7 @@
                 "type": "link",
                 "fields": {
                   "linkType": "custom",
-                  "url": "/kursove",
+                  "url": "/courses",
                   "newTab": false
                 },
                 "format": "",
@@ -50711,7 +50711,7 @@
                 "type": "link",
                 "fields": {
                   "linkType": "custom",
-                  "url": "/kursove?kategoria=ezitsi&auditoria=uchenitsi",
+                  "url": "/courses?kategoria=ezitsi&auditoria=uchenitsi",
                   "newTab": false
                 },
                 "format": "",
@@ -50797,7 +50797,7 @@
                 "type": "link",
                 "fields": {
                   "linkType": "custom",
-                  "url": "/kontakti",
+                  "url": "/contact-us",
                   "newTab": false
                 },
                 "format": "",
