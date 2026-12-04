@@ -2,8 +2,12 @@
  * Header (79:784) and Header Mobile (114:295). The torn edge is Figma's SVG (white, navy shadow),
  * 2px into the header as in Figma. Figma draws it 4px wider on each side for the shadow; here it
  * spans the page exactly, since anything wider makes the page scroll sideways.
- * Desktop layout from 1200px; below that the menu button and the centred logo. (At 1024px the
- * three desktop links need about 390px beside the logo and only 369px are there.)
+ * Desktop layout from 1140px; below that the menu button and the centred logo (Trello #24: it was
+ * 1200px, so a 14" MacBook at «Larger text», 1147px, got the menu). Measured with the seeded links
+ * (04.12.2026): the left side needs 386px (Курсове · Професионално обучение · Преводи), the right
+ * 305px (Новини · За нас · «Свържете се»). Each side gets (width − 2 × page margin − 170px logo) / 2,
+ * which leaves at least 32px (the links' gap) between the left links and the logo from 1132px.
+ * A tablet layout below that waits on its design (Trello #32).
  */
 
 .header {
@@ -85,7 +89,7 @@
   }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 1140px) {
   .header::after {
     height: 20.8px;
     background-image: url('../../assets/torn-edge.svg');

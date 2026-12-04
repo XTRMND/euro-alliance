@@ -375,7 +375,7 @@ From the language programs (PR 12):
 - Figma's mobile certificates lead is shorter than the desktop one; the CMS has one lead. [the desktop text]
 - The hero's «Виж предстоящите курсове» scrolls to the page's own «Предстоящи курсове»; with no courses (the section is hidden) it opens the listing filtered to the language and audience. [as described]
 - Pages for German, French, Spanish, Italian, Bulgarian (БЕЛ) and Russian (students) use the same template; each shows once its program exists in the CMS (no content for them yet). Russian for adults has no page.
-- The desktop header now starts at 1200 px: at 1024 px «Преводи» ran into the logo. Below 1200 px the header has the menu button and the centred logo. [as described]
+- The desktop header starts at 1140 px (1200 px until v0.30.3, Trello #24): at 1024 px «Преводи» ran into the logo. Below it the header has the menu button and the centred logo. [as described]
 
 From the program pages (PR 13):
 - «Професионално обучение» in the breadcrumbs of the course-page heroes has no page (it's the header's disclosure), so it's plain muted text. Figma colours it as a link on four of the five pages, and also puts Vouchers and Computer courses under it, though the header's group lists only ЦПО професии, Педагогически специалисти and Земеделски производители. [plain text, as Figma's ЦПО page]
@@ -580,7 +580,7 @@ From the banner photo (v0.25.0, 23.11.2026; Trello card #20; branch `feat/banner
 - Figma still shows the old photo (48:184): for the user to mirror.
 
 From the header's news link (v0.26.0, 23.11.2026; branch `feat/header-news`, on top of `feat/banner-photo`):
-- «Новини» is in the header, first on the right of the logo, before «За нас» (the client's request, through the user). Not in Figma's header. It fits from the 1200px breakpoint with 32px between links, as the others. The mobile menu had it already.
+- «Новини» is in the header, first on the right of the logo, before «За нас» (the client's request, through the user). Not in Figma's header. It fits from the header's breakpoint (1140px since v0.30.3) with 32px between links, as the others. The mobile menu had it already.
 - The navigation is the client's to edit, and the seed only fills an empty one, so an existing database gets the link once from a migration (`20261123_121025_header_news_link`, no schema change): unless a header link already goes to the news page. Taken out in the admin afterwards, it stays out.
 
 From the footer's editable parts (v0.27.0, 23.11.2026; branch `feat/footer-editable`, on top of `feat/header-news`):
@@ -642,6 +642,11 @@ From the frozen page (v0.30.2, 04.12.2026; Trello #25; branch `fix/header-dialog
 - Reproduced in Playwright on the production build: open the mobile menu below the header's breakpoint (or the course filters below 1024px), then widen the window. The modal `<dialog>` stayed open inside a container hidden by CSS: invisible, but the rest of the page inert and `html:has(dialog[open])` stopping the scroll, so the header didn't answer and nothing scrolled. A 14" MacBook that gets the hamburger (Trello #24) and is then zoomed out, maximised or snapped wider does exactly this.
 - Fixed: every modal dialog (menu, filters sheet, licence scans, cookie settings) closes when it has no box after a resize, and when its page comes back from the back/forward cache (`src/lib/use-modal-guard.ts`). Rule: no modal dialog may stay open in a hidden container. Tested in `shell.spec.ts` and `courses.spec.ts` (`tests/e2e/usable.ts`: the page scrolls and the header takes a click).
 - Not seen: a freeze on a first load with no menu opened. A slow first response after a deploy delays the header's scripts but can't stop the page scrolling (no streaming boundaries). If it happens again: the card's three console lines while it's frozen.
+
+From the header's breakpoint (v0.30.3, 04.12.2026; Trello #24 step 1; branch `fix/header-breakpoint`, on top of `fix/header-dialog-freeze`):
+- The desktop header starts at 1140px instead of 1200px, the narrowest width where the current header fits with the seeded links: the left side needs 386px (Курсове · Професионално обучение ▾ · Преводи), the right 305px (Новини · За нас · «Свържете се»), and from 1132px the left links keep at least the links' 32px gap from the 170px logo. At 1140: 35px left and 116px right of the logo, the same in WebKit. It covers a 14" MacBook at «Larger text» (1147px) and an iPad Air on its side (1180px); `shell.spec.ts` checks 1140, 1147, 1180 and 1440 (one line per link, nothing hidden, 24px or more beside the logo) and a tap on «Професионално обучение» at 1180.
+- The links are the client's: one more link on the left needs about another 90px, and the header then runs into the logo below roughly 1240px. Nothing guards that yet; the tablet design (#32) is the place to decide it (its option 3, «Още ▾», would).
+- Step 2 (768px up to 1140px) waits on the tablet design (#32). Until then the hamburger shows below 1140px. Open: does iPad mini portrait (744px) get the tablet header?
 
 - Halftone is applied only to art, never to photos (resolves a conflict in the brief; see `docs/cms-schema.md`).
 - Amounts in лв: Bulgaria has used the euro since 01.01.2026. Course prices are converted (the import rules above). Funded-project amounts: ask whether they show the contracted лв amount, the euro amount, or both; never convert them silently.

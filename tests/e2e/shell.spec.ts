@@ -75,8 +75,8 @@ test.describe('desktop', () => {
 })
 
 // The header's controls never run into each other or the logo, on either side of the switch to
-// the desktop header (1200px).
-for (const width of [1440, 1200, 1199, 1024, 768, 390, 360]) {
+// the desktop header (1140px).
+for (const width of [1440, 1180, 1147, 1140, 1139, 1024, 768, 390, 360]) {
   test(`header controls don't overlap at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
@@ -100,6 +100,72 @@ for (const width of [1440, 1200, 1199, 1024, 768, 390, 360]) {
     expect(overlaps).toEqual([])
   })
 }
+
+// From 1140px the desktop header (Trello #24: a 14" MacBook at «Larger text» is 1147px wide, an
+// iPad Air on its side 1180px): every link on one line, none hidden, and room before the logo.
+for (const width of [1140, 1147, 1180, 1440]) {
+  test(`the desktop header fits at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    const banner = page.getByRole('banner')
+    await expect(banner.getByRole('button', { name: 'Меню', exact: true })).toBeHidden()
+    await expect(banner.getByRole('link', { name: 'Свържете се' })).toBeVisible()
+
+    const fit = await banner.evaluate((header) => {
+      const box = (selector: string) => header.querySelector(selector)!.getBoundingClientRect()
+      const nav = box('nav ul')
+      // The header's own logo (the menu's, in its closed dialog, has no box).
+      const logoImage = [...header.querySelectorAll('img')].find(
+        (image) => image.getBoundingClientRect().width > 0,
+      )!
+      const logo = logoImage.getBoundingClientRect()
+      const controls = [...header.querySelectorAll('nav a, nav button, div > ul a, div > a')]
+        .filter((element) => element.getBoundingClientRect().width > 0)
+        .filter((element) => !element.contains(logoImage))
+      const lines = controls.map((element) => {
+        const range = document.createRange()
+        range.selectNodeContents(element)
+        // A new line starts below the last one (the ▾ sits lower, but on the same line).
+        let lines = 0
+        let bottom = -Infinity
+        for (const rect of [...range.getClientRects()].sort((a, b) => a.top - b.top)) {
+          if (rect.height === 0) continue
+          if (rect.top >= bottom - 1) lines++
+          bottom = Math.max(bottom, rect.bottom)
+        }
+        return lines
+      })
+      const end = [...header.querySelectorAll('ul')].at(-1)!.getBoundingClientRect()
+      return {
+        controls: controls.length,
+        wrapped: controls.filter((_, i) => lines[i] > 1).map((element) => element.textContent),
+        leftGap: logo.left - nav.right,
+        rightGap: end.left - logo.right,
+        overflow: header.scrollWidth - header.clientWidth,
+      }
+    })
+
+    expect(fit.controls).toBeGreaterThanOrEqual(6)
+    expect(fit.wrapped).toEqual([])
+    expect(fit.leftGap).toBeGreaterThanOrEqual(24)
+    expect(fit.rightGap).toBeGreaterThanOrEqual(24)
+    expect(fit.overflow).toBe(0)
+  })
+}
+
+test.describe('on a touch screen at 1180px', () => {
+  test.use({ viewport: { width: 1180, height: 820 }, hasTouch: true })
+
+  test('«Професионално обучение» opens with a tap', async ({ page }) => {
+    await page.goto('/')
+    const nav = page.getByRole('navigation', { name: 'Основна навигация' })
+    const button = nav.getByRole('button', { name: 'Професионално обучение' })
+
+    await button.tap()
+    await expect(button).toHaveAttribute('aria-expanded', 'true')
+    await expect(nav.getByRole('link', { name: 'ЦПО професии' })).toBeVisible()
+  })
+})
 
 test.describe('mobile menu', () => {
   test.use({ viewport: { width: 390, height: 844 } })
