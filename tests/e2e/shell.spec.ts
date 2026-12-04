@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { expectUsable } from './usable'
 
 // Header, mobile menu and footer (PR 5): landmarks, the skip link, the menu dialog and the logo.
 
@@ -153,6 +154,19 @@ test.describe('mobile menu', () => {
       'href',
       '/kursove?kategoria=ezitsi',
     )
+  })
+
+  // Trello #25: left open while the window grew past the breakpoint, the menu stayed modal but
+  // hidden, so the header didn't answer and the page didn't scroll.
+  test('closes when the window grows past the header breakpoint', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Меню', exact: true }).click()
+    await expect(page.getByRole('dialog', { name: 'Меню' })).toBeVisible()
+
+    await page.setViewportSize({ width: 1440, height: 900 })
+
+    await expect(page.locator('dialog[open]')).toHaveCount(0)
+    await expectUsable(page)
   })
 
   test('closes with its close button', async ({ page }) => {

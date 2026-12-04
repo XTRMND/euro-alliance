@@ -21,6 +21,7 @@ import {
   siteCookies,
   withdrawnCookies,
 } from '@/lib/consent'
+import { useModalGuard } from '@/lib/use-modal-guard'
 import { openCookieSettingsEvent } from './CookieSettingsButton'
 import styles from './CookieConsent.module.css'
 
@@ -66,6 +67,7 @@ function store(consent: Consent) {
 
 export function CookieConsent({ labels }: { labels: ConsentLabels }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  useModalGuard(dialog)
   const opener = useRef<HTMLElement | null>(null)
   const [stored, setStored] = useState<Consent | null | undefined>(undefined)
   const [choice, setChoice] = useState<Record<ConsentCategory, boolean>>(none)

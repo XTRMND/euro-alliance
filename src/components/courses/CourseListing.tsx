@@ -16,6 +16,7 @@ import {
 } from '@/lib/course-filters'
 import type { CourseAudience, ListingCategory, CourseFormat } from '@/lib/courses'
 import type { Language } from '@/lib/routes'
+import { useModalGuard } from '@/lib/use-modal-guard'
 import styles from './CourseListing.module.css'
 import { FilterGroups } from './FilterGroups'
 
@@ -74,6 +75,7 @@ export function CourseListing({ filters, total, options, labels, cards }: Course
   const pathname = usePathname()
   const [pending, startTransition] = useTransition()
   const sheet = useRef<HTMLDialogElement>(null)
+  useModalGuard(sheet)
   const results = useRef<HTMLUListElement>(null)
   const focusFrom = useRef<number | null>(null)
 
