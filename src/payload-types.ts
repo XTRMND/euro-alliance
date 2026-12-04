@@ -381,6 +381,7 @@ export interface Office {
 export interface Course {
   id: number;
   adminEditedAt?: string | null;
+  availability?: ('running' | 'paused' | 'hidden') | null;
   title: string;
   /**
    * Под заглавието на страницата на курса.
@@ -1552,6 +1553,7 @@ export interface FundedProject {
 export interface Profession {
   id: number;
   _order?: string | null;
+  availability?: ('running' | 'paused' | 'hidden') | null;
   directionCode: string;
   directionName: string;
   name: string;
@@ -2207,6 +2209,7 @@ export interface OfficesSelect<T extends boolean = true> {
  */
 export interface CoursesSelect<T extends boolean = true> {
   adminEditedAt?: T;
+  availability?: T;
   title?: T;
   description?: T;
   category?: T;
@@ -2794,6 +2797,7 @@ export interface CertificatesSelect<T extends boolean = true> {
  */
 export interface ProfessionsSelect<T extends boolean = true> {
   _order?: T;
+  availability?: T;
   directionCode?: T;
   directionName?: T;
   name?: T;

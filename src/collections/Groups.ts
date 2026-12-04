@@ -21,9 +21,17 @@ import { formatDateLong } from '@/lib/format'
 const formatLabels = { 'in-person': 'Присъствено', online: 'Онлайн' }
 const dayOnly = { date: { pickerAppearance: 'dayOnly' as const, displayFormat: 'dd.MM.yyyy' } }
 
-/** The site reads the groups of published courses only; staff see them all. */
-const groupsOfPublishedOrStaff: Access = ({ req }) =>
-  req.user ? true : ({ 'course._status': { equals: 'published' } } satisfies Where)
+/**
+ * The site reads the groups of published courses that are running only (a course switched off
+ * with «Скрий» shows none, Trello #28); staff see them all.
+ */
+const ofShownCourses: Where = {
+  and: [
+    { 'course._status': { equals: 'published' } },
+    { 'course.availability': { equals: 'running' } },
+  ],
+}
+const groupsOfPublishedOrStaff: Access = ({ req }) => (req.user ? true : ofShownCourses)
 
 /**
  * The group's name in the admin, wherever it's listed or picked: its start date and days, then its

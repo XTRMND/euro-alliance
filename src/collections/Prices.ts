@@ -9,9 +9,17 @@ import { revalidateCollection, revalidateCourses } from '@/hooks/revalidate'
 // of its own (a promotion, say). The site shows the group's price, or else the course's base
 // price (src/lib/price.ts). Only official prices: an empty course shows «Попитайте».
 
-/** The site reads the prices of published courses only; staff see them all. */
-const pricesOfPublishedOrStaff: Access = ({ req }) =>
-  req.user ? true : ({ 'course._status': { equals: 'published' } } satisfies Where)
+/**
+ * The site reads the prices of published courses that are running only (a course switched off
+ * with «Скрий» shows none, Trello #28); staff see them all.
+ */
+const ofShownCourses: Where = {
+  and: [
+    { 'course._status': { equals: 'published' } },
+    { 'course.availability': { equals: 'running' } },
+  ],
+}
+const pricesOfPublishedOrStaff: Access = ({ req }) => (req.user ? true : ofShownCourses)
 
 const id = (value: unknown): number | null =>
   typeof value === 'object' && value

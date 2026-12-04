@@ -1,5 +1,7 @@
 import type { CollectionBeforeDeleteHook, CollectionConfig } from 'payload'
-import { isStaff, publishedOrStaff } from '@/access'
+import { isStaff, shownOrStaff } from '@/access'
+import { availabilityField } from '@/fields/availability'
+import { availabilityEndpoint } from '@/lib/set-availability'
 import { inForm } from '@/fields/in-form'
 import { slugField } from '@/fields/slug'
 import { revalidateCollection } from '@/hooks/revalidate'
@@ -118,8 +120,9 @@ export const Courses: CollectionConfig = {
     },
   },
   defaultSort: 'title',
-  access: { read: publishedOrStaff, create: isStaff, update: isStaff, delete: isStaff },
+  access: { read: shownOrStaff, create: isStaff, update: isStaff, delete: isStaff },
   versions: { drafts: true },
+  endpoints: [availabilityEndpoint('courses')],
   hooks: {
     beforeChange: [markAdminEdit],
     beforeDelete: [deleteGroups],
@@ -128,6 +131,7 @@ export const Courses: CollectionConfig = {
   },
   fields: [
     adminEditedAtField,
+    availabilityField,
     // The edit screen's tabs («Admin · 03 Курс», 367:880). They only lay the form out: the
     // fields are stored as before.
     {
