@@ -21,6 +21,7 @@ const snapshots = [
   { name: 'translations', path: routes.translations() },
   { name: 'news', path: routes.news() },
   { name: 'about', path: routes.about() },
+  { name: 'projects', path: routes.projects() },
   { name: 'privacy', path: routes.privacy() },
   { name: 'cookies', path: routes.cookies() },
   { name: 'search', path: routes.search('английски') },
