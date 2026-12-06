@@ -88,6 +88,7 @@ The section pages keep the old site's addresses, lowercase (Trello #30, the user
 | News | `/news`, article `/news/{slug}`, pages `/news?page={n}` |
 | About | `/about-us`, sections as anchors (`#istoria`, `#standarti`, `#dokumenti`, `#proekti`; final ids from the Subnav items; `#ekip` and `#elektronno-obuchenie` off the page since Trello #35) |
 | Contact | `/contact-us`, topic preselected with `?tema={topic}` |
+| Projects | `/about-us/projects` (the old site's /About-us/Projects, a page since Trello #37); a project's dialog in the query, `?proekt={slug}` |
 | Privacy | `/about-us/personal-data-gdpr` |
 | Cookies | `/cookies` (no old page) |
 | Search | `/search?q=…` (no old page) |
@@ -116,6 +117,7 @@ The old site's addresses, from the crawl of 02.11.2026 (`scripts/import/legacy-u
 | `/Vouchers`, `/Courses`, `/Contact-Us`, `/Translations`, `/Computer-Education`, `/News`, `/About-us` | the same address, lowercase |
 | `/Professional-Education/Professions-and-specialty`, `…/Pedagogical-specialists`, `…/Training-for-farmers` | the same address, lowercase |
 | `/About-us/Personal-data-GDPR` | the same address, lowercase (the privacy page) |
+| `/About-us/Projects` | the same address, lowercase (the Projects page, Trello #37; `/about-us#proekti` before) |
 | `/Courses/{id}/{slug}` | `/courses/{new-slug}`, from the import (`redirects` collection) |
 | `/Professional-Education` | **Proposed:** `/professional-education/professions-and-specialty` |
 | `/Translations/Interpreting` | `/translations#ustni-prevodi` |
@@ -126,7 +128,6 @@ The old site's addresses, from the crawl of 02.11.2026 (`scripts/import/legacy-u
 | `/About-us/Our-Team` | `/about-us` (`#ekip` until Trello #35) |
 | `/About-us/Standarts` | `/about-us#standarti` |
 | `/About-us/Documents` | `/about-us#dokumenti` |
-| `/About-us/Projects` | `/about-us#proekti` |
 | `/About-us/Online-Education` | `/about-us` (`#elektronno-obuchenie` until Trello #35) |
 | `/About-us/Learning` | **Open:** as above |
 | `/News?page={n}` | `/news?page={n}`: the old site's 27 pages all exist in the new listing (34), though page sizes differ, so the articles on a page don't line up |
