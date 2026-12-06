@@ -25,6 +25,9 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { AvailabilityCell as AvailabilityCell_fbedbac0ecc9d4e51fc4d4ae60f4473a } from '@/components/admin/availability/AvailabilityCell'
 import { AvailabilityField as AvailabilityField_e32d1877682f15e766dc1972bf9ae2f2 } from '@/components/admin/edit/AvailabilityField'
+import { ScopeField as ScopeField_562267e9449c6a2127494640c5fc52a0 } from '@/components/admin/edit/ScopeField'
+import { DegreeField as DegreeField_8bbdf3444576e9d34fa2a3fec9f13b00 } from '@/components/admin/edit/DegreeField'
+import { HoursCheck as HoursCheck_b20a40bbc92c8e329e4071e668a89e56 } from '@/components/admin/edit/HoursCheck'
 import { GroupsEditor as GroupsEditor_4a079c8c32d114fd700480713ad525f0 } from '@/components/admin/edit/GroupsEditor'
 import { PricesSummary as PricesSummary_04eb3f98c023bdff87631e3c61764dd7 } from '@/components/admin/edit/PricesSummary'
 import { CoursesList as CoursesList_8cee9583c29b047819c7337450cad17d } from '@/components/admin/lists/CoursesList'
@@ -33,6 +36,8 @@ import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { NewsList as NewsList_0de1ce0d9aa90e76119936662f73caa5 } from '@/components/admin/lists/NewsList'
 import { SectionRowLabel as SectionRowLabel_ca3c814c730b3abc11b51305076563a6 } from '@/components/admin/edit/SectionRowLabel'
 import { NameRowLabel as NameRowLabel_7f4fa5fc68fb5a0a92393f6444a57fbd } from '@/components/admin/RowLabel'
+import { ProfessionCoursesCell as ProfessionCoursesCell_7822905065a11434c683dcfa82e5c9db } from '@/components/admin/ProfessionCoursesCell'
+import { DegreeRowLabel as DegreeRowLabel_7f4fa5fc68fb5a0a92393f6444a57fbd } from '@/components/admin/RowLabel'
 import { FileAddress as FileAddress_3828a22a5bd67d8f3e67ad1042a8bafb } from '@/components/admin/edit/FileAddress'
 import { InquiriesList as InquiriesList_f73233fe44b440838e68e304ded8d716 } from '@/components/admin/lists/InquiriesList'
 import { NavPreview as NavPreview_e8ebf64039f38a0c6349facf78a44576 } from '@/components/admin/edit/NavPreview'
@@ -76,6 +81,9 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/components/admin/availability/AvailabilityCell#AvailabilityCell": AvailabilityCell_fbedbac0ecc9d4e51fc4d4ae60f4473a,
   "@/components/admin/edit/AvailabilityField#AvailabilityField": AvailabilityField_e32d1877682f15e766dc1972bf9ae2f2,
+  "@/components/admin/edit/ScopeField#ScopeField": ScopeField_562267e9449c6a2127494640c5fc52a0,
+  "@/components/admin/edit/DegreeField#DegreeField": DegreeField_8bbdf3444576e9d34fa2a3fec9f13b00,
+  "@/components/admin/edit/HoursCheck#HoursCheck": HoursCheck_b20a40bbc92c8e329e4071e668a89e56,
   "@/components/admin/edit/GroupsEditor#GroupsEditor": GroupsEditor_4a079c8c32d114fd700480713ad525f0,
   "@/components/admin/edit/PricesSummary#PricesSummary": PricesSummary_04eb3f98c023bdff87631e3c61764dd7,
   "@/components/admin/lists/CoursesList#CoursesList": CoursesList_8cee9583c29b047819c7337450cad17d,
@@ -84,6 +92,8 @@ export const importMap = {
   "@/components/admin/lists/NewsList#NewsList": NewsList_0de1ce0d9aa90e76119936662f73caa5,
   "@/components/admin/edit/SectionRowLabel#SectionRowLabel": SectionRowLabel_ca3c814c730b3abc11b51305076563a6,
   "@/components/admin/RowLabel#NameRowLabel": NameRowLabel_7f4fa5fc68fb5a0a92393f6444a57fbd,
+  "@/components/admin/ProfessionCoursesCell#ProfessionCoursesCell": ProfessionCoursesCell_7822905065a11434c683dcfa82e5c9db,
+  "@/components/admin/RowLabel#DegreeRowLabel": DegreeRowLabel_7f4fa5fc68fb5a0a92393f6444a57fbd,
   "@/components/admin/edit/FileAddress#FileAddress": FileAddress_3828a22a5bd67d8f3e67ad1042a8bafb,
   "@/components/admin/lists/InquiriesList#InquiriesList": InquiriesList_f73233fe44b440838e68e304ded8d716,
   "@/components/admin/edit/NavPreview#NavPreview": NavPreview_e8ebf64039f38a0c6349facf78a44576,

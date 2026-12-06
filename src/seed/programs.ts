@@ -1,4 +1,6 @@
+import type { CourseTopic } from '@/lib/courses'
 import { destinations } from '@/lib/destinations'
+import { slugify } from '@/lib/slug'
 
 // The English language programs (130:1993 adults, 159:1993 students) with their textbook systems
 // and certificates: copy from the approved Figma file. Other languages have no frames and no
@@ -792,44 +794,64 @@ export const singlePrograms = [
 ] as const
 
 // The ЦПО's 2026 list (236:3755), in the page's order: 20 professions in 5 directions.
+// Each with its sticker (the import's, one per profession, the user 02.11.2026) and its address:
+// the name's slug, with the code where two professions share a name (Хотелиерство), as their
+// courses had.
 const direction = (
   directionCode: string,
   directionName: string,
-  rows: [name: string, code: string, degrees: ('I' | 'II' | 'III')[]][],
-) => rows.map(([name, code, degrees]) => ({ directionCode, directionName, name, code, degrees }))
+  rows: [name: string, code: string, degrees: ('I' | 'II' | 'III')[], topic: CourseTopic][],
+) =>
+  rows.map(([name, code, degrees, topic]) => ({
+    directionCode,
+    directionName,
+    name,
+    code,
+    topic,
+    degrees: degrees.map((degree) => ({ degree })),
+  }))
 
-export const professions = [
+const withSlugs = <T extends { name: string; code: string }>(rows: T[]) =>
+  rows.map((row) => ({
+    ...row,
+    slug:
+      rows.filter((other) => other.name === row.name).length > 1
+        ? `${slugify(row.name)}-${row.code}`
+        : slugify(row.name),
+  }))
+
+export const professions = withSlugs([
   ...direction('041', 'Бизнес администрация', [
-    ['Оперативно счетоводство', '041101', ['II', 'III']],
-    ['Митническо обслужване', '041102', ['II', 'III']],
-    ['Банково, застрахователно и осигурително дело', '041201', ['II', 'III']],
-    ['Мениджмънт и икономика', '041301', ['II', 'III']],
-    ['Малък и среден бизнес', '041302', ['II']],
-    ['Административни и офис дейности', '041501', ['I', 'II', 'III']],
-    ['Търговия и продажби', '041601', ['I', 'II', 'III']],
-    ['Електронна търговия, маркетинг и реклама', '041602', ['II', 'III']],
-    ['Икономическа информатика', '041603', ['II', 'III']],
+    ['Оперативно счетоводство', '041101', ['II', 'III'], 'accounting'],
+    ['Митническо обслужване', '041102', ['II', 'III'], 'customs'],
+    ['Банково, застрахователно и осигурително дело', '041201', ['II', 'III'], 'banking'],
+    ['Мениджмънт и икономика', '041301', ['II', 'III'], 'management'],
+    ['Малък и среден бизнес', '041302', ['II'], 'small-business'],
+    ['Административни и офис дейности', '041501', ['I', 'II', 'III'], 'office'],
+    ['Търговия и продажби', '041601', ['I', 'II', 'III'], 'sales'],
+    ['Електронна търговия, маркетинг и реклама', '041602', ['II', 'III'], 'marketing'],
+    ['Икономическа информатика', '041603', ['II', 'III'], 'business-it'],
   ]),
   ...direction('103', 'Сигурност и отбрана', [
-    ['Гражданска, корпоративна сигурност и опазване на обществения ред', '103201', ['III']],
+    ['Гражданска, корпоративна сигурност и опазване на обществения ред', '103201', ['III'], 'security'],
   ]),
   ...direction('101', 'Персонални услуги', [
-    ['Хотелиерство', '101103', ['I']],
-    ['Готварство', '101301', ['I', 'II']],
-    ['Ресторантьорство и кетъринг', '101302', ['I', 'II']],
-    ['Хотелиерство', '101303', ['I', 'II', 'III']],
-    ['Екскурзовод', '101501', ['III']],
-    ['Организиране на туристически пътувания', '101502', ['III']],
-    ['Туристическа анимация', '101504', ['III']],
+    ['Хотелиерство', '101103', ['I'], 'hotel'],
+    ['Готварство', '101301', ['I', 'II'], 'cooking'],
+    ['Ресторантьорство и кетъринг', '101302', ['I', 'II'], 'catering'],
+    ['Хотелиерство', '101303', ['I', 'II', 'III'], 'hotel'],
+    ['Екскурзовод', '101501', ['III'], 'tour-guide'],
+    ['Организиране на туристически пътувания', '101502', ['III'], 'travel'],
+    ['Туристическа анимация', '101504', ['III'], 'animation'],
   ]),
   ...direction('081', 'Селско стопанство', [
-    ['Агроекология и растителна защита', '081105', ['II', 'III']],
-    ['Флористика и озеленяване', '081106', ['I', 'II']],
+    ['Агроекология и растителна защита', '081105', ['II', 'III'], 'plant-protection'],
+    ['Флористика и озеленяване', '081106', ['I', 'II'], 'floristry'],
   ]),
   ...direction('073', 'Строителство и архитектура', [
-    ['Експлоатация и сделки с недвижими имоти', '073205', ['I', 'II', 'III']],
+    ['Експлоатация и сделки с недвижими имоти', '073205', ['I', 'II', 'III'], 'real-estate'],
   ]),
-]
+])
 
 // The 29 programmes for pedagogical specialists (237:3823), by theme in the page's order. The
 // numbers follow the official list; hours and credits per programme aren't in Figma.

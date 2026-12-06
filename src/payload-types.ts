@@ -103,6 +103,9 @@ export interface Config {
       groups: 'groups';
       prices: 'prices';
     };
+    professions: {
+      courses: 'courses';
+    };
   };
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
@@ -459,6 +462,22 @@ export interface Course {
   levelUnit?: ('level' | 'grade') | null;
   duration?: string | null;
   /**
+   * Професиите са в «Професии (ЦПО)», с техните степени.
+   */
+  profession?: (number | null) | Profession;
+  /**
+   * Изборът попълва «Документ» в «Какво получавате»; после може да се промени.
+   */
+  scope?: ('whole' | 'part') | null;
+  /**
+   * Само степените на професията. Ако е една, се избира сама.
+   */
+  degree?: ('I' | 'II' | 'III' | 'IV') | null;
+  /**
+   * По избор: на страницата на курса се показва финансирането (текст, сума, логата).
+   */
+  fundedProject?: (number | null) | FundedProject;
+  /**
    * Нивото, нужно за курса, например B1: при записване «Да, B1 или по-високо». Празно: «Да».
    */
   entryLevel?: string | null;
@@ -468,6 +487,10 @@ export interface Course {
   levelName?: string | null;
   program?: string | null;
   document?: string | null;
+  /**
+   * Номерът на образеца на МОН, например «3-37». Празно: без образец.
+   */
+  formNumber?: string | null;
   included?: string | null;
   /**
    * Вместо цена показва «Безплатно», с бутон «Запитване» (например обученията по Стратегическия план).
@@ -481,6 +504,39 @@ export interface Course {
    * На сайта курсът е в «Изпити и сертификати».
    */
   examPrep?: boolean | null;
+  hours?: {
+    total?: number | null;
+    theory?: number | null;
+    practice?: number | null;
+  };
+  /**
+   * Конспектът, в реда на програмата. Часовете на предмет са по избор; ако ги има, сборът им трябва да е общият хорариум.
+   */
+  subjects?:
+    | {
+        name: string;
+        hours?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Подробното описание: заглавия, абзаци, списъци, връзки. Цитатът се показва като ръкописна бележка.
+   */
+  longText?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   /**
    * Датите са на групите. Без група курсът е «Няма насрочена дата». Започнала група без край е «В ход», докато не ѝ се зададе край.
    */
@@ -517,6 +573,281 @@ export interface Course {
     description?: string | null;
     image?: (number | null) | Media;
   };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Професиите на страницата «Професии и специалности», в този ред (подреждат се с влачене).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "professions".
+ */
+export interface Profession {
+  id: number;
+  _order?: string | null;
+  availability?: ('running' | 'paused' | 'hidden') | null;
+  directionCode: string;
+  directionName: string;
+  name: string;
+  code: string;
+  /**
+   * Стикерът на професията: в началото на страницата ѝ и на бележника. Един стикер, едно значение.
+   */
+  topic?:
+    | (
+        | 'english'
+        | 'german'
+        | 'french'
+        | 'italian'
+        | 'spanish'
+        | 'russian'
+        | 'bulgarian'
+        | 'exam-prep'
+        | 'exams'
+        | 'student'
+        | 'teaching'
+        | 'professional'
+        | 'corporate'
+        | 'computer'
+        | 'farming'
+        | 'translation'
+        | 'accounting'
+        | 'customs'
+        | 'banking'
+        | 'management'
+        | 'small-business'
+        | 'office'
+        | 'sales'
+        | 'marketing'
+        | 'business-it'
+        | 'security'
+        | 'hotel'
+        | 'cooking'
+        | 'catering'
+        | 'tour-guide'
+        | 'travel'
+        | 'animation'
+        | 'plant-protection'
+        | 'floristry'
+        | 'real-estate'
+        | 'hardware-and-networks'
+        | 'word-processing'
+        | 'spreadsheets'
+        | 'presentations'
+        | 'internet-and-email'
+        | 'databases'
+        | 'web-and-graphic-design'
+        | 'specialised-software'
+      )
+    | null;
+  /**
+   * По един ред за всяка степен от лиценза. Курсовете по професията избират една от тях.
+   */
+  degrees: {
+    degree: 'I' | 'II' | 'III' | 'IV';
+    /**
+     * Учебни часове за цялата професия в тази степен. По избор: курс за част от професията показва «50 от 100 ч.».
+     */
+    fullHours?: number | null;
+    /**
+     * Празно: «Свидетелство за професионална квалификация» с номера на степента.
+     */
+    document?: string | null;
+    entryRequirements?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    steps?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * До шест: три вляво и три вдясно от документа.
+     */
+    benefits?:
+      | {
+          title: string;
+          text?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    id?: string | null;
+  }[];
+  /**
+   * Курсовете с тази професия. Нов курс се добавя от «Курсове», с професия и степен.
+   */
+  courses?: {
+    docs?: (number | Course)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * Свободен текст на бележника: заглавия, абзаци, списъци, връзки. Цитатът се показва като ръкописна бележка.
+   */
+  longText?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Качете я в «Сайт › Файлове» и я изберете тук.
+   */
+  brochure?: (number | null) | File;
+  steps?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * До шест: три вляво и три вдясно от документа.
+   */
+  benefits?:
+    | {
+        title: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Попълва се от името, ако е празно. Две професии с едно име (Хотелиерство) имат кода в адреса.
+   */
+  slug?: string | null;
+  /**
+   * По избор. Празно: заглавието, въвеждащият текст и снимката на страницата.
+   */
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    image?: (number | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * PDF и Word документи, към които сайтът води. Качете файла, копирайте «Адрес за връзка» и го поставете като връзка в текста. Всеки с адреса може да отвори файла: не качвайте документи с лични данни.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "files".
+ */
+export interface File {
+  id: number;
+  /**
+   * За вас, в този списък. На сайта се вижда текстът на връзката.
+   */
+  title: string;
+  uploadedBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * Публикуваните проекти се показват на страницата «Проекти» в този ред, текущите първо, а първите два и на «За нас»: влачете ги, за да го смените. Черновите не се показват.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "funded-projects".
+ */
+export interface FundedProject {
+  id: number;
+  _order?: string | null;
+  title: string;
+  /**
+   * Текущите са в първия списък на страницата, приключилите във втория.
+   */
+  stage: 'current' | 'finished';
+  /**
+   * Например BG16RFPR001-1.004-1004. Не се показва в картата: напишете го и в «Данни».
+   */
+  code?: string | null;
+  /**
+   * Сумите както са в договора, без преобразуване.
+   */
+  facts?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  goals?:
+    | {
+        goal: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Файлът точно както е предоставен: без изрязване и промени. Само медия от вид «Лого»; снимката е в «Подробности».
+   */
+  logoStrip?: (number | null) | Media;
+  /**
+   * Показва се в брандовия тон, най-горе в подробностите.
+   */
+  photo?: (number | null) | Media;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  documents?:
+    | {
+        title: string;
+        /**
+         * Качете нов документ в «Сайт › Файлове» и го изберете тук.
+         */
+        file:
+          | {
+              relationTo: 'files';
+              value: number | File;
+            }
+          | {
+              relationTo: 'media';
+              value: number | Media;
+            };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Дословно от договора: с чия финансова подкрепа е проектът и кой носи отговорност за съдържанието.
+   */
+  disclaimer?: string | null;
+  /**
+   * Попълва се от заглавието, ако е празно. Връзката към проекта е /about-us/projects?proekt=<адрес>.
+   */
+  slug?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -1507,137 +1838,6 @@ export interface Certificate {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Публикуваните проекти се показват на страницата «Проекти» в този ред, текущите първо, а първите два и на «За нас»: влачете ги, за да го смените. Черновите не се показват.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "funded-projects".
- */
-export interface FundedProject {
-  id: number;
-  _order?: string | null;
-  title: string;
-  /**
-   * Текущите са в първия списък на страницата, приключилите във втория.
-   */
-  stage: 'current' | 'finished';
-  /**
-   * Например BG16RFPR001-1.004-1004. Не се показва в картата: напишете го и в «Данни».
-   */
-  code?: string | null;
-  /**
-   * Сумите както са в договора, без преобразуване.
-   */
-  facts?:
-    | {
-        label: string;
-        value: string;
-        id?: string | null;
-      }[]
-    | null;
-  goals?:
-    | {
-        goal: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Файлът точно както е предоставен: без изрязване и промени. Само медия от вид «Лого»; снимката е в «Подробности».
-   */
-  logoStrip?: (number | null) | Media;
-  /**
-   * Показва се в брандовия тон, най-горе в подробностите.
-   */
-  photo?: (number | null) | Media;
-  description?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  documents?:
-    | {
-        title: string;
-        /**
-         * Качете нов документ в «Сайт › Файлове» и го изберете тук.
-         */
-        file:
-          | {
-              relationTo: 'files';
-              value: number | File;
-            }
-          | {
-              relationTo: 'media';
-              value: number | Media;
-            };
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Дословно от договора: с чия финансова подкрепа е проектът и кой носи отговорност за съдържанието.
-   */
-  disclaimer?: string | null;
-  /**
-   * Попълва се от заглавието, ако е празно. Връзката към проекта е /about-us/projects?proekt=<адрес>.
-   */
-  slug?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * PDF и Word документи, към които сайтът води. Качете файла, копирайте «Адрес за връзка» и го поставете като връзка в текста. Всеки с адреса може да отвори файла: не качвайте документи с лични данни.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "files".
- */
-export interface File {
-  id: number;
-  /**
-   * За вас, в този списък. На сайта се вижда текстът на връзката.
-   */
-  title: string;
-  uploadedBy?: (number | null) | User;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * Професиите на страницата «Професии и специалности», в този ред (подреждат се с влачене).
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "professions".
- */
-export interface Profession {
-  id: number;
-  _order?: string | null;
-  availability?: ('running' | 'paused' | 'hidden') | null;
-  directionCode: string;
-  directionName: string;
-  name: string;
-  code: string;
-  degrees: ('I' | 'II' | 'III')[];
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "exams".
  */
@@ -1694,6 +1894,10 @@ export interface Document {
   _order?: string | null;
   title: string;
   type: 'licence' | 'certificate' | 'sample';
+  /**
+   * Страницата на професия показва образеца на документа, с който завършва курсът.
+   */
+  sampleKind?: ('qualification' | 'training' | 'certificate') | null;
   /**
    * Показва се както е, без оцветяване.
    */
@@ -2271,14 +2475,34 @@ export interface CoursesSelect<T extends boolean = true> {
   level?: T;
   levelUnit?: T;
   duration?: T;
+  profession?: T;
+  scope?: T;
+  degree?: T;
+  fundedProject?: T;
   entryLevel?: T;
   levelName?: T;
   program?: T;
   document?: T;
+  formNumber?: T;
   included?: T;
   free?: T;
   voucherEligible?: T;
   examPrep?: T;
+  hours?:
+    | T
+    | {
+        total?: T;
+        theory?: T;
+        practice?: T;
+      };
+  subjects?:
+    | T
+    | {
+        name?: T;
+        hours?: T;
+        id?: T;
+      };
+  longText?: T;
   groups?: T;
   prices?: T;
   slug?: T;
@@ -2851,7 +3075,58 @@ export interface ProfessionsSelect<T extends boolean = true> {
   directionName?: T;
   name?: T;
   code?: T;
-  degrees?: T;
+  topic?: T;
+  degrees?:
+    | T
+    | {
+        degree?: T;
+        fullHours?: T;
+        document?: T;
+        entryRequirements?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        steps?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        benefits?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  courses?: T;
+  longText?: T;
+  brochure?: T;
+  steps?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  benefits?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  slug?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -2934,6 +3209,7 @@ export interface DocumentsSelect<T extends boolean = true> {
   _order?: T;
   title?: T;
   type?: T;
+  sampleKind?: T;
   scan?: T;
   updatedAt?: T;
   createdAt?: T;

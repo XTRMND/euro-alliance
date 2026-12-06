@@ -19,12 +19,18 @@ import sharp from 'sharp'
 import config from '@payload-config'
 import { getPayload, type Payload, type Where } from 'payload'
 import { storedCategory } from '@/lib/courses'
+import { professionDegrees } from '@/lib/professions'
 import { type Destination, destinations } from '@/lib/destinations'
 import { migrations } from '@/migrations'
 import { normalizePath } from '@/lib/redirects'
 import { routes } from '@/lib/routes'
 import { seed } from '@/seed'
-import { professions as seededProfessions, richText, teacherProgrammes } from '@/seed/programs'
+import {
+  farmersProject,
+  professions as seededProfessions,
+  richText,
+  teacherProgrammes,
+} from '@/seed/programs'
 import { recording, Tally } from '@/seed/tally'
 import {
   type Fixtures,
@@ -37,6 +43,7 @@ import { plainText } from '../import/html-to-lexical'
 import { isEmpty, same } from './compare'
 import { coverFilename, type NewsCover, readNewsCovers } from './news-covers'
 import { pendingMigrations } from './migrations'
+import { farmersSubjects, professionCourses } from './profession-courses'
 
 // ── Guards ──────────────────────────────────────────────────────────────────
 const args = process.argv.slice(2)
@@ -211,6 +218,7 @@ console.log("2/8 The ЦПО and teachers' lists against the old site…")
         locale: 'bg',
         data: {
           ...live,
+          degrees: live.degrees.map((degree) => ({ degree })),
           directionName: direction.get(live.directionCode)!,
           _status: 'published',
         },
@@ -222,9 +230,10 @@ console.log("2/8 The ЦПО and teachers' lists against the old site…")
       report.live.push(
         `ЦПО ${live.code}: the CMS says «${have.name}», the old site «${live.name}»; kept.`,
       )
-    if ([...have.degrees].sort().join() !== [...live.degrees].sort().join())
+    const haveDegrees = professionDegrees(have.degrees)
+    if (haveDegrees.join() !== [...live.degrees].sort().join())
       report.live.push(
-        `ЦПО ${live.code}: degrees ${have.degrees.join(', ')} in the CMS, ${live.degrees.join(', ')} on the old site; kept.`,
+        `ЦПО ${live.code}: degrees ${haveDegrees.join(', ')} in the CMS, ${live.degrees.join(', ')} on the old site; kept.`,
       )
   }
   for (const have of current)
@@ -504,6 +513,44 @@ console.log(`5/8 Courses (${fixtures.courses.length})…`)
         ...(priceLabel ? { label: priceLabel } : {}),
       })
     }
+  }
+}
+
+// The farmers' courses belong to their profession and project (Trello #27).
+{
+  const project = await payload.find({
+    collection: 'funded-projects',
+    where: { title: { equals: farmersProject.title } },
+    depth: 0,
+    limit: 1,
+    draft: true,
+  })
+  for (const { slug, profession: code, hours, ...fields } of professionCourses) {
+    const profession = await payload.find({
+      collection: 'professions',
+      where: { code: { equals: code } },
+      depth: 0,
+      limit: 1,
+      draft: true,
+    })
+    const course = await payload.find({
+      collection: 'courses',
+      where: { slug: { equals: slug } },
+      depth: 0,
+      limit: 1,
+      draft: true,
+    })
+    if (!profession.docs[0] || !course.docs[0]) {
+      report.courses.push(`«${slug}»: no course or no profession ${code}; not linked.`)
+      continue
+    }
+    await upsert('courses', { id: { equals: course.docs[0].id } }, {
+      ...fields,
+      profession: profession.docs[0].id,
+      ...(project.docs[0] ? { fundedProject: project.docs[0].id } : {}),
+      hours,
+      subjects: farmersSubjects.map((name) => ({ name })),
+    })
   }
 }
 

@@ -1,0 +1,49 @@
+/* The professions list's «Курсове» column (Trello #27). */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  max-width: 420px;
+  font: 400 13px / 1.35 var(--font-body);
+}
+
+.degree {
+  flex: none;
+  width: 3.2em;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.title {
+  overflow: hidden;
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--color-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pill {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--color-bg-subtle);
+  color: var(--color-brand-primary-strong);
+  font-weight: 600;
+}
+
+.hours,
+.none {
+  flex: none;
+  color: var(--color-text-muted);
+}

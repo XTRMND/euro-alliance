@@ -96,6 +96,8 @@ const byName: Record<string, Partial<Record<TextField['type'], TextKind>>> = {
   opens: { text: 'time' },
   closes: { text: 'time' },
   body: { richText: 'richText' },
+  longText: { richText: 'richText' },
+  formNumber: { text: 'identifier' },
   routes: { richText: 'richText' },
 }
 
