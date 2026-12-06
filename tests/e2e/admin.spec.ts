@@ -900,3 +900,72 @@ test('a course is switched off from its row: with its notice, or altogether', as
     await page.request.delete(`/api/courses/${doc.id}`)
   }
 })
+
+// Trello #27: a profession's course picks one of its profession's degrees, and its scope as two
+// radio cards that fill in the document; the professions list shows its courses.
+test('a profession’s course takes one of its degrees, and its scope fills in «Документ»', async ({
+  page,
+}) => {
+  await logIn(page)
+  const found = await page.request.get(
+    '/api/professions?where[code][equals]=081105&depth=0&draft=true&limit=1',
+  )
+  const profession = ((await found.json()) as { docs: { id: number }[] }).docs[0]
+  expect(profession).toBeTruthy()
+  // An obviously fake course, a draft (drafts aren't validated), removed again at the end.
+  const created = await page.request.post('/api/courses?locale=bg&draft=true', {
+    data: {
+      title: 'Тестов курс E2E',
+      category: 'farmers',
+      topic: 'farming',
+      profession: profession.id,
+      _status: 'draft',
+    },
+  })
+  expect(created.ok()).toBe(true)
+  const { doc } = (await created.json()) as { doc: { id: number } }
+  try {
+    await page.goto(`/admin/collections/courses/${doc.id}`)
+    const tabs = page.locator('.tabs-field__tabs').getByRole('button')
+    await expect(tabs).toHaveText(['Съдържание', 'Учебна програма', 'Групи', 'Цени', 'SEO и адрес'])
+
+    // «Степен» offers only the profession's degrees (081105: II and III).
+    await page.locator('#field-degree .rs__control').click()
+    await expect(page.locator('.rs__option')).toHaveText(['II степен', 'III степен'])
+    await page.getByRole('option', { name: 'II степен', exact: true }).click()
+
+    const scope = page.getByRole('group', { name: 'Обхват' })
+    await expect(scope.getByRole('radio')).toHaveCount(2)
+    await scope.getByRole('radio', { name: /Част от професията/ }).check()
+    await expect(page.locator('#field-document')).toHaveValue(
+      'Удостоверение за професионално обучение',
+    )
+    await scope.getByRole('radio', { name: /Цяла професия/ }).check()
+    await expect(page.locator('#field-document')).toHaveValue(
+      'Свидетелство за професионална квалификация',
+    )
+    // The scope's cards (Payload's own select has its own axe findings, as everywhere).
+    expect(await axe(page, ['fieldset:has(input[name="scope"])'])).toEqual([])
+    await page.screenshot({ path: 'test-results/profession-course-form.png', fullPage: false })
+
+    await tabs.nth(1).click()
+    await page.getByLabel('Общо учебни часове').fill('150')
+    await page.getByLabel('Теория').fill('70')
+    await page.getByLabel('Практика').fill('70')
+    await expect(
+      page.getByText('Теорията и практиката са общо 140 ч., а курсът 150 ч.'),
+    ).toBeVisible()
+    await page.getByLabel('Практика').fill('80')
+    await expect(page.getByText(/Теорията и практиката са общо/)).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Запази чернова' }).click()
+    await expect(page.getByText(/успешно/i).first()).toBeVisible()
+    await page.goto('/admin/collections/professions?limit=50')
+    const row = page.getByRole('row').filter({ hasText: 'Агроекология и растителна защита' })
+    await expect(row).toContainText('Тестов курс E2E')
+    await expect(row).toContainText('Цяла')
+    await expect(row).toContainText('150 ч.')
+  } finally {
+    await page.request.delete(`/api/courses/${doc.id}`)
+  }
+})
