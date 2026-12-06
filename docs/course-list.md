@@ -77,6 +77,14 @@ also on the review page with the other open questions (L1–L7).
 
 **Question (L4):** one card per profession (20), as above, or one course «Професионална квалификация (ЦПО)» that lists them?
 
+*(v0.42.0, Trello #27)* Merged into their professions: each profession has its own page now
+(`/professional-education/professions-and-specialty/{slug}`, v0.41.0), so these 20 placeholders
+(no groups, no dates, the profession's name and code) are gone from `courses.json`, the seed's
+fixtures and `course-pages.json`, and from existing databases (migration
+`20261206_173401_profession_merge`). Their addresses, `/courses/{slug}`, go to the profession's page.
+A ЦПО course with dates is a course under its profession («Професия», «Обхват», «Степен»), as the
+farmers' two are.
+
 ## Teachers, farmers, computer courses
 
 | # | Course | Sticker | Groups | Notes |
