@@ -20,7 +20,9 @@
     container-type: size;
   }
 
-  .globe {
+  /* Two classes: the Globe's own `width: 100%` has one, and which stylesheet comes last depends
+     on how the bundler splits the CSS (it changed with the profession page's route). */
+  .frame .globe {
     width: min(100cqb, 100cqi, 340px);
   }
 }

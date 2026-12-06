@@ -32,13 +32,13 @@
   pointer-events: none;
 }
 
-.tapeLeft {
+.sheet .tapeLeft {
   top: -14px;
   left: 20px;
   transform: rotate(-4deg);
 }
 
-.tapeRight {
+.sheet .tapeRight {
   top: -8px;
   right: 24px;
   left: auto;

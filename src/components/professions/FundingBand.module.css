@@ -95,7 +95,7 @@
   rotate: 1deg;
 }
 
-.tape {
+.label .tape {
   top: -12px;
   left: calc(50% - 40px);
   width: 80px;
