@@ -161,6 +161,76 @@ test.describe('professions (ЦПО)', () => {
   })
 })
 
+test.describe('a profession’s page', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  const slug = 'agroekologia-i-rastitelna-zashtita'
+
+  test('the listing links the profession, whose page has a tab per degree', async ({ page }) => {
+    await page.goto(routes.professions())
+    await page.getByRole('link', { name: 'Агроекология и растителна защита' }).click()
+    await expect(page).toHaveURL(routes.profession(slug))
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Агроекология и растителна защита',
+    )
+    await expect(
+      page.getByText('081 Селско стопанство · Код 081105 · II и III степен'),
+    ).toBeVisible()
+    const crumbs = page.getByRole('navigation', { name: 'Навигационен път' })
+    await expect(crumbs.getByRole('link', { name: 'Професии' })).toHaveAttribute(
+      'href',
+      routes.professions(),
+    )
+
+    const tabs = page.getByRole('navigation', { name: 'Степен' })
+    await expect(tabs.getByRole('link', { name: 'II степен' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    await expect(page.getByText('Втора степен на професионална квалификация.')).toBeVisible()
+    // Who can take part is the degree's own: II степен has Figma's four conditions.
+    await expect(page.getByRole('heading', { name: 'Кой може да участва' })).toBeVisible()
+
+    await tabs.getByRole('link', { name: 'III степен' }).click()
+    await expect(page).toHaveURL(routes.profession(slug, 'III'))
+    await expect(tabs.getByRole('link', { name: 'III степен' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    await expect(page.getByText('Трета степен на професионална квалификация.')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Кой може да участва' })).toHaveCount(0)
+  })
+
+  test('without courses: the notebook, the benefits, how to join and the exams', async ({
+    page,
+  }) => {
+    await page.goto(routes.profession(slug))
+
+    // CI's database has no courses: no course list, bubble, funding band or «Курсовете през …».
+    await expect(page.getByRole('heading', { name: /^Курсове за/ })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: /^Курсовете през/ })).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'Обучението е безплатно' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Запитване за професията' })).toHaveAttribute(
+      'href',
+      routes.contact('kursove'),
+    )
+
+    await expect(page.getByRole('heading', { name: 'За професията' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Какво получават завършилите' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Стъпки за включване' })).toBeVisible()
+    const exams = page.locator('section', {
+      has: page.getByRole('heading', { name: 'Изпити за придобиване на квалификация' }),
+    })
+    await expect(exams.getByRole('table')).toContainText('В момента няма обявени изпити.')
+  })
+
+  test('an unknown profession is the 404 page', async ({ page }) => {
+    const response = await page.goto(routes.profession('test-no-such-profession'))
+    expect(response?.status()).toBe(404)
+  })
+})
+
 test.describe('pedagogical specialists', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
