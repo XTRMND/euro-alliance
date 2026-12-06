@@ -1,16 +1,17 @@
 {
-  "scrapedAt": "2026-11-09T12:58:25.687Z",
+  "scrapedAt": "2026-12-06T13:27:11.330Z",
   "crawledAt": "2026-11-09T12:50:40.691Z",
   "origin": "https://euro-alliance.net",
   "counts": {
     "news": 203,
-    "documents": 13,
+    "documents": 18,
     "covers": 7,
     "courses": 55,
     "groups": 10,
     "languagePages": 9,
     "translationLanguages": 10,
     "professions": 20,
-    "teacherProgrammes": 29
+    "teacherProgrammes": 29,
+    "fundedProjects": 6
   }
 }
