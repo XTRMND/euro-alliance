@@ -64,6 +64,11 @@ Disable GraphQL if nothing uses it. Lock down the REST API to what the site need
 | `voucherEligible` | checkbox | Voucher flag |
 | `relatedProgram` | relationship → Programs | |
 | `legacyUrl` | text | *(proposed)* |
+| `profession`, `scope`, `degree`, `fundedProject` | relationship → Professions; select whole / part; select I–IV; relationship → Funded projects | *(v0.40.0, Trello #27)* The «Професия» block of «Съдържание», shown for the vocational and farmers' courses only (`hasProfession`, `src/lib/professions.ts`; `src/fields/profession-course.ts`). `scope` is two radio cards (`ScopeField`): «Цяла професия» (a state exam, «Свидетелство») or «Част от професията» («Удостоверение»); choosing one fills in `document` while it's empty or still the other scope's default (`scopeDocuments`), and it stays editable (the farmers' 150 h course is a part). `degree` offers only the profession's degrees (`DegreeField`) and is picked by itself when there's one. Validation: profession, scope and degree are required, and the degree must be one of the profession's, except on a course brought from the old site (`originalTitle`) that has no profession yet (the 20 old ЦПО courses until they merge into their professions, #27 part 2). `fundedProject` (optional) shows the project's funding on the course page. |
+| `formNumber` | text | *(v0.40.0)* «Образец» beside `document`: the МОН form number («3-37»), profession courses only. |
+| `hours` | group: `total`, `theory`, `practice`, `days` (numbers) | *(v0.40.0)* «Учебна програма», a tab for the profession courses only. A whole-profession course can't be shorter than its degree's `fullHours`. Under it the form shows the whole profession's hours and warns, without refusing, when the subjects or theory and practice don't add up to the total (`HoursCheck`). `days` are the teaching days («за 19 дни»), for the profession page's «19 дни, присъствено обучение». For these courses `duration` shows only while it has text. |
+| `subjects` | array: `name`, `hours` (optional) | *(v0.40.0)* The конспект, in order; the total is computed, never typed. |
+| `longText` | rich text | *(v0.40.0)* «За курса»: the course page's notebook (Long text / Notebook, 592:409). |
 
 **Course states** (board 126:1940): derive each state from `startDate`, `seats` and `_status`. Write the derivation in `lib/course-state.ts` with unit tests, and list the rules in the PR so the user can confirm them.
 
@@ -119,7 +124,14 @@ System card 135:389: `name`, `kicker` (the publisher chip, e.g. LONGMAN), `count
 
 ### Professions
 
-Built in PR 13 (`src/collections/Professions.ts`): `directionCode` (3 digits), `directionName`, `name`, `code` (6 digits, unique), `degrees` (multi-select I / II / III, shown «I, II, III степен»). `availability` as on Courses *(v0.33.0, Trello #28)*: a paused profession stays on the ЦПО page greyed out with «не се провежда в момента», a hidden one isn't read; the switch is a column of the admin list. Switching a profession off doesn't touch its courses yet: courses aren't linked to professions until #27. Ordered by dragging in the admin (`orderable`); the page shows a card per direction where its first profession is. Seeded with the 20 professions in 5 directions of the 2026 list (Figma 236:3755).
+Built in PR 13 (`src/collections/Professions.ts`): `directionCode` (3 digits), `directionName`, `name`, `code` (6 digits, unique). `availability` as on Courses *(v0.33.0, Trello #28)*: a paused profession stays on the ЦПО page greyed out with «не се провежда в момента», a hidden one isn't read; the switch is a column of the admin list. Switching a profession off doesn't touch its courses yet. Ordered by dragging in the admin (`orderable`); the page shows a card per direction where its first profession is. Seeded with the 20 professions in 5 directions of the 2026 list (Figma 236:3755).
+
+*(v0.40.0, Trello #27)* A profession owns its courses (a course's `profession` and `degree`, above), and its form is in tabs:
+- **Професия:** the fields above, `topic` (the sticker, as on Courses), and `degrees`, one row per degree of the licence (it was a multi-select of I–III): `degree` (I–IV, each once), `fullHours` (optional: the whole profession's hours, for «50 от 100 ч.»), `document` (optional: the whole profession's document; empty, «Свидетелство за професионална квалификация» with the degree), `entryRequirements` («Кой може да участва»), and optional `steps` and `benefits` that replace the shared ones for that degree. Then `courses`, a join listing the profession's courses (sorted by degree: a join sorted by a localized field writes invalid SQL in Payload 3.92). The admin list's «Курсове» column shows them by degree with «Цяла» / «Част» and the hours (`ProfessionCoursesCell`).
+- **Страница:** what the profession's page shares across its courses: `longText` (rich text, the notebook 592:409), `brochure` (a PDF from «Файлове», Brochure 592:415), `steps`, `benefits` (up to six).
+- **SEO и адрес:** `slug` (from the name; two professions with one name have the code in it, «hotelierstvo-101103») and `meta`.
+
+The migration (`20261206_142030_profession_courses`) carries each profession's degrees over as rows in their order, takes each profession's slug and sticker from its old-site course (the import made one per profession), and links the farmers' two courses to 081105, II степен, «Част от професията», under the farmers' project. The base seed gives 081105 its page from Figma (575:5568, the notebook 575:5909) on an empty database, or on an existing one while its long text, steps and benefits are all empty; the staging seed gives the farmers' courses their hours (from the old site) and Figma's ten subjects. The profession page, the merge of the old ЦПО courses and the course page's new parts are #27's next two PRs.
 
 ### Exams
 
@@ -172,7 +184,7 @@ Built in PR 13 (`src/collections/FundedProjects.ts`): `title`, `code` (e.g. BG16
 
 ### Documents / licences
 
-Built in PR 16 (`src/collections/Documents.ts`): `title` (the caption), `type` (licence / certificate / sample), `scan` (upload → media, `kind: scan`, shown untinted and full size in a dialog). Ordered by dragging. Only details that appear on the document itself. Seeded with the four licences and certificates and the three sample documents from the About frame's image fills (low resolution: ask the client for the originals).
+Built in PR 16 (`src/collections/Documents.ts`): `title` (the caption), `type` (licence / certificate / sample), `sampleKind` (*v0.40.0*, a sample's document: «Свидетелство за професионална квалификация», «Удостоверение за професионално обучение» or «Сертификат», required for a sample; a profession's page shows the sample of the document its course ends with, `scopeSample`), `scan` (upload → media, `kind: scan`, shown untinted and full size in a dialog). Ordered by dragging. Only details that appear on the document itself. Seeded with the four licences and certificates and the three sample documents from the About frame's image fills (low resolution: ask the client for the originals).
 
 ### Team
 
@@ -252,7 +264,7 @@ Never stored anywhere: control characters (a line break only in a field with sev
 | `article` | 30 000 | prose and emoji, lines | a news article's text |
 | `slug` / `anchor` | 120 / 60 | a–z, 0–9, «-» | addresses; a generated slug is cut after a whole word (`capSlug`) |
 | `digits` | 20 | 0–9 | ЕИК, years, codes |
-| `identifier` | 40 | letters, digits, «. - / № _», space | IBAN, BIC, profession codes |
+| `identifier` | 40 | letters, digits, «. - / № _», space | IBAN, BIC, profession codes, МОН form numbers |
 | `phone` | 30 | digits, «+ ( ) - . /», space | phone numbers |
 | `email` | 254 | no spaces | e-mail addresses |
 | `url` / `legacyUrl` | 500 / 1000 | no spaces; starts with https://, http://, /, #, mailto: or tel: | links; the old site's addresses |
