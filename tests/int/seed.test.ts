@@ -104,7 +104,7 @@ describe('seed', () => {
       '/translations#ustni-prevodi',
       '/contact-us?tema=prevodi',
       '/about-us#istoria',
-      '/about-us#proekti',
+      '/about-us/projects',
       '/about-us#dokumenti',
       '/about-us/personal-data-gdpr',
       '/contact-us',
