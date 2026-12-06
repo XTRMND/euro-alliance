@@ -472,7 +472,7 @@ test('«За нас» is edited by section, and Навигация shows where i
   ])
   expect(railBox!.x + railBox!.width).toBeLessThanOrEqual(formBox!.x)
   await rail.filter({ hasText: 'История' }).click()
-  await expect(page.getByText('Години', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('Събития', { exact: true }).first()).toBeVisible()
 
   await page.goto('/admin/globals/navigation')
   await expect(page.locator('.tabs-field__tabs').first().getByRole('button')).toHaveText([
