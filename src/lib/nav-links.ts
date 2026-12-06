@@ -30,7 +30,11 @@ export const sitePages = {
       .filter((section) => section !== 'history')
       .map((section) => [
         `about-${section}`,
-        { label: `За нас: ${aboutLabels[section]}`, href: routes.about(section) },
+        {
+          label: `За нас: ${aboutLabels[section]}`,
+          // Projects have their own page since Trello #37: a stored link follows it.
+          href: section === 'projects' ? routes.projects() : routes.about(section),
+        },
       ]),
   ) as Record<`about-${Exclude<AboutSection, 'history'>}`, { label: string; href: string }>),
   contactPlovdiv: { label: 'Контакти: Пловдив', href: routes.contactLocation('plovdiv') },

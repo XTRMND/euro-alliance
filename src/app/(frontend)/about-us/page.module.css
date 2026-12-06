@@ -197,6 +197,12 @@
   align-items: stretch;
 }
 
+/* «Виж всички проекти» (564:5514): 8px more under the cards. */
+.allProjects {
+  display: flex;
+  padding-top: 8px;
+}
+
 @media (min-width: 768px) {
   .section {
     padding-block: 64px;

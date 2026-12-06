@@ -77,6 +77,8 @@ export const segments = {
   contact: 'contact-us',
   /** Under About, where the old site's GDPR page was. */
   privacy: 'personal-data-gdpr',
+  /** Under About, as on the old site (/About-us/Projects, Trello #37). */
+  projects: 'projects',
   cookies: 'cookies',
   search: 'search',
 } as const
@@ -104,6 +106,8 @@ export const queryParams = {
   /** The language pair of «Изпратете документ», read by the contact wizard (PR 11). */
   from: 'ot',
   to: 'na',
+  /** The project open in the Projects page's dialog (Trello #37). */
+  project: 'proekt',
 } as const
 
 /** Course listing filters (/courses?kategoria=ezitsi&ezik=nemski …): URL values per option. */
@@ -137,6 +141,9 @@ export const courseFilterValues = {
 
 export const anchors = {
   certificates: 'sertifikati',
+  /** The Projects page's two carousels (Trello #37). */
+  currentProjects: 'tekushti',
+  finishedProjects: 'priklyucheni',
 } as const
 
 /** Location cards on the contact page. */
@@ -231,6 +238,9 @@ export const routes = {
   contactLocation: (location: ContactLocation) =>
     `/${segments.contact}#${contactLocations[location]}`,
   privacy: () => `/${segments.about}/${segments.privacy}`,
+  /** The Projects page, or one project open in its dialog. */
+  projects: (slug?: string) =>
+    withQuery(`/${segments.about}/${segments.projects}`, queryParams.project, slug),
   cookies: () => `/${segments.cookies}`,
   search: (query?: string, tab?: SearchTab) => {
     const path = withQuery(`/${segments.search}`, queryParams.search, query)

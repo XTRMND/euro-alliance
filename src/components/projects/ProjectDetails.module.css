@@ -1,0 +1,116 @@
+/* Details=Open (564:207): the photo 240px high in a 4px frame; the text 16/24; «Документи» with
+   rows under hairlines; the disclaimer on bg/subtle with a sand edge. */
+
+.photo {
+  position: relative;
+  height: 240px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--color-bg-subtle);
+}
+
+.details {
+  display: grid;
+  gap: 16px;
+}
+
+.text {
+  display: grid;
+  gap: 12px;
+  font: 400 1rem / 1.5 var(--font-body);
+  color: var(--color-text-primary);
+}
+
+.text a {
+  color: var(--color-brand-primary);
+  text-underline-offset: 3px;
+}
+
+.text ul,
+.text ol {
+  padding-left: 1.25em;
+}
+
+.documents {
+  display: grid;
+  gap: 6px;
+}
+
+.label {
+  font: 700 0.8125rem / normal var(--font-body);
+  color: var(--color-text-muted);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.document {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.type {
+  flex: none;
+  padding: 3px 6px;
+  border-radius: 4px;
+  font: 700 0.6875rem / normal var(--font-body);
+  color: var(--color-brand-primary-strong);
+  background: var(--color-brand-accent-subtle);
+}
+
+.name {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  font: 600 0.9375rem / 1.3 var(--font-body);
+  overflow-wrap: anywhere;
+  color: var(--color-brand-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.meta {
+  font: 400 0.8125rem / normal var(--font-body);
+  color: var(--color-text-muted);
+}
+
+.download {
+  flex: none;
+  font: 600 0.875rem / normal var(--font-body);
+  color: var(--color-brand-primary);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+.download:focus-visible {
+  text-decoration-line: underline;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .title:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .download:hover {
+    text-decoration-line: underline;
+  }
+}
+
+.disclaimer {
+  padding: 12px 14px;
+  border-left: 3px solid var(--color-brand-accent);
+  border-radius: 4px;
+  font: italic 400 0.8125rem / 19px var(--font-body);
+  color: var(--color-text-muted);
+  background: var(--color-bg-subtle);
+}

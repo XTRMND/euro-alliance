@@ -8,7 +8,8 @@ import { Tape } from './Tape'
 // (the sticker larger and higher, the tape at 34°) and settles once (docs/motion.md § 2).
 
 type CourseVisualProps = {
-  topic: StickerTopic
+  /** The sticker; without one the panel and tape only (the Projects hero adds its own mark). */
+  topic?: StickerTopic
   landing?: boolean
   /** next/image `sizes` for the sticker, which is 105% of the panel's width. */
   sizes?: string
@@ -29,13 +30,15 @@ export function CourseVisual({
       className={[styles.visual, landing && styles.landing, className].filter(Boolean).join(' ')}
     >
       <Halftone pattern="panel" />
-      <Sticker
-        topic={topic}
-        sizes={sizes}
-        eager={eager}
-        preload={eager}
-        className={styles.sticker}
-      />
+      {topic && (
+        <Sticker
+          topic={topic}
+          sizes={sizes}
+          eager={eager}
+          preload={eager}
+          className={styles.sticker}
+        />
+      )}
       <Tape className={styles.tape} />
     </div>
   )
