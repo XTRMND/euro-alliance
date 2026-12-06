@@ -160,6 +160,7 @@ export const professionCourseTab: Tab = {
             },
             { name: 'theory', type: 'number', label: 'Теория', min: 0 },
             { name: 'practice', type: 'number', label: 'Практика', min: 0 },
+            { name: 'days', type: 'number', label: 'Учебни дни', min: 1 },
           ],
         },
       ],

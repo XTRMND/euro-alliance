@@ -235,6 +235,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "courses" ADD COLUMN "hours_total" numeric;
   ALTER TABLE "courses" ADD COLUMN "hours_theory" numeric;
   ALTER TABLE "courses" ADD COLUMN "hours_practice" numeric;
+  ALTER TABLE "courses" ADD COLUMN "hours_days" numeric;
   ALTER TABLE "courses_locales" ADD COLUMN "long_text" jsonb;
   ALTER TABLE "_courses_v" ADD COLUMN "version_profession_id" integer;
   ALTER TABLE "_courses_v" ADD COLUMN "version_scope" "enum__courses_v_version_scope";
@@ -244,6 +245,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "_courses_v" ADD COLUMN "version_hours_total" numeric;
   ALTER TABLE "_courses_v" ADD COLUMN "version_hours_theory" numeric;
   ALTER TABLE "_courses_v" ADD COLUMN "version_hours_practice" numeric;
+  ALTER TABLE "_courses_v" ADD COLUMN "version_hours_days" numeric;
   ALTER TABLE "_courses_v_locales" ADD COLUMN "version_long_text" jsonb;
   ALTER TABLE "professions" ADD COLUMN "topic" "enum_professions_topic";
   ALTER TABLE "professions" ADD COLUMN "brochure_id" integer;
@@ -566,6 +568,7 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   ALTER TABLE "courses" DROP COLUMN "hours_total";
   ALTER TABLE "courses" DROP COLUMN "hours_theory";
   ALTER TABLE "courses" DROP COLUMN "hours_practice";
+  ALTER TABLE "courses" DROP COLUMN "hours_days";
   ALTER TABLE "courses_locales" DROP COLUMN "long_text";
   ALTER TABLE "_courses_v" DROP COLUMN "version_profession_id";
   ALTER TABLE "_courses_v" DROP COLUMN "version_scope";
@@ -575,6 +578,7 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   ALTER TABLE "_courses_v" DROP COLUMN "version_hours_total";
   ALTER TABLE "_courses_v" DROP COLUMN "version_hours_theory";
   ALTER TABLE "_courses_v" DROP COLUMN "version_hours_practice";
+  ALTER TABLE "_courses_v" DROP COLUMN "version_hours_days";
   ALTER TABLE "_courses_v_locales" DROP COLUMN "version_long_text";
   ALTER TABLE "professions" DROP COLUMN "topic";
   ALTER TABLE "professions" DROP COLUMN "brochure_id";

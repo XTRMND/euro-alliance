@@ -508,6 +508,7 @@ export interface Course {
     total?: number | null;
     theory?: number | null;
     practice?: number | null;
+    days?: number | null;
   };
   /**
    * Конспектът, в реда на програмата. Часовете на предмет са по избор; ако ги има, сборът им трябва да е общият хорариум.
@@ -2494,6 +2495,7 @@ export interface CoursesSelect<T extends boolean = true> {
         total?: T;
         theory?: T;
         practice?: T;
+        days?: T;
       };
   subjects?:
     | T

@@ -2411,6 +2411,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "hours_days": {
+          "name": "hours_days",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
         "legacy_url": {
           "name": "legacy_url",
           "type": "varchar",
@@ -3114,6 +3120,12 @@
         },
         "version_hours_practice": {
           "name": "version_hours_practice",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_hours_days": {
+          "name": "version_hours_days",
           "type": "numeric",
           "primaryKey": false,
           "notNull": false
