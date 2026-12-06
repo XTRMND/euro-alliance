@@ -36,7 +36,8 @@ const paths = [
 // flagged with them before CI has measured it: the same hero, 2.42 s on a laptop; so is
 // '/translations' (PR 14, 2.48 s on a laptop). '/news' (PR 15): without news yet its LCP is the
 // hero's text, as on '/courses' (2.83 s on a laptop). '/about-us' (PR 16): the torn window over
-// the team photo (3.2 s on a laptop).
+// the team photo (3.2 s on a laptop). '/about-us/projects' (Trello #37): the hero's mark sticker,
+// preloaded, painted after the scripts as on '/vouchers' (3.15 s on a laptop, performance 0.96).
 const lcpFlagged = new Set([
   '/',
   '/courses',
@@ -50,6 +51,7 @@ const lcpFlagged = new Set([
   '/translations',
   '/news',
   '/about-us',
+  '/about-us/projects',
 ])
 
 /** Lighthouse's CPU slowdown for this machine (lighthouse-reports/cpu.json), or its default 4×. */

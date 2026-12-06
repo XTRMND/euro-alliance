@@ -52,7 +52,16 @@ export function ProjectsHero({
         <div className={heroStyles.art}>
           <CourseVisual landing className={heroStyles.visual} />
           <span className={styles.mark}>
-            <Img src={euProjects} alt="" unoptimized className={styles.image} />
+            {/* The page's LCP element on a phone: loaded at once and preloaded, as the
+                programme heroes' stickers are. */}
+            <Img
+              src={euProjects}
+              alt=""
+              unoptimized
+              loading="eager"
+              preload
+              className={styles.image}
+            />
           </span>
           {bubble && (
             <CountBubble
