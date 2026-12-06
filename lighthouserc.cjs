@@ -13,6 +13,7 @@ const paths = [
   '/language-education/language-education-for-adults/english-language',
   '/vouchers',
   '/professional-education/professions-and-specialty',
+  '/professional-education/professions-and-specialty/agroekologia-i-rastitelna-zashtita',
   '/professional-education/pedagogical-specialists',
   '/professional-education/training-for-farmers',
   '/computer-education',
@@ -38,6 +39,9 @@ const paths = [
 // hero's text, as on '/courses' (2.83 s on a laptop). '/about-us' (PR 16): the torn window over
 // the team photo (3.2 s on a laptop). '/about-us/projects' (Trello #37): the hero's mark sticker,
 // preloaded, painted after the scripts as on '/vouchers' (3.15 s on a laptop, performance 0.96).
+// The profession page (Trello #27, v0.41.0): the same course-page hero and sticker, eager and
+// preloaded (local mobile median 3.2 s, performance 0.93; the ЦПО listing measured 3.2 s in the
+// same run).
 const lcpFlagged = new Set([
   '/',
   '/courses',
@@ -45,6 +49,7 @@ const lcpFlagged = new Set([
   '/language-education/language-education-for-adults/english-language',
   '/vouchers',
   '/professional-education/professions-and-specialty',
+  '/professional-education/professions-and-specialty/agroekologia-i-rastitelna-zashtita',
   '/professional-education/pedagogical-specialists',
   '/professional-education/training-for-farmers',
   '/computer-education',
