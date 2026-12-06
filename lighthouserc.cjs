@@ -19,6 +19,7 @@ const paths = [
   '/translations',
   '/news',
   '/about-us',
+  '/about-us/projects',
 ]
 
 // Pages flagged for missing the LCP budget: still measured against 2,500 ms, but reported as a

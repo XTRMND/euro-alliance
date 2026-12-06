@@ -34,7 +34,12 @@ describe('a typed address as a picked link (the migration)', () => {
       type: 'page',
       page: 'languagesStudents',
     })
-    expect(linkFromHref('/about-us#proekti', known)).toEqual({
+    expect(linkFromHref('/about-us#dokumenti', known)).toEqual({
+      type: 'page',
+      page: 'about-documents',
+    })
+    // Projects have their own page (Trello #37); the fixed page keeps its key.
+    expect(linkFromHref('/about-us/projects', known)).toEqual({
       type: 'page',
       page: 'about-projects',
     })

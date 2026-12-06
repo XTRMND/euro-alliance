@@ -89,6 +89,7 @@ describe('URL scheme', () => {
       routes.news(),
       routes.contact(),
       routes.privacy(),
+      routes.projects(),
       routes.languageProgram('english', 'students'),
       routes.languageProgram('russian', 'students'),
       routes.languageProgram('bulgarian', 'students'),

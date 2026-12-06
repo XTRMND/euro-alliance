@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
 import { expect as baseExpect, type Page, test } from '@playwright/test'
+import { routes } from '@/lib/routes'
 import { docxType, zip } from '../zip'
 
 // The admin's shell (docs/admin-redesign.md, PR 6; Figma «07 CMS admin»): the login, the sidebar
@@ -808,9 +809,13 @@ test('a link in a text starts with an empty address and keeps the one typed', as
   )
 })
 
-// Trello #36: a project added in «За нас › Проекти» shows on the About page once it's published,
-// with nothing to pick in the About global; a draft doesn't.
-test('a published project shows on About without being picked there', async ({ page, browser }) => {
+// Trello #36: a project added in «За нас › Проекти» shows once it's published, with nothing to
+// pick in the About global; a draft doesn't. Since #37 About shows the first two and the Projects
+// page all of them, so the new one is looked for there.
+test('a published project shows on the Projects page, a draft doesn’t', async ({
+  page,
+  browser,
+}) => {
   await logIn(page)
   const title = 'Тестов проект E2E'
   const created = await page.request.post('/api/funded-projects?locale=bg', {
@@ -819,18 +824,18 @@ test('a published project shows on About without being picked there', async ({ p
   expect(created.ok()).toBe(true)
   const { doc } = (await created.json()) as { doc: { id: number } }
   const visitor = await browser.newContext()
-  const about = await visitor.newPage()
+  const projects = await visitor.newPage()
   try {
-    await about.goto('/about-us')
-    await expect(about.getByRole('heading', { name: title })).toHaveCount(0)
+    await projects.goto(routes.projects())
+    await expect(projects.getByRole('heading', { name: title })).toHaveCount(0)
 
     const published = await page.request.patch(`/api/funded-projects/${doc.id}?locale=bg`, {
       data: { _status: 'published' },
     })
     expect(published.ok()).toBe(true)
-    await about.goto('/about-us')
-    const section = about.locator('#proekti')
-    await expect(section.getByRole('heading', { name: title })).toBeVisible()
+    await projects.goto(routes.projects())
+    const section = projects.locator('#tekushti')
+    await expect(section.getByRole('heading', { name: title })).toBeAttached()
     // Last, after the seeded projects: a new project joins the end of the list's order.
     await expect(section.getByRole('heading', { level: 3 }).last()).toHaveText(title)
   } finally {
