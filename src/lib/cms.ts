@@ -300,6 +300,63 @@ export const getProfessions = unstable_cache(
   { tags: [tags.collection('professions')] },
 )
 
+/**
+ * A published profession by its slug, as an anonymous visitor (one switched off with «Скрий
+ * напълно» isn't found), with its brochure. «Файлове» records are staff-only (v0.29.1), so the
+ * brochure is read on its own with access overridden: only its title, address, type and size.
+ */
+export const getProfession = unstable_cache(
+  async (slug: string) => {
+    const client = await payload()
+    const { docs } = await client.find({
+      collection: 'professions',
+      locale: 'bg',
+      depth: 0,
+      joins: false,
+      where: { slug: { equals: slug } },
+      limit: 1,
+      overrideAccess: false,
+    })
+    const profession = docs[0]
+    if (!profession) return null
+    const brochureId =
+      typeof profession.brochure === 'object' ? profession.brochure?.id : profession.brochure
+    const brochure = brochureId
+      ? await client
+          .findByID({
+            collection: 'files',
+            id: brochureId,
+            depth: 0,
+            overrideAccess: true,
+            select: { title: true, url: true, filesize: true, mimeType: true, filename: true },
+          })
+          .catch(() => null)
+      : null
+    return { profession, brochure }
+  },
+  ['profession'],
+  { tags: [tags.collection('professions'), tags.collection('files')] },
+)
+
+/** The sample documents of «Документи и лицензи», each with its scan. */
+export const getSamples = unstable_cache(
+  async () =>
+    (
+      await (
+        await payload()
+      ).find({
+        collection: 'documents',
+        locale: 'bg',
+        depth: 1,
+        where: { type: { equals: 'sample' } },
+        limit: 20,
+        overrideAccess: false,
+      })
+    ).docs,
+  ['samples'],
+  { tags: [tags.collection('documents'), tags.collection('media')] },
+)
+
 const examsSince = unstable_cache(
   async (since: string) =>
     (

@@ -1,13 +1,16 @@
+import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { Tape } from '@/components/visuals/Tape'
 import { availabilityOf } from '@/lib/availability'
 import { professionDegrees } from '@/lib/professions'
+import { routes } from '@/lib/routes'
 import type { Profession } from '@/payload-types'
 import styles from './DirectionCard.module.css'
 
 // A professional direction on «Професии и специалности» (Direction 041 … in 236:3759): a taped
 // white card with the direction's code and name, then a row per profession: its name, its code
-// and its qualification degrees («II, III степен»). Rows aren't links. A profession switched off
+// and its qualification degrees («II, III степен»). The name links to the profession's page (Trello
+// #27; the listing's own redesign is #39). A profession switched off
 // with «Остави страницата с бележка» is greyed out with «не се провежда в момента»; one hidden
 // isn't read at all (Trello #28; the design comes in #33).
 
@@ -35,7 +38,17 @@ export async function DirectionCard({
             data-paused={availabilityOf(profession) === 'paused' || undefined}
           >
             <span className={styles.profession}>
-              {profession.name}
+              {profession.slug ? (
+                <Link
+                  href={routes.profession(profession.slug)}
+                  prefetch={false}
+                  className={styles.link}
+                >
+                  {profession.name}
+                </Link>
+              ) : (
+                profession.name
+              )}
               {availabilityOf(profession) === 'paused' && (
                 <span className={styles.paused}>{t('paused')}</span>
               )}

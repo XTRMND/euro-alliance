@@ -1,0 +1,81 @@
+/* «Курсове за II степен през 2026 г.» (575:5589 / 576:5167): the heading, then the cards, one
+   column on a phone and two from 1024px, 32px apart; the link 14px under each card. The cards
+   in a row are as tall as each other (paired cards, CLAUDE.md § 6). */
+
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 26px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 40px var(--page-margin) 40px;
+  scroll-margin-top: 24px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px var(--gap-course-cards, 32px);
+  padding: 18px 0 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 14px;
+  justify-items: start;
+}
+
+.item > article {
+  height: 100%;
+}
+
+/* The hours bubble sits beside the chip line, so the title takes the card's full width (Figma). */
+.item h3 {
+  padding-right: 0;
+}
+
+.link {
+  padding: 4px 0;
+  font: 600 1rem / 1.2 var(--font-body);
+  color: var(--color-brand-primary);
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.long {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 640px) {
+  .long {
+    display: inline;
+  }
+
+  .short {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .section {
+    padding-block: 64px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

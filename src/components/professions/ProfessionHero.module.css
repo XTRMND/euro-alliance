@@ -1,0 +1,8 @@
+/* The profession's kicker (575:5908): Sofia Sans Bold 14px (12px on a phone, one line
+   in Figma), 0.04em, brand blue, in capitals. */
+.kicker {
+  font: 700 clamp(0.75rem, 0.7rem + 0.24vw, 0.875rem) / 1.3 var(--font-body);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-brand-primary);
+}

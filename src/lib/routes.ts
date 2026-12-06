@@ -108,6 +108,8 @@ export const queryParams = {
   to: 'na',
   /** The project open in the Projects page's dialog (Trello #37). */
   project: 'proekt',
+  /** A profession page's degree tab, in lower case (?stepen=ii; Trello #27). */
+  degree: 'stepen',
 } as const
 
 /** Course listing filters (/courses?kategoria=ezitsi&ezik=nemski …): URL values per option. */
@@ -213,6 +215,13 @@ export const routes = {
     `/${segments.languages}/${audienceSegments[audience]}/${languageSegments[language]}`,
   vouchers: () => `/${segments.vouchers}`,
   professions: () => `/${segments.vocational}/${segments.professions}`,
+  /** A profession's page, on one of its degrees' tabs (the first degree's without one). */
+  profession: (slug: string, degree?: string) =>
+    withQuery(
+      `/${segments.vocational}/${segments.professions}/${slug}`,
+      queryParams.degree,
+      degree?.toLowerCase(),
+    ),
   teachers: () => `/${segments.vocational}/${segments.teachers}`,
   farmers: () => `/${segments.vocational}/${segments.farmers}`,
   computerCourses: () => `/${segments.computerCourses}`,
