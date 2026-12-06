@@ -52,9 +52,79 @@ test('the footer’s About links reach their sections', async ({ page }) => {
   }
 })
 
+// Trello #40: History's years are a tablist.
+test('History’s years are tabs the keyboard and the arrows move between', async ({ page }) => {
+  await page.goto(routes.about('history'))
+  const history = page.locator(`#${aboutSections.history}`)
+  const tabs = history.getByRole('tablist', { name: 'Години' }).getByRole('tab')
+
+  await expect(tabs).toHaveCount(4)
+  await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
+  await expect(history.getByRole('tabpanel')).toHaveCount(1)
+  await expect(history.getByRole('tabpanel')).toContainText('Начало в Пловдив')
+
+  await tabs.first().focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(tabs.nth(1)).toBeFocused()
+  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true')
+  const panel = history.getByRole('tabpanel')
+  await expect(panel.getByRole('heading', { level: 3 })).toHaveText(['Лиценз от НАПОО', 'ISO 9001'])
+  // The 2003 licence's picture is the НАПОО licence's scan, from the CMS.
+  await expect(panel.getByRole('img')).toHaveAttribute('alt', /200312088/)
+  await expect(panel).toContainText('Година 2 от 4')
+
+  await page.keyboard.press('End')
+  await expect(tabs.last()).toHaveAttribute('aria-selected', 'true')
+  await page.keyboard.press('ArrowRight')
+  await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
+
+  // The arrows keep the focus on themselves as the year changes, and stop at either end.
+  await history.getByRole('tabpanel').getByRole('button', { name: 'Следваща година' }).click()
+  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true')
+  await expect(history.getByRole('button', { name: 'Следваща година' })).toBeFocused()
+  await history.getByRole('button', { name: 'Предишна година' }).click()
+  await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
+  await expect(history.getByRole('button', { name: 'Предишна година' })).toBeDisabled()
+  await expect(history.getByRole('button', { name: 'Следваща година' })).toBeFocused()
+})
+
+test.describe('without scripts', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('History lists every year', async ({ page }) => {
+    await page.goto(routes.about('history'))
+    const history = page.locator(`#${aboutSections.history}`)
+    await expect(history.getByRole('tablist')).toBeHidden()
+    for (const title of [
+      'Начало в Пловдив',
+      'Лиценз от НАПОО',
+      'ISO 9001:2015',
+      'Европейски проект',
+    ])
+      await expect(history.getByRole('heading', { name: title, exact: true })).toBeVisible()
+  })
+})
+
+test('«Стандарти» is the bento grid, without the old ticket', async ({ page }) => {
+  await page.goto(routes.about('standards'))
+  const standards = page.locator(`#${aboutSections.standards}`)
+
+  await expect(standards.getByRole('article')).toHaveCount(7)
+  await expect(standards.getByRole('heading', { level: 3 })).toHaveText([
+    'Групи и преподаватели',
+    'Езикови системи',
+    'Учебни центрове',
+    'Програми и учебници',
+    'Лицензиран ЦПО',
+    'Индивидуален подход',
+    'Отстъпки и вноски',
+  ])
+  await expect(standards).toContainText('6–12')
+  await expect(standards).not.toContainText('ЦПО към НАПОО')
+})
+
 test('a licence opens full size and closes again', async ({ page }) => {
-  await page.goto(routes.about())
-  await page.getByRole('link', { name: 'Виж лицензите' }).click()
+  await page.goto(routes.about('licences'))
   await expect(page.locator(`#${aboutSections.licences}`)).toBeInViewport()
 
   await page.getByRole('button', { name: 'Виж в цял размер: Лиценз за ЦПО от НАПОО' }).click()
