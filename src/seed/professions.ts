@@ -61,6 +61,7 @@ export const longText = (blocks: Block[]) => ({
 export const professionPages = [
   {
     code: '081105',
+    highlight: 'растителна защита',
     longText: longText([
       { h2: 'За професията' },
       {

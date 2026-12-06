@@ -409,6 +409,18 @@ async function seedPrograms(payload: Payload) {
     draft: true,
   })
   if (found.docs[0]) noteSkipped(payload, 'funded-projects')
+  // An existing project gets the profession page's band from Figma while it has none.
+  const existing = found.docs[0]
+  if (existing && isEmpty(existing.professionPage)) {
+    await payload.update({
+      collection: 'funded-projects',
+      id: existing.id,
+      locale: 'bg',
+      ...(existing._status === 'published' ? {} : { draft: true }),
+      data: { professionPage: farmersProject.professionPage },
+    })
+    payload.logger.info('Filled the farmers’ project’s band for its profession page.')
+  }
   const project =
     found.docs[0] ??
     (await payload.create({
@@ -455,6 +467,7 @@ function withProfessionPage(profession: SeededProfession) {
   if (!page) return profession
   return {
     ...profession,
+    highlight: page.highlight,
     longText: page.longText,
     steps: page.steps.map((text) => ({ text })),
     benefits: page.benefits.map((benefit) => ({ ...benefit })),
@@ -495,7 +508,8 @@ async function seedProfessionPages(payload: Payload) {
       isEmpty(profession.longText) && !profession.steps?.length && !profession.benefits?.length
     const degrees = withEntryRequirements(profession.degrees ?? [], page.entryRequirements)
     const degreesChanged = degrees.some((row, i) => row !== profession.degrees?.[i])
-    if (!pageEmpty && !degreesChanged) {
+    const highlightMissing = !profession.highlight
+    if (!pageEmpty && !degreesChanged && !highlightMissing) {
       noteSkipped(payload, 'professions:page')
       continue
     }
@@ -514,6 +528,7 @@ async function seedProfessionPages(payload: Payload) {
             }
           : {}),
         ...(degreesChanged ? { degrees } : {}),
+        ...(highlightMissing ? { highlight: page.highlight } : {}),
       } as never,
     })
     payload.logger.info(`Filled the page of profession ${page.code}.`)
