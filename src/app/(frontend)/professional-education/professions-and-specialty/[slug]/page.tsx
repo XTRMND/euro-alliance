@@ -17,7 +17,8 @@ import { ProfessionHero } from '@/components/professions/ProfessionHero'
 import { InquiryBand } from '@/components/shell/InquiryBand'
 import { Button } from '@/components/ui/Button'
 import { availabilityOf } from '@/lib/availability'
-import { getAllCourses, getFundedProjects, getProfession, getSamples } from '@/lib/cms'
+import { getAllCourses, getExams, getFundedProjects, getProfession, getSamples } from '@/lib/cms'
+import { examsOf } from '@/lib/exams'
 import { currentYear } from '@/lib/format'
 import {
   courseDocument,
@@ -43,7 +44,7 @@ import styles from './page.module.css'
 // first degree without one). Hero, the degree's courses this year, the profession's long text
 // beside its brochure, what graduates get around the sample of the document, the band of the
 // project the courses are funded by, how to join (the steps and who can take part), and the
-// profession's exams (always there, as in Figma: the table's empty state without any). Everything a visitor reads as a count, a year, a document or a total is
+// profession's exams (hidden without any: the card's design comment of 04.12). Everything a visitor reads as a count, a year, a document or a total is
 // computed from the CMS (src/lib/profession-page.ts); a section without content isn't shown.
 // A profession switched off with «Остави страницата с бележка» keeps its page with the notice and
 // no courses, out of search engines; one hidden isn't found.
@@ -124,9 +125,10 @@ export default async function ProfessionPage({ params, searchParams }: Params) {
   if (!view) notFound()
   const { profession, brochure, t, allDegrees, row, degree, courses, year, free, lead } = view
 
-  const [projects, samples, tAbout] = await Promise.all([
+  const [projects, samples, exams, tAbout] = await Promise.all([
     getFundedProjects(),
     getSamples(),
+    getExams(),
     getTranslations('about'),
   ])
   const project = fundingProject(courses, projects)
@@ -263,10 +265,12 @@ export default async function ProfessionPage({ params, searchParams }: Params) {
         </section>
       )}
 
-      <section className={styles.section} aria-labelledby="exams-title">
-        <SectionHeading title={t('exams.title')} lead={t('exams.lead')} id="exams-title" />
-        <ExamsTable caption={t('exams.title')} profession={profession.id} />
-      </section>
+      {examsOf(exams, profession.id).length > 0 && (
+        <section className={styles.section} aria-labelledby="exams-title">
+          <SectionHeading title={t('exams.title')} lead={t('exams.lead')} id="exams-title" />
+          <ExamsTable caption={t('exams.title')} profession={profession.id} />
+        </section>
+      )}
 
       <InquiryBand />
     </>

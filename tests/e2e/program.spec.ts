@@ -202,9 +202,7 @@ test.describe('a profession’s page', () => {
     await expect(page.getByRole('heading', { name: 'Кой може да участва' })).toHaveCount(0)
   })
 
-  test('without courses: the notebook, the benefits, how to join and the exams', async ({
-    page,
-  }) => {
+  test('without courses or exams: the notebook, the benefits and how to join', async ({ page }) => {
     await page.goto(routes.profession(slug))
 
     // CI's database has no courses: no course list, bubble, funding band or «Курсовете през …».
@@ -219,10 +217,10 @@ test.describe('a profession’s page', () => {
     await expect(page.getByRole('heading', { name: 'За професията' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Какво получават завършилите' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Стъпки за включване' })).toBeVisible()
-    const exams = page.locator('section', {
-      has: page.getByRole('heading', { name: 'Изпити за придобиване на квалификация' }),
-    })
-    await expect(exams.getByRole('table')).toContainText('В момента няма обявени изпити.')
+    // No exam names the profession: the section is hidden (the card: «hidden when empty»).
+    await expect(
+      page.getByRole('heading', { name: 'Изпити за придобиване на квалификация' }),
+    ).toHaveCount(0)
   })
 
   test('an unknown profession is the 404 page', async ({ page }) => {
