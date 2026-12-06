@@ -223,6 +223,15 @@ test.describe('a profession’s page', () => {
     ).toHaveCount(0)
   })
 
+  test('an old ЦПО course’s address goes to its profession’s page', async ({ request }) => {
+    // The import made one course per profession at the profession's slug; merged in v0.42.0.
+    const response = await request.get(routes.course(slug), { maxRedirects: 0 })
+    expect(response.status()).toBe(308)
+    expect(new URL(response.headers().location, 'http://localhost').pathname).toBe(
+      routes.profession(slug),
+    )
+  })
+
   test('an unknown profession is the 404 page', async ({ page }) => {
     const response = await page.goto(routes.profession('test-no-such-profession'))
     expect(response?.status()).toBe(404)
