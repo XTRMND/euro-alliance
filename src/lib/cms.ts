@@ -16,6 +16,7 @@ import { startOfTodayInSofia } from '@/lib/format'
 import { resolveNavigation } from '@/lib/nav-links'
 import { previewed } from '@/lib/preview-request'
 import { tintNames } from '@/lib/media/tints'
+import { languages } from '@/lib/routes'
 import type { Media, Program } from '@/payload-types'
 
 // Payload reads for the public site. They run as an anonymous visitor (overrideAccess: false), so
@@ -229,6 +230,30 @@ const getLanguageProgramCached = unstable_cache(
       tags.collection('textbook-systems'),
     ],
   },
+)
+
+/**
+ * The languages with a published language page, in the site's order (About's «Стандарти» flags,
+ * Trello #40).
+ */
+export const getProgramLanguages = unstable_cache(
+  async () => {
+    const { docs } = await (
+      await payload()
+    ).find({
+      collection: 'programs',
+      locale: 'bg',
+      depth: 0,
+      where: { type: { equals: 'language' } },
+      pagination: false,
+      select: { language: true },
+      overrideAccess: false,
+    })
+    const taught = new Set(docs.map((doc) => doc.language))
+    return languages.filter((language) => taught.has(language))
+  },
+  ['program-languages'],
+  { tags: [tags.collection('programs')] },
 )
 
 /** The published program of a type that has one page (vouchers, professions, teachers …). */

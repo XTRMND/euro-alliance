@@ -448,6 +448,22 @@
       "documents": "Documents",
       "projects": "Projects"
     },
+    "history": {
+      "tablist": "Years",
+      "previous": "Previous year",
+      "next": "Next year",
+      "position": "Year {index} of {count}"
+    },
+    "standards": {
+      "seats": "at least {min} · up to {max} seats",
+      "yourLevel": "↓ your level",
+      "discounts": "discounts",
+      "instalments": {
+        "first": "1st instalment",
+        "second": "2nd instalment",
+        "third": "3rd instalment"
+      }
+    },
     "document": {
       "open": "View full size: {title}",
       "close": "Close"

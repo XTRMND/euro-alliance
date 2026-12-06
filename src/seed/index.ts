@@ -17,6 +17,7 @@ import {
   partners,
 } from './data'
 import { linkFromHref } from '@/lib/nav-links'
+import { standardsTileNames } from '@/lib/about'
 import { noteSkipped } from './tally'
 import { legalBody, legalPages } from './legal'
 import {
@@ -64,6 +65,7 @@ export async function seed(payload: Payload) {
   await seedPrograms(payload)
   await seedAbout(payload)
   await seedProjectsPage(payload)
+  await seedAboutFeatures(payload)
   await seedLegal(payload)
 
   const routing = await payload.findGlobal({ slug: 'inquiry-routing', depth: 0 })
@@ -537,6 +539,64 @@ async function seedProjectsPage(payload: Payload) {
     data: { projects: { ...current.projects, page: about.projects.page } },
   })
   payload.logger.info('Seeded the Projects page’s hero.')
+}
+
+/**
+ * About's History and Standards as Trello #40 redesigned them, on a page seeded before: the
+ * headings' kicker and highlight, Figma's copy for each empty «Стандарти» tile, and the НАПОО
+ * licence's scan (a CMS upload, from Documents) as the 2003 licence's picture while no event has
+ * one. Only empty fields are filled.
+ */
+async function seedAboutFeatures(payload: Payload) {
+  const current = await payload.findGlobal({ slug: 'about', locale: 'bg', depth: 0 })
+  if (isEmpty(current.hero?.title)) return noteSkipped(payload, 'global:about.features')
+  const history = { ...current.history }
+  const standards = { ...current.standards } as Record<string, unknown>
+  let changed = false
+
+  for (const key of ['kicker', 'highlight'] as const) {
+    if (isEmpty(history[key]) && about.history[key]) {
+      history[key] = about.history[key]
+      changed = true
+    }
+  }
+  if (isEmpty(standards.highlight)) {
+    standards.highlight = about.standards.highlight
+    changed = true
+  }
+  for (const name of standardsTileNames) {
+    if (isEmpty(standards[name])) {
+      standards[name] = about.standards[name]
+      changed = true
+    }
+  }
+
+  const items = history.items ?? []
+  const licenceEvent = items.findIndex(
+    (item) => item.year === '2003' && item.title === 'Лиценз от НАПОО',
+  )
+  if (licenceEvent >= 0 && items.every((item) => !item.image)) {
+    const { docs } = await payload.find({
+      collection: 'documents',
+      where: { title: { equals: 'Лиценз за ЦПО от НАПОО' } },
+      depth: 0,
+      limit: 1,
+      draft: true,
+    })
+    const scan = docs[0]?.scan
+    if (scan) {
+      history.items = items.map((item, i) => (i === licenceEvent ? { ...item, image: scan } : item))
+      changed = true
+    }
+  }
+
+  if (!changed) return noteSkipped(payload, 'global:about.features')
+  await payload.updateGlobal({
+    slug: 'about',
+    locale: 'bg',
+    data: { history, standards } as never,
+  })
+  payload.logger.info('Seeded About’s History and Standards (Trello #40).')
 }
 
 /** The contact page's copy and location cards, with their map snapshots. */
