@@ -100,6 +100,24 @@ export type ProfessionFixture = {
 /** A programme for pedagogical specialists as the old site writes it (code 380100NN). */
 export type TeacherProgrammeFixture = { code: string; number: string; title: string }
 
+/** A funded project from the old «Проекти» page (scripts/import/funded-projects.json, Trello #37). */
+export type FundedProjectFixture = {
+  /** The natural key, with the code when the card has one. */
+  title: string
+  /** Figma's card (600:6423) for a finished project the base seed doesn't make; null for the two
+   * current ones, which only take the old page's details where theirs are empty. */
+  card: { code: string | null; facts: { label: string; value: string }[] } | null
+  description: { root: Record<string, unknown> } | null
+  /** Documents in seed/media/ (documents.json), titled as the project lists them. */
+  documents: { title: string; filename: string }[]
+  /** The funding statement and the EU disclaimer, as written. */
+  disclaimer: string | null
+  /** The EU logo strip, byte for byte as the old page has it, in seed/media/. */
+  logoStrip: { filename: string; mimetype: string; alt: string; source: string } | null
+  /** Lines of the old page left out (an enrolment form of a project that has ended). */
+  dropped: string[]
+}
+
 /** What the extraction found worth a look, printed again by every staging run. */
 export type Notes = {
   /** Prices as written and as imported (лв. converted to euro). */
@@ -123,6 +141,8 @@ export type Notes = {
   unmappedLinks: string[]
   /** Old pages that had photos (none imported), to ask the client for replacements. */
   pagesWithPhotos: string[]
+  /** Documents refused by the «Файлове» checks (a PDF that can run something): not copied. */
+  documentsRefused?: string[]
 }
 
 export type Manifest = {
@@ -142,6 +162,7 @@ export type Fixtures = {
   translation: { languages: string[] }
   professions: ProfessionFixture[]
   teacherProgrammes: TeacherProgrammeFixture[]
+  fundedProjects: FundedProjectFixture[]
   notes: Notes
 }
 
@@ -155,6 +176,7 @@ export const fixtureFiles = {
   translation: 'translation.json',
   professions: 'professions.json',
   teacherProgrammes: 'teacher-programmes.json',
+  fundedProjects: 'funded-projects.json',
   notes: 'notes.json',
 } as const satisfies Record<keyof Fixtures, string>
 

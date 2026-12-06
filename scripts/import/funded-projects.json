@@ -1,0 +1,90 @@
+{
+  "page": "https://euro-alliance.net/About-us/Projects",
+  "notes": "The old «Проекти» page has a section per project, and two more for BG06RDNP001-1.001-0031's procurement notices. `heading` finds a project's section by a phrase of its heading. The base seed makes the two current projects (Figma's cards); for them the old page gives only the text, the documents and the disclaimer. The four finished ones take Figma's cards (600:6423: 567:5626, 567:5694, 567:5741, 567:5784) and the old page's logo strips, looked at in the crawl's contact sheet (06.12.2026). The sub-measure 1.1 section shows a stock photo of a tractor, not a logo strip, so its card has none.",
+  "projects": [
+    {
+      "heading": "BG16RFPR001-1.004-1004",
+      "title": "Подобряване на производствения капацитет"
+    },
+    {
+      "heading": "Повишаване знанията на земеделски стопани",
+      "title": "Повишаване знанията на земеделски стопани чрез професионални обучения"
+    },
+    {
+      "heading": "BG06RDNP001-1.001-0031",
+      "notices": "ОБЯВА ЗА ПРОВЕЖДАНЕ",
+      "title": "Професионални обучения от „ЕВРО-АЛИАНС“ ООД",
+      "card": {
+        "figma": "567:5626",
+        "code": "BG06RDNP001-1.001-0031",
+        "facts": [
+          { "label": "Проект", "value": "№ BG06RDNP001-1.001-0031" },
+          { "label": "Старт", "value": "24.02.2021 г." },
+          { "label": "Програма", "value": "Програма за развитие на селските райони 2014–2020" },
+          { "label": "Стойност", "value": "704 100,00 лв" }
+        ]
+      },
+      "logoStrip": {
+        "source": "https://euro-alliance.net/application/site/_assets/49c4bd1f4ea43c2fe3c8e217d765641e.jpg",
+        "filename": "eu-prsr-2014-2020-logo-strip.jpg",
+        "alt": "Европейски съюз, Европейски земеделски фонд за развитие на селските райони. Програма за развитие на селските райони"
+      }
+    },
+    {
+      "heading": "ПОДМЯРКА 1.1",
+      "title": "Подмярка 1.1 «Професионално обучение и придобиване на умения»",
+      "card": {
+        "figma": "567:5694",
+        "code": null,
+        "facts": [
+          { "label": "Програма", "value": "Програма за развитие на селските райони 2014–2020" },
+          { "label": "Обучения", "value": "курс от 150 часа, курс от 30 часа и семинар от 8 часа" }
+        ]
+      }
+    },
+    {
+      "heading": "BG16RFOP002-2.073-1254",
+      "title": "Преодоляване недостига на средства и липсата на ликвидност, настъпили в резултат от епидемичния взрив от COVID-19",
+      "card": {
+        "figma": "567:5741",
+        "code": "BG16RFOP002-2.073-1254",
+        "facts": [
+          { "label": "Проект", "value": "№ BG16RFOP002-2.073-1254" },
+          { "label": "Старт", "value": "26.06.2020 г., срок 3 месеца" },
+          { "label": "Програма", "value": "ОП «Иновации и конкурентоспособност»" },
+          {
+            "label": "Стойност",
+            "value": "9 990,00 лв: 8 491,50 лв от ЕФРР и 1 498,50 лв национално съфинансиране"
+          }
+        ]
+      },
+      "logoStrip": {
+        "source": "https://euro-alliance.net/application/site/_assets/1dec4458a59aea5511214c35469130bc.png",
+        "filename": "eu-opic-logo-strip.png",
+        "alt": "Европейски съюз, Европейски фонд за регионално развитие. Оперативна програма „Иновации и конкурентоспособност“"
+      }
+    },
+    {
+      "heading": "BG16RFOP002-2.089-3262",
+      "title": "Подкрепа за малки предприятия с оборот над 500 000 лв. за преодоляване на икономическите последствия от пандемията COVID-19",
+      "card": {
+        "figma": "567:5784",
+        "code": "BG16RFOP002-2.089-3262",
+        "facts": [
+          { "label": "Проект", "value": "№ BG16RFOP002-2.089-3262" },
+          { "label": "Старт", "value": "03.05.2022 г." },
+          { "label": "Програма", "value": "ОП «Иновации и конкурентоспособност»" },
+          {
+            "label": "Стойност",
+            "value": "50 000,00 лв: 42 500 лв от ЕФРР и 7 500 лв национално финансиране"
+          }
+        ]
+      },
+      "logoStrip": {
+        "source": "https://euro-alliance.net/application/site/_assets/1dec4458a59aea5511214c35469130bc.png",
+        "filename": "eu-opic-logo-strip.png",
+        "alt": "Европейски съюз, Европейски фонд за регионално развитие. Оперативна програма „Иновации и конкурентоспособност“"
+      }
+    }
+  ]
+}

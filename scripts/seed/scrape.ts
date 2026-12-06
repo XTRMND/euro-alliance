@@ -2,9 +2,10 @@
 // euro-alliance.net (scripts/import/inventory.ts: one request a second, the HTML kept in
 // scripts/import/out/) and writes the fixtures to seed/, which are committed: the news, the
 // approved courses with their old dated entries, the language pages, the translation languages,
-// the ЦПО and teachers' lists as the old site writes them, and the documents linked from the news
-// texts (copied into seed/media/). Text only: no photo from the old site (the user's decision of
-// 02.11.2026); the seven news covers come from the approved Figma file.
+// the ЦПО and teachers' lists as the old site writes them, the funded projects of the «Проекти»
+// page, and the documents linked from the news texts and the projects (copied into seed/media/).
+// Text only: no photo from the old site (the user's decision of 02.11.2026), only the projects'
+// EU logo strips; the seven news covers come from the approved Figma file.
 //   pnpm seed:scrape            crawl again, then extract
 //   pnpm seed:scrape --cached   extract from the last crawl
 import { spawnSync } from 'node:child_process'
@@ -12,10 +13,12 @@ import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import * as cheerio from 'cheerio'
-import { normalizePath, staticRedirects, withoutEnglish } from '@/lib/redirects'
+import { isSitePath, normalizePath, staticRedirects, withoutEnglish } from '@/lib/redirects'
+import { activePdf } from '@/lib/files'
 import { routes } from '@/lib/routes'
 import { slugify } from '@/lib/slug'
 import { htmlToLexical, plainText, typeset } from '../import/html-to-lexical'
+import { findSection, oldProject, oldSections, projectLexical } from '../import/old-projects'
 import {
   bgnPerEuro,
   cleanCourseTitle,
@@ -29,6 +32,7 @@ import {
   type CoverFixture,
   type DocumentFixture,
   type Fixtures,
+  type FundedProjectFixture,
   fixtureFiles,
   type GroupFixture,
   type LanguagePageFixture,
@@ -89,6 +93,7 @@ const notes: Notes = {
   documentsWithheld: [],
   unmappedLinks: [],
   pagesWithPhotos: [],
+  documentsRefused: [],
 }
 
 // ── Addresses ───────────────────────────────────────────────────────────────
@@ -117,6 +122,8 @@ for (const page of coursePages) {
 }
 
 const unmapped = new Set<string>()
+/** A section page at the old site's address (v0.35.0); not a course or an article, mapped above. */
+const oldSitePage = (path: string) => isSitePath(path) && !/^\/(courses|news)\/./.test(path)
 /** An old link → the new address (links to other sites stay as they are). */
 function mapLink(href: string): string {
   if (href.startsWith('seed-media:')) return href
@@ -133,7 +140,9 @@ function mapLink(href: string): string {
       ? '/'
       : (staticRedirects[path] ??
         (newsSlug.has(path) ? routes.newsArticle(newsSlug.get(path)!) : undefined) ??
-        (courseSlug.has(path) ? routes.course(courseSlug.get(path)!) : undefined))
+        (courseSlug.has(path) ? routes.course(courseSlug.get(path)!) : undefined) ??
+        // An old address that is a page of the new site itself, lowercase (/Courses, Trello #30).
+        (oldSitePage(path) ? path : undefined))
   if (target) return target
   unmapped.add(url.href)
   return url.href
@@ -168,8 +177,11 @@ async function download(url: string): Promise<{ data: Buffer; type: string } | n
   return { data, type }
 }
 
-await rm(seedMediaDir, { recursive: true, force: true })
+// Only the files the extraction writes: seed/media/covers/ holds the news covers' free photos
+// (scripts/import/news-covers.ts), which aren't the old site's.
 await mkdir(seedMediaDir, { recursive: true })
+for (const entry of await readdir(seedMediaDir, { withFileTypes: true }))
+  if (entry.isFile()) await rm(new URL(entry.name, seedMediaDir))
 const documents = new Map<string, DocumentFixture | null>()
 // Documents with personal data stay out of seed/ (the repository is public): the results lists of
 // the children's contests (the user, 09.11.2026), named in withheld.json, and any document whose
@@ -193,6 +205,10 @@ async function documentLink(href: string, label: string): Promise<string | null>
     const file = await download(href)
     if (!file) {
       notes.documentsMissing.push(href)
+      documents.set(href, null)
+    } else if (file.type === 'application/pdf' && (!file.data.subarray(0, 5).equals(Buffer.from('%PDF-')) || activePdf(file.data))) {
+      // The «Файлове» checks (src/lib/files.ts): a real PDF that can't run anything when opened.
+      notes.documentsRefused!.push(`${href} («${label}»): not a plain PDF`)
       documents.set(href, null)
     } else {
       const ext = extensions[file.type] ?? href.split('.').pop()?.toLowerCase() ?? 'bin'
@@ -535,6 +551,73 @@ const languagePages = (
     ) as LanguagePageFixture,
 )
 
+// ── Funded projects (Trello #37) ────────────────────────────────────────────
+// The old «Проекти» page, a section per project (scripts/import/old-projects.ts). The mapping
+// (scripts/import/funded-projects.json) finds each project's section by its heading and gives
+// Figma's card for the four finished ones; the text, the documents (copied into seed/media/ like
+// the news' documents), the disclaimer and the logo strip are the old page's, as written.
+const projectsMap = JSON.parse(
+  await readFile(new URL('funded-projects.json', importDir), 'utf8'),
+) as {
+  page: string
+  projects: {
+    heading: string
+    title: string
+    notices?: string
+    card?: { code: string | null; facts: { label: string; value: string }[] }
+    logoStrip?: { source: string; filename: string; alt: string }
+  }[]
+}
+const fundedProjects: FundedProjectFixture[] = []
+const projectsPage = findPage(/^\/about-us\/projects$/i)
+if (projectsPage) {
+  const sections = oldSections(
+    await readFile(new URL(`html/${projectsPage.html}`, out), 'utf8'),
+    projectsPage.url,
+  )
+  for (const entry of projectsMap.projects) {
+    const section = findSection(sections, entry.heading)
+    if (!section) {
+      notes.unmappedLinks.push(`Проекти: no section for «${entry.heading}»`)
+      continue
+    }
+    // A notice names the project's contract (BG06RDNP001-1.001-0031-C01) in its text.
+    const notices = entry.notices
+      ? sections.filter(
+          (other) =>
+            other !== section &&
+            other.title.toUpperCase().startsWith(entry.notices!) &&
+            other.lines.some((line) => line.includes(entry.heading)),
+        )
+      : []
+    const project = oldProject(section, notices)
+    const projectDocuments: FundedProjectFixture['documents'] = []
+    for (const { title, href } of project.documents) {
+      await documentLink(href, title)
+      const copy = documents.get(href)
+      if (copy) projectDocuments.push({ title, filename: copy.filename })
+    }
+    let logoStrip: FundedProjectFixture['logoStrip'] = null
+    if (entry.logoStrip) {
+      // From the crawl, byte for byte (EU publicity rules): never re-encoded.
+      const file = await download(entry.logoStrip.source)
+      if (file) {
+        await writeFile(new URL(entry.logoStrip.filename, seedMediaDir), file.data)
+        logoStrip = { ...entry.logoStrip, mimetype: file.type }
+      } else notes.documentsMissing.push(entry.logoStrip.source)
+    }
+    fundedProjects.push({
+      title: entry.title,
+      card: entry.card ?? null,
+      description: project.blocks.length ? projectLexical(project.blocks) : null,
+      documents: projectDocuments,
+      disclaimer: project.disclaimer.length ? project.disclaimer.join('\n') : null,
+      logoStrip,
+      dropped: project.dropped,
+    })
+  }
+}
+
 // ── Old pages with photos (from `pnpm import:images`, when it has run) ────────
 const imagesFile = new URL('images.json', out)
 if (existsSync(imagesFile)) {
@@ -553,7 +636,9 @@ if (existsSync(imagesFile)) {
   notes.pagesWithPhotos = [...pages]
     .sort((a, b) => b[1] - a[1])
     .map(([path, count]) => {
-      const target = path === '/' ? '/' : staticRedirects[normalizePath(path)]
+      const normal = normalizePath(path)
+      const target =
+        path === '/' ? '/' : (staticRedirects[normal] ?? (oldSitePage(normal) ? normal : undefined))
       return `${path} → ${target ?? 'no new page'}: ${count}`
     })
 }
@@ -575,6 +660,7 @@ const fixtures: Fixtures = {
       translationLanguages: translationLanguages.length,
       professions: professions.length,
       teacherProgrammes: teacherProgrammes.length,
+      fundedProjects: fundedProjects.length,
     },
   },
   news,
@@ -585,6 +671,7 @@ const fixtures: Fixtures = {
   translation: { languages: translationLanguages },
   professions,
   teacherProgrammes,
+  fundedProjects,
   notes,
 }
 await mkdir(seedDir, { recursive: true })
