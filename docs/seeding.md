@@ -1,15 +1,15 @@
 # Seeding staging
 
-How the staging database gets the site's content: the base seed (company facts, offices, programme pages, the ЦПО and teachers' lists, funded projects, licence scans, the privacy and cookie policies from Figma) and the old site's content (all 203 news as text with Figma's seven covers, the 55 approved courses with their groups, the language pages, the translation languages).
+How the staging database gets the site's content: the base seed (company facts, offices, programme pages, the ЦПО and teachers' lists, funded projects, licence scans, the privacy and cookie policies from Figma) and the old site's content (all 203 news as text with Figma's seven covers, the 55 approved courses with their groups, the language pages, the translation languages, the old «Проекти» page's funded projects with their documents).
 
 Two steps:
 
 | Step | Where | What |
 |---|---|---|
-| `pnpm seed:scrape` | locally | Crawls euro-alliance.net (one request a second) and writes the fixtures to `seed/`: JSON, plus the documents the news link to in `seed/media/`. Committed, so the box never reaches the old site. `--cached` re-extracts from the last crawl in `scripts/import/out/`. |
+| `pnpm seed:scrape` | locally | Crawls euro-alliance.net (one request a second) and writes the fixtures to `seed/`: JSON, plus the documents the news and the old «Проекти» page link to and the projects' logo strips in `seed/media/` (only its top-level files are rewritten: `seed/media/covers/` stays). Committed, so the box never reaches the old site. `--cached` re-extracts from the last crawl in `scripts/import/out/`. |
 | `pnpm seed:staging` | the staging box | Reads `seed/` and writes through Payload's Local API (the upload hooks make the photo tints). Refuses to run unless `SEED_TARGET=staging`, refuses with `NODE_ENV=production` or `ALLOW_INDEXING=true`. `--dry-run` prints every write it would make and writes nothing. |
 
-Safe to run again: each record is matched on a natural key (news on `legacyUrl`, courses on `slug`, their groups on the old entry's `legacyUrl`, a group's price on its group, professions on `code`, media on `filename`, the rest on their title or name) and updated only when the fixture differs. The base seed only fills in what's missing, as on every start of the app. A cover chosen in the admin is kept. Admin users aren't touched. **A record a person has edited in the admin is never overwritten** (news, courses, groups, prices, language pages, textbook systems, certificates: `src/hooks/admin-edits.ts` dates every change made by a signed-in user, and the seed leaves such a record as it is). Where the old site says otherwise, the report lists it under «Edited in the admin, so kept as edited»; update it by hand if the old site's version should win. The base seed's content is only ever filled in. Nothing is invented: what the sources don't give stays empty and is listed in the report at the end of the run, after the counts per collection.
+Safe to run again: each record is matched on a natural key (news on `legacyUrl`, courses on `slug`, their groups on the old entry's `legacyUrl`, a group's price on its group, professions on `code`, media on `filename`, a document's old address on its `from`, the rest on their title or name) and updated only when the fixture differs. The base seed only fills in what's missing, as on every start of the app. A cover chosen in the admin is kept. Admin users aren't touched. **A record a person has edited in the admin is never overwritten** (news, courses, groups, prices, language pages, textbook systems, certificates: `src/hooks/admin-edits.ts` dates every change made by a signed-in user, and the seed leaves such a record as it is). Where the old site says otherwise, the report lists it under «Edited in the admin, so kept as edited»; update it by hand if the old site's version should win. The base seed's content is only ever filled in. Nothing is invented: what the sources don't give stays empty and is listed in the report at the end of the run, after the counts per collection.
 
 The repository is public, so documents with personal data stay out of `seed/`: the children's contest results lists (`scripts/seed/withheld.json`, the user's decision of 09.11.2026), and any document whose link reads as results or prize winners. Their links are removed from the article; the report lists them.
 
@@ -80,11 +80,12 @@ docker exec staging-postgres psql -U euro_alliance -d euro_alliance -c "
          (select count(*) from teacher_programmes) as teacher_programmes,
          (select count(*) from offices) as offices,
          (select count(*) from legal_pages) as legal_pages,
+         (select count(*) from funded_projects) as funded_projects,
          (select count(*) from users) as users;
   select legacy_url, count(*) from news group by 1 having count(*) > 1;"
 ```
 
-Expected: 203 news, 55 courses, 20 professions, 29 teacher programmes, 3 offices and 2 legal pages (more only where the client has added their own), the same number of users as in step 1, and no duplicate rows. Then open on https://staging.euro-alliance.net: `/news` and an article with a cover (Ден на народните будители), `/courses` and a course page, `/professional-education/professions-and-specialty`, `/professional-education/pedagogical-specialists`, `/translations` (the translation languages), `/language-education/language-education-for-students/german-language`, `/about-us/personal-data-gdpr` and `/cookies`.
+Expected: 203 news, 55 courses, 20 professions, 29 teacher programmes, 3 offices, 2 legal pages and 6 funded projects (more only where the client has added their own), the same number of users as in step 1, and no duplicate rows. Then open on https://staging.euro-alliance.net: `/news` and an article with a cover (Ден на народните будители), `/courses` and a course page, `/professional-education/professions-and-specialty`, `/professional-education/pedagogical-specialists`, `/translations` (the translation languages), `/language-education/language-education-for-students/german-language`, `/about-us/personal-data-gdpr`, `/cookies` and `/about-us/projects` (four «Приключили проекти», each with «Повече за проекта»).
 
 The report at the end of `seed-$STAMP.log` lists what's missing or estimated, for the client.
 
@@ -103,6 +104,17 @@ docker start staging-site && docker exec staging-site rm -rf /app/.next/cache/fe
 ## Refreshing the fixtures
 
 Locally: `pnpm seed:scrape` (about 7 minutes), then `git diff --stat seed/`. New old-site entries (a news article, a dated course) come in as they are. A dated course that the approved list (`scripts/import/courses.json`) doesn't take in is listed in the report, not imported. Commit `seed/` on a branch, open a PR (with its version, `docs/git-workflow.md` § 6), and run the steps above once it's merged and deployed.
+
+## Funded projects
+
+Since v0.38.0 (Trello #37) the seed's last step reads the old «Проекти» page (`seed/funded-projects.json`, made by `pnpm seed:scrape` from the crawl with `scripts/import/funded-projects.json`, which says which section is which project and what Figma's card gives each):
+
+- **The four finished projects** (BG06RDNP001-1.001-0031, Sub-measure 1.1, the two COVID-19 grants) are created as published, «Приключил», with Figma's card facts (567:5626, 567:5694, 567:5741, 567:5784), the old page's text as their description, its funding statement and disclaimer, its documents and its logo strip (byte for byte from the crawl, a `logo` upload). BG06RDNP001-1.001-0031's two procurement notices are in its description under their own headings, their documents titled with the notice's date.
+- **The two current projects** (ПКИП, farmers) get the old page's description and disclaimer where those are empty.
+- A project is matched on its title. Funded projects aren't dated by `admin-edits`, so the seed only ever fills an empty field and never overwrites one: a description the client has written stays.
+- **The documents' old addresses** (`/application/site/_assets/….pdf`, the news' and the projects', 18 in all) get a `redirects` record each, to the file's address in media, so an old link or a search result lands on the PDF in one 301.
+
+The report lists the lines left out (an enrolment form's link for a project that has ended) and a project the old page shows without a logo strip.
 
 ## News covers
 

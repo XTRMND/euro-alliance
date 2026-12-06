@@ -132,6 +132,7 @@ The old site's addresses, from the crawl of 02.11.2026 (`scripts/import/legacy-u
 | `/About-us/Learning` | **Open:** as above |
 | `/News?page={n}` | `/news?page={n}`: the old site's 27 pages all exist in the new listing (34), though page sizes differ, so the articles on a page don't line up |
 | `/News/{id}/{slug}` | `/news/{new-slug}`, generated per article during import into the `redirects` collection |
+| `/application/site/_assets/{hash}.pdf` (the news' and the Projects page's documents) | the file in media (`/api/media/file/import-….pdf`), one `redirects` record per document from the staging seed (v0.38.0, Trello #37); any case |
 
 ### Rules
 
