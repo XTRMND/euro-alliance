@@ -500,6 +500,8 @@
       "III": "Third degree of vocational qualification.",
       "IV": "Fourth degree of vocational qualification."
     },
+    "degreeTitle": "{name}, degree {degree}",
+    "description": "{name}, code {code}. {lead}",
     "leadCourses": "In {year}: {count, plural, one {# course} other {# courses}}{scope, select, part { for part of the profession} whole { for the whole profession} other {}}{free, select, project {, free under a project} free {, free} other {}}.",
     "inquire": "Ask about the profession",
     "coursesLink": "Courses in {year}",

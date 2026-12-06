@@ -184,7 +184,7 @@ test.describe('a profession’s page', () => {
     )
 
     const tabs = page.getByRole('navigation', { name: 'Степен' })
-    await expect(tabs.getByRole('link', { name: 'II степен' })).toHaveAttribute(
+    await expect(tabs.getByRole('link', { name: 'II степен', exact: true })).toHaveAttribute(
       'aria-current',
       'page',
     )

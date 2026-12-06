@@ -500,6 +500,8 @@
       "III": "Трета степен на професионална квалификация.",
       "IV": "Четвърта степен на професионална квалификация."
     },
+    "degreeTitle": "{name}, {degree} степен",
+    "description": "{name}, код {code}. {lead}",
     "leadCourses": "През {year} г. — {count, plural, one {# курс} other {# курса}}{scope, select, part { по част от професията} whole { за цялата професия} other {}}{free, select, project {, безплатни по проект} free {, безплатни} other {}}.",
     "inquire": "Запитване за професията",
     "coursesLink": "Курсовете през {year} г.",

@@ -52,59 +52,20 @@ type Params = PageProps<'/professional-education/professions-and-specialty/[slug
 
 const coursesAnchor = 'kursove'
 
-export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const { slug } = await params
+/** What the page and its metadata share: the profession, the degree shown, its courses, the lead. */
+async function professionView(slug: string, query: Record<string, string | string[] | undefined>) {
   const found = await getProfession(slug)
-  if (!found) return {}
+  if (!found) return null
   const { profession } = found
-  const metadata = await pageMetadata({
-    title: profession.name,
-    description: profession.meta?.description,
-    path: routes.profession(profession.slug ?? slug),
-    meta: profession.meta,
-  })
-  return availabilityOf(profession) === 'paused'
-    ? { ...metadata, robots: { index: false, follow: true } }
-    : metadata
-}
-
-const media = (value: unknown) =>
-  typeof value === 'object' && value !== null ? (value as Media) : null
-
-export default async function ProfessionPage({ params, searchParams }: Params) {
-  const [{ slug }, query] = await Promise.all([params, searchParams])
-  const found = await getProfession(slug)
-  if (!found) notFound()
-  const { profession, brochure } = found
+  const [allCourses, t] = await Promise.all([getAllCourses(), getTranslations('profession')])
   const paused = availabilityOf(profession) === 'paused'
-
-  const [allCourses, projects, samples, t, tAbout] = await Promise.all([
-    getAllCourses(),
-    getFundedProjects(),
-    getSamples(),
-    getTranslations('profession'),
-    getTranslations('about'),
-  ])
+  const allDegrees = professionDegrees(profession.degrees)
   const row = selectedDegree(profession, degreeParam(query[queryParams.degree]))
   const degree = row?.degree
   const courses = paused ? [] : degreeCourses(allCourses, profession.id, degree)
   const year = currentYear()
   const scope = sharedScope(courses)
   const free = freeness(courses)
-  const project = fundingProject(courses, projects)
-  const sample = degreeSample(courses, samples)
-  const form = sharedFormNumber(courses)
-  const steps = degreeOrShared(profession, row, 'steps')
-  const benefits = degreeOrShared(profession, row, 'benefits')
-  const conditions = row?.entryRequirements ?? []
-  const allDegrees = professionDegrees(profession.degrees)
-  const topic = profession.topic ?? null
-
-  const kicker = t('kicker', {
-    direction: `${profession.directionCode} ${profession.directionName}`,
-    code: profession.code,
-    degrees: allDegrees.join(` ${t('and')} `),
-  })
   const lead = [
     degree ? t(`degreeName.${degree}`) : null,
     paused
@@ -120,6 +81,67 @@ export default async function ProfessionPage({ params, searchParams }: Params) {
   ]
     .filter(Boolean)
     .join(' ')
+  const first = degree === allDegrees[0]
+  const path = routes.profession(profession.slug ?? slug, first ? undefined : degree)
+  return {
+    ...found,
+    t,
+    paused,
+    allDegrees,
+    row,
+    degree,
+    first,
+    courses,
+    year,
+    scope,
+    free,
+    lead,
+    path,
+  }
+}
+
+export async function generateMetadata({ params, searchParams }: Params): Promise<Metadata> {
+  const [{ slug }, query] = await Promise.all([params, searchParams])
+  const view = await professionView(slug, query)
+  if (!view) return {}
+  const { profession, t, degree, first, lead, path, paused } = view
+  // A tab other than the first is its own page: its degree in the title, its address canonical.
+  const metadata = await pageMetadata({
+    title: first || !degree ? profession.name : t('degreeTitle', { name: profession.name, degree }),
+    description: t('description', { name: profession.name, code: profession.code, lead }),
+    path,
+    meta: profession.meta,
+  })
+  return paused ? { ...metadata, robots: { index: false, follow: true } } : metadata
+}
+
+const media = (value: unknown) =>
+  typeof value === 'object' && value !== null ? (value as Media) : null
+
+export default async function ProfessionPage({ params, searchParams }: Params) {
+  const [{ slug }, query] = await Promise.all([params, searchParams])
+  const view = await professionView(slug, query)
+  if (!view) notFound()
+  const { profession, brochure, t, allDegrees, row, degree, courses, year, free, lead } = view
+
+  const [projects, samples, tAbout] = await Promise.all([
+    getFundedProjects(),
+    getSamples(),
+    getTranslations('about'),
+  ])
+  const project = fundingProject(courses, projects)
+  const sample = degreeSample(courses, samples)
+  const form = sharedFormNumber(courses)
+  const steps = degreeOrShared(profession, row, 'steps')
+  const benefits = degreeOrShared(profession, row, 'benefits')
+  const conditions = row?.entryRequirements ?? []
+  const topic = profession.topic ?? null
+
+  const kicker = t('kicker', {
+    direction: `${profession.directionCode} ${profession.directionName}`,
+    code: profession.code,
+    degrees: allDegrees.join(` ${t('and')} `),
+  })
 
   const tabs =
     allDegrees.length > 1 ? (
