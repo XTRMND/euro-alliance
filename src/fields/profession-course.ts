@@ -17,7 +17,6 @@ type CourseData = {
   profession?: number | string | { id: number | string } | null
   degree?: string | null
   scope?: string | null
-  originalTitle?: string | null
 }
 
 export const isProfessionCourse: Condition = (data) => hasProfession((data as CourseData)?.category)
@@ -44,11 +43,10 @@ async function professionDegreeRows(req: PayloadRequest, id: number | string) {
   }
 }
 
-// A course brought from the old site (it has its old title) may stay without a profession until
-// it's merged into its profession's page (Trello #27, part 2); every other course of these
-// programmes needs one, and with it a degree and a scope.
-const needsProfession = (data: CourseData) =>
-  hasProfession(data.category) && (!data.originalTitle || Boolean(professionId(data)))
+// Every course of these programmes needs a profession, and with it a degree and a scope. (Until
+// v0.42.0 a course from the old site could stay without one; the old ЦПО courses are merged into
+// their professions now, Trello #27.)
+const needsProfession = (data: CourseData) => hasProfession(data.category)
 
 /** The «Професия» block of the course's «Съдържание», before «Какво получавате». */
 export const professionCourseBlock: Field = {

@@ -98,15 +98,8 @@ describe('a profession’s course', () => {
     expect(whole.scope).toBe('whole')
   })
 
-  it('from the old site may still be saved without a profession, until it’s merged', async () => {
-    const old = await course({ originalTitle: 'ТЕСТОВ КУРС', _status: 'published' })
-    const updated = await payload.update({
-      collection: 'courses',
-      id: old.id,
-      locale: 'bg',
-      data: { description: 'Тестово описание' },
-    })
-    expect(updated.profession ?? null).toBeNull()
+  it('from the old site needs a profession too, now that the old ЦПО courses are merged', async () => {
+    await expect(course({ originalTitle: 'ТЕСТОВ КУРС', _status: 'published' })).rejects.toThrow()
   })
 
   it('is listed in its profession’s form, and a language course never needs one', async () => {
