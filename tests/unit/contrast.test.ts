@@ -19,6 +19,7 @@ const pairs: [text: string, background: string, size: Size, where: string][] = [
   ['text-primary', 'brand-accent-subtle', 'normal', 'text on the sand tint'],
   ['text-muted', 'bg-warm', 'normal', 'leads and secondary text on paper'],
   ['text-muted', 'bg-page', 'normal', 'secondary text on cards'],
+  ['text-muted', 'bg-subtle', 'normal', 'finished project pill; the programme disclaimer'],
   ['brand-primary', 'bg-warm', 'normal', 'links and kickers on paper'],
   ['brand-primary', 'bg-page', 'normal', 'links and dates on cards'],
   ['brand-primary', 'brand-primary-subtle', 'normal', 'Secondary button, hover'],

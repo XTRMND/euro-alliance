@@ -91,6 +91,26 @@ describe('the search index', () => {
     })
   })
 
+  it('gives a funded project the Projects page, its dialog open', () => {
+    const record = searchRecord('funded-projects', {
+      id: 4,
+      title: 'Test project A',
+      slug: 'test-project-a',
+      facts: [
+        { label: 'Test', value: 'Test value 1' },
+        { label: 'Test', value: 'Test value 2' },
+      ],
+    })
+    expect(record).toMatchObject({
+      type: 'page',
+      title: 'Test project A',
+      path: 'За нас › Проекти',
+      excerpt: 'Test value 1 · Test value 2',
+      url: '/about-us/projects?proekt=test-project-a',
+      source: 'funded-projects:4',
+    })
+  })
+
   it('skips a course without an address', () => {
     expect(searchRecord('courses', { id: 1, title: 'Test course A' })).toBeNull()
   })

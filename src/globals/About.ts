@@ -286,9 +286,31 @@ export const About: GlobalConfig = {
         {
           name: 'projects',
           label: 'Проекти',
-          // The cards are every published project, in «За нас › Проекти»'s drag order.
-          description: 'Всички публикувани проекти',
-          fields: [...head(false)],
+          // The section shows the first two published projects in «За нас › Проекти»'s drag order
+          // and links to the Projects page (/about-us/projects, Trello #37), which lists them all.
+          description: 'Първите два публикувани проекта и връзка към страницата с всички',
+          fields: [
+            ...head(false),
+            {
+              name: 'page',
+              type: 'group',
+              label: 'Страница «Проекти»',
+              admin: { description: 'Началото на страницата /about-us/projects.' },
+              fields: [
+                text('kicker', 'Надзаглавие'),
+                {
+                  type: 'row',
+                  fields: [
+                    text('heading', 'Заглавие'),
+                    text('highlight', 'Подчертана фраза', {
+                      admin: { description: 'Част от заглавието, на пясъчен маркер.' },
+                    }),
+                  ],
+                },
+                textarea('lead', 'Въвеждащ текст'),
+              ],
+            },
+          ],
         },
         { label: 'SEO', fields: [inForm(metaField())] },
       ],

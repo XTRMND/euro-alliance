@@ -50,6 +50,7 @@ import * as migration_20261204_130257_about_projects_all from './20261204_130257
 import * as migration_20261204_131345_about_trim from './20261204_131345_about_trim';
 import * as migration_20261204_132759_course_availability from './20261204_132759_course_availability';
 import * as migration_20261204_153654_old_site_urls from './20261204_153654_old_site_urls';
+import * as migration_20261204_161832_funded_project_details from './20261204_161832_funded_project_details';
 
 export const migrations = [
   {
@@ -310,6 +311,11 @@ export const migrations = [
   {
     up: migration_20261204_153654_old_site_urls.up,
     down: migration_20261204_153654_old_site_urls.down,
-    name: '20261204_153654_old_site_urls'
+    name: '20261204_153654_old_site_urls',
+  },
+  {
+    up: migration_20261204_161832_funded_project_details.up,
+    down: migration_20261204_161832_funded_project_details.down,
+    name: '20261204_161832_funded_project_details'
   },
 ];

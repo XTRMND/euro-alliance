@@ -81,3 +81,10 @@ export function formatMonth(month: string): string {
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value
   return `${part('month')} ${part('year')}`
 }
+
+/** A file's size as a document row shows it: «240 KB», «1,1 MB». */
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
+  const megabytes = bytes / (1024 * 1024)
+  return `${megabytes.toLocaleString('bg-BG', { maximumFractionDigits: 1 })} MB`
+}

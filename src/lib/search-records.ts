@@ -11,8 +11,8 @@ import { type LexicalBody, nodeText } from './news'
 import { type Audience, type Language, routes } from './routes'
 
 // What the site search looks through (docs/admin-redesign.md, decision 8: no index collection):
-// one record per published course, program page, news article and legal page, and one for the
-// About page, built straight from the content. Each has its section path («Езици › Английски»),
+// one record per published course, program page, news article, legal page and funded project, and
+// one for the About page, built straight from the content. Each has its section path («Езици › Английски»),
 // its title, an excerpt for the result and the text it's found by. Bulgarian only until the
 // English site exists.
 
@@ -171,6 +171,25 @@ export function searchRecord(collection: string, doc: Doc): SearchRecord | null 
         sourceId,
       }
     }
+    case 'funded-projects': {
+      // A project opens in the Projects page's dialog (Trello #37).
+      if (!str(doc.slug)) return null
+      const facts = (doc.facts as { value?: unknown }[] | null | undefined) ?? []
+      return {
+        type: 'page',
+        title: str(doc.title),
+        path: paths.projects,
+        excerpt: facts
+          .map((fact) => str(fact.value))
+          .filter(Boolean)
+          .join(' · ')
+          .slice(0, 200),
+        text,
+        url: routes.projects(str(doc.slug)),
+        source,
+        sourceId,
+      }
+    }
     default:
       return null
   }
@@ -192,7 +211,13 @@ export function aboutRecord(about: Record<string, unknown>): SearchRecord | null
   }
 }
 
-export const searchedCollections = ['courses', 'programs', 'news', 'legal-pages'] as const
+export const searchedCollections = [
+  'courses',
+  'programs',
+  'news',
+  'legal-pages',
+  'funded-projects',
+] as const
 
 /**
  * Every record the search looks through: the published courses, program pages, news and legal

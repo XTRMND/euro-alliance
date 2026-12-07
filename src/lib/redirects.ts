@@ -74,7 +74,6 @@ export const staticRedirects: Record<string, string> = Object.fromEntries([
   ['/about-us/our-team', routes.about()],
   ['/about-us/standarts', routes.about('standards')],
   ['/about-us/documents', routes.about('documents')],
-  ['/about-us/projects', routes.about('projects')],
   ['/about-us/online-education', routes.about()],
   ['/about-us/learning', routes.about()],
 ])
@@ -145,6 +144,7 @@ const fixedPages = new Set<string>([
   routes.about(),
   `/${segments.contact}`,
   routes.privacy(),
+  routes.projects(),
   routes.cookies(),
   `/${segments.search}`,
   ...languages.flatMap((language) =>

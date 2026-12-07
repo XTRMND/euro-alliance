@@ -8,6 +8,7 @@ import {
   startOfTodayInSofia,
   telHref,
   formatDateTime,
+  formatFileSize,
 } from '@/lib/format'
 
 describe('formatDateNumeric', () => {
@@ -77,5 +78,14 @@ describe('formatDateTime', () => {
   it('writes the date and the time in Bulgarian time', () => {
     expect(formatDateTime('2027-01-15T08:00:00.000Z')).toBe('15 януари 2027, 10:00')
     expect(formatDateTime('2027-07-01T06:30:00.000Z')).toBe('1 юли 2027, 09:30')
+  })
+})
+
+describe('formatFileSize', () => {
+  it('writes kilobytes whole and megabytes to one decimal, Bulgarian style', () => {
+    expect(formatFileSize(245760)).toBe('240 KB')
+    expect(formatFileSize(1153434)).toBe('1,1 MB')
+    expect(formatFileSize(300)).toBe('1 KB')
+    expect(formatFileSize(2 * 1024 * 1024)).toBe('2 MB')
   })
 })

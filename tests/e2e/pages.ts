@@ -17,6 +17,7 @@ export const pages = [
   { name: 'Translations', path: routes.translations() },
   { name: 'News', path: routes.news() },
   { name: 'About', path: routes.about() },
+  { name: 'Projects', path: routes.projects() },
   { name: 'Privacy', path: routes.privacy() },
   { name: 'Cookies', path: routes.cookies() },
   { name: 'Search', path: routes.search('английски') },

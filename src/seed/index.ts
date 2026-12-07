@@ -63,6 +63,7 @@ export async function seed(payload: Payload) {
   await seedContact(payload)
   await seedPrograms(payload)
   await seedAbout(payload)
+  await seedProjectsPage(payload)
   await seedLegal(payload)
 
   const routing = await payload.findGlobal({ slug: 'inquiry-routing', depth: 0 })
@@ -408,6 +409,7 @@ async function seedPrograms(payload: Payload) {
       locale: 'bg',
       data: {
         ...farmersProject,
+        stage: 'current',
         logoStrip: (await uploadOnce(payload, { ...farmersLogoStrip, kind: 'logo' })).id,
         _status: 'published',
       },
@@ -481,6 +483,7 @@ async function seedAbout(payload: Payload) {
       locale: 'bg',
       data: {
         ...pkipProject,
+        stage: 'current',
         logoStrip: (await uploadOnce(payload, { ...fundingLogo, kind: 'logo' })).id,
         _status: 'published',
       },
@@ -518,6 +521,22 @@ async function seedAbout(payload: Payload) {
     } as never,
   })
   payload.logger.info('Seeded the About page.')
+}
+
+/**
+ * The Projects page's hero (Trello #37) on an About page seeded before it existed: Figma's copy,
+ * while the client hasn't written their own.
+ */
+async function seedProjectsPage(payload: Payload) {
+  const current = await payload.findGlobal({ slug: 'about', locale: 'bg', depth: 0 })
+  if (isEmpty(current.hero?.title) || !isEmpty(current.projects?.page))
+    return noteSkipped(payload, 'global:about.projects.page')
+  await payload.updateGlobal({
+    slug: 'about',
+    locale: 'bg',
+    data: { projects: { ...current.projects, page: about.projects.page } },
+  })
+  payload.logger.info('Seeded the Projects page’s hero.')
 }
 
 /** The contact page's copy and location cards, with their map snapshots. */

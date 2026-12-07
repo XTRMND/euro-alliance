@@ -6,6 +6,7 @@ import {
   type CollectionConfig,
 } from 'payload'
 import { isAdmin, isStaff } from '@/access'
+import { revalidateCollection } from '@/hooks/revalidate'
 import { activePdf, fileHeaders, fileTypes, maxFileBytes, storedFileName } from '@/lib/files'
 import { sniffType } from '@/lib/inquiries'
 import { uploadDirs } from '@/lib/media/storage'
@@ -90,7 +91,13 @@ export const Files: CollectionConfig = {
     pasteURL: false,
     modifyResponseHeaders: ({ headers }) => fileHeaders(headers),
   },
-  hooks: { beforeOperation: [checkFile], beforeChange: [stampUploader] },
+  // A project lists its documents with their names and sizes (Trello #37): a change marks it stale.
+  hooks: {
+    beforeOperation: [checkFile],
+    beforeChange: [stampUploader],
+    afterChange: [revalidateCollection],
+    afterDelete: [revalidateCollection],
+  },
   fields: [
     {
       name: 'title',

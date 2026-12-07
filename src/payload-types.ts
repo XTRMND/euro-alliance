@@ -1507,7 +1507,7 @@ export interface Certificate {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Публикуваните проекти се показват на «За нас» в този ред: влачете ги, за да го смените. Черновите не се показват.
+ * Публикуваните проекти се показват на страницата «Проекти» в този ред, текущите първо, а първите два и на «За нас»: влачете ги, за да го смените. Черновите не се показват.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "funded-projects".
@@ -1517,7 +1517,11 @@ export interface FundedProject {
   _order?: string | null;
   title: string;
   /**
-   * Например BG16RFPR001-1.004-1004. Не се показва в картата.
+   * Текущите са в първия списък на страницата, приключилите във втория.
+   */
+  stage: 'current' | 'finished';
+  /**
+   * Например BG16RFPR001-1.004-1004. Не се показва в картата: напишете го и в «Данни».
    */
   code?: string | null;
   /**
@@ -1537,12 +1541,82 @@ export interface FundedProject {
       }[]
     | null;
   /**
-   * Файлът точно както е предоставен: без изрязване и промени. Само медия от вид «Лого»: картата на проекта няма снимка.
+   * Файлът точно както е предоставен: без изрязване и промени. Само медия от вид «Лого»; снимката е в «Подробности».
    */
   logoStrip?: (number | null) | Media;
+  /**
+   * Показва се в брандовия тон, най-горе в подробностите.
+   */
+  photo?: (number | null) | Media;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  documents?:
+    | {
+        title: string;
+        /**
+         * Качете нов документ в «Сайт › Файлове» и го изберете тук.
+         */
+        file:
+          | {
+              relationTo: 'files';
+              value: number | File;
+            }
+          | {
+              relationTo: 'media';
+              value: number | Media;
+            };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Дословно от договора: с чия финансова подкрепа е проектът и кой носи отговорност за съдържанието.
+   */
+  disclaimer?: string | null;
+  /**
+   * Попълва се от заглавието, ако е празно. Връзката към проекта е /about-us/projects?proekt=<адрес>.
+   */
+  slug?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * PDF и Word документи, към които сайтът води. Качете файла, копирайте «Адрес за връзка» и го поставете като връзка в текста. Всеки с адреса може да отвори файла: не качвайте документи с лични данни.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "files".
+ */
+export interface File {
+  id: number;
+  /**
+   * За вас, в този списък. На сайта се вижда текстът на връзката.
+   */
+  title: string;
+  uploadedBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * Професиите на страницата «Професии и специалности», в този ред (подреждат се с влачене).
@@ -1641,31 +1715,6 @@ export interface Team {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
-}
-/**
- * PDF и Word документи, към които сайтът води. Качете файла, копирайте «Адрес за връзка» и го поставете като връзка в текста. Всеки с адреса може да отвори файла: не качвайте документи с лични данни.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "files".
- */
-export interface File {
-  id: number;
-  /**
-   * За вас, в този списък. На сайта се вижда текстът на връзката.
-   */
-  title: string;
-  uploadedBy?: (number | null) | User;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2846,6 +2895,7 @@ export interface TeacherProgrammesSelect<T extends boolean = true> {
 export interface FundedProjectsSelect<T extends boolean = true> {
   _order?: T;
   title?: T;
+  stage?: T;
   code?: T;
   facts?:
     | T
@@ -2861,6 +2911,17 @@ export interface FundedProjectsSelect<T extends boolean = true> {
         id?: T;
       };
   logoStrip?: T;
+  photo?: T;
+  description?: T;
+  documents?:
+    | T
+    | {
+        title?: T;
+        file?: T;
+        id?: T;
+      };
+  disclaimer?: T;
+  slug?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -4104,6 +4165,18 @@ export interface About {
   projects?: {
     kicker?: string | null;
     heading?: string | null;
+    /**
+     * Началото на страницата /about-us/projects.
+     */
+    page?: {
+      kicker?: string | null;
+      heading?: string | null;
+      /**
+       * Част от заглавието, на пясъчен маркер.
+       */
+      highlight?: string | null;
+      lead?: string | null;
+    };
   };
   /**
    * По избор. Празно: заглавието, въвеждащият текст и снимката на страницата.
@@ -4602,6 +4675,14 @@ export interface AboutSelect<T extends boolean = true> {
     | {
         kicker?: T;
         heading?: T;
+        page?:
+          | T
+          | {
+              kicker?: T;
+              heading?: T;
+              highlight?: T;
+              lead?: T;
+            };
       };
   meta?:
     | T

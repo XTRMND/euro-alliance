@@ -141,7 +141,7 @@ export const navigation = {
       heading: 'За нас',
       links: [
         { label: 'История', href: routes.about('history') },
-        { label: 'Проекти', href: routes.about('projects') },
+        { label: 'Проекти', href: routes.projects() },
         { label: 'Документи', href: routes.about('documents') },
         { label: 'Защита на данните', href: routes.privacy() },
       ],

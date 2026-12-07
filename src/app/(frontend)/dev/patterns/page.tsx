@@ -10,9 +10,11 @@ import { IndexCard } from '@/components/patterns/IndexCard'
 import { List } from '@/components/patterns/List'
 import { Polaroid } from '@/components/patterns/Polaroid'
 import { ProjectCard } from '@/components/patterns/ProjectCard'
+import { ProjectCarousel } from '@/components/projects/ProjectCarousel'
+import { ProjectDetails, ProjectPhoto } from '@/components/projects/ProjectDetails'
 import { SectionHeading } from '@/components/patterns/SectionHeading'
 import { TornWindow } from '@/components/patterns/TornWindow'
-import type { Media } from '@/payload-types'
+import type { FundedProject, Media } from '@/payload-types'
 import fixtureTint from './_fixtures/fixture-about.jpg'
 import fixtureColour from './_fixtures/fixture-colour.jpg'
 import styles from './page.module.css'
@@ -35,6 +37,48 @@ const fixturePhoto = {
   alt: 'Тестова снимка',
   tints: { docs: [{ tint: 'about', url: fixtureTint.src }] },
 } as unknown as Media
+
+// A project's details with obviously fake values (CLAUDE.md § 3); the file addresses go nowhere.
+const paragraph = (text: string) => ({
+  type: 'paragraph',
+  version: 1,
+  direction: null,
+  format: '',
+  indent: 0,
+  textFormat: 0,
+  children: [{ type: 'text', version: 1, text, format: 0, style: '', mode: 'normal', detail: 0 }],
+})
+const testProject = {
+  description: {
+    root: {
+      type: 'root',
+      version: 1,
+      direction: null,
+      format: '',
+      indent: 0,
+      children: [paragraph('Тестов текст за проекта: какво се прави, за кого и с какъв резултат.')],
+    },
+  },
+  documents: [
+    {
+      id: 'a',
+      title: 'Тестов документ',
+      file: {
+        relationTo: 'files',
+        value: { url: '/dev/patterns#a', mimeType: 'application/pdf', filesize: 245760 },
+      },
+    },
+    {
+      id: 'b',
+      title: 'Друг тестов документ с по-дълго заглавие',
+      file: {
+        relationTo: 'media',
+        value: { url: '/dev/patterns#b', mimeType: 'application/pdf', filesize: 1153434 },
+      },
+    },
+  ],
+  disclaimer: 'Тестов текст за публичност на програмата.',
+} as unknown as FundedProject
 
 const rows = ['Текст на реда', 'Текст на реда', 'Текст на реда', 'Текст на реда'].map((text) => ({
   text,
@@ -140,8 +184,50 @@ export default function PatternsPage() {
               'По-нисък въглероден отпечатък',
             ]}
           />
+          {/* Status and Details variants (564:381) with test values. */}
+          <ProjectCard
+            title="Тестов проект А"
+            stage="finished"
+            facts={[{ label: 'Проект', value: '№ TEST-0001' }]}
+            more={{ href: '/dev/patterns', project: 'test-a' }}
+          />
+          <ProjectCard
+            title="Тестов проект Б"
+            stage="current"
+            facts={[{ label: 'Проект', value: '№ TEST-0002' }]}
+            photo={<ProjectPhoto photo={fixturePhoto} />}
+            details={<ProjectDetails project={testProject} />}
+          />
         </CardGrid>
       </section>
+
+      {/* The Projects page's carousel (600:6423) with four test cards: arrows and progress. */}
+      <ProjectCarousel
+        id="test-carousel"
+        heading={
+          <SectionHeading
+            id="test-carousel-title"
+            kicker="Тест"
+            title="Тестови проекти"
+            highlight="проекти"
+          />
+        }
+        count="4 проекта"
+        labels={{
+          previous: 'Предишни проекти',
+          next: 'Следващи проекти',
+          progress: 'Показани проекти {from}–{to} от {total}',
+        }}
+        cards={[1, 2, 3, 4].map((n) => (
+          <ProjectCard
+            key={n}
+            title={`Тестов проект ${n}`}
+            stage="finished"
+            facts={[{ label: 'Проект', value: `№ TEST-000${n}` }]}
+            more={{ href: '/dev/patterns', project: `test-${n}` }}
+          />
+        ))}
+      />
 
       <section aria-label="Polaroid and Torn window" className={styles.section}>
         <div className={styles.photos}>

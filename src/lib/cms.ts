@@ -384,6 +384,13 @@ const getAboutCached = unstable_cache(
  * Every published funded project, in the admin list's drag order (`orderable`), with its logo
  * strip: the About page's project cards. Nothing to pick in the About global (Trello #36).
  */
+/**
+ * Every published funded project, current ones first, each group in the list's drag order (the
+ * Projects page and About's first two, Trello #37). Read past access control: a project's
+ * documents in «Файлове» are staff-only as records (a file opens for anyone with its address), so
+ * a visitor's read would get their ids without a title or an address. Only published projects
+ * are asked for, and the page shows a document's title, address, type and size, nothing else.
+ */
 export const getFundedProjects = unstable_cache(
   async () => {
     const { docs } = await (
@@ -392,16 +399,18 @@ export const getFundedProjects = unstable_cache(
       collection: 'funded-projects',
       locale: 'bg',
       depth: 1,
-      sort: '_order',
+      sort: ['stage', '_order'],
       limit: 100,
       draft: false,
-      overrideAccess: false,
+      overrideAccess: true,
       where: { _status: { equals: 'published' } },
     })
     return docs
   },
   ['funded-projects'],
-  { tags: [tags.collection('funded-projects'), tags.collection('media')] },
+  {
+    tags: [tags.collection('funded-projects'), tags.collection('media'), tags.collection('files')],
+  },
 )
 
 /** A published legal page (privacy or cookies), with its PDF, or null. */

@@ -29,7 +29,14 @@
     "cta": "Start an inquiry"
   },
   "projectCard": {
-    "goals": "Project goals"
+    "goals": "Project goals",
+    "current": "Current project",
+    "finished": "Completed project",
+    "more": "More about the project",
+    "documents": "Documents",
+    "download": "Download",
+    "downloadLabel": "Download: {title}",
+    "close": "Close"
   },
   "languageStrip": {
     "english": "English",
@@ -446,6 +453,25 @@
       "close": "Close"
     }
   },
+  "projects": {
+    "breadcrumb": "Projects",
+    "current": {
+      "kicker": "Under way",
+      "title": "Current projects",
+      "highlight": "projects"
+    },
+    "finished": {
+      "kicker": "Completed",
+      "title": "Completed projects",
+      "highlight": "projects"
+    },
+    "count": "{count, plural, one {# project} other {# projects}}",
+    "bubble": "{count, plural, one {project} other {projects}}",
+    "previous": "Previous projects",
+    "next": "Next projects",
+    "progress": "Showing projects {from}–{to} of {total}",
+    "all": "See all projects"
+  },
   "consent": {
     "title": "Cookies",
     "text": "We use essential cookies so the site works. With your consent we also use cookies for statistics and a better experience.",
@@ -515,7 +541,8 @@
       "computer": "Computer courses",
       "translations": "Translations",
       "news": "News",
-      "about": "About"
+      "about": "About",
+      "projects": "About › Projects"
     }
   },
   "notFound": {

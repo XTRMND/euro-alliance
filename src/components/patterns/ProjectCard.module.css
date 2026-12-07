@@ -1,3 +1,5 @@
+/* Project card (259:574; Size=Desktop / Mobile, 564:381). Mobile below 768px: 24/22/22 padding,
+   a 26px title, an 84px label column 10px from its value and a 96px logo strip. */
 .card {
   position: relative;
   display: flex;
@@ -7,14 +9,31 @@
      long word or the logo strip's height-based width would otherwise widen the whole grid. */
   min-width: 0;
   height: 100%;
-  padding: 30px 30px 26px;
+  padding: 24px 22px 22px;
   border-radius: 8px;
   background: var(--color-bg-page);
   box-shadow: 0 6px 9px rgb(var(--shadow-rgb) / 0.1);
 }
 
+/* Current: navy. Finished: grey on bg/subtle. */
+.status {
+  align-self: flex-start;
+  padding: 4px 10px 5px;
+  border-radius: 999px;
+  font: 700 0.8125rem / normal var(--font-body);
+  color: var(--color-text-on-brand);
+  background: var(--color-brand-primary-strong);
+}
+
+.status[data-stage='finished'] {
+  padding: 3px 9px 4px;
+  border: 1px solid var(--color-border-default);
+  color: var(--color-text-muted);
+  background: var(--color-bg-subtle);
+}
+
 .title {
-  font: 800 1.875rem / 1.04 var(--font-display);
+  font: 800 1.625rem / 1.04 var(--font-display);
   color: var(--color-brand-primary-strong);
 }
 
@@ -24,8 +43,8 @@
 
 .fact {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 10px;
   padding: 10px 0;
   border-top: 1px solid var(--color-border-default);
   line-height: 1.6;
@@ -41,6 +60,7 @@
 .fact dd {
   margin: 0;
   font: 600 0.9375rem / 1.6 var(--font-body);
+  overflow-wrap: anywhere;
   color: var(--color-brand-primary-strong);
 }
 
@@ -65,21 +85,73 @@
   list-style: none;
 }
 
+/* Details=Link: «Повече за проекта →» under a hairline. */
+.more {
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border-default);
+}
+
+.moreLink {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font: var(--type-label);
+  color: var(--color-brand-primary);
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+
+.arrow {
+  flex: none;
+  width: 0.875em;
+  height: 0.875em;
+}
+
+.moreLink:focus-visible {
+  text-decoration-line: underline;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .moreLink:hover {
+    text-decoration-line: underline;
+  }
+}
+
+/* Last, at the card's foot, so paired cards line up their strips (the spacer in Figma). */
 .logos {
   margin-top: auto;
-  padding-top: 16px;
+  padding-top: 8px;
 }
 
 .logos img {
   display: block;
   width: 100%;
-  max-height: 110px;
+  max-height: 96px;
   object-fit: contain;
 }
 
-@media (max-width: 479px) {
+@media (max-width: 359px) {
   .fact {
     grid-template-columns: 1fr;
     gap: 2px;
+  }
+}
+
+@media (min-width: 768px) {
+  .card {
+    padding: 30px 30px 26px;
+  }
+
+  .title {
+    font-size: 1.875rem;
+  }
+
+  .fact {
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .logos img {
+    max-height: 110px;
   }
 }

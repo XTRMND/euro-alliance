@@ -1,0 +1,193 @@
+/* Projects page carousels (600:6330 / 600:6423; mobile 602:5811). The row runs from the page
+   margin to the screen's right edge, so the next card peeks in: on a phone one card 20px narrower
+   than the column with 16px between (322 of 342 at 390); from 768px one card up to 560px; from
+   1024px two cards with 32px between (624 each at 1440). The tape and the shadow get room above
+   and below the row (22 and 28px), which clips anything that sticks out. */
+
+.section {
+  container-type: inline-size;
+  background: var(--color-bg-warm);
+}
+
+.inner {
+  /* The page column's width, and the distance from the screen's edge to it. */
+  --content: calc(min(100cqw, var(--page-max)) - 2 * var(--page-margin));
+  --edge: calc((100cqw - min(100cqw, var(--page-max))) / 2 + var(--page-margin));
+
+  display: grid;
+  gap: 20px;
+  padding-block: 56px 64px;
+}
+
+.head,
+.progress {
+  width: var(--content);
+  margin-inline: auto;
+}
+
+.head {
+  display: grid;
+  gap: 6px;
+}
+
+.controls {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.count {
+  font: 600 1rem / normal var(--font-body);
+  color: var(--color-text-muted);
+}
+
+.arrows {
+  display: none;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 1.5px solid var(--color-brand-primary-strong);
+  border-radius: 999px;
+  font-size: 1.25rem;
+  color: var(--color-text-on-brand);
+  background: var(--color-brand-primary-strong);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-button) var(--ease-out),
+    border-color var(--motion-button) var(--ease-out);
+}
+
+/* At its end of the row: outlined (Figma's «Prev (disabled)»). */
+.arrow:disabled {
+  color: var(--color-brand-primary-strong);
+  background: transparent;
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .arrow:not(:disabled):hover {
+    border-color: var(--color-brand-primary);
+    background: var(--color-brand-primary);
+  }
+}
+
+.row {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 18px var(--edge) 22px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--edge);
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+/* Paired cards are as high as the highest. */
+.item {
+  display: flex;
+  flex: 0 0 calc(var(--content) - 20px);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.item > * {
+  flex: 1;
+}
+
+.progress {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.range {
+  font: 700 0.875rem / normal var(--font-body);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-brand-primary-strong);
+}
+
+.bar {
+  position: relative;
+  width: 160px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(var(--shadow-rgb) / 0.14);
+}
+
+.shown {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--color-brand-primary-strong);
+  transition:
+    left var(--motion-card) var(--ease-out),
+    width var(--motion-card) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shown {
+    transition: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .inner {
+    gap: 32px;
+    padding-block: 72px 88px;
+  }
+
+  .head {
+    display: flex;
+    gap: 24px;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .controls {
+    flex: none;
+  }
+
+  .arrows {
+    display: flex;
+    gap: 12px;
+  }
+
+  .row {
+    padding-block: 22px 28px;
+  }
+
+  .item {
+    flex-basis: min(calc(var(--content) - 20px), 560px);
+  }
+
+  .progress {
+    gap: 16px;
+  }
+
+  .bar {
+    width: 240px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .row {
+    gap: 32px;
+  }
+
+  .item {
+    flex-basis: calc((var(--content) - 32px) / 2);
+  }
+}

@@ -16,6 +16,7 @@ import { Ticket, ticket } from '@/components/patterns/Ticket'
 import { InquiryBand } from '@/components/shell/InquiryBand'
 import { Button } from '@/components/ui/Button'
 import { Tape } from '@/components/visuals/Tape'
+import { aboutShown, subnavSections } from '@/lib/about'
 import { getAbout, getFundedProjects } from '@/lib/cms'
 import { hrefOf } from '@/lib/destinations'
 import { aboutSections, routes } from '@/lib/routes'
@@ -25,9 +26,10 @@ import { pageMetadata } from '@/lib/seo'
 
 // About (190:2677 / 210:2395), from the `about` global: the hero, the subnav, then History, the
 // figures, who we train, Standards, the licences, the documents after a course and Projects. An
-// empty section isn't shown, nor its subnav item. The projects are every published funded
-// project, not a list kept in the global (Trello #36). «Екип» and e-learning are off the page
-// (Trello #35); the global keeps the team's content for later.
+// empty section isn't shown, nor its subnav item. Projects shows the first two published funded
+// projects (current ones first, then the list's order; Trello #36, #37), each linking to itself on
+// the Projects page, and «Виж всички проекти». «Екип» and e-learning are off the page (Trello
+// #35); the global keeps the team's content for later.
 
 export async function generateMetadata(): Promise<Metadata> {
   const about = await getAbout()
@@ -44,10 +46,11 @@ const objects = <T,>(values: (number | T)[] | null | undefined) =>
   (values ?? []).filter((value): value is T => typeof value === 'object' && value !== null)
 
 export default async function AboutPage() {
-  const [about, projectCards, t] = await Promise.all([
+  const [about, projectCards, t, tProjects] = await Promise.all([
     getAbout(),
     getFundedProjects(),
     getTranslations('about'),
+    getTranslations('projects'),
   ])
   const { hero, history, figures, statement, standards, licences, documents, projects } = about
   const media = (value: unknown) => (typeof value === 'object' ? (value as Media | null) : null)
@@ -59,14 +62,8 @@ export default async function AboutPage() {
     return photo ? [{ photo, caption: item.caption }] : []
   })
 
-  const shown = {
-    history: Boolean(history?.heading && history.items?.length),
-    standards: Boolean(standards?.heading && standards.groups?.length),
-    licences: Boolean(licences?.heading && licenceDocs.length),
-    documents: Boolean(documents?.heading && documents.items?.length),
-    projects: Boolean(projects?.heading && projectCards.length),
-  }
-  const subnav = (['history', 'standards', 'documents', 'projects'] as const)
+  const shown = aboutShown(about, projectCards.length)
+  const subnav = subnavSections
     .filter((key) => shown[key])
     .map((key) => ({ id: aboutSections[key], label: t(`subnav.${key}`) }))
 
@@ -300,15 +297,26 @@ export default async function AboutPage() {
             title={projects!.heading!}
           />
           <div className={styles.projects}>
-            {projectCards.map((project) => (
+            {projectCards.slice(0, 2).map((project) => (
               <ProjectCard
                 key={project.id}
                 title={project.title}
+                stage={project.stage}
                 facts={(project.facts ?? []).map(({ label, value }) => ({ label, value }))}
                 goals={(project.goals ?? []).map(({ goal }) => goal)}
                 logoStrip={media(project.logoStrip)}
+                more={
+                  project.slug
+                    ? { href: routes.projects(project.slug), project: project.slug }
+                    : undefined
+                }
               />
             ))}
+          </div>
+          <div className={styles.allProjects}>
+            <Button href={routes.projects()} variant="secondary">
+              {tProjects('all')}
+            </Button>
           </div>
         </section>
       )}
