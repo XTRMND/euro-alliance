@@ -114,6 +114,9 @@ export const byPath: Record<string, TextKind> = {
   'files:title': 'title',
   // Built from the start date, the days and the name after validation (Groups' `setTitle`).
   'groups:title': 'line',
+  // A funded project's official title: «Подкрепа за малки предприятия с оборот над 500 000 лв.
+  // за преодоляване на икономическите последствия от пандемията COVID-19» is 123 characters.
+  'funded-projects:title': 'line',
   'users:name': 'name',
 }
 

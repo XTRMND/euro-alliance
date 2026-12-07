@@ -7,8 +7,9 @@
 //      lists, funded projects, documents and licence scans, the privacy and cookie policies (the
 //      approved Figma texts). Fill-in only, as on every start: what's there stays.
 //   2. The old site (seed/, from `pnpm seed:scrape`): the news with their documents and the seven
-//      covers from Figma, the approved courses and their groups, the language pages and the
-//      translation languages. Published (the client approved all content, 02.11.2026).
+//      covers from Figma, the approved courses and their groups, the language pages, the
+//      translation languages and the funded projects of the old «Проекти» page; a 301 from every
+//      document's old address. Published (the client approved all content, 02.11.2026).
 // Prints the counts per collection and the missing-fields report at the end.
 //   SEED_TARGET=staging pnpm seed:staging --dry-run   what it would write; writes nothing
 //   SEED_TARGET=staging pnpm seed:staging             writes
@@ -20,6 +21,7 @@ import { getPayload, type Payload, type Where } from 'payload'
 import { storedCategory } from '@/lib/courses'
 import { type Destination, destinations } from '@/lib/destinations'
 import { migrations } from '@/migrations'
+import { normalizePath } from '@/lib/redirects'
 import { routes } from '@/lib/routes'
 import { seed } from '@/seed'
 import { professions as seededProfessions, richText, teacherProgrammes } from '@/seed/programs'
@@ -31,6 +33,7 @@ import {
   readFixtures,
   seedMediaDir,
 } from './fixtures'
+import { plainText } from '../import/html-to-lexical'
 import { isEmpty, same } from './compare'
 import { coverFilename, type NewsCover, readNewsCovers } from './news-covers'
 import { pendingMigrations } from './migrations'
@@ -83,6 +86,7 @@ const report = {
   courses: [] as string[],
   pages: [] as string[],
   translation: [] as string[],
+  projects: [] as string[],
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
@@ -175,14 +179,14 @@ function resolveLinks(node: unknown, urls: Map<string, string>): unknown {
 }
 
 // ── 1. The base seed ────────────────────────────────────────────────────────
-console.log('1/7 The base seed (fills in what is missing)…')
+console.log('1/8 The base seed (fills in what is missing)…')
 await seed(payload)
 
 // ── 2. The ЦПО and teachers' lists against the old site ─────────────────────
 // The lists come from the approved Figma copy (the base seed); the old site's lists are checked
 // against them by code. A code only the old site has is added; wording that differs is reported,
 // not overwritten (Figma's copy is approved, and the client's edits win).
-console.log("2/7 The ЦПО and teachers' lists against the old site…")
+console.log("2/8 The ЦПО and teachers' lists against the old site…")
 {
   const stored = await payload.find({
     collection: 'professions',
@@ -253,8 +257,9 @@ console.log("2/7 The ЦПО and teachers' lists against the old site…")
 }
 
 // ── 3. Documents linked from the news ───────────────────────────────────────
-console.log('3/7 Documents linked from the news…')
+console.log('3/8 Documents linked from the news…')
 const documentUrls = new Map<string, string>()
+const documentIds = new Map<string, number>()
 for (const document of fixtures.documents) {
   const doc = await uploadFile(
     {
@@ -264,14 +269,22 @@ for (const document of fixtures.documents) {
     },
     { alt: document.alt, kind: 'scan', altReviewed: false },
   )
-  documentUrls.set(document.filename, String(doc.url ?? `/api/media/file/${document.filename}`))
+  const url = String(doc.url ?? `/api/media/file/${document.filename}`)
+  documentUrls.set(document.filename, url)
+  documentIds.set(document.filename, doc.id)
+  // The old address, for links and bookmarks to it (Trello #37): one 301 to the file.
+  await upsert('redirects', { from: { equals: normalizePath(new URL(document.source).pathname) } }, {
+    from: normalizePath(new URL(document.source).pathname),
+    to: url,
+    source: 'import',
+  })
 }
 
 // ── 4. News, with their covers ──────────────────────────────────────────────
 // Figma's seven first; then, where an article still has none, the cover picked for it
 // (seed/news-covers.json): the client's own picture from the old site, or the free photo that
 // replaces a stock one. A cover an article already has is never changed.
-console.log(`4/7 News (${fixtures.news.length}) with their covers…`)
+console.log(`4/8 News (${fixtures.news.length}) with their covers…`)
 const newsCovers = await readNewsCovers()
 
 const maxCoverWidth = 2880
@@ -415,7 +428,7 @@ for (const article of fixtures.news) {
 }
 
 // ── 5. Courses ──────────────────────────────────────────────────────────────
-console.log(`5/7 Courses (${fixtures.courses.length})…`)
+console.log(`5/8 Courses (${fixtures.courses.length})…`)
 {
   const offices = await payload.find({ collection: 'offices', depth: 0, pagination: false })
   const coursesOffice = offices.docs.find((office) => office.role === 'courses')?.id
@@ -497,7 +510,7 @@ console.log(`5/7 Courses (${fixtures.courses.length})…`)
 // ── 6. Language pages ───────────────────────────────────────────────────────
 // One per language and audience on the English template (the user, 02.11.2026). Pages from the
 // approved Figma copy (English, Bulgarian: no old address) stay as they are.
-console.log(`6/7 Language pages (${fixtures.languagePages.length})…`)
+console.log(`6/8 Language pages (${fixtures.languagePages.length})…`)
 
 // A textbook system or certificate is one record that several pages share, so it's written
 // once, with the last page's values (as the import always did); pages that word it differently
@@ -640,7 +653,7 @@ for (const page of fixtures.languagePages) {
 
 // ── 7. Translation languages ────────────────────────────────────────────────
 // Only into an empty list, so the client's own edits stay.
-console.log('7/7 Translation languages…')
+console.log('7/8 Translation languages…')
 {
   // The list of the «Преводи и легализация» programme (the base seed makes the page); filled in
   // only while it's empty.
@@ -671,6 +684,89 @@ console.log('7/7 Translation languages…')
       )
   }
 }
+
+// ── 8. Funded projects ──────────────────────────────────────────────────────
+// The old «Проекти» page (Trello #37): the four finished projects, with Figma's cards, and the old
+// page's text, documents, disclaimer and logo strip for every project. Only into empty fields, so
+// what the client has written stays; the two current projects are the base seed's.
+console.log(`8/8 Funded projects (${fixtures.fundedProjects.length})…`)
+const emptyText = (value: unknown) =>
+  isEmpty(value) ||
+  (typeof value === 'object' && !plainText((value as { root: Parameters<typeof plainText>[0] }).root ?? {}).trim())
+for (const project of fixtures.fundedProjects) {
+  const found = await payload.find({
+    collection: 'funded-projects',
+    where: { title: { equals: project.title } },
+    limit: 1,
+    depth: 0,
+    draft: true,
+    locale: 'bg',
+  })
+  const doc = found.docs[0] as unknown as Doc | undefined
+  if (!doc && !project.card) {
+    report.projects.push(`«${project.title}» isn't in the CMS (the base seed makes it): its details from the old page wait for it.`)
+    continue
+  }
+  const documents = project.documents.flatMap(({ title, filename }) => {
+    const id = documentIds.get(filename)
+    if (id === undefined) report.projects.push(`«${project.title}»: document ${filename} wasn't uploaded.`)
+    return id === undefined ? [] : [{ title, file: { relationTo: 'media', value: id } }]
+  })
+  const logoStrip = project.logoStrip
+    ? (
+        await uploadFile(
+          {
+            path: new URL(project.logoStrip.filename, seedMediaDir),
+            name: project.logoStrip.filename,
+            mimetype: project.logoStrip.mimetype,
+          },
+          { alt: project.logoStrip.alt, kind: 'logo', altReviewed: false },
+        )
+      ).id
+    : undefined
+  const details: Data = {
+    ...(project.description && emptyText(doc?.description) ? { description: project.description } : {}),
+    ...(documents.length && isEmpty(doc?.documents) ? { documents } : {}),
+    ...(project.disclaimer && isEmpty(doc?.disclaimer) ? { disclaimer: project.disclaimer } : {}),
+    ...(logoStrip !== undefined && isEmpty(doc?.logoStrip) ? { logoStrip } : {}),
+  }
+  for (const line of project.dropped)
+    report.projects.push(`«${project.title}»: left out «${line}» (the old page's, for a project that has ended).`)
+  if (!doc) {
+    await payload.create({
+      collection: 'funded-projects',
+      locale: 'bg',
+      data: {
+        title: project.title,
+        stage: 'finished',
+        code: project.card!.code,
+        facts: project.card!.facts,
+        ...details,
+        _status: 'published',
+      } as never,
+    })
+    continue
+  }
+  if (!Object.keys(details).length) {
+    tally.add('funded-projects', 'skipped')
+    continue
+  }
+  tally.detail = Object.keys(details).join(', ')
+  await payload.update({
+    collection: 'funded-projects',
+    id: doc.id,
+    locale: 'bg',
+    data: { ...details, _status: doc._status } as never,
+  })
+}
+if (!fixtures.fundedProjects.some((project) => !project.logoStrip && project.card))
+  report.projects.push('Every finished project has its logo strip.')
+else
+  report.projects.push(
+    ...fixtures.fundedProjects
+      .filter((project) => project.card && !project.logoStrip)
+      .map((project) => `«${project.title}»: no logo strip on the old page (it shows a photo there); the card has none.`),
+  )
 
 // ── Counts ──────────────────────────────────────────────────────────────────
 const rows = [...tally.counts].sort(([a], [b]) => a.localeCompare(b))
@@ -776,6 +872,7 @@ section('Covers', report.covers)
 section('Courses merged', report.courses)
 section('Language pages', report.pages)
 section('Translation languages', report.translation)
+section('Funded projects', report.projects)
 section('Old dated entries not in the approved list (not imported)', notes.unlistedEntries)
 section('Approved groups whose old entry is gone', notes.missingEntries)
 section('Old pages that had photos (none imported: ask the client)', notes.pagesWithPhotos)

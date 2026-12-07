@@ -106,8 +106,10 @@
   }
 }
 
+/* A textarea: the funding statement and the disclaimer keep their own lines. */
 .disclaimer {
   padding: 12px 14px;
+  white-space: pre-line;
   border-left: 3px solid var(--color-brand-accent);
   border-radius: 4px;
   font: italic 400 0.8125rem / 19px var(--font-body);
