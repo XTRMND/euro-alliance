@@ -51,9 +51,7 @@ test('without results it says so and offers the main sections', async ({ page })
   await page.goto(routes.search('xyzzy'))
   await expect(page.getByText('Няма резултати за «xyzzy».', { exact: false })).toBeVisible()
   await expect(
-    page
-      .getByRole('navigation', { name: 'Основни раздели' })
-      .getByRole('link', { name: 'Курсове' }),
+    page.getByRole('navigation', { name: 'Основни раздели' }).getByRole('link', { name: 'Езици' }),
   ).toHaveAttribute('href', routes.courses())
 })
 

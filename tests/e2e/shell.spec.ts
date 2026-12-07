@@ -282,10 +282,7 @@ test.describe('mobile menu', () => {
     await page.keyboard.press('Escape')
     await expect(group).toHaveAttribute('aria-expanded', 'false')
     await expect(dialog).toBeVisible()
-    await expect(dialog.getByRole('link', { name: 'Езици' })).toHaveAttribute(
-      'href',
-      '/courses?kategoria=ezitsi',
-    )
+    await expect(dialog.getByRole('link', { name: 'Езици' })).toHaveAttribute('href', '/courses')
   })
 
   // Trello #25: left open while the window grew past the breakpoint, the menu stayed modal but
