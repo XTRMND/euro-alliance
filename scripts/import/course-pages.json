@@ -509,7 +509,7 @@
     "notes": [
       "/Courses/53 has almost nothing: Тема «Педагогически специалисти», Участници «Възрастни», Хорариум «ask», Цена «ask», Документ «Удостоверение». The teachers' page is the source.",
       "«Групово обучение - от 10 до 25 лица (според вида на програмата)»: the description shortens it to «от 10 до 25 лица».",
-      "Not used: «Обучения на място», «Изнесени обучения» (no format slot for «off-site»), and «Безплатно обучение по ОП Наука и образование за интелигентен растеж» (open question in CLAUDE.md § 12: does it still run?)."
+      "Not used: «Обучения на място», «Изнесени обучения» (no format slot for «off-site»), and «Безплатно обучение по ОП Наука и образование за интелигентен растеж» (open question in docs/decisions.md: does it still run?)."
     ]
   },
   {

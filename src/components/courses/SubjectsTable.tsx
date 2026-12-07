@@ -5,7 +5,7 @@ import styles from './SubjectsTable.module.css'
 // real table (№, Предмет, Часове), then the total and a bar split in theory and practice, both from
 // the course's hours (a line under the table, so the phone's two columns don't have to hold it). A subject without hours shows «—»; on a phone the head row is for screen readers
 // only, and the hours column goes when no subject has hours (as in the mobile frame). Numbers are
-// navy, not Figma's sand: sand text only on navy (CLAUDE.md § 12).
+// navy, not Figma's sand: sand text only on navy (docs/decisions.md).
 
 type Subject = { name: string; hours?: number | null; id?: string | null }
 

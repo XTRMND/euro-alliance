@@ -36,7 +36,7 @@ The ordered list of steps, still numbered and named as PRs. Work through them in
 ### 3. Design tokens + fonts: `feat/design-tokens`
 
 - `get_variable_defs` → `src/styles/tokens.css` (colours, plus type, spacing and motion tokens from 02 Foundations and `docs/motion.md` § 1).
-- Fonts with `next/font/google`: Sofia Sans Extra Condensed, Sofia Sans, Caveat, Cyrillic + Latin, `display: swap`, size-adjusted fallbacks to avoid layout shift.
+- Fonts self-hosted (Sofia Sans and Sofia Sans Extra Condensed through `next/font/local` from the subset files `scripts/build-fonts.sh` makes; Caveat from `public/fonts`, loaded after the page, PR 23), Cyrillic + Latin, `display: swap`, size-adjusted fallbacks to avoid layout shift.
 - Global styles: paper background, base type, focus ring, `prefers-reduced-motion` defaults.
 - Contrast unit test for every text/background pair in use.
 - **Done when:** a token reference page (dev only) matches 02 Foundations in a side-by-side screenshot.
@@ -58,7 +58,7 @@ The ordered list of steps, still numbered and named as PRs. Work through them in
 - Section heading (259:2319), List row (259:2318), Index card (264:448), Figure card (259:410), Callout band (259:449, Row/Stack), Count bubble (259:475), Project card (259:574), Polaroid (259:582), Torn window (259:588), Data table (259:621).
 - Highlighter (one phrase per headline) as part of Section heading and hero headings.
 - Equal-height paired cards and the 32 px card gap as layout utilities.
-- **Done when:** gallery matches screenshots; Data table is a real `<table>` and scrolls inside its own container on mobile.
+- **Done when:** gallery matches screenshots; Data table is a real `<table>` whose rows stack with their labels on mobile (Figma).
 
 ### 7. Stickers and visuals: `feat/visuals`
 
@@ -83,6 +83,7 @@ Each page PR adds the collections it needs (with migrations and seed content fro
 
 - Courses 80:880 / 116:557, filters sheet 116:1190, Course card 62:229. `Courses` collection.
 - Filters in the URL query; «Покажи още»; empty state; pills with visible labels.
+- Since v0.45.0 (Trello #39) `/courses` is the «Езици» listing: tabs, language chips, the sort and «Покажи още курсове» are links with the view in the address; the sidebar filters and the mobile sheet are gone. The professions' page is the same template (`src/lib/listings.ts`, `src/components/listing/`).
 
 ### 10. Course page + states: `feat/course-page`
 
@@ -111,7 +112,7 @@ Each page PR adds the collections it needs (with migrations and seed content fro
 
 ### 14. Translations + page counter + upload: `feat/translations`
 
-- Translations 171:2511 / 175:2005, Page counter 173:378 (removed again in v0.24.0), `translation` global; CTA into the wizard with the translation topic and upload.
+- Translations 171:2511 / 175:2005, Page counter 173:378 (removed again in v0.24.0), the translation languages (a global until v0.5.0, now the Translations programme's «Езици»); CTA into the wizard with the translation topic and upload.
 - **Needs:** counting with spaces and rounding confirmed.
 
 ### 15. News listing + article: `feat/news`
@@ -121,7 +122,7 @@ Each page PR adds the collections it needs (with migrations and seed content fro
 
 ### 16. About: `feat/about`
 
-- About 190:2677 / 210:2395. Torn-window hero with the team photo and «А» bubble, Subnav (189:349) with anchors, Timeline (189:361), Document photo (193:351) for licences and certificates, projects; team section hidden until photos exist.
+- About 190:2677 / 210:2395. Torn-window hero with the team photo and «А» bubble, Subnav (189:349) with anchors, Timeline (189:361), Document photo (193:351) for licences and certificates, projects; team section hidden until photos exist. Since v0.32.0 the page has no team or e-learning section; since v0.39.0 «История» is year tabs and «Стандарти» a bento; projects have their own page (v0.37.0).
 - `Documents`, `Team` collections.
 
 ### 17. Legal pages + cookie consent + Consent Mode: `feat/consent`
@@ -132,12 +133,12 @@ Each page PR adds the collections it needs (with migrations and seed content fro
 
 ### 18. Search: `feat/search`
 
-- Search 219:2913 / 226:2920, Search field 217:358, Search result 217:368. Search plugin, Postgres full-text + trigram, tabs with counts, highlighting, `search` event with the cleaned term.
+- Search 219:2913 / 226:2920, Search field 217:358, Search result 217:368. Tabs with counts, highlighting, `search` event with the cleaned term. Since v0.6.0 without the search plugin: the published content is matched in the server's memory (`src/lib/search-match.ts`).
 
 ### 19. 404 + redirects: `feat/404-redirects`
 
 - 404 219:3127 / 226:3254 (real 404 status, with search).
-- Static redirect patterns in `next.config`, `redirects` collection lookup, case-insensitive matching, the redirect test from `docs/content-import.md` § 5.
+- Static redirect patterns in `src/lib/redirects.ts`, answered by the proxy (`src/proxy.ts`), `redirects` collection lookup, case-insensitive matching, the redirect test from `docs/content-import.md` § 5.
 - **Needs:** the agreed URL scheme; targets for the open redirect rows.
 
 ## Integration and polish
@@ -150,8 +151,8 @@ Each page PR adds the collections it needs (with migrations and seed content fro
 ### 21. Content import: `feat/content-import`
 
 - `scripts/import/` per `docs/content-import.md`: inventory, extract, transform, images, load, report. Per-article news redirects. The redirect test extended to every URL in the inventory.
-- Images (the user's decisions of 02.11.2026, CLAUDE.md § 12): every Figma image in its slot, Figma images of real articles as their covers; the user's picks (old cover or Unsplash) only where Figma has nothing, imported as the last step.
-- Courses (same day): every known course, with zero or more dated groups; statuses, the status filter and the homepage rule in CLAUDE.md § 12. The course list goes to the user before the import.
+- Images (the user's decisions of 02.11.2026, `docs/decisions.md`): every Figma image in its slot, Figma images of real articles as their covers; the user's picks (old cover or Unsplash) only where Figma has nothing, imported as the last step.
+- Courses (same day): every known course, with zero or more dated groups; statuses, the status filter and the homepage rule in `docs/decisions.md`. The course list goes to the user before the import.
 - **Done when:** a dry run and a real run against staging both succeed; the report is attached. Everything is imported as published (the client approved all content, 02.11.2026) and the client reviews it on staging.
 
 ### 22. SEO: `feat/seo`
@@ -168,7 +169,7 @@ Each page PR adds the collections it needs (with migrations and seed content fro
 
 ### 24. Security headers: `feat/security-headers`
 
-- HSTS (with `includeSubDomains`; `preload` only if the user wants it), Content-Security-Policy (nonce-based, allowing only the analytics domains in use and only after consent), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (deny what the site doesn't use), `frame-ancestors 'none'` (and `X-Frame-Options: DENY`).
+- HSTS (five minutes and this host only until launch; § 27 raises it), Content-Security-Policy (nonce-based, allowing only the analytics domains in use and only after consent), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (deny what the site doesn't use), `frame-ancestors 'none'` (and `X-Frame-Options: DENY`).
 - Document the recommended TLS settings for the user's servers (TLS 1.2 and 1.3 only, forward-secret ECDHE suites) for the SSL Labs result; the user applies them.
 - **Done when:** Mozilla Observatory scores A or better on staging; nothing breaks with the CSP (Playwright run with CSP violations failing the test).
 

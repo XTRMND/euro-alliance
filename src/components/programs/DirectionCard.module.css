@@ -40,7 +40,7 @@
 }
 
 /* Name, code and degrees in a row; on a phone the name takes its own line (Figma's mobile rows
-   squeeze the name until words break, CLAUDE.md § 12). */
+   squeeze the name until words break, docs/decisions.md). */
 .row {
   display: flex;
   flex-wrap: wrap;

@@ -12,7 +12,7 @@ type Size = keyof typeof minimumContrast
 
 // Every text/background pair the components use. Add a row when a component uses a new pair.
 // Sand text on light backgrounds is not allowed (CLAUDE.md § 5) and is not listed: Figure card
-// (259:410) and List row (259:2318) do it in Figma, an open item in CLAUDE.md § 12.
+// (259:410) and List row (259:2318) do it in Figma, an open item in docs/decisions.md.
 const pairs: [text: string, background: string, size: Size, where: string][] = [
   ['text-primary', 'bg-warm', 'normal', 'body text on paper'],
   ['text-primary', 'bg-page', 'normal', 'body text on cards'],

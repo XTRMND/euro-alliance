@@ -7,8 +7,10 @@ profession (the «Professional» and «Farming» stickers: no new art in Figma);
 L6 the 2022 summer course kept, without a current date; L7 one English students' course with three
 groups.
 
-Every course the centre teaches gets a card in the listing and its own page, with or without a
-date (CLAUDE.md § 12). Sources: the old site's course list (`/Courses`, 9 dated entries, plus one
+Every course the centre teaches has its own page, with or without a date (`docs/decisions.md`).
+Language courses are listed on «Езици» (`/courses`), a profession's courses on «Професии»
+(`/professional-education/professions-and-specialty`), and the teachers', computer and voucher
+courses on their programme pages (v0.45.0). Sources: the old site's course list (`/Courses`, 9 dated entries, plus one
 from 2022 only reachable by its address), its language pages, its program pages (vouchers, ЦПО,
 teachers, farmers, computer courses) and the verified facts in CLAUDE.md § 3. Nothing here is
 invented: hours, levels, textbooks and prices are the old site's words.
@@ -29,8 +31,8 @@ also on the review page with the other open questions (L1–L7).
 | 4 | Испански език за ученици | Spanish | – | Old page: Nuevo Ven |
 | 5 | Италиански език за ученици | Italian | – | Old page: Progetto Italiano |
 | 6 | Руски език за ученици | Russian | – | Old page; Russian is for students only (§ 3), though the old page also names «Поехали! Руски език за възрастни» |
-| 7 | Подготовка за НВО по БЕЛ (7. клас) | Exam prep | 1: от 10.10.2026, събота по 3 уч. часа, 100 уч. часа, 660 € | Old entry «ПОДГОТОВКА по БЕЛ за НВО» (6.–7. клас) |
-| 8 | Подготовка за ДЗИ по БЕЛ (12. клас) | Exam prep | 1: от 10.10.2026, събота, 100 уч. часа, 660 € | Old entry «ПОДГОТОВКА по БЕЛ за ДЗИ» (11.–12. клас) |
+| 7 | Подготовка по БЕЛ за НВО | Exams | 1: от 10.10.2026, събота по 3 уч. часа, 100 уч. часа, 660 € | Old entry «ПОДГОТОВКА по БЕЛ за НВО» (6.–7. клас) |
+| 8 | Подготовка по БЕЛ за ДЗИ | Exam prep | 1: от 10.10.2026, събота, 100 уч. часа, 660 € | Old entry «ПОДГОТОВКА по БЕЛ за ДЗИ» (11.–12. клас) |
 | 9 | Английски език – летен интензивен курс B1 | English | 1 from 27.06.2022 (580 лв. → 295 €), ended ≈ 27.03.2023 | Old entry #9, no longer in the old list. **Question (L6):** keep the course without a date («Няма насрочена дата»), or drop it? |
 
 ## Languages: adults
@@ -65,7 +67,9 @@ also on the review page with the other open questions (L1–L7).
 | 23 | Дигитални умения – базово ниво (DigComp 1–2, 55 уч. часа) | Computer | – | Old vouchers page, Ключова компетентност 4 |
 | 24 | Дигитални умения – средно ниво (DigComp 3–4, 45 уч. часа) | Computer | – | Old vouchers page |
 
-## Vocational: ЦПО professions (20, in 5 directions, from the 2026 list)
+## Vocational: ЦПО professions (20, in 5 directions, from the 2026 list): professions, not courses, since v0.42.0
+
+Since v0.42.0 these twenty are records of `professions`, each with its own page; a profession's dated courses are courses under it. The table keeps the numbering of 02.11.2026.
 
 | # | Course | Sticker | Notes |
 |---|---|---|---|
@@ -75,7 +79,7 @@ also on the review page with the other open questions (L1–L7).
 | 43 | Експлоатация и сделки с недвижими имоти (073205) | Professional | 073 Строителство и архитектура |
 | 44 | Гражданска, корпоративна сигурност и опазване на обществения ред (103201) | Professional | 103 Сигурност и отбрана |
 
-**Question (L4):** one card per profession (20), as above, or one course «Професионална квалификация (ЦПО)» that lists them?
+L4 (one card per profession) was replaced in v0.42.0: a profession has a page, and its dated courses are courses under it.
 
 *(v0.42.0, Trello #27)* Merged into their professions: each profession has its own page now
 (`/professional-education/professions-and-specialty/{slug}`, v0.41.0), so these 20 placeholders
@@ -96,8 +100,8 @@ farmers' two are.
 
 ## Counts
 
-55 courses (with the 20 professions and one teachers' course) and 10 groups. On 2.11.2026: 1 group
+35 courses (one teachers' course; the 20 professions are no longer courses, v0.42.0; the numbering above is that of 02.11.2026) and 10 groups. On 2.11.2026: 1 group
 upcoming (Английски език B2, from 3.11), 6 running (the three English students' groups, the two БЕЛ
 groups, the vouchers group of 22.10), and 3 ended by their estimated end (the vouchers group of
-29.01.2026, the teachers' group of 1.01.2026, the summer course of 27.06.2022). 50 courses show
-«Няма насрочена дата».
+29.01.2026, the teachers' group of 1.01.2026, the summer course of 27.06.2022). 30 courses show
+«Няма насрочена дата». The farmers' two courses are, since v0.40.0, courses of the profession «Агроекология и растителна защита» (081105), II степен, част от професията, образец 3-37; the computer courses have a sticker each (L9, 02.11.2026).

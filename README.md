@@ -21,7 +21,7 @@ pnpm install
 docker compose up -d     # local PostgreSQL
 cp .env.example .env     # then set PAYLOAD_SECRET, e.g. `openssl rand -hex 32`
 pnpm migrate
-pnpm seed                # company facts and the three offices
+pnpm seed                # fills in what's missing: company facts, offices, and the pages' approved Figma copy
 # Staging content: docs/seeding.md (pnpm seed:scrape locally, pnpm seed:staging on the box)
 pnpm dev
 ```
@@ -60,7 +60,7 @@ docs/                 the build brief: plan, Figma map, CMS schema, motion, i18n
 ## Content and media
 
 - **Roles:** admins manage everything. Editors (client staff) edit and publish content and upload media, but can't manage accounts or change how inquiries are routed.
-- **Photos** get four duotone tints on upload (88% hero, 55% homepage news, 45% about, 30% news pages), measured from the Figma file. `next/image` serves every size in AVIF or WebP from those tints.
+- **Photos** get five tints on upload (88% hero, 55% homepage news, 45% about, 38% the homepage's About island, 30% news pages), measured from the Figma file. `next/image` serves every size in AVIF or WebP from those tints.
 - **Logos** (including EU logo strips) are stored and served exactly as uploaded.
 - Every upload needs alt text.
 
@@ -73,7 +73,7 @@ docs/                 the build brief: plan, Figma map, CMS schema, motion, i18n
 - a volume mounted at `/app/media` for uploads
 - a volume at `/app/.next/cache/images` for `next/image`'s encoded files (at most 500 MB), so a deploy doesn't make the first visitors wait while every image is encoded again. The image declares it, and Compose keeps it across `up -d`
 
-**Production:** set `ALLOW_INDEXING=true` in production only, and serve it without staging's basic auth and `X-Robots-Tag: noindex, nofollow` header (`deploy/README.md`, «Staging is never indexed»): anywhere else `robots.txt` disallows everything and every page is `noindex`. When the server starts, before it takes requests, the app applies any pending migrations and seeds an empty database (`src/instrumentation.ts`). Outside production, set `INQUIRY_EMAIL_OVERRIDE` so no email ever reaches the client's inboxes. All variables are listed in [`.env.example`](.env.example).
+**Production:** set `ALLOW_INDEXING=true` in production only, and serve it without staging's basic auth and `X-Robots-Tag: noindex, nofollow` header (`deploy/README.md`, «Staging is never indexed»): anywhere else `robots.txt` disallows everything and every page is `noindex`. When the server starts, before it takes requests, the app applies any pending migrations and fills in what's missing in the database, never overwriting (`src/instrumentation.ts`). Outside production, set `INQUIRY_EMAIL_OVERRIDE` so no email ever reaches the client's inboxes. All variables are listed in [`.env.example`](.env.example).
 
 ### Background jobs
 
@@ -88,7 +88,7 @@ Inquiry emails are sent right after an inquiry is stored; a failed send is retri
 
 ### Security headers and TLS
 
-The app sends its own security headers ([`src/lib/security-headers.ts`](src/lib/security-headers.ts)): HSTS in production (five minutes, this host only, until launch), `nosniff`, the referrer policy, a Permissions-Policy, `X-Frame-Options: DENY`, and on every page a Content-Security-Policy with a fresh nonce. The proxy or CDN in front of it should pass them through unchanged, not add a second HSTS header, and not cache whole pages: each page's nonce is new on every response.
+The app sends its own security headers ([`src/lib/security-headers.ts`](src/lib/security-headers.ts)): HSTS in production (five minutes, this host only, until launch), `nosniff`, the referrer policy, a Permissions-Policy, `X-Frame-Options: DENY` (the admin's live preview alone may be framed, by the same origin), and on every page a Content-Security-Policy with a fresh nonce. The proxy or CDN in front of it should pass them through unchanged, not add a second HSTS header, and not cache whole pages: each page's nonce is new on every response.
 
 At launch HSTS goes to two years. `includeSubDomains` is added only once the client confirms every subdomain of the site's domain serves HTTPS (mail and webmail hosts too).
 
@@ -106,5 +106,5 @@ Set `GA4_MEASUREMENT_ID` to the GA4 property's measurement ID (`G-…`); it's re
 
 ## Working on the project
 
-- [`docs/pr-plan.md`](docs/pr-plan.md) is the build order. Each step is pushed to `main` once every check passes locally, and CI runs again on `main`.
+- [`docs/pr-plan.md`](docs/pr-plan.md) is the build order. Every change is a pull request with its own version, which the user reviews and merges ([`docs/git-workflow.md`](docs/git-workflow.md)).
 - [`CLAUDE.md`](CLAUDE.md) holds the rules that always apply. The most important is never to invent content: prices, dates, people, numbers, quotes and photos come only from the client or the current site.

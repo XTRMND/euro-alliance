@@ -7,7 +7,7 @@ How Claude Code works with git on this project.
 - The user creates the GitHub repository. Claude Code clones it.
 - **Nothing is pushed to `main`** (the user, 09.11.2026; it replaces the straight-to-`main` rule of 31.10.2026). Every change goes through a branch (§ 2) and a pull request (§ 4), one per version (§ 6), which the user reviews and merges. Never force-push `main`.
 - Before every push, run the checks of every CI job locally. After it, confirm CI is green on the PR; if it isn't, fix it on the branch.
-- Screenshots go in `docs/screenshots/`, open items also in `CLAUDE.md` § 12.
+- Screenshots go in `docs/screenshots/`, the PR's note at the end of `docs/decisions.md`, and what stays open also in `CLAUDE.md` § 12.
 - `main` can now be protected (a pull request and green CI required): the user's setting on GitHub.
 
 ## 2. Branches
@@ -77,17 +77,20 @@ Add this template as `.github/pull_request_template.md` in PR 1:
 ## Open items
 ```
 
-## 5. CI (GitHub Actions, on every PR)
+## 5. CI (GitHub Actions, on every PR and on every push to `main`)
 
 | Job | What it runs |
 |---|---|
-| `typecheck` | `tsc --noEmit` |
+| `typecheck` | `pnpm typecheck` (`next typegen`, then `tsc --noEmit`), and a check that migrations, `payload-types.ts` and the import map are up to date |
 | `lint` | ESLint and Prettier check |
-| `test` | Vitest unit tests |
-| `build` | `next build` with a PostgreSQL service container and migrations applied |
+| `test` | Vitest unit tests, then the integration tests (`pnpm test:int`) against a PostgreSQL service container |
+| `build` | `pnpm migrate`, `pnpm seed` and `pnpm build` with a PostgreSQL service container; the standalone build is passed to `e2e` and `lighthouse` |
 | `e2e` | Playwright against the production build with seeded data: smoke tests (every route returns 200, no console errors), the overflow and link checks, axe at 1440 and 390, reduced-motion checks, and visual regression snapshots |
 | `lighthouse` | Lighthouse CI on the key pages with the budget in `lighthouserc` |
-| `secrets` | A secret scanner (e.g. gitleaks) on the diff |
+| `secrets` | gitleaks (pinned version and checksum) on the new commits |
+| `version` | on PRs: `package.json`'s version is above the base branch's and not tagged yet (§ 6) |
+| `docker` | builds the image; on `main` pushes `musev/eac:site-staging` to Docker Hub |
+| `deploy-staging` | on `main`, once typecheck, lint, test, secrets and docker pass: deploys staging over SSH (§ 8) |
 
 - **Visual regression vs Figma comparison.** Playwright snapshots catch regressions against the last approved build. They are not compared pixel-by-pixel with Figma renders (fonts and anti-aliasing differ). The Figma comparison is the side-by-side screenshots in the PR, reviewed by the user.
 - When a visual change is intended, update the snapshots in the same PR and say so in the summary.
@@ -105,7 +108,7 @@ Add this template as `.github/pull_request_template.md` in PR 1:
 ## 7. Secrets and environment
 
 - Secrets only in environment variables. Never commit `.env`, `.env.local` or any real credential.
-- `.env.example` lists every variable with a comment and a fake value: `DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `INQUIRY_EMAIL_OVERRIDE`, `GA4_MEASUREMENT_ID`, storage settings once known.
+- `.env.example` lists every variable with a comment and a fake value: the database, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL`, `ALLOW_INDEXING`, SMTP and `MAIL_FROM`, `INQUIRY_EMAIL_OVERRIDE`, `TRUSTED_PROXY_HOPS`, `JOBS_AUTORUN` and `CRON_SECRET`, `GA4_MEASUREMENT_ID`, `MEDIA_DIR`, `TEST_DATABASE_URL` and `DEV_PAGES`.
 - CI secrets are GitHub Actions secrets, set by the user.
 
 ## 8. Preview deployments

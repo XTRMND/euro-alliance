@@ -1,4 +1,4 @@
-// The old site's course fields (/Courses/N) read for the import's groups (CLAUDE.md § 12): the
+// The old site's course fields (/Courses/N) read for the import's groups (docs/decisions.md): the
 // price as written becomes an amount in euro and the label before it («ПРОМОЦИЯ - 495 евро» →
 // 495 €, «промоция»; лв. at the fixed rate, rounded to 5 €), the group's end is estimated (none
 // is written), and the level and title are cleaned for the card.

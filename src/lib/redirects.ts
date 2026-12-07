@@ -59,7 +59,7 @@ export const staticRedirects: Record<string, string> = Object.fromEntries([
   [students, studentsListing],
   [adults, adultsListing],
   [oldAdults, adultsListing],
-  // Open items (CLAUDE.md § 12): the proposed targets.
+  // Open items (docs/decisions.md): the proposed targets.
   [`${students}/language-certificates`, certificates],
   [`${oldAdults}/language-certificates`, certificates],
   [`${oldAdults}/accreditation-of-language-skills`, certificates],
@@ -81,7 +81,7 @@ export const staticRedirects: Record<string, string> = Object.fromEntries([
 /**
  * The transliterated addresses the new site had on staging until v0.35.0 (/kursove/…, /novini,
  * /ezitsi/angliyski/vazrastni …), to their pages now, path for path. Never indexed, but they may be
- * in bookmarks and the team's notes: kept until launch (CLAUDE.md § 12).
+ * in bookmarks and the team's notes: kept until launch (docs/decisions.md).
  */
 const transliterated: [string, string][] = [
   ...languages.flatMap((language) =>

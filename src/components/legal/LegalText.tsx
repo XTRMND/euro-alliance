@@ -8,7 +8,7 @@ import type { LegalPage } from '@/payload-types'
 import styles from './LegalPage.module.css'
 
 // A legal section's text (218:2888): paragraphs, numbered lists as List rows (numbers navy, not
-// Figma's sand: CLAUDE.md § 12), links, the table block (224:3350) and the link button block.
+// Figma's sand: docs/decisions.md), links, the table block (224:3350) and the link button block.
 
 type Body = NonNullable<LegalPage['sections']>[number]['body']
 

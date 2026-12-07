@@ -8,7 +8,7 @@ import styles from './ProgramCard.module.css'
 // sticker, the title, one line and a link. Each card sits at its own slight tilt and straightens
 // on hover and keyboard focus (docs/motion.md § 5). The whole card is the title's link, stretched;
 // the underlined «Виж …» line repeats across cards, so it isn't the link's name. Numbers are navy,
-// not Figma's sand: sand text only on navy (CLAUDE.md § 12).
+// not Figma's sand: sand text only on navy (docs/decisions.md).
 
 type ProgramCardProps = {
   index: number

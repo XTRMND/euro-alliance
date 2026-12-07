@@ -138,13 +138,14 @@ export const courseAudienceSegments = { ...audienceValues, companies: 'firmi' } 
 
 export const courseFormatSegments = { 'in-person': 'prisastveno', online: 'onlayn' } as const
 
-/** «С ваучер от АЗ» (the only funding filter) and the sort orders. */
+/** The old listing's state filter (02.11.2026); unused since the two listings (v0.45.0). */
 export const courseStatusSegments = {
   upcoming: 'predstoyashti',
   running: 'v-hod',
   none: 'bez-data',
 } as const
 
+/** «С ваучер» and the sort orders, in the listings' addresses. */
 export const courseFilterValues = {
   voucher: 'vaucher',
   sortSoonest: 'nay-skoro',
@@ -169,7 +170,7 @@ export type ContactLocation = keyof typeof contactLocations
 
 /**
  * The About page's sections: the Subnav's items (189:349), transliterated, and the licences
- * («Виж лицензите» links there; not in the subnav). «Екип» (`ekip`) and e-learning
+ * (not in the subnav; nothing on the page links there since v0.39.0). «Екип» (`ekip`) and e-learning
  * (`elektronno-obuchenie`) are off the page since Trello #35.
  */
 export const aboutSections = {
@@ -204,7 +205,7 @@ export const devRoutes = {
 
 /**
  * A view of the «Езици» listing (/courses, Trello #39): one tab and one language, in the address
- * (CLAUDE.md § 12). The parameters are the old listing's, so its links keep their meaning.
+ * (docs/decisions.md). The parameters are the old listing's, so its links keep their meaning.
  */
 export type LanguageListingView = {
   tab?: 'all' | 'students' | 'adults' | 'voucher' | 'online' | 'exams'

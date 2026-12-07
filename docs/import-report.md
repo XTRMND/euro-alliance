@@ -1,4 +1,4 @@
-<!-- A copy of scripts/import/out/report.md from the local run of 02.11.2026 (the former pnpm import:run against the local database). The staging seed prints its own report (docs/seeding.md). -->
+<!-- A copy of scripts/import/out/report.md from the local run of 02.11.2026 (the former pnpm import:run against the local database). The staging seed prints its own report (docs/seeding.md). The new-site addresses in it (/novini, /kursove …) are that run's; since v0.35.0 the pages are at the old site's addresses, lowercase (docs/content-import.md § 4). -->
 
 # Content import report
 
