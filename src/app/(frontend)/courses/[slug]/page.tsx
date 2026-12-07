@@ -17,6 +17,7 @@ import { InquiryBand } from '@/components/shell/InquiryBand'
 import { Button } from '@/components/ui/Button'
 import { getAllCourses, getCourse, getOffices, getProfession, getRelatedCourses } from '@/lib/cms'
 import {
+  awaitsGroup,
   degreeConditions,
   documentParts,
   hoursSplit,
@@ -102,11 +103,7 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
   const state = courseState(course, today)
   // A profession's course without a group still takes enrolments (577:5851, 577:6263: «Следваща
   // група: обявява се тук; запишете се, за да ви уведомим»), so its button is «Запиши се».
-  const awaitingGroup =
-    hasProfession(course.category) &&
-    Boolean(course.profession) &&
-    state.status === 'none' &&
-    !paused
+  const awaitingGroup = awaitsGroup(course, state.status) && !paused
   const closed = state.enrolment === 'inquiry' && !awaitingGroup
   const voucher = state.pricing === 'voucher'
   const groups = currentGroups(course, today)
@@ -120,6 +117,15 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
 
   const audience = course.audience ? t(`courses.audience.${course.audience}`) : undefined
   const format = formatLabel(state.group?.format ?? course.format)
+  // Where the course's kind is listed (Trello #39): «Езици», or its programme's page.
+  const home =
+    course.category === 'languages'
+      ? { label: t('listing.languages.breadcrumb'), href: routes.courses() }
+      : course.category === 'computer'
+        ? { label: t('program.pages.computer'), href: routes.computerCourses() }
+        : course.category === 'teachers'
+          ? { label: t('program.pages.teachers'), href: routes.teachers() }
+          : { label: t('listing.professions.breadcrumb'), href: routes.professions() }
   const tags = courseTags(course, {
     audience: {
       students: t('courses.audience.students'),
@@ -257,7 +263,7 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
                   short: hours ? tp('crumb', { hours }) : undefined,
                 },
               ]
-            : [{ label: t('courses.breadcrumb'), href: routes.courses() }, { label: course.title }]
+            : [home, { label: course.title }]
         }
         tags={
           paused
@@ -381,7 +387,7 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
       {related.length > 0 && (
         <CourseCarousel
           title={t('course.related')}
-          all={{ href: routes.courses(), label: t('course.allCourses') }}
+          all={{ href: home.href, label: t('course.allCourses') }}
           labels={{ previous: t('course.previous'), next: t('course.next') }}
           cards={related.map((item) => (
             <CourseCard key={item.id} course={item} />

@@ -23,7 +23,7 @@ export const sitePages = {
   ...destinations,
   vocationalCourses: {
     label: 'Курсове: професионално обучение',
-    href: routes.courses('vocational'),
+    href: routes.professions(),
   },
   ...(Object.fromEntries(
     (Object.keys(aboutSections) as AboutSection[])

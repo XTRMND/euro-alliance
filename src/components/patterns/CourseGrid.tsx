@@ -14,10 +14,23 @@ type CourseGridProps = {
   ref?: Ref<HTMLUListElement>
   /** Each card's position on its list item (`data-index`). */
   indexed?: boolean
+  /**
+   * An item after the cards that fills the rest of their last row (the «Професии» listing's note,
+   * 615:6309), with the number of cards before it: the grid's columns decide how far it spans.
+   */
+  trailing?: ReactNode
+  cardsBefore?: number
   className?: string
 }
 
-export function CourseGrid({ children, ref, indexed = false, className }: CourseGridProps) {
+export function CourseGrid({
+  children,
+  ref,
+  indexed = false,
+  trailing,
+  cardsBefore = 0,
+  className,
+}: CourseGridProps) {
   return (
     <div className={[styles.frame, className].filter(Boolean).join(' ')}>
       <ul ref={ref} className={styles.grid}>
@@ -29,6 +42,11 @@ export function CourseGrid({ children, ref, indexed = false, className }: Course
                 {child}
               </li>
             ),
+        )}
+        {trailing && (
+          <li className={[styles.item, styles.trailing].join(' ')} data-cards={cardsBefore % 12}>
+            {trailing}
+          </li>
         )}
       </ul>
     </div>

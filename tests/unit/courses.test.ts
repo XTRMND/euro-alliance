@@ -50,10 +50,8 @@ describe('destinations', () => {
   })
 
   it('send general labels to a filtered listing, not to one page', () => {
-    expect(destinations.languagesStudents.href).toBe(
-      '/courses?kategoria=ezitsi&auditoria=uchenitsi',
-    )
-    expect(destinations.languagesAdults.href).toBe('/courses?kategoria=ezitsi&auditoria=vazrastni')
+    expect(destinations.languagesStudents.href).toBe('/courses?auditoria=uchenitsi')
+    expect(destinations.languagesAdults.href).toBe('/courses?auditoria=vazrastni')
   })
 
   it('resolve only known destinations', () => {

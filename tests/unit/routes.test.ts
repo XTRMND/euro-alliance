@@ -121,9 +121,9 @@ describe('routes', () => {
   it('builds the agreed paths', () => {
     expect(routes.home()).toBe('/')
     expect(routes.courses()).toBe('/courses')
-    expect(routes.courses('languages')).toBe('/courses?kategoria=ezitsi')
-    expect(routes.courses({ category: 'languages', audience: 'adults' })).toBe(
-      '/courses?kategoria=ezitsi&auditoria=vazrastni',
+    expect(routes.courses({ tab: 'adults' })).toBe('/courses?auditoria=vazrastni')
+    expect(routes.courses({ tab: 'students', language: 'german' })).toBe(
+      '/courses?auditoria=uchenitsi&ezik=nemski',
     )
     expect(routes.course('angliyski-b1')).toBe('/courses/angliyski-b1')
     expect(routes.languageProgram('english', 'adults')).toBe(

@@ -7,6 +7,7 @@ import {
   type Language,
   languages,
   languageSegments,
+  routes,
 } from './routes'
 
 // The language program URLs (/language-education/{audience}/{language}) back to their keys.
@@ -62,6 +63,35 @@ export function programCourseFilters(program: {
   }
 }
 
+/**
+ * Where «Всички … курсове» under a programme's courses goes (Trello #39): a language page's to
+ * «Езици» on its audience and language (or to all of it), Vouchers' to the «С ваучер» tab, the
+ * farmers' to «Професии». The other programmes have no listing of their own beyond the page.
+ */
+export function programListing(program: {
+  type: ProgramType
+  language?: Language | null
+  audience?: Audience | null
+  upcoming?: { linkScope?: string | null } | null
+}): string | null {
+  switch (program.type) {
+    case 'language':
+      return program.upcoming?.linkScope === 'languages'
+        ? routes.courses()
+        : routes.courses({
+            tab: program.audience ?? undefined,
+            language: program.language ?? undefined,
+          })
+    case 'vouchers':
+      return routes.courses({ tab: 'voucher' })
+    case 'farmers':
+    case 'vocational':
+      return routes.professions()
+    default:
+      return null
+  }
+}
+
 /** The id of a program page's «Предстоящи курсове». */
 export const upcomingId = 'predstoyashti-kursove'
 
@@ -71,11 +101,11 @@ export const upcomingId = 'predstoyashti-kursove'
  */
 export function programCtaHref(
   cta: { destination?: string | null; anchor?: string | null },
-  upcoming: { shown: boolean; listing: string },
+  upcoming: { shown: boolean; listing: string | null },
 ): string | undefined {
   if (cta.anchor) return `#${cta.anchor}`
   if (cta.destination === 'languageCourses') {
-    return upcoming.shown ? `#${upcomingId}` : upcoming.listing
+    return upcoming.shown ? `#${upcomingId}` : (upcoming.listing ?? routes.courses())
   }
   return hrefOf(cta.destination)
 }

@@ -147,6 +147,7 @@ export function matchesUpcomingFilter(course: FilterableCourse, filter: Upcoming
 }
 
 type TaggedCourse = FilterableCourse & {
+  category?: string | null
   language?: string | null
   audienceNote?: string | null
   cardTag?: string | null
@@ -158,6 +159,8 @@ export type CourseTagLabels = {
   voucher: string
   /** «За чужденци»: Bulgarian for adults (the Bulgarian page's second tab). */
   foreigners?: string
+  /** «Земеделски стопани»: the farmers' courses, which have no audience of the three. */
+  farmers?: string
 }
 
 /**
@@ -169,9 +172,13 @@ export function courseTags(course: TaggedCourse, labels: CourseTagLabels): strin
     course.language === 'bulgarian' && course.audience === 'adults' && labels.foreigners
       ? labels.foreigners
       : course.audience && labels.audience[course.audience]
+  // The farmers' courses name none of the three audiences: their programme's («Земеделски
+  // стопани», the card in 236:3667) stands in.
   const audience = audienceLabel
     ? [audienceLabel, course.audienceNote].filter(Boolean).join(' ')
-    : undefined
+    : course.category === 'farmers'
+      ? labels.farmers
+      : undefined
   const second =
     course.cardTag ||
     (course.voucherEligible ? labels.voucher : course.format && labels.format[course.format])

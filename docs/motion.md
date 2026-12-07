@@ -125,6 +125,7 @@ Playwright covers this with `reducedMotion: 'reduce'` on every page (definition 
 - **Logo:** links to the homepage. On the homepage it scrolls to the top (smooth; instant with reduced motion) and moves focus to the top of `main`.
 - **Every card and button has a destination.** A Playwright test crawls each page and fails on any `<a>` without `href`, any `href="#"`, and any button without a handler.
 - **In-page actions are `<button>`s:** filters, «Покажи още», «Копирай адреса», PDF download, wizard steps.
+  - The two course listings' tabs, chips and «Покажи още курсове» are links (Trello #39): each view of a listing has its own address, the server renders it, and the page works without scripts. They don't scroll the page (`scroll={false}`).
   - «Копирай адреса» copies the office address with the Clipboard API and announces success through a polite live region.
   - «Покажи още» loads the next batch and moves focus to the first new item.
   - Filters update the URL query (shareable, back button works) without a full reload.

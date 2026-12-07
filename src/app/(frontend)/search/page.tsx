@@ -76,8 +76,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           <nav aria-label={t('suggestions')}>
             <ul className={styles.suggestions}>
               {[
-                { href: routes.courses(), label: t('path.courses') },
-                { href: routes.courses('languages'), label: t('path.languages') },
+                { href: routes.courses(), label: t('path.languages') },
+                { href: routes.professions(), label: t('path.vocational') },
                 { href: routes.translations(), label: t('path.translations') },
                 { href: routes.news(), label: t('path.news') },
                 { href: routes.about(), label: t('path.about') },

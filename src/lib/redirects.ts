@@ -45,8 +45,8 @@ const students = `${languagesRoot}/${audienceSegments.students}`
 const adults = `${languagesRoot}/${audienceSegments.adults}`
 const oldAdults = `${languagesRoot}/language-educations-for-adults`
 const certificates = `${routes.languageProgram('english', 'adults')}#${anchors.certificates}`
-const studentsListing = routes.courses({ category: 'languages', audience: 'students' })
-const adultsListing = routes.courses({ category: 'languages', audience: 'adults' })
+const studentsListing = routes.courses({ tab: 'students' })
+const adultsListing = routes.courses({ tab: 'adults' })
 
 /** The fixed map, old (normalized) → new. No source is a page of the new site (unit test). */
 export const staticRedirects: Record<string, string> = Object.fromEntries([
@@ -55,7 +55,7 @@ export const staticRedirects: Record<string, string> = Object.fromEntries([
     routes.languageProgram(language, 'adults'),
   ]),
   // The section pages without a page of their own: the language course listing.
-  [languagesRoot, routes.courses('languages')],
+  [languagesRoot, routes.courses()],
   [students, studentsListing],
   [adults, adultsListing],
   [oldAdults, adultsListing],

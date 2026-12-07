@@ -7,8 +7,10 @@ import {
   languageFromSegment,
   otherAudience,
   programCtaHref,
+  programListing,
   programCourseFilters,
 } from '@/lib/programs'
+import { routes } from '@/lib/routes'
 
 describe('language program URLs', () => {
   it('read the language and the audience from their segments', () => {
@@ -98,5 +100,28 @@ describe('groupInOrder', () => {
   it('keeps the groups in the order of their first item', () => {
     const items = ['b1', 'a1', 'b2', 'c1', 'a2']
     expect(groupInOrder(items, (item) => item[0])).toEqual([['b1', 'b2'], ['a1', 'a2'], ['c1']])
+  })
+})
+
+describe('«Всички … курсове» under a programme’s courses', () => {
+  it('goes to «Езици» on a language page’s audience and language, or to all of it', () => {
+    expect(programListing({ type: 'language', language: 'german', audience: 'adults' })).toBe(
+      '/courses?auditoria=vazrastni&ezik=nemski',
+    )
+    expect(
+      programListing({
+        type: 'language',
+        language: 'bulgarian',
+        audience: 'students',
+        upcoming: { linkScope: 'languages' },
+      }),
+    ).toBe('/courses')
+  })
+
+  it('goes to the voucher tab, to «Професии» for the farmers, and nowhere for the others', () => {
+    expect(programListing({ type: 'vouchers' })).toBe('/courses?finansirane=vaucher')
+    expect(programListing({ type: 'farmers' })).toBe(routes.professions())
+    expect(programListing({ type: 'computer' })).toBeNull()
+    expect(programListing({ type: 'teachers' })).toBeNull()
   })
 })

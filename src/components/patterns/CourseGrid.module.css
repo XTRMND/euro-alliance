@@ -44,3 +44,79 @@
     grid-template-columns: repeat(4, minmax(0, 380px));
   }
 }
+
+/* A trailing item (the «Професии» listing's note) fills what's left of the cards' last row: the
+   columns minus the cards in that row, by the number of cards before it. Without a container
+   query's help it's one column, the full width. */
+.grid .trailing {
+  grid-column: 1 / -1;
+}
+
+@container (min-width: 592px) {
+  .grid .trailing[data-cards='1'],
+  .grid .trailing[data-cards='3'],
+  .grid .trailing[data-cards='5'],
+  .grid .trailing[data-cards='7'],
+  .grid .trailing[data-cards='9'],
+  .grid .trailing[data-cards='11'] {
+    grid-column: span 1;
+  }
+
+  .grid .trailing[data-cards='0'],
+  .grid .trailing[data-cards='2'],
+  .grid .trailing[data-cards='4'],
+  .grid .trailing[data-cards='6'],
+  .grid .trailing[data-cards='8'],
+  .grid .trailing[data-cards='10'] {
+    grid-column: span 2;
+  }
+}
+
+@container (min-width: 904px) {
+  .grid .trailing[data-cards='2'],
+  .grid .trailing[data-cards='5'],
+  .grid .trailing[data-cards='8'],
+  .grid .trailing[data-cards='11'] {
+    grid-column: span 1;
+  }
+
+  .grid .trailing[data-cards='1'],
+  .grid .trailing[data-cards='4'],
+  .grid .trailing[data-cards='7'],
+  .grid .trailing[data-cards='10'] {
+    grid-column: span 2;
+  }
+
+  .grid .trailing[data-cards='0'],
+  .grid .trailing[data-cards='3'],
+  .grid .trailing[data-cards='6'],
+  .grid .trailing[data-cards='9'] {
+    grid-column: span 3;
+  }
+}
+
+@container (min-width: 1216px) {
+  .grid .trailing[data-cards='3'],
+  .grid .trailing[data-cards='7'],
+  .grid .trailing[data-cards='11'] {
+    grid-column: span 1;
+  }
+
+  .grid .trailing[data-cards='2'],
+  .grid .trailing[data-cards='6'],
+  .grid .trailing[data-cards='10'] {
+    grid-column: span 2;
+  }
+
+  .grid .trailing[data-cards='1'],
+  .grid .trailing[data-cards='5'],
+  .grid .trailing[data-cards='9'] {
+    grid-column: span 3;
+  }
+
+  .grid .trailing[data-cards='0'],
+  .grid .trailing[data-cards='4'],
+  .grid .trailing[data-cards='8'] {
+    grid-column: span 4;
+  }
+}

@@ -1,5 +1,5 @@
 import { courseDocument, documentWord } from '@/lib/profession-page'
-import { degreeRow, professionDegrees } from '@/lib/professions'
+import { degreeRow, hasProfession, professionDegrees } from '@/lib/professions'
 import type { Course, FundedProject, Profession } from '@/payload-types'
 
 // A profession's course on its page (Trello #27, Figma 577:5834 / 579:5406): what the page computes
@@ -65,6 +65,18 @@ export function partOfHours(
   const total = course.hours?.total
   if (course.scope !== 'part' || !full || !total || total >= full) return null
   return full
+}
+
+/**
+ * A profession's course without a group still takes enrolments (577:5851, 577:6263: «Следваща
+ * група: обявява се тук; запишете се, за да ви уведомим»): its button is «Запиши се», on its page
+ * and on its card.
+ */
+export function awaitsGroup(
+  course: Pick<Course, 'category' | 'profession'>,
+  status: 'upcoming' | 'running' | 'none',
+): boolean {
+  return hasProfession(course.category) && Boolean(course.profession) && status === 'none'
 }
 
 /** The conditions of the course's degree («Кой може да участва»). */

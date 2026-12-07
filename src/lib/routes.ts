@@ -110,6 +110,16 @@ export const queryParams = {
   project: 'proekt',
   /** A profession page's degree tab, in lower case (?stepen=ii; Trello #27). */
   degree: 'stepen',
+  /** The «Професии» listing's tab and its direction chip (Trello #39). */
+  listingTab: 'vid',
+  direction: 'napravlenie',
+} as const
+
+/** The «Професии» listing's tabs in the address (?vid=bezplatni). */
+export const professionTabValues = {
+  free: 'bezplatni',
+  whole: 'tsyala-profesia',
+  part: 'chast-ot-profesia',
 } as const
 
 /** Course listing filters (/courses?kategoria=ezitsi&ezik=nemski …): URL values per option. */
@@ -187,15 +197,47 @@ export const devRoutes = {
   cards: '/dev/cards',
   course: '/dev/course',
   courseProfession: '/dev/course-profession',
+  listingLanguages: '/dev/listing-languages',
+  listingProfessions: '/dev/listing-professions',
   news: '/dev/news',
 } as const
 
-/** A filtered view of the course listing: the filters live in the address (CLAUDE.md § 12). */
-export type CourseView = {
-  category?: CourseCategory
-  audience?: keyof typeof courseAudienceSegments
-  status?: keyof typeof courseStatusSegments
+/**
+ * A view of the «Езици» listing (/courses, Trello #39): one tab and one language, in the address
+ * (CLAUDE.md § 12). The parameters are the old listing's, so its links keep their meaning.
+ */
+export type LanguageListingView = {
+  tab?: 'all' | 'students' | 'adults' | 'voucher' | 'online' | 'exams'
+  language?: Language
 }
+
+/** A view of the «Професии» listing: one tab and one direction (its code). */
+export type ProfessionListingView = {
+  tab?: 'all' | keyof typeof professionTabValues
+  direction?: string
+}
+
+export function languageViewQuery(view: LanguageListingView = {}): URLSearchParams {
+  const query = new URLSearchParams()
+  if (view.tab === 'exams') query.set(queryParams.category, courseCategories.exams)
+  if (view.tab === 'students' || view.tab === 'adults')
+    query.set(queryParams.audience, courseAudienceSegments[view.tab])
+  if (view.tab === 'voucher') query.set(queryParams.funding, courseFilterValues.voucher)
+  if (view.tab === 'online') query.set(queryParams.format, courseFormatSegments.online)
+  if (view.language) query.set(queryParams.language, languageValues[view.language])
+  return query
+}
+
+export function professionViewQuery(view: ProfessionListingView = {}): URLSearchParams {
+  const query = new URLSearchParams()
+  if (view.tab && view.tab !== 'all')
+    query.set(queryParams.listingTab, professionTabValues[view.tab])
+  if (view.direction) query.set(queryParams.direction, view.direction)
+  return query
+}
+
+const withParams = (path: string, query: URLSearchParams) =>
+  query.size ? `${path}?${query}` : path
 
 function withQuery(path: string, name: string, value: string | undefined): string {
   return value ? `${path}?${new URLSearchParams({ [name]: value })}` : path
@@ -203,21 +245,16 @@ function withQuery(path: string, name: string, value: string | undefined): strin
 
 export const routes = {
   home: () => '/',
-  /** The course listing, filtered to a category, or to a category and an audience. */
-  courses: (view?: CourseCategory | CourseView) => {
-    const { category, audience, status } =
-      typeof view === 'string' ? { category: view } : (view ?? ({} as CourseView))
-    const query = new URLSearchParams()
-    if (category) query.set(queryParams.category, courseCategories[category])
-    if (audience) query.set(queryParams.audience, courseAudienceSegments[audience])
-    if (status) query.set(queryParams.status, courseStatusSegments[status])
-    return query.size ? `/${segments.courses}?${query}` : `/${segments.courses}`
-  },
+  /** «Езици», the language courses' listing (Trello #39), on one of its tabs or languages. */
+  courses: (view?: LanguageListingView) =>
+    withParams(`/${segments.courses}`, languageViewQuery(view)),
   course: (slug: string) => `/${segments.courses}/${slug}`,
   languageProgram: <L extends Language>(language: L, audience: AudienceFor<L>) =>
     `/${segments.languages}/${audienceSegments[audience]}/${languageSegments[language]}`,
   vouchers: () => `/${segments.vouchers}`,
-  professions: () => `/${segments.vocational}/${segments.professions}`,
+  /** «Професии», the professions' courses listing (Trello #39), on a tab or a direction. */
+  professions: (view?: ProfessionListingView) =>
+    withParams(`/${segments.vocational}/${segments.professions}`, professionViewQuery(view)),
   /** A profession's page, on one of its degrees' tabs (the first degree's without one). */
   profession: (slug: string, degree?: string) =>
     withQuery(

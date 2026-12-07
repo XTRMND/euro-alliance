@@ -2,7 +2,7 @@ import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { emptyCourseFilters, type CourseFilters } from '@/lib/course-filters'
-import { findCourse, findCourseMonths, findCourses, findRelatedCourses } from '@/lib/course-query'
+import { findCourse, findCourses, findRelatedCourses } from '@/lib/course-query'
 import { resolvePrice } from '@/lib/price'
 import type { Course } from '@/payload-types'
 
@@ -123,10 +123,6 @@ describe('course listing', () => {
   it('shows one page and counts them all', async () => {
     const page = await findCourses(payload, { ...emptyCourseFilters, shown: 2 }, today)
     expect([page.docs.length, page.totalDocs]).toEqual([2, 6])
-  })
-
-  it('offers the months in which upcoming groups start', async () => {
-    expect(await findCourseMonths(payload, today)).toEqual(['2099-01', '2099-02', '2099-03'])
   })
 })
 

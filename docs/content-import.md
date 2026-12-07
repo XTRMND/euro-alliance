@@ -74,7 +74,8 @@ The section pages keep the old site's addresses, lowercase (Trello #30, the user
 | Page | Route |
 |---|---|
 | Home | `/` |
-| Course listing | `/courses`; filters in the query (PR 9): `auditoria`, `kategoria`, `ezik`, `format`, `finansirane=vaucher`, `nachalo=YYYY-MM`, `sortirane=tsena`, `pokazani=18` (values in `src/lib/routes.ts`) |
+| «Езици» (language courses' listing, Trello #39) | `/courses`; one tab and one language in the query, with the old listing's parameters: `auditoria=uchenitsi` / `vazrastni`, `finansirane=vaucher`, `format=onlayn`, `kategoria=izpiti-i-sertifikati`, `ezik=…`; `sortirane=tsena`, `pokazani=24` (values in `src/lib/routes.ts`). `kategoria=` of another programme redirects to that programme's page |
+| «Професии» (the professions' courses' listing, Trello #39) | `/professional-education/professions-and-specialty`; `vid=bezplatni` / `tsyala-profesia` / `chast-ot-profesia`, `napravlenie={direction code}` |
 | Course | `/courses/{slug}` |
 | Language program | `/language-education/{audience}/{language}`, e.g. `/language-education/language-education-for-adults/english-language`, `/language-education/language-education-for-students/english-language` |
 | Audiences | `language-education-for-adults`, `language-education-for-students` (the old adults' address had «educations»: fixed, the old one redirects) |
