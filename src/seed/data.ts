@@ -74,7 +74,7 @@ export const offices = [
   },
 ] as const
 
-// Targets as decided by the user (CLAUDE.md § 12): «Езици» opens the course listing filtered to
+// Targets as decided by the user (docs/decisions.md): «Езици» opens the course listing filtered to
 // language courses; «Професионално обучение» opens its three programmes. Left out: «Ценоразпис»
 // (no official price list) and «Екип» (until the client sends team photos).
 const vocational = {

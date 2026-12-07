@@ -61,7 +61,7 @@ test('every old address redirects once, with a 301, whatever its case', async ({
       expect(location.pathname + location.search + location.hash, path).toBe(to)
     }
     // One hop: the target isn't a redirect. Language pages other than English have no content
-    // yet, so they're 404s until the client adds them (CLAUDE.md § 12).
+    // yet, so they're 404s until the client adds them (docs/decisions.md).
     const target = await request.get(to.split('#')[0], { maxRedirects: 0 })
     const pending = to.startsWith('/language-education/') && !to.includes('/english-language')
     expect(pending ? [200, 404] : [200], to).toContain(target.status())

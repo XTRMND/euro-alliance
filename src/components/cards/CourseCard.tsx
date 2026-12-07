@@ -14,7 +14,7 @@ import type { SiteCourse } from '@/lib/course-state'
 import type { Profession } from '@/payload-types'
 import styles from './CourseCard.module.css'
 
-// Course card (62:229): sticker art on the 42% halftone (no photo; CLAUDE.md § 12), the level
+// Course card (62:229): sticker art on the 42% halftone (no photo; docs/decisions.md), the level
 // bubble when the course has a level, tags, a title that always reserves two lines, then its
 // state (src/lib/course-state.ts): an upcoming group's start date and «Запиши се»; «В ход от …»
 // and «Запитване»; «Няма насрочена дата», «Попитайте» instead of a price, and «Запитване» (the

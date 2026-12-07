@@ -67,8 +67,8 @@ Rework the Payload admin to match the Figma mockups and the decisions below. Wor
 | Табло | |
 | Запитвания | badge with the count of new ones |
 | Начална страница | |
-| Обучения | Езикови курсове › Програми · Курсове · Учебни системи · Сертификати |
-| | Професии (ЦПО) › Страница · Професии · Изпити · Курсове |
+| Обучения | Езикови курсове › Програми · Курсове · Учебни системи · Изпити и сертификати |
+| | Професии (ЦПО) › Страница · Професии · Изпитни сесии · Курсове |
 | | Педагогически специалисти › Страница · Програми |
 | | Земеделски стопани › Страница · Курсове |
 | | Компютърни курсове › Страница · Курсове |
@@ -79,7 +79,7 @@ Rework the Payload admin to match the Figma mockups and the decisions below. Wor
 | Новини | |
 | За нас | Страница · Екип · Документи и лицензи · Проекти |
 | Контакти | Страница · Офиси |
-| Сайт | Навигация · Данни за фирмата · Правни страници · Пренасочвания |
+| Сайт | Навигация · Данни за фирмата · Правни страници · Файлове · Пренасочвания |
 | Footer | Потребители · Изход |
 
 - No «Глобални» anywhere in the UI, but the globals stay globals in the backend (no migration).
@@ -89,7 +89,7 @@ Rework the Payload admin to match the Figma mockups and the decisions below. Wor
 
 **3. Layout rule:**
 
-- One card per screen at full height: 32 px margin, max width 1096 px.
+- One card per screen at full height: 32 px margin, the full width beside the menu (the 1096 px cap was dropped, the user, 13.11.2026).
 - Equal columns: `flex: 1 1 0`.
 - Fixed row heights; content scrolls inside the card, and table headers stay pinned.
 
@@ -110,7 +110,7 @@ Rework the Payload admin to match the Figma mockups and the decisions below. Wor
   - `days` (localized), `hours`;
   - `format`, `office` (relationship).
 - **Migration:** move `courses.groups[]` into it (7 of 55 courses on staging have groups), then remove the array.
-- **In the course edit screen**, show the groups with a `join` field in the «Групи» tab. Label each row by its start date and days, never «Item 01».
+- **In the course edit screen**, the «Групи» tab is an editor of its own (`GroupsEditor`) over the `join` field: each group is edited in place and saved on its own. Label each row by its start date and days, never «Item 01».
 
 **6. Prices are their own collection, `prices` (the «Цени» screen).**
 
@@ -173,7 +173,7 @@ Rework the Payload admin to match the Figma mockups and the decisions below. Wor
 6. **Admin shell:**
    - branding (tokens and fonts from Figma, the logo mark as the admin icon);
    - custom Nav (the sidebar tree, active state, open/closed branches, the inquiries badge);
-   - top bar (breadcrumbs, BG/EN switch, «Виж сайта», account menu);
+   - top bar (breadcrumbs, «Виж сайта», account menu; no BG/EN switch, the user, 12.11.2026);
    - hairline sub-nav;
    - login (05).
 7. **Dashboard (01):** a custom dashboard view following the one-card rule.
@@ -211,3 +211,7 @@ Rework the Payload admin to match the Figma mockups and the decisions below. Wor
   - Build them from the same patterns only when you reach them.
   - Note anything unclear as an open question.
 - The admin at mobile width.
+
+## After the brief
+
+Built later, described in `docs/cms-schema.md` and `docs/decisions.md`: «Файлове» (v0.29.0), «Изпити и сертификати» and «Изпитни сесии» (v0.16.0), the «Провежда се» switch on courses and professions (v0.33.0; a profession's switch applies to its courses, v0.44.0), professions with their courses (v0.40.0), and the page count of an inquiry's files (v0.46.0).

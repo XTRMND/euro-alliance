@@ -58,13 +58,13 @@ Figma page **«00 Before · euro-alliance.net 31.10.2026»** (node 270:245): ful
 | Old page | Old URL | New page |
 |---|---|---|
 | Начало | `/` | `/` |
-| Английски за възрастни | `/Language-Education/Language-Educations-for-Adults/English` | `/language-education/language-education-for-adults/english-language` |
+| Английски за възрастни | `/Language-Education/Language-Educations-for-Adults/English-Language` | `/language-education/language-education-for-adults/english-language` |
 | Преводи | `/Translations/Document-Translations` | `/translations` |
 | Ваучери | `/Vouchers` | `/vouchers` |
 | За нас | `/About-us/…` (as captured) | `/about-us` |
 | Новини | `/News` | `/news` |
 
-New URLs follow the proposed scheme; update them if it changes. For the "after", capture the same pages at the same widths from the new site and place them on a new Figma page «00 After · <launch date>» (the user does this, or asks for it).
+New URLs follow the agreed scheme (`docs/content-import.md` § 4). For the "after", capture the same pages at the same widths from the new site and place them on a new Figma page «00 After · <launch date>» (the user does this, or asks for it).
 
 ### Speed: PageSpeed Insights, Lighthouse 13.6, homepage, 31.10.2026 18:54
 

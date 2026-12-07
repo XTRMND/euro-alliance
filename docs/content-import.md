@@ -9,7 +9,7 @@ How to bring the current site's courses, news and pages into Payload, the propos
   - the old privacy page (it says the site uses no cookies; the new approved privacy and cookie texts replace it);
   - «20 години» wording (use «от 1999 г.»);
   - translation prices per topic (dropped).
-- **Photos:** every image in the approved Figma file is used in its slot, and a Figma image that belongs to a real article becomes its cover (the user's decision, 02.11.2026; CLAUDE.md § 12). Nothing else from the old site's photos is imported. Slots Figma doesn't cover may take the user's picks (the old cover or an Unsplash photo); About page photos beyond Figma's are the client's only.
+- **Photos:** every image in the approved Figma file is used in its slot. Old news take the client's own cover where it is their picture (downloaded by the staging seed and checked against a recorded sha256), a free Unsplash photo where the old cover was stock, and Figma's seven covers stay (v0.28.0, `docs/seeding.md` § News covers; `docs/decisions.md`). Pictures inside article texts aren't imported.
 - **Be polite to their server:** one request per second, an identifying user agent, respect `robots.txt`. The site is small (the baseline crawl found 120 pages and 1473 images).
 - The import is code in `scripts/import/` and `scripts/seed/`: `pnpm seed:scrape` extracts the old site into fixtures committed in `seed/`, and `pnpm seed:staging` loads them (`docs/seeding.md`). It is idempotent: re-running it updates records (matched on `legacyUrl`, a slug or another natural key) only where they differ, instead of duplicating them.
 
@@ -36,8 +36,9 @@ One extractor per page type, using `cheerio` on the fetched HTML (Playwright onl
 | Pedagogical specialists | Programs (`type: teachers`) + Teacher programmes |
 | Training for farmers | Programs (`type: farmers`) + Funded projects |
 | Computer education | Programs (`type: computer`) |
-| Document translations | `translation` global (languages, topics) |
-| About: history, team, standards, documents, projects, online education, learning | About sections, Documents, Funded projects, Team |
+| Document translations | Programs (`type: translations`): its «Езици» list (`translationLanguages`) |
+| About: history, standards, documents | About sections, Documents (team, online education and learning have no section on the new About page, Trello #35) |
+| About: projects | Funded projects (the Projects page, `/about-us/projects`) |
 | News listing and articles | News |
 
 ### 3.3 Transform
@@ -46,22 +47,22 @@ One extractor per page type, using `cheerio` on the fetched HTML (Playwright onl
 - News bodies: keep the heading structure and make section headings H2 (they feed the contents rail). Never more than one H1; the title is the H1.
 - Normalise typography: Bulgarian quotation marks „…“, non-breaking spaces in numbers («175 958») and before «г.» / «лв».
 - Dates → ISO. Phone numbers → `+359 …` format as in `CLAUDE.md`.
-- **Prices:** import exactly as written, including the currency. If a price is in лв, don't convert it; list it in the report (Bulgaria has used the euro since 01.01.2026).
+- **Prices:** course prices in лв become euro at 1.95583, rounded to the nearest 5 €; prices already in euro stay as written (the user, 02.11.2026). The report lists every converted price. Funded projects' amounts stay as written.
 - Slugs from titles via `src/lib/slug.ts` (§ 4).
 
 ### 3.4 Images
 
 - `pnpm import:images` downloads every image the crawl found once (one request a second, cached in `out/files/`), sorts it by use (news cover, inside an article's text, course, page, site chrome) and writes `out/images.json` and a contact sheet, `out/contact-sheet/index.html`.
-- None of them is imported (02.11.2026). The scans, EU logo strips and partner logos the design uses are already seeded, from the same files. The report lists the old pages that had photos, for the client.
-- The seven covers Figma shows for real articles (`figma-covers.json`, the images in `figma-covers/`) go onto their articles with the news in `pnpm seed:staging`, where an article has no cover yet.
+- Since v0.28.0 the old news' covers are imported: `pnpm import:news-covers` records the choice per article (`news-cover-choices.json`, `news-cover-photos.json`), and `pnpm seed:staging` applies it (`docs/seeding.md` § News covers). The scans, EU logo strips and partner logos the design uses are already seeded, from the same files.
+- The seven covers Figma shows for real articles (`figma-covers.json`, the images in `figma-covers/`) stay on their articles.
 - `pnpm import:covers` (local only: staging is shown without them, 02.11.2026) applies the user's picks from the local photo picker, `out/photo-decisions.json` (the old cover, an Unsplash photo, or none): originals by content hash, Unsplash photos from `in/unsplash/` by the photo id in the file name, with the photographer in «Автор». A kept original with text in it is marked «Има текст в изображението». Alt text: the old alt where there is one, otherwise drafted with `altReviewed: false`.
 
 ### 3.5 Load
 
 Two steps (`docs/seeding.md` has the commands for the staging box):
 
-- `pnpm seed:scrape`, locally: runs the inventory (§ 3.1) and extracts the news, the approved courses (`courses.json`, `course-pages.json`) with their old dated entries, the language pages (`language-pages.json`), the translation languages, the ЦПО and teachers' lists and the documents linked from the news into `seed/` (JSON, and the documents in `seed/media/`). Committed, so the box never reaches the old site. `--cached` extracts from the last crawl.
-- `pnpm seed:staging`, on the box: the base seed (`src/seed`, fill-in only), then the fixtures through Payload's Local API. `--dry-run` writes nothing and prints every write it would make; it refuses to run without `SEED_TARGET=staging`. Every imported record keeps `legacyUrl` (and `legacyId` for news). Imported records are **published**: the client approved all the content (02.11.2026) and reviews it on staging. The old site's English copies (`/en/…`) aren't imported (they redirect, CLAUDE.md § 12).
+- `pnpm seed:scrape`, locally: runs the inventory (§ 3.1) and extracts the news, the approved courses (`courses.json`, `course-pages.json`) with their old dated entries, the language pages (`language-pages.json`), the translation languages, the ЦПО and teachers' lists and the documents linked from the news into `seed/` (JSON, and the documents in `seed/media/`). Committed, so the box reaches the old site only for the client's own news covers (v0.28.0). It also extracts the old «Проекти» page's projects and their documents (v0.38.0). `--cached` extracts from the last crawl.
+- `pnpm seed:staging`, on the box: the base seed (`src/seed`, fill-in only), then the fixtures through Payload's Local API. `--dry-run` writes nothing and prints every write it would make; it refuses to run without `SEED_TARGET=staging`. Every imported record keeps `legacyUrl` (and `legacyId` for news). Imported records are **published**: the client approved all the content (02.11.2026) and reviews it on staging. The old site's English copies (`/en/…`) aren't imported (they redirect, `docs/decisions.md`).
 
 ### 3.6 Report
 
@@ -81,13 +82,13 @@ The section pages keep the old site's addresses, lowercase (Trello #30, the user
 | Audiences | `language-education-for-adults`, `language-education-for-students` (the old adults' address had «educations»: fixed, the old one redirects) |
 | Languages | `english-language`, `german-language`, `french-language`, `spanish-language`, `italian-language`, `bulgarian-language`, `russian-language` (the old «french-language-adults» and «Russian-language» redirect or fold) |
 | Vouchers | `/vouchers` |
-| Professions (ЦПО) | `/professional-education/professions-and-specialty` |
+| Profession | `/professional-education/professions-and-specialty/{slug}`; a degree's tab in the query, `?stepen=ii` (the first degree without one) |
 | Pedagogical specialists | `/professional-education/pedagogical-specialists` |
 | Farmers | `/professional-education/training-for-farmers` |
 | Computer courses | `/computer-education` |
 | Translations | `/translations` |
 | News | `/news`, article `/news/{slug}`, pages `/news?page={n}` |
-| About | `/about-us`, sections as anchors (`#istoria`, `#standarti`, `#dokumenti`, `#proekti`; final ids from the Subnav items; `#ekip` and `#elektronno-obuchenie` off the page since Trello #35) |
+| About | `/about-us`, sections as anchors (`#istoria`, `#standarti`, `#litsenzi`, `#dokumenti`, `#proekti`; final ids from the Subnav items; `#ekip` and `#elektronno-obuchenie` off the page since Trello #35) |
 | Contact | `/contact-us`, topic preselected with `?tema={topic}` |
 | Projects | `/about-us/projects` (the old site's /About-us/Projects, a page since Trello #37); a project's dialog in the query, `?proekt={slug}` |
 | Privacy | `/about-us/personal-data-gdpr` |
@@ -130,17 +131,17 @@ The old site's addresses, from the crawl of 02.11.2026 (`scripts/import/legacy-u
 | `/About-us/Standarts` | `/about-us#standarti` |
 | `/About-us/Documents` | `/about-us#dokumenti` |
 | `/About-us/Online-Education` | `/about-us` (`#elektronno-obuchenie` until Trello #35) |
-| `/About-us/Learning` | **Open:** as above |
+| `/About-us/Learning` | **Proposed:** `/about-us` |
 | `/News?page={n}` | `/news?page={n}`: the old site's 27 pages all exist in the new listing (34), though page sizes differ, so the articles on a page don't line up |
 | `/News/{id}/{slug}` | `/news/{new-slug}`, generated per article during import into the `redirects` collection |
 | `/application/site/_assets/{hash}.pdf` (the news' and the Projects page's documents) | the file in media (`/api/media/file/import-….pdf`), one `redirects` record per document from the staging seed (v0.38.0, Trello #37); any case |
 
 ### Rules
 
-- **301**, one hop, no chains. A test fails if any redirect target itself redirects.
+- **301**, one hop, no chains. A test fails if any redirect target itself redirects. Two redirects are answered by the page, not the proxy, with a 308: `/courses/{slug}` of a ЦПО course merged into its profession goes to the profession's page (v0.42.0), and `/courses?kategoria=` of another programme goes to that programme's page (v0.45.0).
 - Match old paths **case-insensitively** and with or without a trailing slash.
 - A redirect target may include a fragment (`#sertifikati`); browsers keep it.
-- Unknown old URLs return the real 404 page (with search), never a redirect to the homepage. Log them for review after launch.
+- Unknown old URLs return the real 404 page (with search), never a redirect to the homepage. The app doesn't log them (v0.6.0); the server's access log has them.
 - Static patterns are in `src/lib/redirects.ts`, per-article and manual redirects in the `redirects` collection; the proxy (`src/proxy.ts`) answers both (PR 19). Not `next.config` `redirects()`: it can't ignore case, and Next's own trailing-slash redirect would add a hop (`skipTrailingSlashRedirect` is on, the proxy drops the slash).
 - A page of the new site is never a redirect source: the map's sources are checked against the pages (unit test), and the `redirects` collection refuses a «От» that is a page of the site (v0.35.0).
-- **CI test (PR 19, extended in PR 21):** request every URL in `inventory.json` against the new build and assert a single 301 to a URL that returns 200 (or a 200 straight away, for an old address that is a page now as written).
+- **Test:** `tests/unit/redirects.test.ts` checks that every content page in `scripts/import/legacy-urls.json` has a redirect in the map or is a page now, and that no target redirects again. Requesting every old URL against the build is a launch-checklist step (`docs/pr-plan.md` § 27).

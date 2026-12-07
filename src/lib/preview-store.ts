@@ -3,7 +3,7 @@ import type { PreviewKind } from './preview'
 // What an editor has typed and not saved, kept in the server's memory for the preview frame: the
 // frame's script sends it here (a server action) and the preview route renders from it. Held per
 // frame (a token made when the frame loads) and per user, and dropped after ten minutes without a
-// change. One server only (CLAUDE.md § 12: no second app server).
+// change. One server only (docs/decisions.md: no second app server).
 
 type Entry = {
   user: number | string

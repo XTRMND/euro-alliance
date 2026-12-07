@@ -15,7 +15,7 @@ Put these in `src/styles/tokens.css` next to the colour tokens and use them ever
 | `--ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | proposed (spec says ease-out) | Landing and hovers |
 | `--landing-rise` | 30px | spec ("about 30 px") | Copy fade-up distance |
 | `--landing-stagger` | 120ms | proposed | Delay between copy, art and badge |
-| `--strip-height` | 56px | spec | Language strip and partner logos |
+| `--strip-height` | 56px | spec | Language strip (the partner logos' strip is 96px, as in Figma) |
 | `--strip-speed` | 18 (px/s) | spec | Both strips |
 
 ## 2. One-time landing motion
@@ -42,7 +42,7 @@ Put these in `src/styles/tokens.css` next to the colour tokens and use them ever
 - Animate `transform: translate3d()` only. Use `will-change: transform` only while the strip is on screen.
 - Pause (`animation-play-state: paused`) on hover, on `:focus-within`, and while the strip is off screen (`IntersectionObserver`).
 - **Accessibility:** WCAG 2.2.2 requires a way to pause moving content that lasts more than 5 s, and hover isn't available to keyboard or touch users. Add a small pause/play button with a label from `messages/*.json`. If Figma has no such control, add one in the design language and list it in the PR as a deviation for the user to approve.
-- The language names are live text with flag stickers, not an image. Partner logos are images with alt text (the partner name).
+- The language names are live text, each in its own language, with sand dots between them (Figma), not an image. Partner logos are images with alt text (the partner name).
 - **Reduced motion:** the strips don't move. The content stays visible as a static row (wrapping on mobile).
 
 ## 4. Homepage hero globe
@@ -124,11 +124,9 @@ Playwright covers this with `reducedMotion: 'reduce'` on every page (definition 
 
 - **Logo:** links to the homepage. On the homepage it scrolls to the top (smooth; instant with reduced motion) and moves focus to the top of `main`.
 - **Every card and button has a destination.** A Playwright test crawls each page and fails on any `<a>` without `href`, any `href="#"`, and any button without a handler.
-- **In-page actions are `<button>`s:** filters, «Покажи още», «Копирай адреса», PDF download, wizard steps.
+- **In-page actions are `<button>`s:** «Копирай адреса», the strips' pause, wizard steps, the cookie settings.
   - The two course listings' tabs, chips and «Покажи още курсове» are links (Trello #39): each view of a listing has its own address, the server renders it, and the page works without scripts. They don't scroll the page (`scroll={false}`).
   - «Копирай адреса» copies the office address with the Clipboard API and announces success through a polite live region.
-  - «Покажи още» loads the next batch and moves focus to the first new item.
-  - Filters update the URL query (shareable, back button works) without a full reload.
 - Homepage program cards: «Изпити и сертификати» goes to the certificates section of the language pages; «Компютърни курсове» goes to the Computer courses page.
 
 ## 9. Contact wizard

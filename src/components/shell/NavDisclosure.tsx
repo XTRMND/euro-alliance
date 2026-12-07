@@ -6,7 +6,7 @@ import styles from './NavDisclosure.module.css'
 import { NavLink } from './NavLink'
 
 // A nav item that opens a group of links («Професионално обучение»): a disclosure button with
-// aria-expanded, not a link (CLAUDE.md § 12). A dropdown in the desktop header, an expandable
+// aria-expanded, not a link (docs/decisions.md). A dropdown in the desktop header, an expandable
 // group in the mobile menu. Esc closes it and returns focus to the button; so does clicking
 // outside or tabbing away.
 
