@@ -233,6 +233,8 @@ Built in PR 16 (`src/collections/Team.ts`): `name`, `role`, `photo` (upload → 
   - The visitor's address for the rate limits is the one our own proxy wrote into `X-Forwarded-For`, counted from the right by `TRUSTED_PROXY_HOPS` (`src/lib/client-ip.ts`).
 - **Proposed:** scan uploads with ClamAV if the user's servers can run it. Not built: PDFs aren't searched for scripts (fillable forms carry them legitimately).
 
+*(v0.46.0, Trello #18)* On an open translation inquiry the admin has «Преброй страниците»: the staff member's browser downloads each file and counts its standard pages there (1800 characters with spaces; DOCX, ODT, text and PDFs with a text layer; `src/lib/page-count.ts`, `src/lib/pdf-text.ts`). The server parses nothing and stores no count.
+
 ### Files (upload collection, public files, staff's list)
 
 «Сайт» → «Файлове» (`files`, v0.29.0; hardened in v0.29.1): PDF, DOC, DOCX and ODT documents a text links to. A file has a name for the list («Име») and, once saved, its address («Адрес за връзка», `/api/files/file/<filename>`, without the host) with a copy button; the editor pastes it as the address of a link in any text.
