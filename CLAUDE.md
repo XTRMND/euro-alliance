@@ -279,6 +279,8 @@ Waiting on the user:
 - On staging, after the merges of 07.12.2026: `pnpm text-limits:report` (a value it lists blocks its record's next save, v0.34.0), and a look at «За нас › Стандарти» (v0.39.0's migration dropped the old ticket's texts).
 - The header's labels are the CMS's: the frames show «Езици · Професии · Преводи», the navigation still says «Курсове · Професионално обучение ▾ · Преводи» («Навигация» in the admin). The «Професии и специалности» programme in the admin is no longer rendered: delete it, or keep it for its texts? (v0.45.0)
 - The listings' addresses: «Езици» at `/courses` and «Професии» at `/professional-education/professions-and-specialty` are the default that moves no address; the card had left the choice open (v0.45.0).
+- The computer courses' page is still the old programme page: build it as a third listing from the same template (no frame yet), or leave it? The teachers' page likewise (v0.47.0).
+- The About subnav and «Виж всички проекти»: the user saw the page scroll back up on staging (07.12.2026); not reproduced locally in Chromium or WebKit, where each lands on its section. Which click, in which browser?
 - A profession's page is reached from its courses, the search and the sitemap only, since the index of the twenty professions went with the old page (v0.45.0).
 - A profession's course without a group has «Запиши се» (the frame); the 02.11 decision gave a free course «Запитване» (v0.43.0).
 - A virus scan (ClamAV on the VPS) for the wizard's uploads and «Файлове»; whether to lower the wizard's limit of 10 files of 20 MB (v0.24.1, v0.29.1). `TRUSTED_PROXY_HOPS=2` once a CDN is in front (v0.24.1).

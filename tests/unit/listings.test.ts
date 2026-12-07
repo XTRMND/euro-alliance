@@ -136,6 +136,13 @@ describe('«Езици»', () => {
     ])
   })
 
+  it('leaves out a course that isn’t happening: no upcoming or running group', () => {
+    const all = list({})
+    expect(titles(all.docs)).not.toContain('Тестов френски без дата')
+    expect(all.chips).not.toContain('french')
+    expect(list({ ezik: 'frenski' }).total).toBe(0)
+  })
+
   it('leaves out the other programmes’ courses', () => {
     expect(languageListing(devProfessionCourses, parseLanguageFilters({}), today).total).toBe(0)
   })

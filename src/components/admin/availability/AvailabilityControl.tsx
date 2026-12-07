@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   type Availability,
   availabilityLabels,
@@ -43,6 +43,31 @@ export function AvailabilityControl({ collection, id, value, title, onChange, co
   /** Which action failed: «Скрий» shows it in the dialog, «Покажи отново» beside the button. */
   const [failed, setFailed] = useState<'hide' | 'show' | null>(null)
   const noun = collection === 'courses' ? 'курса' : 'професията'
+  // A profession is on the site through its courses (the «Професии» listing lists courses): one
+  // that is «running» but has no published course shows nowhere, and the pill says so (the user,
+  // 07.12.2026) instead of «Провежда се».
+  const [courses, setCourses] = useState<number | null>(null)
+  useEffect(() => {
+    if (collection !== 'professions' || compact) return
+    let cancelled = false
+    const query = new URLSearchParams({
+      'where[profession][equals]': String(id),
+      'where[_status][equals]': 'published',
+      'where[availability][equals]': 'running',
+      limit: '1',
+      depth: '0',
+    })
+    fetch(`/api/courses?${query}`, { credentials: 'same-origin' })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((result: { totalDocs?: number } | null) => {
+        if (!cancelled && result) setCourses(result.totalDocs ?? 0)
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [collection, compact, id])
+  const empty = current === 'running' && courses === 0
 
   const apply = async (next: Availability) => {
     setBusy(true)
@@ -59,11 +84,21 @@ export function AvailabilityControl({ collection, id, value, title, onChange, co
   }
 
   return (
-    <div className={styles.control}>
+    <div className={styles.control} data-size={compact ? 'row' : 'form'}>
       {(!compact || current !== 'running') && (
-        <span className={styles.pill} data-state={current}>
-          {availabilityLabels[current]}
+        <span className={styles.pill} data-state={empty ? 'empty' : current}>
+          {empty
+            ? 'Няма курсове на сайта'
+            : courses && current === 'running'
+              ? `${availabilityLabels[current]} · ${courses} ${courses === 1 ? 'курс' : 'курса'}`
+              : availabilityLabels[current]}
         </span>
+      )}
+      {empty && (
+        <p className={styles.hint}>
+          Професията се вижда на сайта чрез курсовете си. Добавете публикуван курс към нея, за да се
+          появи в «Професии».
+        </p>
       )}
       {current === 'running' ? (
         <button

@@ -23,6 +23,31 @@
   color: var(--color-brand-primary);
 }
 
+/* In a form's sidebar the control is a column under the save buttons: the pill, a note, and a
+   button of a size with them, a step smaller (the user, 07.12.2026). */
+.control[data-size='form'] {
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.control[data-size='form'] .button {
+  padding: 9px 18px;
+  border-radius: var(--radius-button);
+  font: 600 14px / 1.2 var(--font-body);
+}
+
+.pill[data-state='empty'] {
+  background: var(--color-bg-subtle);
+  color: var(--color-text-muted);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: 400 13px / 1.4 var(--font-body);
+}
+
 .pill[data-state='paused'] {
   background: var(--color-brand-accent-subtle);
   color: var(--color-brand-primary-strong);

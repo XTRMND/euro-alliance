@@ -60,6 +60,7 @@ export const devLanguageCourses: SiteCourse[] = [
     format: 'in-person',
     level: 'A1',
     voucherEligible: true,
+    groups: [group(3, '2099-05-01T12:00:00.000Z', 'in-person')],
     prices: [price(3, 60)],
   }),
   course(4, {
@@ -71,6 +72,15 @@ export const devLanguageCourses: SiteCourse[] = [
     level: '11–12',
     levelUnit: 'grade',
     examPrep: true,
+    groups: [group(4, '2099-06-01T12:00:00.000Z', 'in-person')],
+  }),
+  // Without a group: it isn't happening, so the listing leaves it out.
+  course(5, {
+    title: 'Тестов френски без дата',
+    language: 'french',
+    topic: 'french',
+    audience: 'adults',
+    format: 'in-person',
   }),
 ]
 

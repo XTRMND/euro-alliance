@@ -45,7 +45,10 @@ export function programCourseFilters(program: {
   language?: Language | null
   audience?: Audience | null
 }): CourseFilters {
-  const filters = { ...emptyCourseFilters }
+  // A programme's page lists only the courses that are happening: with an upcoming or a running
+  // group (the user, 07.12.2026). The farmers' are a profession's courses, which take enrolments
+  // before their group is announced, so they stay listed.
+  const filters: CourseFilters = { ...emptyCourseFilters, scheduled: program.type !== 'farmers' }
   switch (program.type) {
     case 'language':
       return {

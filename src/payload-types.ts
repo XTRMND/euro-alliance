@@ -583,7 +583,7 @@ export interface Course {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Професиите на страницата «Професии и специалности», в този ред (подреждат се с влачене).
+ * Лицензираните професии, в този ред (подреждат се с влачене). На сайта професия се вижда чрез курсовете си: в «Професии» и на своята страница.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "professions".
