@@ -1,4 +1,4 @@
-import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-postgres'
+import { type MigrateDownArgs, type MigrateUpArgs, sql } from '@payloadcms/db-postgres'
 
 // Trello #27 (v0.42.0): the old ЦПО «courses» merge into their professions. The import
 // made one course per licensed profession (category «vocational», the code in its tag line, «Код
@@ -14,7 +14,18 @@ import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-postgres'
 
 const codeOf = (tag: unknown) => (typeof tag === 'string' ? tag.match(/\b(\d{6})\b/)?.[1] : null)
 
-export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
+export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+  // Payload reads with the newest schema, whatever migration is running. A database that applies
+  // several versions' migrations in one start (staging, 07.12.2026: the server didn't start) reaches
+  // this one before 20261207_085949_course_profession_page has added its columns, and the read of
+  // the courses failed on «highlight». So the columns Payload's reads need are added here first;
+  // that migration adds them only if they're missing.
+  await db.execute(sql`
+   ALTER TABLE "courses_locales" ADD COLUMN IF NOT EXISTS "highlight" varchar;
+  ALTER TABLE "_courses_v_locales" ADD COLUMN IF NOT EXISTS "version_highlight" varchar;
+  ALTER TABLE "funded_projects_locales" ADD COLUMN IF NOT EXISTS "profession_page_price_note" varchar;
+  ALTER TABLE "_funded_projects_v_locales" ADD COLUMN IF NOT EXISTS "version_profession_page_price_note" varchar;`)
+
   const professions = await payload.find({
     collection: 'professions',
     depth: 0,

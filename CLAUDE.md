@@ -206,6 +206,7 @@ A page PR is done when all of these hold:
 - One step from `docs/pr-plan.md` per PR, as small Conventional Commits that each build. A PR that needs one still open branches from it and says so.
 - Before pushing, run every CI check locally (typecheck, lint, format, unit, build, e2e, Lighthouse). After pushing, confirm CI is green on the PR; if it isn't, fix it on the branch.
 - The PR description holds the summary, Figma links, deviations and open items. The PR's note (what it did, its deviations and checks) goes at the end of `docs/decisions.md`; what stays open goes into § 12; the Figma side-by-side screenshots into `docs/screenshots/`.
+- A migration is written in SQL, never with Payload's Local API: Payload reads with the newest schema, so such a migration breaks once a later one adds a column (v0.46.2). Test a migration by starting the build against the previous release's database, all pending migrations at once.
 - Secrets only in env. Never commit `.env*` files other than `.env.example`.
 
 ## 11. Commands
@@ -315,7 +316,7 @@ Open since the brief (the default in use):
 - Redirect targets for Language-Certificates, Entry-Level-Tests, Online-Education and Learning (PR 19 uses the proposals of `docs/content-import.md` § 5).
 - Uploaded originals keep their EXIF (phone photos can carry GPS). Tints drop it, and `next/image` re-encodes everything it serves, but the original file stays reachable at `/api/media/file/…`. Proposal: strip EXIF from photo and scan originals on upload; logos stay byte-exact.
 
-Not built, for later: the «N / max» counter under a text field (v0.34.0); specialties under a profession (v0.40.0); a PDF's first page as the brochure's cover and its page count (v0.41.0); the old addresses and navigation links of a course under a hidden profession (v0.44.0); the checks of «Файлове» for «Медия»'s uploads, and rate limits per account (v0.29.1); the delta crawl of the old site before cut-over (v0.28.0); the anonymous consent counter (PR 20); the tablet widths of the Projects carousels have no frame (v0.37.0).
+Not built, for later: a check after the staging deploy that the site answers, and a CI test that starts the build against the previous release's database (v0.46.2); the «N / max» counter under a text field (v0.34.0); specialties under a profession (v0.40.0); a PDF's first page as the brochure's cover and its page count (v0.41.0); the old addresses and navigation links of a course under a hidden profession (v0.44.0); the checks of «Файлове» for «Медия»'s uploads, and rate limits per account (v0.29.1); the delta crawl of the old site before cut-over (v0.28.0); the anonymous consent counter (PR 20); the tablet widths of the Projects carousels have no frame (v0.37.0).
 
 ## 13. When in doubt
 
