@@ -20,7 +20,8 @@ export function metaField(): GroupField {
         type: 'textarea',
         label: 'Описание',
         localized: true,
-        maxLength: 200,
+        // What search engines show, and where generated descriptions are cut (PR 22, Trello #29).
+        maxLength: 160,
       },
       {
         name: 'image',

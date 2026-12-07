@@ -1,5 +1,5 @@
 import type { TextField } from 'payload'
-import { slugify } from '@/lib/slug'
+import { capSlug, slugify } from '@/lib/slug'
 
 /**
  * The URL slug (docs/content-import.md § 4): transliterated from `from` when left empty, cleaned
@@ -21,7 +21,7 @@ export function slugField(from = 'title'): TextField {
       beforeValidate: [
         ({ value, siblingData }) => {
           const source = typeof value === 'string' && value.trim() ? value : siblingData?.[from]
-          return typeof source === 'string' ? slugify(source) || undefined : value
+          return typeof source === 'string' ? capSlug(slugify(source)) || undefined : value
         },
       ],
     },

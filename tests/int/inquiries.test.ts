@@ -204,6 +204,33 @@ describe('submitting an inquiry', () => {
     expect(file!.originalName).toBe('dogovor.html.pdf')
   })
 
+  it('stores what the visitor typed without invisible characters, in any script', async () => {
+    const result = await submitInquiry(
+      payload,
+      {
+        ...visitor,
+        topic: 'course',
+        name: 'Тестов\u200B посетител \u202Eمرحبا',
+        phone: '+359\u00A0886\t601 108',
+        message: 'Ред\r\nвтори ред\uFEFF',
+        answers: [{ question: 'Въпрос\nс нов ред', answer: 'Отговор\u2066' }],
+      },
+      [],
+    )
+    expect(result.ok).toBe(true)
+    const inquiry = await payload.findByID({
+      collection: 'inquiries',
+      id: (result as { id: number }).id,
+      overrideAccess: true,
+    })
+    expect([inquiry.name, inquiry.phone, inquiry.message]).toEqual([
+      'Тестов посетител مرحبا',
+      '+359 886 601 108',
+      'Ред\nвтори ред',
+    ])
+    expect(inquiry.answers?.[0]).toMatchObject({ question: 'Въпрос с нов ред', answer: 'Отговор' })
+  })
+
   it('stores nothing for a bot, and answers as if it had', async () => {
     const before = (await payload.count({ collection: 'inquiries', overrideAccess: true }))
       .totalDocs

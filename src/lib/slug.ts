@@ -1,3 +1,5 @@
+import { textKinds } from './text-rules'
+
 // Bulgarian to Latin per the official system (Закон за транслитерацията), used for every slug.
 const cyrillicToLatin: Record<string, string> = {
   а: 'a',
@@ -56,4 +58,12 @@ export function slugify(text: string): string {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '')
   )
+}
+
+/** A slug within the slug's length (Trello #29), cut after a whole word where it can be. */
+export function capSlug(slug: string, max: number = textKinds.slug.max): string {
+  if (slug.length <= max) return slug
+  const cut = slug.slice(0, max + 1)
+  const word = cut.lastIndexOf('-')
+  return (word > 0 ? cut.slice(0, word) : cut.slice(0, max)).replace(/-+$/, '')
 }

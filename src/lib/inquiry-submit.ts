@@ -16,6 +16,7 @@ import {
   validNeededBy,
   validPhone,
 } from './inquiries'
+import { cleanVisitorText, textKinds } from './text-rules'
 import { inspectFile, storedExtension } from './upload-checks'
 
 // Stores an inquiry from the contact wizard (docs/cms-schema.md § 3, § 5): checks it, stores the
@@ -59,6 +60,15 @@ export type SubmitResult =
 
 const text = (value: string | undefined, max: number) => value?.trim().slice(0, max) ?? ''
 
+// What the visitor typed, without the characters no field stores (zero-width, bidi controls,
+// control characters) and cut to the inquiry fields' lengths (src/lib/text-rules.ts, Trello #29).
+const visitorName = (value?: string) => cleanVisitorText(value, textKinds.visitorName)
+const visitorText = (value?: string) => cleanVisitorText(value, textKinds.visitorText)
+const visitorLine = (value?: string) => cleanVisitorText(value, textKinds.visitorLine)
+/** A phone number with its spaces as one plain space each (a pasted number may carry others). */
+const cleanPhone = (value?: string) =>
+  cleanVisitorText(value, textKinds.visitorLine).replace(/\s+/g, ' ')
+
 /** A file's name as the visitor sent it, for showing: no path, no control characters. */
 export function displayName(name: string): string {
   const base = name.split(/[\\/]/).pop() ?? ''
@@ -81,16 +91,16 @@ export function validateInquiry(input: InquiryInput, files: InquiryFileInput[], 
   const topic = inquiryTopics.find((value) => value === input.topic) as InquiryTopic | undefined
   const office = inquiryOffices.find((value) => value === input.office) as InquiryOffice | undefined
   const email = text(input.email, 200)
-  const phone = text(input.phone, 40)
+  const phone = cleanPhone(input.phone)
   // Only a translation has a day it's needed by; any other topic's is dropped.
   const neededBy = topic === 'translation' ? text(input.neededBy, 10) : ''
 
   if (!topic) errors.topic = 'required'
   if (topic === 'translation' && !office) errors.office = 'required'
-  if (!text(input.name, 120)) errors.name = 'required'
+  if (!visitorName(input.name)) errors.name = 'required'
   if (!email) errors.email = 'required'
   else if (!emailPattern.test(email)) errors.email = 'email'
-  if (phone && !validPhone(phone)) errors.phone = 'phone'
+  if (phone && (!validPhone(phone) || phone.length > textKinds.phone.max)) errors.phone = 'phone'
   if (!input.privacyAck) errors.privacyAck = 'privacy'
   if (neededBy && !validNeededBy(neededBy, now)) errors.neededBy = 'date'
 
@@ -202,13 +212,13 @@ export async function submitInquiry(
       office: topic === 'translation' ? office : undefined,
       course: course?.id,
       neededBy: neededBy ? neededByDate(neededBy) : undefined,
-      name: text(input.name, 120),
+      name: visitorName(input.name),
       email,
       phone: phone || undefined,
-      message: text(input.message, 5000) || undefined,
+      message: visitorText(input.message) || undefined,
       answers: (input.answers ?? []).slice(0, 10).map((answer) => ({
-        question: text(answer.question, 200),
-        answer: text(answer.answer, 500),
+        question: visitorLine(answer.question),
+        answer: cleanVisitorText(answer.answer, { ...textKinds.visitorText, max: 500 }),
       })),
       files: stored.map((file) => file.id),
       privacyAck: true,

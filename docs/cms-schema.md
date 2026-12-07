@@ -225,6 +225,43 @@ Photos aren't uploaded here: they belong to the photo field that shows them. The
 
 `from` (the old path, stored lowercase without a trailing slash; unique), `to` (a path or an https address; never an address that redirects again), `source` (`import` / `manual`). Every redirect is a 301, so there's no `type`. Our own collection (PR 19), not Payload's redirects plugin: the proxy (`src/proxy.ts`) reads it directly with `pg`, once a minute at most, without loading Payload. Editors read it; the admin edits it.
 
+### Text limits (v0.34.0, Trello #29)
+
+Every text, textarea, email and rich-text field of every collection and global has a maximum length and a character class, set by one pass over the config (`limitedTexts`, `src/fields/text-limits.ts`, applied in `payload.config.ts` after the lists' Bulgarian words). A field's kind comes from `byPath` (`<slug>:<path>`) or else from its name (`byName`); `tests/unit/text-limits.test.ts` fails when a new field has neither. The validator runs on every create and update (the admin, the seeds, scripts) before the field's own check and Payload's default one; text fields also get Payload's `maxLength`. The messages are Bulgarian: «До 120 знака (сега 121).», «Знакът „✔“ не е позволен тук.» (an invisible one by its code, «U+200B»).
+
+Never stored anywhere: control characters (a line break only in a field with several lines), zero-width characters and the bidi controls («Trojan Source»: text that shows differently from what is stored).
+
+| Kind | Max | Characters | Used for |
+|---|---|---|---|
+| `title` | 120 | prose | titles, headings |
+| `highlight` | 60 | prose | a heading's highlighted phrase |
+| `kicker` | 80 | prose | the line above a heading |
+| `label` | 40 | prose | buttons, chips, tags, short labels |
+| `name` | 100 | prose | people, offices, languages, documents |
+| `line` | 200 | prose | questions, values, captions, alt texts |
+| `fact` | 60 | prose | levels, durations, schedules |
+| `short` | 300 | prose, lines | leads, short descriptions |
+| `paragraph` | 1000 | prose, lines | a paragraph or two |
+| `address` | 200 | prose, lines | addresses |
+| `answer` | 2000 | prose, lines | an FAQ answer (rich text) |
+| `richText` | 20 000 | prose, lines | other rich text (legal pages, sections) |
+| `article` | 30 000 | prose and emoji, lines | a news article's text |
+| `slug` / `anchor` | 120 / 60 | a–z, 0–9, «-» | addresses; a generated slug is cut after a whole word (`capSlug`) |
+| `digits` | 20 | 0–9 | ЕИК, years, codes |
+| `identifier` | 40 | letters, digits, «. - / № _», space | IBAN, BIC, profession codes |
+| `phone` | 30 | digits, «+ ( ) - . /», space | phone numbers |
+| `email` | 254 | no spaces | e-mail addresses |
+| `url` / `legacyUrl` | 500 / 1000 | no spaces; starts with https://, http://, /, #, mailto: or tel: | links; the old site's addresses |
+| `path` | 1000 | no spaces; starts with / | redirects, an inquiry's page |
+| `time` | 5 | 0–9, «:» «.» | opening hours |
+| `visitorName` / `visitorLine` / `visitorText` | 120 / 200 / 5000 | any script | what a visitor typed in the wizard |
+| `notes` | 5000 | any script, lines | the team's notes on an inquiry |
+| `fileName` | 200 | any script | a file's name as uploaded |
+
+Prose: Cyrillic and Latin letters with their accents, digits, spaces (the no-break and thin ones of pasted text too), ASCII punctuation and the typography of Bulgarian text: „“ «» ‘’ – — … № € § ° × ÷ ± • · ® © ™ ′ ″. No Greek, Arabic or Chinese in the content; emoji only in a news article's text (the client's old news use ✔ and ✨).
+
+The contact wizard doesn't refuse an inquiry for a stray character: `cleanVisitorText` drops what no field stores, turns line breaks into spaces in one-line answers, and cuts to the length (`src/lib/inquiry-submit.ts`); a phone number keeps one plain space between its parts and is refused over 30 characters. `pnpm text-limits:report` lists every stored value (published or draft) that a field would refuse at its next save, and exits with 1 if there is one; on staging it runs from the seed image like the staging seed. On the staging seed's content (04.12.2026) all 364 fields fit. The SEO description's `maxLength` went from 200 to 160, where generated descriptions are cut (PR 22); no record had one.
+
 ## 4. Media and the image pipeline
 
 `media` is an upload collection with sharp. It has no menu item or library *(v0.6.0, decision 8: `admin.hidden`)*: a file is uploaded, and its alternative text filled in, from the photo field that uses it.

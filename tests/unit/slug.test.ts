@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { slugify, transliterate } from '@/lib/slug'
+import { capSlug, slugify, transliterate } from '@/lib/slug'
 
 describe('transliterate', () => {
   it('follows the official table letter by letter', () => {
@@ -56,5 +56,14 @@ describe('slugify', () => {
 
   it('returns an empty string when nothing is left', () => {
     expect(slugify('„“ – !')).toBe('')
+  })
+})
+
+describe('capSlug', () => {
+  it('keeps a slug within its length, cut after a whole word', () => {
+    expect(capSlug('kurs-po-angliyski', 120)).toBe('kurs-po-angliyski')
+    expect(capSlug('kurs-po-angliyski', 12)).toBe('kurs-po')
+    expect(capSlug('kurs-po-angliyski', 7)).toBe('kurs-po')
+    expect(capSlug('a'.repeat(130))).toHaveLength(120)
   })
 })

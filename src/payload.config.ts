@@ -37,6 +37,7 @@ import { Site } from './globals/Site'
 import { jobs } from './jobs'
 import { emailAdapter } from './lib/email'
 import { namedLists } from './fields/row-labels'
+import { limitedTexts } from './fields/text-limits'
 import { isPreviewKind, previewUrl } from './lib/preview'
 import { migrations } from './migrations'
 import { seed } from './seed'
@@ -119,7 +120,8 @@ export default buildConfig({
       },
     },
   },
-  // Every list in the forms gets its Bulgarian words and a row label (src/fields/row-labels.ts).
+  // Every list in the forms gets its Bulgarian words and a row label (src/fields/row-labels.ts),
+  // every text field a length and a character class (src/fields/text-limits.ts, Trello #29).
   collections: [
     Users,
     Media,
@@ -143,8 +145,12 @@ export default buildConfig({
     Redirects,
     Inquiries,
     InquiryFiles,
-  ].map(namedLists),
-  globals: [Site, Navigation, Home, InquiryRouting, Contact, About].map(namedLists),
+  ]
+    .map(namedLists)
+    .map(limitedTexts),
+  globals: [Site, Navigation, Home, InquiryRouting, Contact, About]
+    .map(namedLists)
+    .map(limitedTexts),
   jobs,
   localization: {
     locales: [
