@@ -168,3 +168,60 @@ describe('a profession switched off', () => {
     }
   })
 })
+
+describe('a profession switched off switches off its courses', () => {
+  it('paused: out of the lists and the search, the page with its notice; hidden: no page; back on: as before', async () => {
+    const profession = await payload.create({
+      collection: 'professions',
+      locale: 'bg',
+      data: {
+        _status: 'published',
+        directionCode: '998',
+        directionName: 'Тестово направление',
+        name: 'Тестова професия с курс',
+        code: '999998',
+        degrees: [{ degree: 'II' }],
+      },
+    })
+    try {
+      const course = await make('Тест по професия', {
+        slug: 'test-po-profesia',
+        category: 'vocational',
+        topic: 'professional',
+        profession: profession.id,
+        degree: 'II',
+        scope: 'part',
+      })
+      const searched = async () =>
+        (await findSearchRecords(payload)).some(
+          (record) => record.source === `courses:${course.id}`,
+        )
+      const page = () => findCourse(payload, 'test-po-profesia')
+
+      expect(await listed()).toContain('Тест по професия')
+      expect(await searched()).toBe(true)
+      expect((await page())?.availability ?? 'running').toBe('running')
+
+      await set('professions', profession.id, 'paused')
+      expect(await listed()).not.toContain('Тест по професия')
+      expect(await searched()).toBe(false)
+      expect((await page())?.availability).toBe('paused')
+
+      await set('professions', profession.id, 'hidden')
+      expect(await listed()).not.toContain('Тест по професия')
+      expect(await page()).toBeNull()
+
+      // The course's own switch was never touched: turning the profession on restores it.
+      const stored = await payload.findByID({ collection: 'courses', id: course.id, depth: 0 })
+      expect(stored.availability ?? 'running').toBe('running')
+      await set('professions', profession.id, 'running')
+      expect(await listed()).toContain('Тест по професия')
+      expect(await searched()).toBe(true)
+      expect((await page())?.availability ?? 'running').toBe('running')
+    } finally {
+      const id = created.pop()
+      if (id) await payload.delete({ collection: 'courses', id })
+      await payload.delete({ collection: 'professions', id: profession.id })
+    }
+  })
+})

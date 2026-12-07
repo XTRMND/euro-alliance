@@ -140,7 +140,8 @@ export const getTranslationLanguages = unstable_cache(
 export const getAllCourses = unstable_cache(
   async () => findAllCourses(await payload()),
   ['all-courses'],
-  { tags: [tags.collection('courses')] },
+  // A profession's switch applies to its courses (Trello #28).
+  { tags: [tags.collection('courses'), tags.collection('professions')] },
 )
 
 /** The latest published news with their covers' tints. */

@@ -3,6 +3,7 @@ import type { Course, Price } from '@/payload-types'
 import { type CourseFilters, courseMonths, filterCourses } from './course-filters'
 import { type CourseGroup, type SiteCourse, withStates } from './course-state'
 import { listingCategory } from './courses'
+import { courseAvailability, switchedOffProfessions } from './profession-availability'
 
 type RelatedTo = Pick<SiteCourse, 'id' | 'category' | 'language' | 'voucherEligible' | 'examPrep'>
 
@@ -41,19 +42,25 @@ export async function withGroups(
 
 /**
  * Every published course that is running, as an anonymous visitor: a course switched off with
- * «Скрий» is in no list (Trello #28).
+ * «Скрий» is in no list (Trello #28), nor is a course of a profession that is switched off.
  */
 export async function findAllCourses(payload: Payload): Promise<SiteCourse[]> {
-  const { docs } = await payload.find({
-    collection: 'courses',
-    locale: 'bg',
-    depth: 0,
-    joins: false,
-    pagination: false,
-    where: { availability: { equals: 'running' } },
-    overrideAccess: false,
-  })
-  return withGroups(payload, docs)
+  const [{ docs }, off] = await Promise.all([
+    payload.find({
+      collection: 'courses',
+      locale: 'bg',
+      depth: 0,
+      joins: false,
+      pagination: false,
+      where: { availability: { equals: 'running' } },
+      overrideAccess: false,
+    }),
+    switchedOffProfessions(payload),
+  ])
+  return withGroups(
+    payload,
+    docs.filter((course) => courseAvailability(course, off) === 'running'),
+  )
 }
 
 /** One page of the listing (or several, after «Покажи още»). */
@@ -77,6 +84,8 @@ export async function findCourseMonths(payload: Payload, today: string): Promise
 /**
  * A published course by its slug, with its groups' offices, as an anonymous visitor: also one
  * switched off with «Остави страницата с бележка» (its page shows the notice), never one hidden.
+ * Its profession's switch applies too: a paused profession's course reads as paused, a hidden
+ * profession's course isn't found.
  */
 export async function findCourse(payload: Payload, slug: string): Promise<SiteCourse | null> {
   const { docs } = await payload.find({
@@ -88,7 +97,11 @@ export async function findCourse(payload: Payload, slug: string): Promise<SiteCo
     limit: 1,
     overrideAccess: false,
   })
-  return docs[0] ? ((await withGroups(payload, docs, 1))[0] ?? null) : null
+  if (!docs[0]) return null
+  const availability = courseAvailability(docs[0], await switchedOffProfessions(payload))
+  if (availability === 'hidden') return null
+  const [course] = await withGroups(payload, docs, 1)
+  return course ? { ...course, availability } : null
 }
 
 /**

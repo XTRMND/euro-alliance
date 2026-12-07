@@ -131,6 +131,13 @@ export function CourseGroups({ groups, editBase, empty }: CourseGroupsProps) {
                       compact
                       onChange={() => router.refresh()}
                     />
+                    {row.professionOff && (
+                      <span className={styles.small}>
+                        {row.professionOff === 'hidden'
+                          ? 'Професията е скрита'
+                          : 'Професията не се провежда'}
+                      </span>
+                    )}
                   </td>
                 </tr>
               ))}

@@ -1,4 +1,5 @@
 import { Link } from '@payloadcms/ui'
+import { switchedOffProfessions } from '@/lib/profession-availability'
 import type { AdminViewServerProps, Where } from 'payload'
 import {
   type Inbox,
@@ -46,8 +47,24 @@ export async function Dashboard({ payload }: AdminViewServerProps) {
   const until = new Date(today)
   until.setUTCDate(until.getUTCDate() + 30)
 
-  // A course switched off with «Скрий» doesn't start soon, whatever its groups say (Trello #28).
-  const runningCourse: Where = { 'course.availability': { equals: 'running' } }
+  // A course switched off with «Скрий» doesn't start soon, whatever its groups say (Trello #28),
+  // nor does a course of a profession that is switched off.
+  const offProfessions = [...(await switchedOffProfessions(payload)).keys()]
+  const runningCourse: Where = {
+    and: [
+      { 'course.availability': { equals: 'running' } },
+      ...(offProfessions.length
+        ? [
+            {
+              or: [
+                { 'course.profession': { exists: false } },
+                { 'course.profession': { not_in: offProfessions } },
+              ],
+            },
+          ]
+        : []),
+    ],
+  }
 
   const [fresh, latest, starting, news] = await Promise.all([
     payload.find({

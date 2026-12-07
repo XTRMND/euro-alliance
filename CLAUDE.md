@@ -760,6 +760,11 @@ From a profession's course page (v0.43.0, 07.12.2026; Trello #27 part 4; branch 
 - `/dev/course-profession` has the new parts with a fake course (CI's database has no courses); `tests/e2e/course.spec.ts`.
 - **Waiting on the client:** the 50 h course's own text (its page has the ticket, the subjects and the card, no notebook or highlighted phrase); the degrees' full hours, for «X от Y ч.».
 
+From a profession's switch on its courses (v0.44.0, 07.12.2026; Trello #28's leftover, with #27's link; branch `feat/profession-switch-off`, on top of `feat/course-profession`; `docs/cms-schema.md` § 3):
+- A profession switched off with «Скрий» switches off its courses too, computed on read (`src/lib/profession-availability.ts`): the stricter of the course's own switch and its profession's applies. A paused profession's courses are out of the listing, the homepage, the programme pages, the search and the sitemap, and their pages show «В момента не се провежда»; a hidden profession's courses have no page. Each course keeps its own switch, so turning the profession back on restores them as they were.
+- In the admin, a course whose profession is off says so under its own switch («Професията не се провежда» / «Професията е скрита»), and the dashboard's «започват скоро» leaves its groups out.
+- Not built: the old addresses and navigation links of a course under a hidden profession still follow the course's own switch (they redirect to, or link, a page that isn't found until the profession is back).
+
 - Halftone is applied only to art, never to photos (resolves a conflict in the brief; see `docs/cms-schema.md`).
 - Amounts in лв: Bulgaria has used the euro since 01.01.2026. Course prices are converted (the import rules above). Funded-project amounts: ask whether they show the contracted лв amount, the euro amount, or both; never convert them silently.
 - Inquiry routing for non-language programmes (default: office@).
