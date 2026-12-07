@@ -62,6 +62,12 @@ export const professionPages = [
   {
     code: '081105',
     highlight: 'растителна защита',
+    // The client's brochure for the farmers' courses (the user, 07.12.2026: 4 pages), under the
+    // title Figma's Brochure has (592:415). Uploaded to «Файлове» while the profession has none.
+    brochure: {
+      file: 'src/seed/professions/broshura-zemedelski-stopani-2026.pdf',
+      title: 'Брошура за земеделски стопани 2026',
+    },
     longText: longText([
       { h2: 'За професията' },
       {

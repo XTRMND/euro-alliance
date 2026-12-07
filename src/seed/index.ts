@@ -525,7 +525,8 @@ async function seedProfessionPages(payload: Payload) {
     const degrees = withEntryRequirements(profession.degrees ?? [], page.entryRequirements)
     const degreesChanged = degrees.some((row, i) => row !== profession.degrees?.[i])
     const highlightMissing = !profession.highlight
-    if (!pageEmpty && !degreesChanged && !highlightMissing) {
+    const brochure = !profession.brochure && page.brochure ? await brochureFile(payload, page.brochure) : null
+    if (!pageEmpty && !degreesChanged && !highlightMissing && !brochure) {
       noteSkipped(payload, 'professions:page')
       continue
     }
@@ -545,10 +546,28 @@ async function seedProfessionPages(payload: Payload) {
           : {}),
         ...(degreesChanged ? { degrees } : {}),
         ...(highlightMissing ? { highlight: page.highlight } : {}),
+        ...(brochure ? { brochure: brochure.id } : {}),
       } as never,
     })
     payload.logger.info(`Filled the page of profession ${page.code}.`)
   }
+}
+
+/** A profession's brochure in «Файлове», found by its title so it's uploaded once. */
+async function brochureFile(payload: Payload, { file, title }: { file: string; title: string }) {
+  const existing = await payload.find({
+    collection: 'files',
+    where: { title: { equals: title } },
+    depth: 0,
+    limit: 1,
+  })
+  if (existing.docs[0]) return existing.docs[0]
+  const data = await readFile(path.resolve(/* turbopackIgnore: true */ process.cwd(), file))
+  return payload.create({
+    collection: 'files',
+    data: { title },
+    file: { data, mimetype: 'application/pdf', name: path.basename(file), size: data.length },
+  })
 }
 
 /**
