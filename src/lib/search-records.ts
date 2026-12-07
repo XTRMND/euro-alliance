@@ -94,7 +94,6 @@ type Doc = Record<string, unknown> & { id: number | string }
 const str = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
 
 const programTargets: Record<string, { url: string; path: string }> = {
-  vocational: { url: routes.professions(), path: paths.vocational },
   teachers: { url: routes.teachers(), path: paths.vocational },
   farmers: { url: routes.farmers(), path: paths.vocational },
   vouchers: { url: routes.vouchers(), path: paths.vouchers },
@@ -155,6 +154,9 @@ export function searchRecord(collection: string, doc: Doc): SearchRecord | null 
           sourceId,
         }
       }
+      // «Професии и специалности» is the professions' courses' listing now (Trello #39): its
+      // programme's old sections aren't on a page, so they aren't searched.
+      if (doc.type === 'vocational') return null
       const target = programTargets[String(doc.type)]
       if (!target) return null
       return { type: 'page', title, excerpt: str(hero.lead), text, source, sourceId, ...target }

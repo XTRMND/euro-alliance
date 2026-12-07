@@ -96,9 +96,9 @@ describe('seed', () => {
     ])
     expect(site.footer.flatMap((column) => column.links.map((link) => link.href))).toEqual([
       '/courses',
-      '/courses?kategoria=ezitsi&auditoria=uchenitsi',
-      '/courses?kategoria=ezitsi&auditoria=vazrastni',
-      '/courses?kategoria=profesionalno-obuchenie',
+      '/courses?auditoria=uchenitsi',
+      '/courses?auditoria=vazrastni',
+      '/professional-education/professions-and-specialty',
       '/vouchers',
       '/translations#pismeni-prevodi',
       '/translations#ustni-prevodi',

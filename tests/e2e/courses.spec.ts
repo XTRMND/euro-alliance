@@ -1,98 +1,257 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { routes } from '@/lib/routes'
-import { expectUsable } from './usable'
+import { currentYear } from '@/lib/format'
+import { devRoutes, routes } from '@/lib/routes'
 
-// The course listing (PR 9) on the seeded database, which has no courses: the filters, the URL and
-// the sheet. The queries themselves are tested against a database with courses in
-// tests/int/courses.test.ts.
+// The two course listings (Trello #39): «Езици» at /courses and «Професии» at the professions'
+// address. The seeded database has no courses, so the real pages show their empty states; the tabs,
+// the chips and the sort are checked on the dev pages, which render the same listings with fake
+// courses (their logic is in tests/unit/listings.test.ts).
 
-test.describe('filters (desktop)', () => {
-  test.use({ viewport: { width: 1440, height: 900 } })
-
-  test('go into the URL, and the back button undoes them', async ({ page }) => {
-    await page.goto(routes.courses())
-    const filters = page.getByRole('complementary', { name: 'Филтри' })
-
-    await filters.getByRole('checkbox', { name: 'Възрастни' }).check()
-    await expect(page).toHaveURL(/\?auditoria=vazrastni$/)
-    await filters.getByRole('checkbox', { name: 'Немски' }).check()
-    await expect(page).toHaveURL(/\?auditoria=vazrastni&ezik=nemski$/)
-
-    await page.goBack()
-    await expect(page).toHaveURL(/\?auditoria=vazrastni$/)
-    await expect(filters.getByRole('checkbox', { name: 'Немски' })).not.toBeChecked()
-  })
-
-  test('are read back from a shared link, and cleared', async ({ page }) => {
-    await page.goto(`${routes.courses('languages')}&format=onlayn&sortirane=tsena`)
-    const filters = page.getByRole('complementary', { name: 'Филтри' })
-
-    await expect(filters.getByRole('checkbox', { name: 'Езици' })).toBeChecked()
-    await expect(filters.getByRole('checkbox', { name: 'Онлайн' })).toBeChecked()
-    await expect(page.getByRole('combobox', { name: 'Сортиране:' })).toHaveValue('price')
-
-    await filters.getByRole('button', { name: 'Изчисти филтрите' }).click()
-    await expect(page).toHaveURL(/\/courses\?sortirane=tsena$/)
-    await expect(filters.getByRole('checkbox', { name: 'Езици' })).not.toBeChecked()
-  })
-
-  test('say so when no course matches', async ({ page }) => {
+test.describe('«Езици» without courses', () => {
+  test('has its hero, a count of none and no filters', async ({ page }) => {
     await page.goto(routes.courses())
 
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Езикови курсове')
+    await expect(page.getByRole('link', { name: 'Запитване за курс' })).toHaveAttribute(
+      'href',
+      routes.contact('kursove'),
+    )
     await expect(page.getByRole('heading', { level: 2, name: '0 курса' })).toBeVisible()
-    await expect(page.getByText('Няма курсове с тези филтри.')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Покажи още курсове' })).toHaveCount(0)
+    await expect(page.getByText('Няма курсове в този изглед.')).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Курсове по вид' })).toHaveCount(0)
+    await expect(page.getByRole('navigation', { name: 'Курсове по език' })).toHaveCount(0)
+    await expect(page.getByRole('combobox', { name: 'Сортиране:' })).toHaveCount(0)
+  })
+
+  test('counts the languages with a page in the hero’s bubble', async ({ page }) => {
+    await page.goto(routes.courses())
+    // The seeded database has the English and the Bulgarian pages.
+    await expect(page.getByText('2езика')).toBeVisible()
+  })
+
+  test('a link to another programme’s category of the old listing goes to that programme', async ({
+    request,
+  }) => {
+    for (const [query, target] of [
+      ['kategoria=kompyutarni-kursove', routes.computerCourses()],
+      ['kategoria=profesionalno-obuchenie', routes.professions()],
+      ['kategoria=obuchenie-s-vaucheri&auditoria=vazrastni', routes.vouchers()],
+    ]) {
+      const response = await request.get(`${routes.courses()}?${query}`, { maxRedirects: 0 })
+      expect(response.status()).toBe(308)
+      expect(new URL(response.headers().location, 'http://localhost').pathname).toBe(target)
+    }
+    // The old language links stay on the listing.
+    const kept = await request.get(`${routes.courses()}?kategoria=ezitsi&auditoria=vazrastni`, {
+      maxRedirects: 0,
+    })
+    expect(kept.status()).toBe(200)
   })
 })
 
-test.describe('filters sheet (mobile)', () => {
-  test.use({ viewport: { width: 390, height: 844 } })
+test.describe('«Професии» without courses', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('opens as a dialog, applies filters and gives focus back', async ({ page }) => {
-    await page.goto(routes.courses())
-    const open = page.getByRole('button', { name: /^Филтри/ })
-    await expect(page.getByRole('complementary', { name: 'Филтри' })).toBeHidden()
+  test('has its hero with the number of professions, and the note in place of the cards', async ({
+    page,
+  }) => {
+    await page.goto(routes.professions())
 
-    await open.click()
-    const sheet = page.getByRole('dialog', { name: 'Филтри' })
-    await expect(sheet).toBeVisible()
-    await sheet.getByRole('checkbox', { name: 'Онлайн' }).check()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Професионално обучение')
+    await expect(page.getByText('20професии')).toBeVisible()
+    await expect(
+      page.getByText(/Курсове за цяла професия или за част от професия, .* степен\./),
+    ).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: '0 курса' })).toBeVisible()
+
+    const note = page.getByRole('listitem').filter({ hasText: 'Не намирате своята професия?' })
+    await expect(note).toContainText('по всяка от 20-те лицензирани професии')
+    await expect(note.getByRole('link', { name: 'Запитване за професия' })).toHaveAttribute(
+      'href',
+      routes.contact('kursove'),
+    )
+    // No free course yet: the hero doesn't offer the tab.
+    await expect(page.getByRole('link', { name: 'Безплатни курсове' })).toHaveCount(0)
+  })
+})
+
+test.describe('«Езици» with courses (dev page)', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  const results = (page: import('@playwright/test').Page) =>
+    page.locator('#kursove').getByRole('article')
+
+  test('a tab and a language go into the address and narrow the list; Back undoes them', async ({
+    page,
+  }) => {
+    await page.goto(devRoutes.listingLanguages)
+    const tabs = page.getByRole('navigation', { name: 'Курсове по вид' })
+    const languages = page.getByRole('navigation', { name: 'Курсове по език' })
+
+    await expect(page.getByRole('heading', { level: 2, name: '4 курса' })).toBeVisible()
+    await expect(tabs.getByRole('link')).toHaveText([
+      'Всички',
+      'За ученици',
+      'За възрастни',
+      'С ваучер',
+      'Онлайн',
+    ])
+    await expect(tabs.getByRole('link', { name: 'Всички' })).toHaveAttribute('aria-current', 'true')
+    await expect(languages.getByRole('link')).toHaveText([
+      'Всички езици',
+      'Английски',
+      'Немски',
+      'Български',
+    ])
+
+    await tabs.getByRole('link', { name: 'За възрастни' }).click()
+    await expect(page).toHaveURL(/\?auditoria=vazrastni$/)
+    await expect(page.getByRole('heading', { level: 2, name: '2 курса' })).toBeVisible()
+    // Bulgarian has no course for adults here: its chip isn't offered.
+    await expect(languages.getByRole('link', { name: 'Български' })).toHaveCount(0)
+
+    await languages.getByRole('link', { name: 'Немски' }).click()
+    await expect(page).toHaveURL(/\?auditoria=vazrastni&ezik=nemski$/)
+    await expect(results(page)).toHaveCount(1)
+    await expect(results(page)).toContainText('Тестов немски A1')
+    await expect(languages.getByRole('link', { name: 'Немски' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+
+    await page.goBack()
+    await expect(page).toHaveURL(/\?auditoria=vazrastni$/)
+    await expect(results(page)).toHaveCount(2)
+  })
+
+  test('the sort goes into the address and keeps the view', async ({ page }) => {
+    await page.goto(`${devRoutes.listingLanguages}?auditoria=uchenitsi`)
+    await expect(results(page).first()).toContainText('Тестов английски за ученици')
+
+    await page.getByRole('combobox', { name: 'Сортиране:' }).selectOption('най-ниска цена')
+    await expect(page).toHaveURL(/\?auditoria=uchenitsi&sortirane=tsena$/)
+    await expect(results(page)).toHaveCount(2)
+    // The tabs keep the order as they change the view.
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Курсове по вид' })
+        .getByRole('link', { name: 'Всички' }),
+    ).toHaveAttribute('href', /\?sortirane=tsena$/)
+  })
+
+  test('the hero’s «Курсове с ваучер» opens that tab at the results', async ({ page }) => {
+    await page.goto(devRoutes.listingLanguages)
+    await page.getByRole('link', { name: 'Курсове с ваучер' }).click()
+    await expect(page).toHaveURL(/\?finansirane=vaucher#kursove$/)
+    await expect(results(page)).toHaveCount(1)
+    await expect(page.locator('#kursove')).toBeInViewport()
+  })
+
+  test('«Изпити и сертификати» is a tab only from its own link', async ({ page }) => {
+    await page.goto(`${devRoutes.listingLanguages}?kategoria=izpiti-i-sertifikati`)
+    const tabs = page.getByRole('navigation', { name: 'Курсове по вид' })
+    await expect(tabs.getByRole('link', { name: 'Изпити и сертификати' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+    await expect(results(page)).toHaveCount(1)
+    await tabs.getByRole('link', { name: 'Всички' }).click()
+    await expect(tabs.getByRole('link', { name: 'Изпити и сертификати' })).toHaveCount(0)
+  })
+
+  test('an open view with nothing in it says so and leads back', async ({ page }) => {
+    await page.goto(`${devRoutes.listingLanguages}?format=onlayn&ezik=nemski`)
+    await expect(page.getByText('Няма курсове в този изглед.')).toBeVisible()
+    await page.getByRole('link', { name: 'Виж всички курсове' }).click()
+    await expect(results(page)).toHaveCount(4)
+  })
+})
+
+test.describe('«Езици» without scripts (dev page)', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('the tabs are links and the sort a form with a button', async ({ page }) => {
+    await page.goto(devRoutes.listingLanguages)
+    await page
+      .getByRole('navigation', { name: 'Курсове по вид' })
+      .getByRole('link', { name: 'Онлайн' })
+      .click()
     await expect(page).toHaveURL(/\?format=onlayn$/)
-    await expect(sheet).toBeVisible()
+    await expect(page.locator('#kursove').getByRole('article')).toHaveCount(1)
 
-    await sheet.getByRole('button', { name: /^Покажи/ }).click()
-    await expect(sheet).toBeHidden()
-    await expect(open).toBeFocused()
-    await expect(open).toContainText('1')
+    await page.goto(`${devRoutes.listingLanguages}?auditoria=uchenitsi`)
+    await page.getByRole('combobox', { name: 'Сортиране:' }).selectOption('най-ниска цена')
+    await page.getByRole('button', { name: 'Подреди' }).click()
+    await expect(page).toHaveURL(/\?auditoria=uchenitsi&sortirane=tsena$/)
+  })
+})
+
+test.describe('«Професии» with courses (dev page)', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  test('a profession’s course shows its degree, its hours and «по проект», and enrols', async ({
+    page,
+  }) => {
+    await page.goto(devRoutes.listingProfessions)
+    const card = page
+      .locator('#kursove')
+      .getByRole('article')
+      .filter({ hasText: 'Тестов курс по част от професия А' })
+
+    await expect(card).toContainText('IIСтепен')
+    await expect(card).toContainText(`150 учебни часа · ${currentYear()} г.`)
+    await expect(card).toContainText('Безплатно')
+    await expect(card.getByText('по проект', { exact: true })).toBeVisible()
+    await expect(card).toContainText('Запиши се')
+    await expect(card.getByText('Няма насрочена дата')).toHaveCount(0)
   })
 
-  test('has no axe violations while open', async ({ page }) => {
-    await page.goto(routes.courses())
-    await page.getByRole('button', { name: /^Филтри/ }).click()
-    await expect(page.getByRole('dialog', { name: 'Филтри' })).toBeVisible()
+  test('the tabs and the directions narrow the list; fewer than four end with the note', async ({
+    page,
+  }) => {
+    await page.goto(devRoutes.listingProfessions)
+    const section = page.locator('#kursove')
+    const tabs = page.getByRole('navigation', { name: 'Курсове по вид' })
+    const directions = page.getByRole('navigation', { name: 'Курсове по направление' })
 
-    const { violations } = await new AxeBuilder({ page }).analyze()
-    expect(violations).toEqual([])
+    await expect(tabs.getByRole('link')).toHaveText([
+      'Всички',
+      'Безплатни',
+      'Цяла професия',
+      'Част от професия',
+    ])
+    await expect(directions.getByRole('link')).toHaveText([
+      'Всички направления',
+      'Тестово направление А',
+      'Тестово направление Б',
+    ])
+    await expect(section.getByRole('article')).toHaveCount(2)
+    await expect(section.getByText('Не намирате своята професия?')).toBeVisible()
+
+    await tabs.getByRole('link', { name: 'Цяла професия' }).click()
+    await expect(page).toHaveURL(/\?vid=tsyala-profesia$/)
+    await expect(section.getByRole('article')).toHaveCount(1)
+    await expect(directions.getByRole('link', { name: 'Тестово направление А' })).toHaveCount(0)
+
+    await directions.getByRole('link', { name: 'Тестово направление Б' }).click()
+    await expect(page).toHaveURL(/\?vid=tsyala-profesia&napravlenie=992$/)
+    await expect(section.getByRole('article')).toContainText('Тестов курс по цялата професия Б')
   })
 
-  // Trello #25: the sheet is hidden from 1024px; left open past it, it froze the page.
-  test('closes when the window grows past 1024px', async ({ page }) => {
-    await page.goto(routes.courses())
-    await page.getByRole('button', { name: /^Филтри/ }).click()
-    await expect(page.getByRole('dialog', { name: 'Филтри' })).toBeVisible()
+  test('the note fills the rest of the row beside the cards', async ({ page }) => {
+    await page.goto(devRoutes.listingProfessions)
+    const section = page.locator('#kursove')
+    const cards = await section
+      .getByRole('article')
+      .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()))
+    const note = await section
+      .getByRole('listitem')
+      .filter({ hasText: 'Не намирате своята професия?' })
+      .boundingBox()
+    const grid = await section.getByRole('list').boundingBox()
 
-    await page.setViewportSize({ width: 1440, height: 900 })
-
-    await expect(page.locator('dialog[open]')).toHaveCount(0)
-    await expectUsable(page)
-  })
-
-  test('closes with Escape', async ({ page }) => {
-    await page.goto(routes.courses())
-    await page.getByRole('button', { name: /^Филтри/ }).click()
-    await page.keyboard.press('Escape')
-
-    await expect(page.getByRole('dialog', { name: 'Филтри' })).toBeHidden()
+    expect(note!.y).toBeCloseTo(cards[0].y, 0)
+    expect(note!.x).toBeGreaterThan(cards[1].x + cards[1].width)
+    expect(note!.x + note!.width).toBeCloseTo(grid!.x + grid!.width, 0)
   })
 })

@@ -105,8 +105,8 @@ export const navigation = {
   },
   menu: [
     { label: 'Курсове', href: routes.courses() },
-    { label: 'Езици', href: routes.courses('languages') },
-    { label: 'Изпити и сертификати', href: routes.courses('exams') },
+    { label: 'Езици', href: routes.courses() },
+    { label: 'Изпити и сертификати', href: routes.courses({ tab: 'exams' }) },
     vocational,
     { label: 'Преводи', href: routes.translations() },
     { label: 'Новини', href: routes.news() },
@@ -119,13 +119,13 @@ export const navigation = {
         { label: 'Курсове', href: routes.courses() },
         {
           label: 'Езици за ученици',
-          href: routes.courses({ category: 'languages', audience: 'students' }),
+          href: routes.courses({ tab: 'students' }),
         },
         {
           label: 'Езици за възрастни',
-          href: routes.courses({ category: 'languages', audience: 'adults' }),
+          href: routes.courses({ tab: 'adults' }),
         },
-        { label: 'Професионално обучение', href: routes.courses('vocational') },
+        { label: 'Професионално обучение', href: routes.professions() },
         { label: 'Ваучери', href: routes.vouchers() },
       ],
     },

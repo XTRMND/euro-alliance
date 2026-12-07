@@ -30,7 +30,7 @@ describe('a typed address as a picked link (the migration)', () => {
 
   it('picks a fixed page, a filtered listing or a section of About', () => {
     expect(linkFromHref('/courses', known)).toEqual({ type: 'page', page: 'courses' })
-    expect(linkFromHref('/courses?kategoria=ezitsi&auditoria=uchenitsi', known)).toEqual({
+    expect(linkFromHref('/courses?auditoria=uchenitsi', known)).toEqual({
       type: 'page',
       page: 'languagesStudents',
     })

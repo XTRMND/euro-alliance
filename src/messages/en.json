@@ -6,7 +6,8 @@
     "languagesCount": "{count, plural, one {language} other {languages}}",
     "copyAddress": "Copy address",
     "addressCopied": "Address copied",
-    "grade": "Grade"
+    "grade": "Grade",
+    "degree": "Level"
   },
   "header": {
     "skipLink": "Skip to content",
@@ -150,65 +151,23 @@
         "cta": "To the profession"
       },
       "hoursOfDays": "{hours} of {full} teaching hours over {days} days",
-      "hoursOf": "{hours} of {full} teaching hours"
+      "hoursOf": "{hours} of {full} teaching hours",
+      "hoursYear": "{hours} teaching hours · {year}"
     }
   },
   "courses": {
     "audience": {
       "students": "Students",
       "adults": "Adults",
-      "companies": "Companies"
+      "companies": "Companies",
+      "farmers": "Farmers"
     },
     "format": {
       "inPerson": "In person",
       "online": "Online"
     },
     "voucher": "With a voucher",
-    "title": "All courses",
-    "titleHighlight": "courses",
-    "lead": "Language courses, exam preparation, vocational and computer training. Filter by audience, language, format or city.",
-    "count": "{count, plural, one {# course} other {# courses}}",
-    "category": {
-      "languages": "Languages",
-      "exams": "Exams and certificates",
-      "vocational": "Vocational training",
-      "vouchers": "Training with vouchers",
-      "teachers": "Teaching professionals",
-      "farmers": "Training for farmers",
-      "computer": "Computer courses"
-    },
-    "filters": {
-      "title": "Filters",
-      "open": "Filters",
-      "selected": "selected: {count}",
-      "audience": "Audience",
-      "category": "Category",
-      "language": "Language",
-      "format": "Format",
-      "funding": "Funding",
-      "voucher": "With an Employment Agency voucher",
-      "start": "Start",
-      "anyMonth": "Any month",
-      "reset": "Clear filters",
-      "resetShort": "Clear",
-      "apply": "Show {count, plural, one {# course} other {# courses}}",
-      "status": "Status"
-    },
-    "sort": {
-      "label": "Sort:",
-      "soonest": "Soonest",
-      "price": "Lowest price"
-    },
-    "showMore": "Show more courses",
-    "shown": "Showing {shown} of {total}",
-    "empty": "No courses match these filters.",
-    "breadcrumb": "Courses",
-    "status": {
-      "all": "All",
-      "upcoming": "Upcoming",
-      "running": "In progress",
-      "none": "No date"
-    }
+    "count": "{count, plural, one {# course} other {# courses}}"
   },
   "home": {
     "allCourses": "All <long>courses</long>",
@@ -712,5 +671,62 @@
     "and": "and",
     "closedOne": "closed",
     "closedMany": "closed"
+  },
+  "listing": {
+    "sort": {
+      "label": "Sort:",
+      "soonest": "starting soonest",
+      "price": "lowest price",
+      "submit": "Sort"
+    },
+    "showMore": "Show more courses",
+    "shown": "Showing {shown} of {total}",
+    "empty": "No courses in this view.",
+    "reset": "See all courses",
+    "languages": {
+      "breadcrumb": "Languages",
+      "heading": "Language courses",
+      "highlight": "courses",
+      "lead": "English, German, French, Italian, Spanish, Russian and Bulgarian — for children, students and adults, in person and online, with vouchers too.",
+      "inquiry": "Ask about a course",
+      "secondary": "Voucher courses",
+      "tabsLabel": "Courses by kind",
+      "tabs": {
+        "all": "All",
+        "students": "For students",
+        "adults": "For adults",
+        "voucher": "With a voucher",
+        "online": "Online",
+        "exams": "Exams and certificates"
+      },
+      "chipsLabel": "Courses by language",
+      "allChips": "All languages"
+    },
+    "professions": {
+      "breadcrumb": "Professions",
+      "heading": "Vocational training",
+      "highlight": "training",
+      "lead": "Courses for a whole profession or a part of one, level {degrees}. A licensed vocational training centre — the courses change every year.",
+      "leadPlain": "Courses for a whole profession or a part of one. A licensed vocational training centre — the courses change every year.",
+      "and": "and",
+      "inquiry": "Ask about a profession",
+      "secondary": "Free courses",
+      "bubble": "{count, plural, one {profession} other {professions}}",
+      "tabsLabel": "Courses by kind",
+      "tabs": {
+        "all": "All",
+        "free": "Free",
+        "whole": "Whole profession",
+        "part": "Part of a profession"
+      },
+      "chipsLabel": "Courses by field",
+      "allChips": "All fields",
+      "note": {
+        "kicker": "New groups",
+        "title": "Can’t find your profession?",
+        "text": "Courses open when a group forms, in any of the {count} licensed professions. Send an inquiry and we’ll get back to you.",
+        "cta": "Ask about a profession"
+      }
+    }
   }
 }

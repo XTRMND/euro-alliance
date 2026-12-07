@@ -3,9 +3,7 @@ import { SectionHeading } from '@/components/patterns/SectionHeading'
 import { CourseGrid } from '@/components/patterns/CourseGrid'
 import { Button } from '@/components/ui/Button'
 import { getListedCourses } from '@/lib/cms'
-import { courseFiltersQuery } from '@/lib/course-filters'
-import { programCourseFilters, upcomingId } from '@/lib/programs'
-import { routes } from '@/lib/routes'
+import { programCourseFilters, programListing, upcomingId } from '@/lib/programs'
 import type { SiteCourse } from '@/lib/course-state'
 import type { Program } from '@/payload-types'
 import styles from './UpcomingCourses.module.css'
@@ -15,14 +13,11 @@ import styles from './UpcomingCourses.module.css'
 // (src/lib/course-state.ts; «Предстоящи курсове по …» until 02.11.2026), and a link to them in the
 // listing. Without a heading or without courses the section isn't shown.
 
-export type Upcoming = { courses: SiteCourse[]; listing: string; shown: boolean }
+export type Upcoming = { courses: SiteCourse[]; listing: string | null; shown: boolean }
 
 export async function loadUpcoming(program: Program): Promise<Upcoming> {
   const filters = programCourseFilters(program)
-  const listing =
-    program.upcoming?.linkScope === 'languages'
-      ? routes.courses('languages')
-      : `${routes.courses()}${courseFiltersQuery(filters)}`
+  const listing = programListing(program)
   if (!program.upcoming?.heading) return { courses: [], listing, shown: false }
   const { docs } = await getListedCourses(filters)
   return { courses: docs, listing, shown: docs.length > 0 }
@@ -38,7 +33,7 @@ export function UpcomingCourses({ program, upcoming }: { program: Program; upcom
           <CourseCard key={course.id} course={course} />
         ))}
       </CourseGrid>
-      {program.upcoming.linkLabel && (
+      {program.upcoming.linkLabel && upcoming.listing && (
         <Button href={upcoming.listing} variant="link" className={styles.all}>
           {program.upcoming.linkLabel}
         </Button>

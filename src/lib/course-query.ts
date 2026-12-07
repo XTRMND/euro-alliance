@@ -1,6 +1,6 @@
 import type { Payload } from 'payload'
 import type { Course, Price } from '@/payload-types'
-import { type CourseFilters, courseMonths, filterCourses } from './course-filters'
+import { type CourseFilters, filterCourses } from './course-filters'
 import { type CourseGroup, type SiteCourse, withStates } from './course-state'
 import { listingCategory } from './courses'
 import { courseAvailability, switchedOffProfessions } from './profession-availability'
@@ -74,11 +74,6 @@ export function listCourses(courses: SiteCourse[], filters: CourseFilters, today
 
 export async function findCourses(payload: Payload, filters: CourseFilters, today: string) {
   return listCourses(await findAllCourses(payload), filters, today)
-}
-
-/** The months (YYYY-MM, in Bulgaria) in which upcoming groups start: the «Начало» options. */
-export async function findCourseMonths(payload: Payload, today: string): Promise<string[]> {
-  return courseMonths(await findAllCourses(payload), today)
 }
 
 /**

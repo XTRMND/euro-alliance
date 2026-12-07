@@ -3,7 +3,6 @@ import {
   type CourseState,
   type SiteCourse,
   compareCourses,
-  courseStatuses,
   currentGroups,
   withStates,
 } from './course-state'
@@ -11,28 +10,15 @@ import {
   type CourseAudience,
   type ListingCategory,
   type CourseFormat,
-  courseAudiences,
-  listingCategories,
   listingCategory,
-  courseFormats,
 } from './courses'
-import {
-  courseAudienceSegments,
-  courseCategories,
-  courseFilterValues,
-  courseFormatSegments,
-  courseStatusSegments,
-  type Language,
-  languages,
-  languageValues,
-  queryParams,
-} from './routes'
+import type { Language } from './routes'
 
-// The course listing's filters, sort and «Покажи още», all in the URL query (docs/motion.md § 8):
-// /courses?auditoria=vazrastni&ezik=nemski&nachalo=2026-11&pokazani=18. Unknown values are
-// ignored, so an old or mistyped link still shows a sensible list. The listing shows every
-// published course with its state (src/lib/course-state.ts); the filters and the sort run on the
-// whole list in code: the states come from the groups, which a database query can't order by.
+// The filters behind the lists of courses that aren't the two listings (a programme page's
+// «Курсове по …», the wizard's course options): audience, category, language, format, voucher,
+// state and month, narrowing the whole list in code, since the states come from the groups, which
+// a database query can't order by. The two listings' own tabs and chips are src/lib/listings.ts;
+// until Trello #39 these filters were also the old «Всички курсове» listing's, in its address.
 
 export const coursesPageSize = 9
 
@@ -63,74 +49,6 @@ export const emptyCourseFilters: CourseFilters = {
   shown: coursesPageSize,
 }
 
-type SearchParams = Record<string, string | string[] | undefined>
-
-const all = (params: SearchParams, name: string): string[] => {
-  const value = params[name]
-  return value === undefined ? [] : Array.isArray(value) ? value : [value]
-}
-
-/** The option keys whose URL values appear in the query, in the options' own order. */
-function pick<K extends string>(
-  options: readonly K[],
-  segments: Record<K, string>,
-  values: string[],
-): K[] {
-  return options.filter((option) => values.includes(segments[option]))
-}
-
-export function parseCourseFilters(params: SearchParams): CourseFilters {
-  const start = all(params, queryParams.start)[0]
-  const shown = Number.parseInt(all(params, queryParams.shown)[0] ?? '', 10)
-
-  return {
-    audience: pick(courseAudiences, courseAudienceSegments, all(params, queryParams.audience)),
-    category: pick(listingCategories, courseCategories, all(params, queryParams.category)),
-    language: pick(languages, languageValues, all(params, queryParams.language)),
-    format: pick(courseFormats, courseFormatSegments, all(params, queryParams.format)),
-    voucher: all(params, queryParams.funding).includes(courseFilterValues.voucher),
-    status: pick(courseStatuses, courseStatusSegments, all(params, queryParams.status))[0],
-    start: start && /^\d{4}-(0[1-9]|1[0-2])$/.test(start) ? start : undefined,
-    sort: all(params, queryParams.sort)[0] === courseFilterValues.sortPrice ? 'price' : 'soonest',
-    shown:
-      Number.isFinite(shown) && shown > coursesPageSize
-        ? Math.min(Math.ceil(shown / coursesPageSize) * coursesPageSize, 20 * coursesPageSize)
-        : coursesPageSize,
-  }
-}
-
-/** The query string for `filters`, defaults left out ('' when nothing is set). */
-export function courseFiltersQuery(filters: CourseFilters): string {
-  const query = new URLSearchParams()
-  for (const value of filters.audience)
-    query.append(queryParams.audience, courseAudienceSegments[value])
-  for (const value of filters.category) query.append(queryParams.category, courseCategories[value])
-  for (const value of filters.language) query.append(queryParams.language, languageValues[value])
-  for (const value of filters.format) query.append(queryParams.format, courseFormatSegments[value])
-  if (filters.voucher) query.append(queryParams.funding, courseFilterValues.voucher)
-  if (filters.status) query.append(queryParams.status, courseStatusSegments[filters.status])
-  if (filters.start) query.append(queryParams.start, filters.start)
-  if (filters.sort === 'price') query.append(queryParams.sort, courseFilterValues.sortPrice)
-  if (filters.shown > coursesPageSize) query.append(queryParams.shown, String(filters.shown))
-  const text = query.toString()
-  return text ? `?${text}` : ''
-}
-
-/**
- * How many filters are on (the count on the mobile «Филтри» button). Sort isn't a filter, and the
- * state has its own pills above the list.
- */
-export function activeFilterCount(filters: CourseFilters): number {
-  return (
-    filters.audience.length +
-    filters.category.length +
-    filters.language.length +
-    filters.format.length +
-    (filters.voucher ? 1 : 0) +
-    (filters.start ? 1 : 0)
-  )
-}
-
 const monthIn = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Europe/Sofia',
   year: 'numeric',
@@ -140,19 +58,6 @@ const monthIn = new Intl.DateTimeFormat('en-CA', {
 /** The month (YYYY-MM, in Bulgaria) of a date. */
 export function monthOf(date: string): string {
   return monthIn.format(new Date(date))
-}
-
-/** The months in which upcoming groups start: the «Начало» options. */
-export function courseMonths(
-  courses: Pick<SiteCourse, 'groups' | 'voucherEligible'>[],
-  today: string,
-) {
-  const months = courses.flatMap((course) =>
-    currentGroups(course, today)
-      .filter((item) => item.status === 'upcoming')
-      .map((item) => monthOf(item.group.start)),
-  )
-  return [...new Set(months)].sort()
 }
 
 type Stated<C> = { course: C; state: CourseState }

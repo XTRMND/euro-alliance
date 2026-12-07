@@ -1,0 +1,25 @@
+/* The three flag stickers of the «Езици» hero (621:6359, 621:6373, 621:6382) in the 420 × 500 art
+   box: 112px squares turned 5°, −5° and 3°, placed by their centres as percentages of the box, so
+   they scale with it on a phone. */
+.flag {
+  position: absolute;
+  width: 26.67%;
+}
+
+.flag1 {
+  top: 30.44%;
+  left: 26.67%;
+  rotate: 5deg;
+}
+
+.flag2 {
+  top: 38.84%;
+  left: 46.67%;
+  rotate: -5deg;
+}
+
+.flag3 {
+  top: 51.24%;
+  left: 33.33%;
+  rotate: 3deg;
+}

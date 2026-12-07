@@ -34,5 +34,7 @@ export const pages = [
   { name: 'Cards (dev)', path: devRoutes.cards },
   { name: 'Course states (dev)', path: devRoutes.course },
   { name: 'Profession course (dev)', path: devRoutes.courseProfession },
+  { name: 'Languages listing (dev)', path: devRoutes.listingLanguages },
+  { name: 'Professions listing (dev)', path: devRoutes.listingProfessions },
   { name: 'News article (dev)', path: devRoutes.news },
 ]

@@ -4,7 +4,6 @@ import { getPayload } from 'payload'
 import { tags } from '@/hooks/revalidate'
 import type { CourseFilters } from '@/lib/course-filters'
 import type { SiteCourse } from '@/lib/course-state'
-import { courseMonths } from '@/lib/course-filters'
 import {
   findAllCourses,
   findCourse,
@@ -168,11 +167,6 @@ export const getLatestNews = unstable_cache(
 /** The course listing for these filters, on the day in Bulgaria. */
 export async function getListedCourses(filters: CourseFilters) {
   return listCourses(await getAllCourses(), filters, startOfTodayInSofia())
-}
-
-/** The months in which upcoming groups start, for the «Начало» filter. */
-export async function getCourseMonths() {
-  return courseMonths(await getAllCourses(), startOfTodayInSofia())
 }
 
 /**

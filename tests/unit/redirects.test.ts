@@ -51,7 +51,7 @@ describe('the fixed redirects', () => {
       staticRedirects['/language-education/language-educations-for-adults/french-language-adults'],
     ).toBe('/language-education/language-education-for-adults/french-language')
     expect(staticRedirects['/language-education/language-educations-for-adults']).toBe(
-      '/courses?kategoria=ezitsi&auditoria=vazrastni',
+      '/courses?auditoria=vazrastni',
     )
     expect(staticRedirects['/about-us/our-history']).toBe('/about-us#istoria')
     expect(staticRedirects['/professional-education']).toBe(

@@ -8,16 +8,16 @@ import { aboutSections, routes } from './routes'
 export const destinations = {
   courses: { label: 'Курсове', href: routes.courses() },
   /** On a language page: its own upcoming courses, or the listing filtered to the language. */
-  languageCourses: { label: 'Курсове: езици', href: routes.courses('languages') },
+  languageCourses: { label: 'Курсове: езици', href: routes.courses() },
   languagesStudents: {
     label: 'Езици за ученици',
-    href: routes.courses({ category: 'languages', audience: 'students' }),
+    href: routes.courses({ tab: 'students' }),
   },
   languagesAdults: {
     label: 'Езици за възрастни',
-    href: routes.courses({ category: 'languages', audience: 'adults' }),
+    href: routes.courses({ tab: 'adults' }),
   },
-  certificates: { label: 'Изпити и сертификати', href: routes.courses('exams') },
+  certificates: { label: 'Изпити и сертификати', href: routes.courses({ tab: 'exams' }) },
   professions: { label: 'ЦПО професии', href: routes.professions() },
   vouchers: { label: 'Ваучери', href: routes.vouchers() },
   /** Reports `voucher_apply_click` (docs/measurement.md). */

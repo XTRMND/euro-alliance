@@ -58,7 +58,7 @@ export default async function LanguageProgramPage({ params }: Params) {
         program={program}
         language={language}
         breadcrumb={[
-          { label: t('program.languages'), href: routes.courses('languages') },
+          { label: t('program.languages'), href: routes.courses() },
           { label: t(`languages.${language}`) },
         ]}
         tabs={
