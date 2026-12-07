@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/Button'
 import { Tape } from '@/components/visuals/Tape'
 import { aboutShown, historyYears, subnavSections } from '@/lib/about'
 import { getAbout, getFundedProjects, getProgramLanguages } from '@/lib/cms'
+import { projectFactsById } from '@/lib/project-facts'
 import { hrefOf } from '@/lib/destinations'
 import { aboutSections, routes } from '@/lib/routes'
 import type { Document, Media } from '@/payload-types'
@@ -72,6 +73,8 @@ export default async function AboutPage() {
   })
 
   const shown = aboutShown(about, projectCards.length)
+  // «Обучения» on a project's card is computed from its courses (Trello #27).
+  const projectFacts = await projectFactsById(projectCards.slice(0, 2))
   const subnav = subnavSections
     .filter((key) => shown[key])
     .map((key) => ({ id: aboutSections[key], label: t(`subnav.${key}`) }))
@@ -324,7 +327,7 @@ export default async function AboutPage() {
                 key={project.id}
                 title={project.title}
                 stage={project.stage}
-                facts={(project.facts ?? []).map(({ label, value }) => ({ label, value }))}
+                facts={projectFacts.get(project.id) ?? []}
                 goals={(project.goals ?? []).map(({ goal }) => goal)}
                 logoStrip={media(project.logoStrip)}
                 more={

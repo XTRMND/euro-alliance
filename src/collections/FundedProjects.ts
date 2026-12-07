@@ -65,7 +65,10 @@ export const FundedProjects: CollectionConfig = {
               name: 'facts',
               type: 'array',
               label: 'Данни',
-              admin: { description: 'Сумите както са в договора, без преобразуване.' },
+              admin: {
+                description:
+                  'Сумите както са в договора, без преобразуване. Ред «Обучения» се попълва сам от курсовете по проекта, щом има такива: написаното в него тогава не се показва.',
+              },
               fields: [
                 {
                   type: 'row',

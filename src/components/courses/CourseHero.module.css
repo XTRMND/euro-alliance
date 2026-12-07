@@ -34,6 +34,11 @@
   color: var(--color-brand-primary-strong);
 }
 
+/* A profession's course (577:5845 / 579:5421): 40px on a phone for its longer title. */
+.title[data-long] {
+  font-size: clamp(2.5rem, 1.664rem + 3.429vw, 4.75rem); /* 40 → 76 */
+}
+
 /* The level: 12px sides and 4px below at 76px, 1.5°. */
 .title > span {
   padding: 0 0.158em 0.053em;

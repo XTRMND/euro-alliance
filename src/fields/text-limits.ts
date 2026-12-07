@@ -72,7 +72,7 @@ const byName: Record<string, Partial<Record<TextField['type'], TextKind>>> = {
   level: { text: 'fact' },
   levelName: { text: 'fact' },
   entryLevel: { text: 'fact' },
-  audienceNote: { text: 'label' },
+  audienceNote: { text: 'fact' },
   days: { text: 'fact' },
   hours: { text: 'fact' },
   before: { text: 'label' },

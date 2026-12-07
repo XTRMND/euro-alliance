@@ -9,8 +9,11 @@ import styles from './Breadcrumb.module.css'
 // engines get the same trail as a BreadcrumbList.
 
 type BreadcrumbProps = {
-  /** The pages after «Начало»; the last one is the current page. */
-  items: { label: string; href?: string }[]
+  /**
+   * The pages after «Начало»; the last one is the current page. `short` takes the label's place on
+   * a phone («Курс 150 ч.» for a long course title); screen readers and search engines get the label.
+   */
+  items: { label: string; href?: string; short?: string }[]
   className?: string
 }
 
@@ -26,7 +29,18 @@ export async function Breadcrumb({ items, className }: BreadcrumbProps) {
           return (
             <li key={i} className={styles.item}>
               {current || !item.href ? (
-                <span aria-current={current ? 'page' : undefined}>{item.label}</span>
+                <span aria-current={current ? 'page' : undefined}>
+                  {'short' in item && item.short ? (
+                    <>
+                      <span className={styles.full}>{item.label}</span>
+                      <span className={styles.short} aria-hidden="true">
+                        {item.short}
+                      </span>
+                    </>
+                  ) : (
+                    item.label
+                  )}
+                </span>
               ) : (
                 <Link href={item.href} prefetch={false} className={styles.link}>
                   {item.label}

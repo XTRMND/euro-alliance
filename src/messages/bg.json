@@ -36,7 +36,15 @@
     "documents": "Документи",
     "download": "Изтегли",
     "downloadLabel": "Изтегли: {title}",
-    "close": "Затвори"
+    "close": "Затвори",
+    "trainings": {
+      "label": "Обучения",
+      "part": "част от професията «{name}»",
+      "whole": "професията «{name}»",
+      "mixed": "по професията «{name}»",
+      "courses": "{count, plural, one {курс от {hours} учебни часа} other {курсове от {hours} учебни часа}}",
+      "count": "{count, plural, one {# курс} other {# курса}}"
+    }
   },
   "languageStrip": {
     "english": "English",
@@ -69,7 +77,11 @@
       "price": "Цена",
       "end": "Край",
       "office": "Офис",
-      "officeHours": "Работно време"
+      "officeHours": "Работно време",
+      "theoryPractice": "Теория / практика",
+      "nextGroup": "Следваща група",
+      "conditions": "Условия",
+      "profession": "Професия"
     },
     "checkLevel": "Провери нивото си",
     "regularPrice": "Редовна цена <old>{price}</old>",
@@ -98,7 +110,48 @@
     "askPrice": "Попитайте",
     "askPriceNote": "за цена и следваща група",
     "pausedNote": "за следващия курс",
-    "free": "Безплатно"
+    "free": "Безплатно",
+    "nextGroupNote": "обявява се тук; запишете се, за да ви уведомим",
+    "profession": {
+      "scope": {
+        "part": "Част от професия",
+        "whole": "Цяла професия"
+      },
+      "hours": "ЧАСА",
+      "crumb": "Курс {hours} ч.",
+      "who": "Кой може да участва",
+      "hoursDays": "{hours} учебни часа за {days} дни",
+      "hoursOnly": "{hours} учебни часа",
+      "theoryPractice": "{theory} / {practice} учебни часа",
+      "conditions": "{count, plural, one {# условие за участие} other {# условия за участие}}",
+      "documentDegree": "{document}, {degree} СПК",
+      "documentForm": "{document} (образец {form} на МОН)",
+      "professionName": "{name} ({code})",
+      "projectChip": "по проект",
+      "about": "За курса",
+      "subjects": {
+        "title": "Учебна програма",
+        "shared": "{count, plural, =2 {Предметите са общи за двата курса по професията.} other {Предметите са общи за всички # курса по професията.}}",
+        "number": "№",
+        "subject": "Предмет",
+        "hours": "Часове",
+        "none": "няма въведени часове",
+        "total": "Общо",
+        "theory": "Теория {hours} ч.",
+        "practice": "Практика {hours} ч."
+      },
+      "more": {
+        "title": "Още по професията",
+        "kicker": "Професия · {code} · {degrees} степен",
+        "and": "и",
+        "also": "Също по професията: {courses}.",
+        "course": "«{title}»",
+        "hours": "{hours} ч.",
+        "cta": "Към професията"
+      },
+      "hoursOfDays": "{hours} от {full} учебни часа за {days} дни",
+      "hoursOf": "{hours} от {full} учебни часа"
+    }
   },
   "courses": {
     "audience": {
@@ -518,7 +571,8 @@
       "document": "Документ: {document}, {degree} СПК{form, select, none {} other { (образец {form} на МОН)}}",
       "free": "Безплатно",
       "link": "Виж курса: предмети, групи и записване →",
-      "linkShort": "Виж курса →"
+      "linkShort": "Виж курса →",
+      "ofFull": "{hours} от {full} ч."
     },
     "brochure": {
       "kicker": "Брошура",

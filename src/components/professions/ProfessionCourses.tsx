@@ -34,10 +34,13 @@ export async function ProfessionCourses({
   id,
   title,
   courses,
+  fullHours,
 }: {
   id: string
   title: string
   courses: ProfessionCourse[]
+  /** The whole profession's hours in this degree: a shorter part shows «50 от 100 ч.». */
+  fullHours?: number | null
 }) {
   const t = await getTranslations('profession.courses')
   return (
@@ -53,7 +56,11 @@ export async function ProfessionCourses({
               : course.format === 'in-person'
                 ? t('inPerson')
                 : null
-          const daysLine = [hours.days ? t('days', { days: hours.days }) : null, format]
+          const ofFull =
+            course.scope === 'part' && fullHours && hours.total && hours.total < fullHours
+              ? t('ofFull', { hours: hours.total, full: fullHours })
+              : null
+          const daysLine = [ofFull, hours.days ? t('days', { days: hours.days }) : null, format]
             .filter(Boolean)
             .join(', ')
           const levels = [

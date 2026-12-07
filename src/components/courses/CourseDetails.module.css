@@ -5,6 +5,17 @@
   margin-top: 2px;
 }
 
+/* A fact that goes to a page: the conditions, the profession. */
+.link {
+  color: var(--color-brand-primary);
+  text-decoration: underline;
+  text-underline-position: from-font;
+}
+
+.link:hover {
+  text-decoration-thickness: 2px;
+}
+
 .price {
   display: flex;
   flex-wrap: wrap;

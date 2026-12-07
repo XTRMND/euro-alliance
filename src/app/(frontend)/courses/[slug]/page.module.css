@@ -13,3 +13,26 @@
     padding-block: 64px 88px;
   }
 }
+
+/* «За курса» (595:11893 / 599:5602): the notebook beside the profession's brochure, one under the
+   other below 1024px; a lone one is centred, as on the profession's page. */
+.content .about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+  padding-top: 16px;
+}
+
+@media (min-width: 1024px) {
+  .content .about {
+    grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
+    gap: 0;
+    padding-top: 24px;
+  }
+
+  .content .about:has(> :only-child) {
+    grid-template-columns: minmax(0, 640px);
+    justify-content: center;
+  }
+}

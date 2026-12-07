@@ -67,6 +67,98 @@ test.describe('course states (dev gallery)', () => {
   })
 })
 
+// A profession's course (Trello #27, 577:5834 / 579:5406), on its dev page with a fake course.
+test.describe('a profession’s course (dev page)', () => {
+  test('the hero goes through the profession and counts the hours', async ({ page }) => {
+    await page.goto(devRoutes.courseProfession)
+    const crumbs = page.getByRole('navigation', { name: 'Навигационен път' })
+    await expect(crumbs.getByRole('link', { name: 'Тестова професия' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Тестов курс по тестова професия',
+    )
+    await expect(page.getByText('100ЧАСА')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Кой може да участва' })).toBeVisible()
+  })
+
+  test('the breadcrumb’s short label shows on a phone only', async ({ page }) => {
+    await page.goto(devRoutes.courseProfession)
+    const current = page.locator('[aria-current="page"]')
+    await expect(current.getByText('Курс 100 ч.')).toBeHidden()
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(current.getByText('Курс 100 ч.')).toBeVisible()
+    // Screen readers still get the course's title.
+    expect(await current.evaluate((node) => node.textContent)).toContain(
+      'Тестов курс по тестова професия',
+    )
+  })
+
+  test('the ticket has the hours, the document, the profession and the project’s note', async ({
+    page,
+  }) => {
+    await page.goto(devRoutes.courseProfession)
+    const ticket = state(page, 'Билет')
+    await expect(ticket).toContainText('100 учебни часа за 10 дни')
+    await expect(ticket).toContainText('60 / 40 учебни часа')
+    await expect(ticket).toContainText('обявява се тук; запишете се, за да ви уведомим')
+    await expect(ticket).toContainText('Тестов документ, II СПК (образец 0-00 на МОН)')
+    await expect(ticket.getByRole('link', { name: '3 условия за участие' })).toBeVisible()
+    await expect(ticket.getByRole('link', { name: 'Тестова професия (000000)' })).toBeVisible()
+    await expect(ticket.getByText('по проект', { exact: true })).toBeVisible()
+    await expect(ticket).toContainText('Тестова бележка за финансирането')
+    await expect(ticket.getByText('Няма насрочена дата')).toHaveCount(0)
+  })
+
+  test('the subjects are a table with a total and a theory/practice bar by the hours', async ({
+    page,
+  }) => {
+    await page.goto(devRoutes.courseProfession)
+    const section = state(page, 'Предмети с часове')
+    const table = section.getByRole('table')
+    await expect(table.getByRole('columnheader')).toHaveText(['№', 'Предмет', 'Часове'])
+    await expect(table.getByRole('row').nth(1).getByRole('cell')).toHaveText([
+      '01',
+      'Тестов предмет А',
+      '50',
+    ])
+    await expect(section).toContainText('Общо100 учебни часа')
+    const [theory, practice] = await Promise.all(
+      ['Теория 60 ч.', 'Практика 40 ч.'].map(async (label) => {
+        const box = await section.getByText(label).boundingBox()
+        return box!.width
+      }),
+    )
+    expect(theory / practice).toBeGreaterThan(1.4)
+    expect(theory / practice).toBeLessThan(1.6)
+  })
+
+  test('subjects without hours show a dash, and no hours column on a phone', async ({ page }) => {
+    await page.goto(devRoutes.courseProfession)
+    const table = state(page, 'Предмети без часове').getByRole('table')
+    const hours = table.getByRole('row').nth(1).getByRole('cell').nth(2)
+    await expect(hours).toHaveText('—няма въведени часове')
+    await expect(hours).toBeVisible()
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(hours).toBeHidden()
+    // With hours the column stays.
+    await expect(
+      state(page, 'Предмети с часове').getByRole('row').nth(1).getByRole('cell').nth(2),
+    ).toBeVisible()
+  })
+
+  test('«Още по професията» is one link, to the profession', async ({ page }) => {
+    await page.goto(devRoutes.courseProfession)
+    const card = page.getByRole('region', { name: 'Още по професията' }).getByRole('article')
+    await expect(card.getByRole('link')).toHaveCount(1)
+    await expect(card.getByRole('link', { name: 'Тестова професия' })).toHaveAttribute(
+      'href',
+      routes.professions(),
+    )
+    await expect(card).toContainText(
+      'Също по професията: «Друг тестов курс», 50 ч., удостоверение.',
+    )
+  })
+})
+
 test('an unknown course is a 404', async ({ page }) => {
   const response = await page.goto(routes.course('nyama-takav-kurs'))
   expect(response?.status()).toBe(404)

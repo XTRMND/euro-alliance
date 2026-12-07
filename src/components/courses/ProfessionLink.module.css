@@ -1,0 +1,152 @@
+/* «Още по професията» (577:6337 / 579:5547): H2 52 / 38 on paper, the white card 8px corners with
+   the card shadow, the sticker 110px (80 on a phone), the button at its right (full width under
+   the text on a phone). The card lifts on hover and keyboard focus, as the other cards (0.25 s). */
+
+.section {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 44px var(--page-margin) 48px;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.title {
+  font: 800 2.375rem / 0.96 var(--font-display);
+  color: var(--color-brand-primary-strong);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 22px;
+  border-radius: 8px;
+  background: var(--color-bg-page);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--motion-card) var(--ease-out);
+}
+
+.card .sticker {
+  flex: none;
+  width: 80px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.kicker {
+  font: 700 0.75rem / normal var(--font-body);
+  color: var(--color-brand-primary);
+  text-transform: uppercase;
+}
+
+.name {
+  font: 700 1.625rem / normal var(--font-display);
+  color: var(--color-brand-primary-strong);
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 8px;
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.card:has(.link:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.others {
+  font: 400 0.9375rem / 22px var(--font-body);
+  color: var(--color-text-primary);
+}
+
+.card .cta {
+  align-self: stretch;
+  padding-block: 13px;
+}
+
+.card:has(.link:focus-visible) .cta {
+  background: var(--color-brand-primary-subtle);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .card:hover .cta {
+    background: var(--color-brand-primary-subtle);
+  }
+}
+
+@media (min-width: 768px) {
+  .section {
+    padding-block: 72px 80px;
+  }
+
+  .inner {
+    gap: 20px;
+  }
+
+  .title {
+    font: var(--type-h2);
+    line-height: normal;
+  }
+
+  .card {
+    flex-direction: row;
+    align-items: center;
+    gap: 28px;
+    padding: 28px 32px 28px 28px;
+  }
+
+  .card .sticker {
+    width: 110px;
+  }
+
+  .text {
+    flex: 1;
+    gap: 6px;
+  }
+
+  .kicker {
+    font-size: 0.8125rem;
+  }
+
+  .name {
+    font-size: 1.8125rem;
+  }
+
+  .others {
+    font-size: 1rem;
+    line-height: 24px;
+  }
+
+  .card .cta {
+    flex: none;
+    align-self: center;
+  }
+}

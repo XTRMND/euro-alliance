@@ -143,6 +143,8 @@ export const courseFilterValues = {
 
 export const anchors = {
   certificates: 'sertifikati',
+  /** «Как да се включите» on a profession's page: its steps and who can take part (Trello #27). */
+  professionJoin: 'kak-da-se-vklyuchite',
   /** The Projects page's two carousels (Trello #37). */
   currentProjects: 'tekushti',
   finishedProjects: 'priklyucheni',
@@ -184,6 +186,7 @@ export const devRoutes = {
   visuals: '/dev/visuals',
   cards: '/dev/cards',
   course: '/dev/course',
+  courseProfession: '/dev/course-profession',
   news: '/dev/news',
 } as const
 
