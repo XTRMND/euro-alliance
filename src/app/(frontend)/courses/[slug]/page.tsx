@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { CourseCard } from '@/components/cards/CourseCard'
 import { CourseCarousel } from '@/components/courses/CourseCarousel'
@@ -11,7 +11,7 @@ import { EnrolSection, enrolAnchor } from '@/components/courses/EnrolSection'
 import { TrackCourseView } from '@/components/courses/TrackCourseView'
 import { InquiryBand } from '@/components/shell/InquiryBand'
 import { Button } from '@/components/ui/Button'
-import { getCourse, getOffices, getRelatedCourses } from '@/lib/cms'
+import { getCourse, getOffices, getProfession, getRelatedCourses } from '@/lib/cms'
 import { CourseGroups } from '@/components/courses/CourseGroups'
 import { availabilityOf } from '@/lib/availability'
 import { courseState, currentGroups } from '@/lib/course-state'
@@ -50,7 +50,13 @@ export async function generateMetadata({
 export default async function CoursePage({ params }: PageProps<'/courses/[slug]'>) {
   const { slug } = await params
   const found = await getCourse(slug)
-  if (!found) notFound()
+  if (!found) {
+    // The old ЦПО «courses» were one per profession, at the profession's slug (Trello #27): their
+    // address goes to the profession's page now. A course of that slug, created later, wins.
+    const profession = await getProfession(slug)
+    if (profession) permanentRedirect(routes.profession(profession.profession.slug ?? slug))
+    notFound()
+  }
   // Switched off with «Остави страницата с бележка» (Trello #28): «В момента не се провежда», no
   // groups or prices (the site doesn't read them; the live preview does), an inquiry or «Уведоми
   // ме за следващия курс». A course hidden altogether isn't found at all.
