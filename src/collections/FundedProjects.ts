@@ -163,6 +163,16 @@ export const FundedProjects: CollectionConfig = {
                   },
                 },
                 {
+                  name: 'priceNote',
+                  type: 'text',
+                  label: 'Бележка под цената на курса',
+                  localized: true,
+                  admin: {
+                    description:
+                      'Под «Безплатно» на страницата на курс по проекта, например «100% безвъзмездна помощ по Стратегическия план 2023–2027».',
+                  },
+                },
+                {
                   name: 'figures',
                   type: 'array',
                   // The default name's version index runs past Postgres's 63 characters.

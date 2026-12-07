@@ -38,6 +38,7 @@ const byName: Record<string, Partial<Record<TextField['type'], TextKind>>> = {
   disclaimer: { textarea: 'paragraph' },
   statement: { textarea: 'paragraph' },
   courseText: { textarea: 'paragraph' },
+  priceNote: { text: 'line' },
   text: { text: 'line', textarea: 'paragraph' },
   note: { text: 'line', textarea: 'paragraph' },
   footerNote: { textarea: 'short' },
