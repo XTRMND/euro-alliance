@@ -218,7 +218,7 @@ test.describe('mobile menu', () => {
     await expect(dialog).toBeVisible()
     await expect(dialog.getByRole('link', { name: 'Езици' })).toHaveAttribute(
       'href',
-      '/kursove?kategoria=ezitsi',
+      '/courses?kategoria=ezitsi',
     )
   })
 

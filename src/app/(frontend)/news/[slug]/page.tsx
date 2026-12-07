@@ -10,7 +10,7 @@ import { newsArticleLd } from '@/lib/structured-data'
 
 // A news article (183:2574 / 188:2385). Unpublished or missing articles are a 404.
 
-type Params = PageProps<'/novini/[slug]'>
+type Params = PageProps<'/news/[slug]'>
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const article = await getNewsArticle((await params).slug)

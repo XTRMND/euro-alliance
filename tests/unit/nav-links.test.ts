@@ -13,33 +13,38 @@ const known = { programs, courses }
 
 describe('a typed address as a picked link (the migration)', () => {
   it('picks the programme whose page the address is, with its section', () => {
-    expect(linkFromHref('/prevodi', known)).toEqual({ type: 'program', program: 1 })
-    expect(linkFromHref('/prevodi#pismeni-prevodi', known)).toEqual({
+    expect(linkFromHref('/translations', known)).toEqual({ type: 'program', program: 1 })
+    expect(linkFromHref('/translations#pismeni-prevodi', known)).toEqual({
       type: 'program',
       program: 1,
       anchor: 'pismeni-prevodi',
     })
-    expect(linkFromHref('/ezitsi/nemski/vazrastni', known)).toEqual({ type: 'program', program: 3 })
+    expect(
+      linkFromHref('/language-education/language-education-for-adults/german-language', known),
+    ).toEqual({ type: 'program', program: 3 })
   })
 
   it('picks a course by its slug', () => {
-    expect(linkFromHref('/kursove/test-course-a', known)).toEqual({ type: 'course', course: 7 })
+    expect(linkFromHref('/courses/test-course-a', known)).toEqual({ type: 'course', course: 7 })
   })
 
   it('picks a fixed page, a filtered listing or a section of About', () => {
-    expect(linkFromHref('/kursove', known)).toEqual({ type: 'page', page: 'courses' })
-    expect(linkFromHref('/kursove?kategoria=ezitsi&auditoria=uchenitsi', known)).toEqual({
+    expect(linkFromHref('/courses', known)).toEqual({ type: 'page', page: 'courses' })
+    expect(linkFromHref('/courses?kategoria=ezitsi&auditoria=uchenitsi', known)).toEqual({
       type: 'page',
       page: 'languagesStudents',
     })
-    expect(linkFromHref('/za-nas#proekti', known)).toEqual({ type: 'page', page: 'about-projects' })
-    expect(linkFromHref('/kontakti#sofia', known)).toEqual({ type: 'page', page: 'contactSofia' })
+    expect(linkFromHref('/about-us#proekti', known)).toEqual({
+      type: 'page',
+      page: 'about-projects',
+    })
+    expect(linkFromHref('/contact-us#sofia', known)).toEqual({ type: 'page', page: 'contactSofia' })
     // A programme page without its programme in the CMS is still a fixed page.
-    expect(linkFromHref('/vaucheri', known)).toEqual({ type: 'page', page: 'vouchers' })
+    expect(linkFromHref('/vouchers', known)).toEqual({ type: 'page', page: 'vouchers' })
   })
 
   it('keeps anything else as the typed address', () => {
-    for (const url of ['https://www.facebook.com/test', 'tel:+359000000000', '/kursove/unknown'])
+    for (const url of ['https://www.facebook.com/test', 'tel:+359000000000', '/courses/unknown'])
       expect(linkFromHref(url, known)).toEqual({ type: 'custom', url })
   })
 
@@ -53,11 +58,11 @@ describe('a typed address as a picked link (the migration)', () => {
       }
     }
     for (const href of [
-      '/prevodi#ustni-prevodi',
-      '/profesionalno-obuchenie/profesii',
-      '/kursove/test-course-a',
-      '/kursove?kategoria=izpiti-i-sertifikati',
-      '/kontakti?tema=prevodi',
+      '/translations#ustni-prevodi',
+      '/professional-education/professions-and-specialty',
+      '/courses/test-course-a',
+      '/courses?kategoria=izpiti-i-sertifikati',
+      '/contact-us?tema=prevodi',
       '/',
       'mailto:test@example.test',
     ])
@@ -88,11 +93,17 @@ describe('a picked link on the site', () => {
       ],
     })
     expect(site.menu).toEqual([
-      { id: undefined, label: 'Test A', href: '/kursove', children: [] },
+      { id: undefined, label: 'Test A', href: '/courses', children: [] },
       {
         id: undefined,
         label: 'Test group',
-        children: [{ id: undefined, label: 'Test C', href: '/profesionalno-obuchenie/profesii' }],
+        children: [
+          {
+            id: undefined,
+            label: 'Test C',
+            href: '/professional-education/professions-and-specialty',
+          },
+        ],
       },
     ])
   })

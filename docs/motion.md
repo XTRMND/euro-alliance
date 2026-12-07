@@ -135,7 +135,7 @@ Playwright covers this with `reducedMotion: 'reduce'` on every page (definition 
 **Spec:** 3 steps + done. The topic is preselected from the page the visitor came from.
 
 - **Figma:** Contact wizard 100:518 (Step 1, 2, 3, Done); Contact page 119:1795 / 121:1145.
-- **Preselection:** every CTA that leads to the wizard carries the topic in the link, e.g. `/kontakti?tema=prevodi` (route names per the agreed URL scheme). Don't rely on `document.referrer`. Unknown or missing topic → no preselection.
+- **Preselection:** every CTA that leads to the wizard carries the topic in the link, e.g. `/contact-us?tema=prevodi` (route names per the agreed URL scheme). Don't rely on `document.referrer`. Unknown or missing topic → no preselection.
 - Each step is validated before moving on. Errors appear next to the field and are announced. Moving to a step moves focus to its heading. The step indicator says «Стъпка 2 от 3» to screen readers.
 - Back keeps entered data. Leaving the page with unsent data doesn't need a confirm dialog.
 - Translation topics include the document upload (`docs/cms-schema.md` § Inquiries).

@@ -21,7 +21,7 @@ import { pageMetadata } from '@/lib/seo'
 // template for every language and audience, filled from the CMS. Unpublished or missing
 // programs are a 404. The upcoming courses come from Courses (this language and audience).
 
-type Params = PageProps<'/ezitsi/[language]/[audience]'>
+type Params = PageProps<'/language-education/[audience]/[language]'>
 
 async function load(params: Params['params']) {
   const { language: languageSegment, audience: audienceSegment } = await params

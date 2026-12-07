@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { type ReactNode, useEffect, useId, useRef, useState, useTransition } from 'react'
-import { sendInquiry } from '@/app/(frontend)/kontakti/actions'
+import { sendInquiry } from '@/app/(frontend)/contact-us/actions'
 import { Button } from '@/components/ui/Button'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { RadioCard } from '@/components/ui/RadioCard'

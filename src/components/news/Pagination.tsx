@@ -6,7 +6,7 @@ import styles from './Pagination.module.css'
 
 // Pagination of the news listing: Page number (181:371) links, the current page marked (not a
 // link), «Следваща» after them and «Предишна» before them from page 2 (not in Figma). Links, not
-// buttons: each page has its URL (/novini?stranitsa=2). With many pages, only the first, the last and
+// buttons: each page has its URL (/news?page=2). With many pages, only the first, the last and
 // the current one's neighbours, with «…» between (not in Figma, which shows two pages).
 export async function Pagination({ page, pages }: { page: number; pages: number }) {
   if (pages < 2) return null

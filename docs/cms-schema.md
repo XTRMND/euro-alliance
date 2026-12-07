@@ -75,7 +75,7 @@ Built in PR 12 (`src/collections/Programs.ts`, blocks in `src/blocks/index.ts`).
 |---|---|---|
 | `title`, `slug` | text | `title` is the browser title |
 | `type` | select, required | `language` / `vocational` / `vouchers` / `teachers` / `farmers` / `computer` / `translations` (the translation agency's page, /prevodi, PR 14) |
-| `language`, `audience` | select | For `language` only: the 7 languages; adults / students. One page per language and audience (a hook rejects a second one); no Russian for adults. The page lives at `/ezitsi/<language>/<audience>` (`routes.languageProgram`), and the pair feeds Audience tabs (129:321). Every other type has one page (a hook rejects a second one) at its route: `/vaucheri`, `/profesionalno-obuchenie/profesii` … |
+| `language`, `audience` | select | For `language` only: the 7 languages; adults / students. One page per language and audience (a hook rejects a second one); no Russian for adults. The page lives at `/ezitsi/<language>/<audience>` (`routes.languageProgram`), and the pair feeds Audience tabs (129:321). Every other type has one page (a hook rejects a second one) at its route: `/vouchers`, `/professional-education/professions-and-specialty` … |
 | `hero` | group | `kicker`, `heading`, `highlight` (part of the heading; on the course-page hero it sits on its own line unless `highlightBreak` is off, as on Translations), `lead`, `ctas` (up to 2 × { label, destination or anchor }: an anchor links a section of the page), `sticker` and `countBubble` { value, label } (course-page hero only) |
 | `upcoming` | group | «Курсове по …» (renamed from «Предстоящи курсове», 02.11.2026): every course of the program with its state (`src/lib/programs.ts`): a language page lists its language and audience, the vouchers page the courses payable with a voucher (`voucherEligible`), every other page its course category. `linkScope`: the link goes to the program's courses in the listing, or to all language courses («Всички езикови курсове» on Bulgarian). Hidden without a heading or without courses. |
 | `notebook` | group | For `language` only: Program hero art 131:311. `title`, `phrases` (array of { phrase, translation }), `highlight` (1–4: the highlighted phrase), `note` { title, steps, done } (the optional sticky note) |
@@ -156,7 +156,7 @@ Built in PR 13 (`src/collections/TeacherProgrammes.ts`): `number` (official prog
 
 ### Translation languages
 
-*(v0.5.0, `docs/admin-redesign.md` decision 7)* The translation global is gone. The Translations page (/prevodi) is a Program of type `translations` (PR 14), and the agency's languages are its `translationLanguages` (array of { `name` }, shown only for that type). They fill the «Изпратете документ» pair on the homepage, /prevodi and the contact wizard, and follow the programme's published state; with none, the pair is hidden.
+*(v0.5.0, `docs/admin-redesign.md` decision 7)* The translation global is gone. The Translations page (/translations) is a Program of type `translations` (PR 14), and the agency's languages are its `translationLanguages` (array of { `name` }, shown only for that type). They fill the «Изпратете документ» pair on the homepage, /translations and the contact wizard, and follow the programme's published state; with none, the pair is hidden.
 
 ### Funded projects
 

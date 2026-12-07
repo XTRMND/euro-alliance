@@ -28,7 +28,7 @@ describe('availability', () => {
 
   it('leaves a course that isn’t running out of the search', () => {
     const course = { id: 1, title: 'Test course A', slug: 'test-course-a' }
-    expect(searchRecord('courses', course)?.url).toBe('/kursove/test-course-a')
+    expect(searchRecord('courses', course)?.url).toBe('/courses/test-course-a')
     expect(searchRecord('courses', { ...course, availability: 'paused' })).toBeNull()
   })
 })

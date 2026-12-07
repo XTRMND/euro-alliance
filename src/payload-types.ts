@@ -1739,7 +1739,7 @@ export interface Redirect {
    */
   from: string;
   /**
-   * Път в новия сайт (/novini/…) или пълен адрес.
+   * Път в новия сайт (/news/…) или пълен адрес.
    */
   to: string;
   source?: ('import' | 'manual') | null;

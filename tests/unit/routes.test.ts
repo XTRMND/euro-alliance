@@ -1,10 +1,11 @@
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   aboutSections,
   anchors,
   audienceSegments,
+  audienceValues,
   contactLocations,
   courseAudienceSegments,
   courseCategories,
@@ -12,39 +13,34 @@ import {
   courseFormatSegments,
   devRoutes,
   languageSegments,
+  languageValues,
   queryParams,
   routes,
   segments,
 } from '@/lib/routes'
 import { slugify } from '@/lib/slug'
 
+// The old site's pages (scripts/import/legacy-urls.json), as lowercase paths.
+const legacy = new Set(
+  (
+    JSON.parse(readFileSync(join(process.cwd(), 'scripts/import/legacy-urls.json'), 'utf8')) as {
+      url: string
+    }[]
+  ).map((page) => new URL(page.url).pathname.toLowerCase()),
+)
+
 describe('URL scheme', () => {
+  // Query values, anchors and item slugs stay transliterated (Trello #30).
   it.each([
-    [segments.courses, 'Курсове'],
-    [segments.languages, 'Езици'],
-    [segments.vouchers, 'Ваучери'],
-    [segments.vocational, 'Професионално обучение'],
-    [segments.professions, 'Професии'],
-    [segments.teachers, 'Педагогически специалисти'],
-    [segments.farmers, 'Земеделци'],
-    [segments.computerCourses, 'Компютърни курсове'],
-    [segments.translations, 'Преводи'],
-    [segments.news, 'Новини'],
-    [segments.about, 'За нас'],
-    [segments.contact, 'Контакти'],
-    [segments.privacy, 'Поверителност'],
-    [segments.cookies, 'Бисквитки'],
-    [segments.search, 'Търсене'],
-    [languageSegments.english, 'Английски'],
-    [languageSegments.german, 'Немски'],
-    [languageSegments.french, 'Френски'],
-    [languageSegments.spanish, 'Испански'],
-    [languageSegments.italian, 'Италиански'],
-    [languageSegments.bulgarian, 'Български'],
-    [languageSegments.russian, 'Руски'],
-    [audienceSegments.adults, 'Възрастни'],
-    [audienceSegments.students, 'Ученици'],
-    [queryParams.page, 'Страница'],
+    [languageValues.english, 'Английски'],
+    [languageValues.german, 'Немски'],
+    [languageValues.french, 'Френски'],
+    [languageValues.spanish, 'Испански'],
+    [languageValues.italian, 'Италиански'],
+    [languageValues.bulgarian, 'Български'],
+    [languageValues.russian, 'Руски'],
+    [audienceValues.adults, 'Възрастни'],
+    [audienceValues.students, 'Ученици'],
     [queryParams.topic, 'Тема'],
     [queryParams.category, 'Категория'],
     [queryParams.from, 'От'],
@@ -80,55 +76,99 @@ describe('URL scheme', () => {
   ])('%s is the slug of «%s»', (segment, word) => {
     expect(segment).toBe(slugify(word))
   })
+
+  it('puts the section pages at the old site’s addresses, lowercased', () => {
+    for (const path of [
+      routes.courses(),
+      routes.vouchers(),
+      routes.professions(),
+      routes.teachers(),
+      routes.farmers(),
+      routes.computerCourses(),
+      routes.translations(),
+      routes.news(),
+      routes.contact(),
+      routes.privacy(),
+      routes.languageProgram('english', 'students'),
+      routes.languageProgram('russian', 'students'),
+      routes.languageProgram('bulgarian', 'students'),
+    ]) {
+      expect(legacy, path).toContain(path)
+    }
+  })
+
+  it('fixes the old spelling of the adults’ pages', () => {
+    expect(routes.languageProgram('english', 'adults')).toBe(
+      '/language-education/language-education-for-adults/english-language',
+    )
+    expect(routes.languageProgram('french', 'adults')).toBe(
+      '/language-education/language-education-for-adults/french-language',
+    )
+    expect(legacy).toContain('/language-education/language-educations-for-adults/english-language')
+  })
+
+  it('names the pages the old site didn’t have in plain English', () => {
+    expect([routes.about(), routes.cookies(), routes.search()]).toEqual([
+      '/about-us',
+      '/cookies',
+      '/search',
+    ])
+  })
 })
 
 describe('routes', () => {
   it('builds the agreed paths', () => {
     expect(routes.home()).toBe('/')
-    expect(routes.courses()).toBe('/kursove')
-    expect(routes.courses('languages')).toBe('/kursove?kategoria=ezitsi')
+    expect(routes.courses()).toBe('/courses')
+    expect(routes.courses('languages')).toBe('/courses?kategoria=ezitsi')
     expect(routes.courses({ category: 'languages', audience: 'adults' })).toBe(
-      '/kursove?kategoria=ezitsi&auditoria=vazrastni',
+      '/courses?kategoria=ezitsi&auditoria=vazrastni',
     )
-    expect(routes.course('angliyski-b1')).toBe('/kursove/angliyski-b1')
-    expect(routes.languageProgram('english', 'adults')).toBe('/ezitsi/angliyski/vazrastni')
-    expect(routes.languageProgram('russian', 'students')).toBe('/ezitsi/ruski/uchenitsi')
-    expect(routes.professions()).toBe('/profesionalno-obuchenie/profesii')
-    expect(routes.teachers()).toBe('/profesionalno-obuchenie/pedagogicheski-spetsialisti')
-    expect(routes.farmers()).toBe('/profesionalno-obuchenie/zemedeltsi')
-    expect(routes.newsArticle('test-article')).toBe('/novini/test-article')
-    expect(routes.privacy()).toBe('/poveritelnost')
-    expect(routes.cookies()).toBe('/biskvitki')
+    expect(routes.course('angliyski-b1')).toBe('/courses/angliyski-b1')
+    expect(routes.languageProgram('english', 'adults')).toBe(
+      '/language-education/language-education-for-adults/english-language',
+    )
+    expect(routes.languageProgram('russian', 'students')).toBe(
+      '/language-education/language-education-for-students/russian-language',
+    )
+    expect(routes.professions()).toBe('/professional-education/professions-and-specialty')
+    expect(routes.teachers()).toBe('/professional-education/pedagogical-specialists')
+    expect(routes.farmers()).toBe('/professional-education/training-for-farmers')
+    expect(routes.newsArticle('test-article')).toBe('/news/test-article')
+    expect(routes.privacy()).toBe('/about-us/personal-data-gdpr')
+    expect(routes.cookies()).toBe('/cookies')
   })
 
   it('adds the page number to the news listing only after page 1', () => {
-    expect(routes.news()).toBe('/novini')
-    expect(routes.news(1)).toBe('/novini')
-    expect(routes.news(3)).toBe('/novini?stranitsa=3')
+    expect(routes.news()).toBe('/news')
+    expect(routes.news(1)).toBe('/news')
+    expect(routes.news(3)).toBe('/news?page=3')
   })
 
   it('links About sections as anchors', () => {
-    expect(routes.about()).toBe('/za-nas')
-    expect(routes.about('history')).toBe('/za-nas#istoria')
+    expect(routes.about()).toBe('/about-us')
+    expect(routes.about('history')).toBe('/about-us#istoria')
   })
 
   it('preselects the contact topic only when one is given', () => {
-    expect(routes.contact()).toBe('/kontakti')
-    expect(routes.contact('prevodi')).toBe('/kontakti?tema=prevodi')
+    expect(routes.contact()).toBe('/contact-us')
+    expect(routes.contact('prevodi')).toBe('/contact-us?tema=prevodi')
     expect(routes.contact('prevodi', { from: 'balgarski', to: 'nemski' })).toBe(
-      '/kontakti?tema=prevodi&ot=balgarski&na=nemski',
+      '/contact-us?tema=prevodi&ot=balgarski&na=nemski',
     )
-    expect(routes.contactLocation('sofia')).toBe('/kontakti#sofia')
-    expect(routes.enrol('angliyski-ezik-b2')).toBe('/kontakti?tema=kursove&kurs=angliyski-ezik-b2')
+    expect(routes.contactLocation('sofia')).toBe('/contact-us#sofia')
+    expect(routes.enrol('angliyski-ezik-b2')).toBe(
+      '/contact-us?tema=kursove&kurs=angliyski-ezik-b2',
+    )
     expect(routes.enrol('angliyski-ezik-b2', true)).toBe(
-      '/kontakti?tema=vaucheri&kurs=angliyski-ezik-b2',
+      '/contact-us?tema=vaucheri&kurs=angliyski-ezik-b2',
     )
   })
 
   it('encodes the search query', () => {
-    expect(routes.search()).toBe('/tarsene')
+    expect(routes.search()).toBe('/search')
     expect(routes.search('немски & B2')).toBe(
-      '/tarsene?q=%D0%BD%D0%B5%D0%BC%D1%81%D0%BA%D0%B8+%26+B2',
+      '/search?q=%D0%BD%D0%B5%D0%BC%D1%81%D0%BA%D0%B8+%26+B2',
     )
   })
 
