@@ -93,7 +93,7 @@ export const navigation = {
     'Лицензиран център за професионално обучение, лиценз № 200312088 от 15.11.2003',
   header: {
     left: [
-      { label: 'Курсове', href: routes.courses() },
+      { label: 'Езикови курсове', href: routes.courses() },
       vocational,
       { label: 'Преводи', href: routes.translations() },
     ],

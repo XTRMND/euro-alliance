@@ -166,7 +166,7 @@ test('an unknown course is a 404', async ({ page }) => {
 
 // The card's button stays on the price row with its label on one line (the user, 02.11.2026),
 // inside the card, down to the narrowest: three in a row at 1024px, one at 320px.
-for (const width of [1440, 1280, 1024, 768, 390, 320]) {
+for (const width of [1440, 1280, 1024, 768, 390, 320, 290]) {
   test(`the course card keeps its button on the price row at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto(devRoutes.cards)
@@ -186,7 +186,9 @@ for (const width of [1440, 1280, 1024, 768, 390, 320]) {
             label: button.textContent,
             sameRow: b.top < p.bottom && b.bottom > p.top && b.left >= p.right,
             oneLine: b.height <= lineHeight + paddings + 1,
-            inside: p.left >= c.left && b.right <= c.right + 0.5,
+            // Inside the card with the same inset on both sides: the button never runs to the
+            // card's edge (the user, 07.12.2026).
+            inside: p.left >= c.left && c.right - b.right >= p.left - c.left - 1,
           },
         ]
       }),
