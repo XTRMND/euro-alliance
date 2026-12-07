@@ -168,6 +168,8 @@ export const About: GlobalConfig = {
         {
           name: 'team',
           label: 'Екип',
+          // Off the About page since Trello #35; the content stays here for when it comes back.
+          description: 'Не се показва на сайта засега. Съдържанието се пази тук.',
           fields: [
             ...head(false),
             textarea('quote', 'Цитат'),
@@ -287,22 +289,6 @@ export const About: GlobalConfig = {
           // The cards are every published project, in «За нас › Проекти»'s drag order.
           description: 'Всички публикувани проекти',
           fields: [...head(false)],
-        },
-        {
-          name: 'elearning',
-          label: 'Онлайн обучение',
-          description: 'Електронно обучение',
-          fields: [
-            ...head(),
-            lines('benefits', 'Предимства'),
-            text('platformsTitle', 'Заглавие на платформите'),
-            {
-              name: 'platforms',
-              type: 'array',
-              label: 'Платформи',
-              fields: [{ name: 'name', type: 'text', label: 'Име', required: true }],
-            },
-          ],
         },
         { label: 'SEO', fields: [inForm(metaField())] },
       ],

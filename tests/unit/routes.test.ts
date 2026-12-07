@@ -72,7 +72,6 @@ describe('URL scheme', () => {
     [queryParams.course, 'Курс'],
     [anchors.certificates, 'Сертификати'],
     [aboutSections.history, 'История'],
-    [aboutSections.team, 'Екип'],
     [aboutSections.standards, 'Стандарти'],
     [aboutSections.documents, 'Документи'],
     [aboutSections.projects, 'Проекти'],

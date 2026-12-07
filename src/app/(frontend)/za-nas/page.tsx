@@ -15,7 +15,6 @@ import { SectionHeading } from '@/components/patterns/SectionHeading'
 import { Ticket, ticket } from '@/components/patterns/Ticket'
 import { InquiryBand } from '@/components/shell/InquiryBand'
 import { Button } from '@/components/ui/Button'
-import { Chip } from '@/components/ui/Chip'
 import { Tape } from '@/components/visuals/Tape'
 import { getAbout, getFundedProjects } from '@/lib/cms'
 import { hrefOf } from '@/lib/destinations'
@@ -25,9 +24,10 @@ import styles from './page.module.css'
 import { pageMetadata } from '@/lib/seo'
 
 // About (190:2677 / 210:2395), from the `about` global: the hero, the subnav, then History, the
-// figures, who we train, Team, Standards, the licences, the documents after a course, Projects
-// and e-learning. An empty section isn't shown, nor its subnav item. The projects are every
-// published funded project, not a list kept in the global (Trello #36).
+// figures, who we train, Standards, the licences, the documents after a course and Projects. An
+// empty section isn't shown, nor its subnav item. The projects are every published funded
+// project, not a list kept in the global (Trello #36). «Екип» and e-learning are off the page
+// (Trello #35); the global keeps the team's content for later.
 
 export async function generateMetadata(): Promise<Metadata> {
   const about = await getAbout()
@@ -49,9 +49,7 @@ export default async function AboutPage() {
     getFundedProjects(),
     getTranslations('about'),
   ])
-  const { hero, history, figures, statement, team, standards, licences, documents, projects } =
-    about
-  const elearning = about.elearning
+  const { hero, history, figures, statement, standards, licences, documents, projects } = about
   const media = (value: unknown) => (typeof value === 'object' ? (value as Media | null) : null)
 
   const licenceDocs = objects<Document>(licences?.documents)
@@ -63,14 +61,12 @@ export default async function AboutPage() {
 
   const shown = {
     history: Boolean(history?.heading && history.items?.length),
-    team: Boolean(team?.heading),
     standards: Boolean(standards?.heading && standards.groups?.length),
     licences: Boolean(licences?.heading && licenceDocs.length),
     documents: Boolean(documents?.heading && documents.items?.length),
     projects: Boolean(projects?.heading && projectCards.length),
-    elearning: Boolean(elearning?.heading && elearning.benefits?.length),
   }
-  const subnav = (['history', 'team', 'standards', 'documents', 'projects', 'elearning'] as const)
+  const subnav = (['history', 'standards', 'documents', 'projects'] as const)
     .filter((key) => shown[key])
     .map((key) => ({ id: aboutSections[key], label: t(`subnav.${key}`) }))
 
@@ -182,23 +178,6 @@ export default async function AboutPage() {
                 />
               ))}
               <Tape className={styles.collageTape} />
-            </div>
-          )}
-        </section>
-      )}
-
-      {shown.team && (
-        <section id={aboutSections.team} className={styles.section} aria-labelledby="about-team">
-          <SectionHeading id="about-team" kicker={team!.kicker} title={team!.heading!} />
-          {team!.quote && <p className={styles.quote}>{team!.quote}</p>}
-          {(team!.values ?? []).length > 0 && (
-            <div className={styles.values}>
-              {team!.values!.map((value, i) => (
-                <div key={value.id ?? i}>
-                  <h3 className={styles.valueTitle}>{value.title}</h3>
-                  {value.text && <p className={styles.valueText}>{value.text}</p>}
-                </div>
-              ))}
             </div>
           )}
         </section>
@@ -334,40 +313,6 @@ export default async function AboutPage() {
         </section>
       )}
 
-      {shown.elearning && (
-        <section
-          id={aboutSections.elearning}
-          className={[styles.section, styles.split, styles.elearning].join(' ')}
-          aria-labelledby="about-elearning"
-        >
-          <div className={styles.splitText}>
-            <SectionHeading
-              id="about-elearning"
-              kicker={elearning!.kicker}
-              title={elearning!.heading!}
-              lead={elearning!.lead}
-            />
-            <List
-              marker="number"
-              items={elearning!.benefits!.map((item) => ({ text: item.text }))}
-            />
-          </div>
-          {(elearning!.platforms ?? []).length > 0 && (
-            <div className={styles.platforms}>
-              {elearning!.platformsTitle && (
-                <h3 className={styles.platformsTitle}>{elearning!.platformsTitle}</h3>
-              )}
-              <ul className={styles.chips}>
-                {elearning!.platforms!.map((platform, i) => (
-                  <li key={platform.id ?? i}>
-                    <Chip filled>{platform.name}</Chip>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </section>
-      )}
       <InquiryBand />
     </>
   )

@@ -434,11 +434,9 @@
     "subnav": {
       "label": "Sections of the page",
       "history": "History",
-      "team": "Team",
       "standards": "Standards",
       "documents": "Documents",
-      "projects": "Projects",
-      "elearning": "E-learning"
+      "projects": "Projects"
     },
     "document": {
       "open": "View full size: {title}",
