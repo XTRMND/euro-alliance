@@ -68,7 +68,12 @@ export default async function ContactPage({ searchParams }: PageProps<'/contact-
         title={contact.hero?.title ?? t('contact.breadcrumb')}
         highlight={contact.hero?.highlight}
         lead={contact.hero?.lead}
-        aside={<Sticker topic="contact" sizes="231px" className={styles.sticker} eager />}
+        aside={
+          // The box shows and hides the sticker (from 1024px): Sticker sets its own display.
+          <div className={styles.sticker}>
+            <Sticker topic="contact" sizes="231px" eager />
+          </div>
+        }
       />
       <div className={styles.body}>
         <div className={styles.main}>

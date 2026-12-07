@@ -1,0 +1,237 @@
+/* Benefits diagram (607:6226 / 608:5755). Phone and tablet: the heading centred, the document
+   (240 wide), then the benefits down a dashed rail, a sand dot on the rail at each title. From
+   1024px: three columns, 360 · 300 · 360 with 80px between, the left column right-aligned, each
+   benefit with a dashed leader (navy 28%) across the gap to a sand dot by the document. */
+
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 64px var(--page-margin) 72px;
+}
+
+.heading {
+  justify-self: center;
+  text-align: center;
+}
+
+.diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  justify-items: center;
+}
+
+.document {
+  width: 100%;
+}
+
+/* The Document photo at Figma's 216 wide on a phone, 264 × 360 from 1024px, its caption in
+   capitals on one line. */
+.document figure {
+  max-width: none;
+  justify-items: center;
+}
+
+.document figure > button {
+  width: min(100%, 216px);
+}
+
+.document figcaption {
+  font: 600 clamp(0.75rem, 0.72rem + 0.1vw, 0.8125rem) / 1.3 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--color-brand-primary-strong);
+}
+
+/* Phone and tablet: a dashed curve from under the caption down to the top of the rail. */
+.connector {
+  justify-self: start;
+  width: 50%;
+  height: 44px;
+  margin-block: -20px -32px;
+  overflow: visible;
+  fill: none;
+  stroke: rgb(var(--shadow-rgb) / 0.28);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-dasharray: 2 4;
+}
+
+.column {
+  display: grid;
+  gap: 28px;
+  width: 100%;
+  margin: 0;
+  padding: 0 0 0 29px;
+  list-style: none;
+  border-left: 1px dashed rgb(var(--shadow-rgb) / 0.28);
+}
+
+/* The two columns read as one list on the rail. */
+.column[data-side='right'] {
+  margin-top: -28px;
+  padding-top: 28px;
+}
+
+.benefit {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.number {
+  font: 700 1.0625rem / 1.2 var(--font-display);
+  letter-spacing: 0.06em;
+  color: var(--color-brand-primary);
+}
+
+.title {
+  font: 800 1.625rem / 28px var(--font-display);
+  color: var(--color-brand-primary-strong);
+}
+
+.text {
+  font: 400 1rem / 1.5 var(--font-body);
+  color: var(--color-text-muted);
+}
+
+.dot {
+  position: absolute;
+  top: 28px;
+  left: -33px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-brand-accent);
+}
+
+.leader {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .diagram[data-sample] {
+    grid-template-columns: minmax(0, 360px) 300px minmax(0, 360px);
+    gap: 80px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .diagram:not([data-sample]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 80px;
+    align-items: start;
+  }
+
+  .diagram[data-sample] .document {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .document figure > button {
+    width: min(100%, 264px);
+  }
+
+  .connector {
+    display: none;
+  }
+
+  .column,
+  .column[data-side='right'] {
+    gap: 40px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .diagram[data-sample] .column[data-side='left'] {
+    grid-column: 1;
+    grid-row: 1;
+    justify-items: end;
+    text-align: right;
+  }
+
+  .diagram[data-sample] .column[data-side='right'] {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .benefit {
+    min-height: 104px;
+  }
+
+  .diagram[data-sample] .column[data-side='left'] .benefit {
+    justify-items: end;
+  }
+
+  .diagram:not([data-sample]) .dot {
+    display: none;
+  }
+
+  /* A leader runs across the 80px gap, from 20px off the text to the dot 4px off the document;
+     on the left it falls, stays level or rises towards the document; mirrored on the right. */
+  .leader {
+    position: absolute;
+    display: block;
+    width: 48px;
+    overflow: visible;
+    fill: none;
+    stroke: rgb(var(--shadow-rgb) / 0.28);
+    stroke-width: 1;
+    stroke-linecap: round;
+    stroke-dasharray: 2 4;
+  }
+
+  .leader[data-shape='0'] {
+    top: 64px;
+    height: 30px;
+  }
+
+  .leader[data-shape='1'] {
+    top: 61px;
+    height: 3px;
+  }
+
+  .leader[data-shape='2'] {
+    top: 28px;
+    height: 36px;
+  }
+
+  .leader[data-side='left'] {
+    right: -68px;
+  }
+
+  .leader[data-side='right'] {
+    left: -68px;
+    scale: -1 1;
+  }
+
+  .diagram[data-sample] .dot {
+    left: auto;
+  }
+
+  .diagram[data-sample] .column[data-side='left'] .dot {
+    right: -76px;
+  }
+
+  .diagram[data-sample] .column[data-side='right'] .dot {
+    left: -76px;
+  }
+
+  .diagram[data-sample] .benefit:nth-child(1) .dot {
+    top: 91px;
+  }
+
+  .diagram[data-sample] .benefit:nth-child(2) .dot {
+    top: 59px;
+  }
+
+  .diagram[data-sample] .benefit:nth-child(3) .dot {
+    top: 25px;
+  }
+}

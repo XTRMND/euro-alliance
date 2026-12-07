@@ -56,6 +56,24 @@
   color: var(--color-brand-primary-strong);
 }
 
+/* The name links to the profession's page: no underline until hover or focus. */
+.link {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--color-brand-primary);
+    text-decoration: underline;
+  }
+}
+
+.link:focus-visible {
+  text-decoration: underline;
+}
+
 /* Not running at the moment (Trello #28): the name and the degrees in the muted text colour. */
 .row[data-paused] .profession,
 .row[data-paused] .degrees {

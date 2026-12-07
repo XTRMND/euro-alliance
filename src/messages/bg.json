@@ -488,6 +488,69 @@
     "progress": "Показани проекти {from}–{to} от {total}",
     "all": "Виж всички проекти"
   },
+  "profession": {
+    "breadcrumb": "Професии",
+    "kicker": "{direction} · Код {code} · {degrees} степен",
+    "and": "и",
+    "degreeTabs": "Степен",
+    "degreeTab": "{degree} степен",
+    "degreeName": {
+      "I": "Първа степен на професионална квалификация.",
+      "II": "Втора степен на професионална квалификация.",
+      "III": "Трета степен на професионална квалификация.",
+      "IV": "Четвърта степен на професионална квалификация."
+    },
+    "degreeTitle": "{name}, {degree} степен",
+    "description": "{name}, код {code}. {lead}",
+    "leadCourses": "През {year} г. — {count, plural, one {# курс} other {# курса}}{scope, select, part { по част от професията} whole { за цялата професия} other {}}{free, select, project {, безплатни по проект} free {, безплатни} other {}}.",
+    "inquire": "Запитване за професията",
+    "coursesLink": "Курсовете през {year} г.",
+    "bubble": "{count, plural, one {курс} other {курса}}",
+    "paused": "В момента не се провежда",
+    "courses": {
+      "title": "Курсове за {degree} степен през {year} г.",
+      "hours": "{count, plural, one {час} other {часа}}",
+      "chip": "{document} · {scope, select, part {част от професията} other {цялата професия}}",
+      "days": "{days, plural, one {# ден} other {# дни}}",
+      "inPerson": "присъствено обучение",
+      "online": "онлайн обучение",
+      "theoryPractice": "Теория {theory} часа, практика {practice} часа",
+      "document": "Документ: {document}, {degree} СПК{form, select, none {} other { (образец {form} на МОН)}}",
+      "free": "Безплатно",
+      "link": "Виж курса: предмети, групи и записване →",
+      "linkShort": "Виж курса →"
+    },
+    "brochure": {
+      "kicker": "Брошура",
+      "meta": "PDF · {size}",
+      "download": "Изтегли брошурата",
+      "open": "Отвори",
+      "openLabel": "Отвори брошурата в нов прозорец"
+    },
+    "benefits": {
+      "kicker": "Предимства",
+      "title": "Какво получават завършилите",
+      "highlight": "завършилите",
+      "caption": "{document}{form, select, none {} other { · образец {form}}} · {degree} степен"
+    },
+    "funding": {
+      "kicker": "Финансиране",
+      "free": "Обучението е безплатно",
+      "freeHighlight": "безплатно",
+      "more": "Повече за проекта"
+    },
+    "join": {
+      "title": "Как да се включите",
+      "steps": "Стъпки за включване",
+      "stepsLabel": "{count, plural, one {стъпка} other {стъпки}}",
+      "conditions": "Кой може да участва",
+      "conditionsLabel": "{count, plural, one {условие} other {условия}}"
+    },
+    "exams": {
+      "title": "Изпити за придобиване на квалификация",
+      "lead": "Списък на обявените изпити за професионална квалификация."
+    }
+  },
   "consent": {
     "title": "Бисквитки",
     "text": "Използваме задължителни бисквитки, за да работи сайтът. С ваше съгласие използваме и бисквитки за статистика и по-добро изживяване.",
@@ -553,6 +616,7 @@
       "courses": "Курсове",
       "languages": "Езици",
       "vocational": "Професионално обучение",
+      "professions": "Професионално обучение › Професии",
       "vouchers": "Ваучери",
       "computer": "Компютърни курсове",
       "translations": "Преводи",

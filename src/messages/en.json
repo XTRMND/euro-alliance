@@ -488,6 +488,69 @@
     "progress": "Showing projects {from}–{to} of {total}",
     "all": "See all projects"
   },
+  "profession": {
+    "breadcrumb": "Professions",
+    "kicker": "{direction} · Code {code} · degree {degrees}",
+    "and": "and",
+    "degreeTabs": "Degree",
+    "degreeTab": "Degree {degree}",
+    "degreeName": {
+      "I": "First degree of vocational qualification.",
+      "II": "Second degree of vocational qualification.",
+      "III": "Third degree of vocational qualification.",
+      "IV": "Fourth degree of vocational qualification."
+    },
+    "degreeTitle": "{name}, degree {degree}",
+    "description": "{name}, code {code}. {lead}",
+    "leadCourses": "In {year}: {count, plural, one {# course} other {# courses}}{scope, select, part { for part of the profession} whole { for the whole profession} other {}}{free, select, project {, free under a project} free {, free} other {}}.",
+    "inquire": "Ask about the profession",
+    "coursesLink": "Courses in {year}",
+    "bubble": "{count, plural, one {course} other {courses}}",
+    "paused": "Not running at the moment",
+    "courses": {
+      "title": "Degree {degree} courses in {year}",
+      "hours": "{count, plural, one {hour} other {hours}}",
+      "chip": "{document} · {scope, select, part {part of the profession} other {whole profession}}",
+      "days": "{days, plural, one {# day} other {# days}}",
+      "inPerson": "in-person training",
+      "online": "online training",
+      "theoryPractice": "Theory {theory} hours, practice {practice} hours",
+      "document": "Document: {document}, degree {degree}{form, select, none {} other { (form {form})}}",
+      "free": "Free",
+      "link": "See the course: subjects, groups and enrolment →",
+      "linkShort": "See the course →"
+    },
+    "brochure": {
+      "kicker": "Brochure",
+      "meta": "PDF · {size}",
+      "download": "Download the brochure",
+      "open": "Open",
+      "openLabel": "Open the brochure in a new window"
+    },
+    "benefits": {
+      "kicker": "Benefits",
+      "title": "What graduates get",
+      "highlight": "graduates",
+      "caption": "{document}{form, select, none {} other { · form {form}}} · degree {degree}"
+    },
+    "funding": {
+      "kicker": "Funding",
+      "free": "The training is free",
+      "freeHighlight": "free",
+      "more": "More about the project"
+    },
+    "join": {
+      "title": "How to join",
+      "steps": "Steps to enrol",
+      "stepsLabel": "{count, plural, one {step} other {steps}}",
+      "conditions": "Who can take part",
+      "conditionsLabel": "{count, plural, one {condition} other {conditions}}"
+    },
+    "exams": {
+      "title": "Qualification exams",
+      "lead": "Announced exams for vocational qualification."
+    }
+  },
   "consent": {
     "title": "Cookies",
     "text": "We use essential cookies so the site works. With your consent we also use cookies for statistics and a better experience.",
@@ -553,6 +616,7 @@
       "courses": "Courses",
       "languages": "Languages",
       "vocational": "Vocational training",
+      "professions": "Vocational training › Professions",
       "vouchers": "Vouchers",
       "computer": "Computer courses",
       "translations": "Translations",

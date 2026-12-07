@@ -171,6 +171,20 @@ export function searchRecord(collection: string, doc: Doc): SearchRecord | null 
         sourceId,
       }
     }
+    case 'professions': {
+      // A profession's page (Trello #27); one switched off with «Скрий» isn't searched.
+      if (!str(doc.slug) || !isListed(doc as { availability?: string | null })) return null
+      return {
+        type: 'page',
+        title: str(doc.name),
+        path: paths.professions,
+        excerpt: `${str(doc.directionCode)} ${str(doc.directionName)} · ${str(doc.code)}`,
+        text,
+        url: routes.profession(str(doc.slug)),
+        source,
+        sourceId,
+      }
+    }
     case 'funded-projects': {
       // A project opens in the Projects page's dialog (Trello #37).
       if (!str(doc.slug)) return null
@@ -217,6 +231,7 @@ export const searchedCollections = [
   'news',
   'legal-pages',
   'funded-projects',
+  'professions',
 ] as const
 
 /**

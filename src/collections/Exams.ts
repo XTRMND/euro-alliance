@@ -61,6 +61,16 @@ export const Exams: CollectionConfig = {
         },
       ],
     },
+    {
+      name: 'profession',
+      type: 'relationship',
+      relationTo: 'professions',
+      label: 'Професия (по избор)',
+      admin: {
+        description:
+          'Изпитът се показва и на страницата на професията. Празно: само в списъка на ЦПО.',
+      },
+    },
     { name: 'place', type: 'text', label: 'Място', required: true, localized: true },
     {
       type: 'row',

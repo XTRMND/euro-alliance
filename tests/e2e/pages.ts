@@ -11,6 +11,11 @@ export const pages = [
   { name: 'Bulgarian for foreigners', path: routes.languageProgram('bulgarian', 'adults') },
   { name: 'Vouchers', path: routes.vouchers() },
   { name: 'Professions', path: routes.professions() },
+  { name: 'Profession', path: routes.profession('agroekologia-i-rastitelna-zashtita') },
+  {
+    name: 'Profession, III degree',
+    path: routes.profession('agroekologia-i-rastitelna-zashtita', 'III'),
+  },
   { name: 'Teachers', path: routes.teachers() },
   { name: 'Farmers', path: routes.farmers() },
   { name: 'Computer courses', path: routes.computerCourses() },

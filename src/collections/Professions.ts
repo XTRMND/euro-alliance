@@ -3,6 +3,7 @@ import { isStaff, shownOrStaff } from '@/access'
 import { availabilityField } from '@/fields/availability'
 import { availabilityEndpoint } from '@/lib/set-availability'
 import { revalidateCollection } from '@/hooks/revalidate'
+import { searchChanged, searchRemoved } from '@/lib/search-records'
 import { inForm } from '@/fields/in-form'
 import { metaField } from '@/fields/meta'
 import { slugField } from '@/fields/slug'
@@ -50,7 +51,10 @@ export const Professions: CollectionConfig = {
   access: { read: shownOrStaff, create: isStaff, update: isStaff, delete: isStaff },
   versions: { drafts: true },
   endpoints: [availabilityEndpoint('professions')],
-  hooks: { afterChange: [revalidateCollection], afterDelete: [revalidateCollection] },
+  hooks: {
+    afterChange: [revalidateCollection, searchChanged],
+    afterDelete: [revalidateCollection, searchRemoved],
+  },
   fields: [
     availabilityField,
     // The list's column: the profession's courses by degree, «Цяла» / «Част» and the hours.
@@ -221,6 +225,16 @@ export const Professions: CollectionConfig = {
           description:
             'Страницата на професията: общото за всичките ѝ курсове. Курсовете са в «Курсове», с професия и степен.',
           fields: [
+            {
+              name: 'highlight',
+              type: 'text',
+              label: 'Подчертана фраза в заглавието',
+              localized: true,
+              admin: {
+                description:
+                  'Част от името, която заглавието на страницата подчертава с пясъчен маркер, например «растителна защита». Празно: без маркер.',
+              },
+            },
             {
               name: 'longText',
               type: 'richText',

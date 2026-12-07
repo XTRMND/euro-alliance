@@ -145,6 +145,66 @@ export const FundedProjects: CollectionConfig = {
               ],
             },
             {
+              name: 'professionPage',
+              type: 'group',
+              label: 'На страницата на професията',
+              admin: {
+                description:
+                  'Показва се на страницата на професия, чиито курсове са по този проект (лентата «Финансиране»).',
+              },
+              fields: [
+                {
+                  name: 'courseText',
+                  type: 'textarea',
+                  label: 'Текст за курсовете',
+                  localized: true,
+                  admin: {
+                    description: 'Например: Курсовете се провеждат по проект „…“, финансиран по …',
+                  },
+                },
+                {
+                  name: 'figures',
+                  type: 'array',
+                  // The default name's version index runs past Postgres's 63 characters.
+                  dbName: 'funded_projects_figures',
+                  label: 'Цифри',
+                  maxRows: 3,
+                  labels: { singular: 'цифра', plural: 'Цифри' },
+                  admin: { description: 'До три: стойност, отпусната помощ, продължителност.' },
+                  fields: [
+                    {
+                      type: 'row',
+                      fields: [
+                        {
+                          name: 'value',
+                          type: 'text',
+                          label: 'Цифра',
+                          required: true,
+                          localized: true,
+                          admin: { description: 'Например «808 140 лв».' },
+                        },
+                        {
+                          name: 'label',
+                          type: 'text',
+                          label: 'Надпис',
+                          required: true,
+                          localized: true,
+                          admin: { description: 'Например «Стойност на проекта».' },
+                        },
+                        {
+                          name: 'note',
+                          type: 'text',
+                          label: 'Под надписа',
+                          localized: true,
+                          admin: { description: 'Например «Стратегически план 2023–2027».' },
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+            {
               name: 'disclaimer',
               type: 'textarea',
               label: 'Текст за публичност на програмата',

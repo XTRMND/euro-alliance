@@ -1,3 +1,4 @@
+import type { Exam } from '@/payload-types'
 import { sofiaDay } from './inquiries'
 
 // The «Резултати» cell of the ЦПО's exams (docs/cms-schema.md § Exams). The client (25.11.2026):
@@ -24,3 +25,10 @@ export function examResults(exam: ExamResultsFields): ExamResults | null {
 export function resultsByValid(resultsBy: string | Date, examDate: string | Date): boolean {
   return sofiaDay(resultsBy) >= sofiaDay(examDate)
 }
+
+/** The exams of one profession (an exam's optional «Професия», Trello #27). */
+export const examsOf = <E extends Pick<Exam, 'profession'>>(exams: E[], profession: number) =>
+  exams.filter(
+    (exam) =>
+      (typeof exam.profession === 'object' ? exam.profession?.id : exam.profession) === profession,
+  )

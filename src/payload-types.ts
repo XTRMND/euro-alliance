@@ -688,6 +688,10 @@ export interface Profession {
     totalDocs?: number;
   };
   /**
+   * Част от името, която заглавието на страницата подчертава с пясъчен маркер, например «растителна защита». Празно: без маркер.
+   */
+  highlight?: string | null;
+  /**
    * Свободен текст на бележника: заглавия, абзаци, списъци, връзки. Цитатът се показва като ръкописна бележка.
    */
   longText?: {
@@ -841,6 +845,35 @@ export interface FundedProject {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Показва се на страницата на професия, чиито курсове са по този проект (лентата «Финансиране»).
+   */
+  professionPage?: {
+    /**
+     * Например: Курсовете се провеждат по проект „…“, финансиран по …
+     */
+    courseText?: string | null;
+    /**
+     * До три: стойност, отпусната помощ, продължителност.
+     */
+    figures?:
+      | {
+          /**
+           * Например «808 140 лв».
+           */
+          value: string;
+          /**
+           * Например «Стойност на проекта».
+           */
+          label: string;
+          /**
+           * Например «Стратегически план 2023–2027».
+           */
+          note?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
   /**
    * Дословно от договора: с чия финансова подкрепа е проектът и кой носи отговорност за съдържанието.
    */
@@ -1848,6 +1881,10 @@ export interface Exam {
   subject: string;
   part: 'theory' | 'practice' | 'both';
   date: string;
+  /**
+   * Изпитът се показва и на страницата на професията. Празно: само в списъка на ЦПО.
+   */
+  profession?: (number | null) | Profession;
   place: string;
   /**
    * До кога ще бъдат обявени резултатите (по избор).
@@ -3106,6 +3143,7 @@ export interface ProfessionsSelect<T extends boolean = true> {
         id?: T;
       };
   courses?: T;
+  highlight?: T;
   longText?: T;
   brochure?: T;
   steps?:
@@ -3142,6 +3180,7 @@ export interface ExamsSelect<T extends boolean = true> {
   subject?: T;
   part?: T;
   date?: T;
+  profession?: T;
   place?: T;
   resultsBy?: T;
   resultsPlace?: T;
@@ -3196,6 +3235,19 @@ export interface FundedProjectsSelect<T extends boolean = true> {
         title?: T;
         file?: T;
         id?: T;
+      };
+  professionPage?:
+    | T
+    | {
+        courseText?: T;
+        figures?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              note?: T;
+              id?: T;
+            };
       };
   disclaimer?: T;
   slug?: T;

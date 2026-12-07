@@ -68,9 +68,10 @@
   color: var(--color-text-muted);
 }
 
-/* Figure cards two by two on a phone (249:3949), 12px apart; CardGrid's columns above. */
+/* Figure cards two by two on a phone (249:3949), 12px apart; CardGrid's columns above. Scoped
+   under the section so it out-ranks CardGrid's own rule whatever order the stylesheets load in. */
 @media (max-width: 767px) {
-  .figures {
+  .section .figures {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }

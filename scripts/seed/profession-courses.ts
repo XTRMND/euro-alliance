@@ -2,7 +2,7 @@
 // растителна защита» (081105), II степен, under the farmers' project. Hours from the old site's
 // course pages («150 учебни часа за 19 дни: теория 76 часа, практика 74 часа»), days included; the ten subjects
 // from Figma's course page (577:5834), the same in both courses as in the brochure. The document
-// stays the old site's text, which already names the form («Удостоверение 3-37 на МОН …»).
+// stays the old site's text («Удостоверение 3-37 на МОН …»), and its form number is «Образец».
 
 export const professionCourses = [
   {
@@ -10,6 +10,7 @@ export const professionCourses = [
     profession: '081105',
     degree: 'II',
     scope: 'part',
+    formNumber: '3-37',
     hours: { total: 150, theory: 76, practice: 74, days: 19 },
   },
   {
@@ -17,6 +18,7 @@ export const professionCourses = [
     profession: '081105',
     degree: 'II',
     scope: 'part',
+    formNumber: '3-37',
     hours: { total: 50, theory: 25, practice: 25, days: 7 },
   },
 ] as const

@@ -1,0 +1,174 @@
+/* Long text / Notebook (592:409): a white sheet, 3px corners and a soft navy shadow; ruled lines
+   (border/default) every 32px from 84px down (28px on a phone), a 1.5px sand margin line at 68px
+   (40px on a phone); two tapes (−4° on the left, 3° on the right) and the 120px sticker at −8° over
+   the top right corner (88px on a phone). Text from 60px down, 92px from the left, 56px from the
+   right (48 / 56 / 24 on a phone). The rules stretch with the text. */
+
+.sheet {
+  --rule: 28px;
+  --rule-top: 72px;
+  --margin-line: 40px;
+  position: relative;
+  max-width: 640px;
+  background: var(--color-bg-page);
+  border-radius: 3px;
+  filter: drop-shadow(0 6px 4.5px rgb(var(--shadow-rgb) / 0.08));
+}
+
+.rules {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background:
+    linear-gradient(var(--color-brand-accent), var(--color-brand-accent)) var(--margin-line) 0 /
+      1.5px 100% no-repeat,
+    repeating-linear-gradient(
+        to bottom,
+        transparent 0 calc(var(--rule) - 1px),
+        var(--color-border-default) calc(var(--rule) - 1px) var(--rule)
+      )
+      0 var(--rule-top) / 100% calc(100% - var(--rule-top)) no-repeat;
+  pointer-events: none;
+}
+
+.sheet .tapeLeft {
+  top: -14px;
+  left: 20px;
+  transform: rotate(-4deg);
+}
+
+.sheet .tapeRight {
+  top: -8px;
+  right: 24px;
+  left: auto;
+  transform: rotate(3deg);
+}
+
+.sticker {
+  position: absolute;
+  top: 14px;
+  right: -14px;
+  width: 88px;
+  aspect-ratio: 1;
+  rotate: -8deg;
+  pointer-events: none;
+}
+
+.body {
+  position: relative;
+  display: grid;
+  gap: 24px;
+  padding: 48px 24px 44px 56px;
+  font: 400 1rem / var(--rule) var(--font-body);
+  color: var(--color-text-primary);
+}
+
+.body > * {
+  margin: 0;
+}
+
+/* The first heading clears the sticker. */
+.body > :first-child {
+  padding-right: 64px;
+}
+
+.h2 {
+  font: 800 clamp(2.25rem, 2.07rem + 0.76vw, 2.75rem) / 1.25 var(--font-display); /* 36 → 44 */
+  color: var(--color-brand-primary-strong);
+}
+
+.h2 > span {
+  display: inline-block;
+  padding: 0 8px;
+  transform: rotate(1deg);
+}
+
+.h3 {
+  font: 700 clamp(1.5rem, 1.39rem + 0.48vw, 1.8125rem) / 32px var(--font-display); /* 24 → 29 */
+  color: var(--color-brand-primary-strong);
+}
+
+.body a {
+  font-weight: 600;
+  color: var(--color-brand-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.body strong {
+  font-weight: 700;
+}
+
+/* Ticks: List's check marker (20px sand disc), on the notebook's lines, without the rows' rules. */
+.list > li {
+  gap: 12px;
+  padding: 0;
+  border: 0;
+}
+
+.list > li > span:last-child {
+  font: inherit;
+  color: inherit;
+}
+
+.list > li > span:first-child {
+  width: 20px;
+  height: 20px;
+  margin-top: calc((var(--rule) - 20px) / 2);
+}
+
+/* The handwritten note: an arrow and the line in Caveat (a generic cursive until the page has
+   loaded, src/styles/font-hand.ts), brand blue, tilted 1.5°. */
+.note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0;
+  padding-top: 4px;
+  transform: rotate(1.5deg);
+}
+
+.arrow {
+  flex: none;
+  margin-top: 6px;
+  fill: none;
+  stroke: var(--color-brand-primary);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.noteText {
+  margin: 0;
+  font: 700 1.625rem / 32px var(--font-hand);
+  color: var(--color-brand-primary);
+}
+
+:global(html[data-hand-font]) .noteText {
+  font-family: var(--font-hand-loaded);
+}
+
+@media (min-width: 640px) {
+  .sheet {
+    --rule: 32px;
+    --rule-top: 84px;
+    --margin-line: 68px;
+  }
+
+  .sticker {
+    top: 17px;
+    right: -22px;
+    width: 120px;
+  }
+
+  .body {
+    gap: 32px;
+    padding: 60px 56px 52px 92px;
+    font-size: 1.125rem;
+  }
+
+  .noteText {
+    font-size: 1.875rem;
+  }
+}
