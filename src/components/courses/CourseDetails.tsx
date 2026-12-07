@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import type { ReactNode } from 'react'
 import { Ticket, ticket } from '@/components/patterns/Ticket'
@@ -27,6 +28,25 @@ type CourseDetailsProps = {
   action: ReactNode
   /** Switched off with «Остави страницата с бележка» (Trello #28): «В момента не се провежда». */
   paused?: boolean
+  /** A profession's course (Trello #27, 577:5858 / 579:5432): what the page computes for it. */
+  profession?: ProfessionFacts
+}
+
+type ProfessionFacts = {
+  /** «150 учебни часа за 19 дни». */
+  hours?: string | null
+  /** «76 / 74 учебни часа». */
+  theoryPractice?: string | null
+  /** «4 условия за участие», to the degree's conditions on the profession's page. */
+  conditions?: { label: string; href: string } | null
+  /** «Удостоверение за …, II СПК (образец 3-37 на МОН)». */
+  document?: string | null
+  /** «Агроекология и растителна защита (081105)», to the profession's page. */
+  profession?: { label: string; href: string } | null
+  /** «по проект», beside «Безплатно». */
+  priceChip?: string | null
+  /** The project's line under the button («100% безвъзмездна помощ по …»). */
+  priceNote?: string | null
 }
 
 type Field = { label: string; value?: ReactNode }
@@ -41,6 +61,7 @@ export async function CourseDetails({
   levelCheckHref,
   action,
   paused,
+  profession,
 }: CourseDetailsProps) {
   const t = await getTranslations('course')
   const group = state.group
@@ -49,22 +70,35 @@ export async function CourseDetails({
   const closed = state.enrolment === 'inquiry'
   const office = typeof group?.office === 'object' ? (group.office as Office | null) : null
 
+  const link = (target?: { label: string; href: string } | null) =>
+    target && (
+      <Link href={target.href} prefetch={false} className={styles.link}>
+        {target.label}
+      </Link>
+    )
+  // A profession's course without a group: «Следваща група: обявява се тук; …» (577:6261).
+  const nextGroup = profession && !group && !paused
   const groups: { title: string; fields: Field[] }[] = [
     {
       title: t('when'),
       fields: [
+        { label: t('field.duration'), value: profession?.hours },
+        { label: t('field.theoryPractice'), value: profession?.theoryPractice },
         {
-          label: t('field.start'),
+          label: nextGroup ? t('field.nextGroup') : t('field.start'),
           value: group
             ? state.status === 'running'
               ? t('status.runningSince', { date: formatDateLong(group.start) })
               : formatDateLong(group.start)
-            : t(paused ? 'status.paused' : 'status.none'),
+            : nextGroup
+              ? t('nextGroupNote')
+              : t(paused ? 'status.paused' : 'status.none'),
         },
         { label: t('field.end'), value: group?.end && formatDateLong(group.end) },
         { label: t('field.days'), value: group?.days },
         { label: t('field.hours'), value: group?.hours },
-        { label: t('field.duration'), value: course.duration },
+        // The old text, while a profession's course has no hours yet.
+        { label: t('field.duration'), value: profession?.hours ? undefined : course.duration },
       ],
     },
     {
@@ -80,6 +114,7 @@ export async function CourseDetails({
           value: office && (await officeHoursSummary(office.hours)),
         },
         { label: t('field.participants'), value: participants },
+        { label: t('field.conditions'), value: link(profession?.conditions) },
       ],
     },
     {
@@ -98,8 +133,10 @@ export async function CourseDetails({
             </>
           ),
         },
-        { label: t('field.program'), value: course.program },
-        { label: t('field.document'), value: course.document },
+        // «Професия» says it for a profession's course («Част от професията …» was the old text).
+        { label: t('field.program'), value: profession?.profession ? undefined : course.program },
+        { label: t('field.document'), value: profession?.document ?? course.document },
+        { label: t('field.profession'), value: link(profession?.profession) },
         { label: t('field.included'), value: course.included },
       ],
     },
@@ -124,6 +161,9 @@ export async function CourseDetails({
               <p className={ticket.label}>{t('field.price')}</p>
               <p className={styles.price}>
                 <span className={styles.amount}>{t('free')}</span>
+                {profession?.priceChip && (
+                  <span className={styles.note}>{profession.priceChip}</span>
+                )}
               </p>
             </>
           )}
@@ -158,6 +198,9 @@ export async function CourseDetails({
             </>
           )}
           {action}
+          {state.pricing === 'free' && profession?.priceNote && (
+            <p className={styles.seats}>{profession.priceNote}</p>
+          )}
           {closed && state.seats === 0 && <p className={styles.seats}>{t('noSeats')}</p>}
           {!closed && state.seats !== undefined && state.seats > 0 && (
             <p className={[styles.seats, state.fewSeats && styles.few].filter(Boolean).join(' ')}>

@@ -36,7 +36,15 @@
     "documents": "Documents",
     "download": "Download",
     "downloadLabel": "Download: {title}",
-    "close": "Close"
+    "close": "Close",
+    "trainings": {
+      "label": "Training",
+      "part": "part of the profession “{name}”",
+      "whole": "the profession “{name}”",
+      "mixed": "in the profession “{name}”",
+      "courses": "{count, plural, one {a course of {hours} teaching hours} other {courses of {hours} teaching hours}}",
+      "count": "{count, plural, one {# course} other {# courses}}"
+    }
   },
   "languageStrip": {
     "english": "English",
@@ -69,7 +77,11 @@
       "price": "Price",
       "end": "Ends",
       "office": "Office",
-      "officeHours": "Opening hours"
+      "officeHours": "Opening hours",
+      "theoryPractice": "Theory / practice",
+      "nextGroup": "Next group",
+      "conditions": "Requirements",
+      "profession": "Profession"
     },
     "checkLevel": "Check your level",
     "regularPrice": "Regular price <old>{price}</old>",
@@ -98,7 +110,48 @@
     "askPrice": "Ask us",
     "askPriceNote": "for the price and the next group",
     "pausedNote": "for the next course",
-    "free": "Free"
+    "free": "Free",
+    "nextGroupNote": "announced here; enrol and we’ll let you know",
+    "profession": {
+      "scope": {
+        "part": "Part of a profession",
+        "whole": "Whole profession"
+      },
+      "hours": "HOURS",
+      "crumb": "{hours} h course",
+      "who": "Who can take part",
+      "hoursDays": "{hours} teaching hours over {days} days",
+      "hoursOnly": "{hours} teaching hours",
+      "theoryPractice": "{theory} / {practice} teaching hours",
+      "conditions": "{count, plural, one {# requirement} other {# requirements}}",
+      "documentDegree": "{document}, level {degree}",
+      "documentForm": "{document} (Ministry of Education form {form})",
+      "professionName": "{name} ({code})",
+      "projectChip": "project-funded",
+      "about": "About the course",
+      "subjects": {
+        "title": "Curriculum",
+        "shared": "{count, plural, =2 {Both courses of the profession share these subjects.} other {All # courses of the profession share these subjects.}}",
+        "number": "No.",
+        "subject": "Subject",
+        "hours": "Hours",
+        "none": "no hours given",
+        "total": "Total",
+        "theory": "Theory {hours} h",
+        "practice": "Practice {hours} h"
+      },
+      "more": {
+        "title": "More in this profession",
+        "kicker": "Profession · {code} · level {degrees}",
+        "and": "and",
+        "also": "Also in this profession: {courses}.",
+        "course": "“{title}”",
+        "hours": "{hours} h",
+        "cta": "To the profession"
+      },
+      "hoursOfDays": "{hours} of {full} teaching hours over {days} days",
+      "hoursOf": "{hours} of {full} teaching hours"
+    }
   },
   "courses": {
     "audience": {
@@ -518,7 +571,8 @@
       "document": "Document: {document}, degree {degree}{form, select, none {} other { (form {form})}}",
       "free": "Free",
       "link": "See the course: subjects, groups and enrolment →",
-      "linkShort": "See the course →"
+      "linkShort": "See the course →",
+      "ofFull": "{hours} of {full} h"
     },
     "brochure": {
       "kicker": "Brochure",

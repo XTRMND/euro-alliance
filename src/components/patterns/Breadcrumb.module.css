@@ -24,3 +24,24 @@
     text-decoration: underline;
   }
 }
+
+/* A long current page's short label on a phone («Курс 150 ч.», 579:5419); the label stays for
+   screen readers. */
+.short {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .short {
+    display: inline;
+  }
+}

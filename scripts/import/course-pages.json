@@ -520,7 +520,8 @@
       "program": "Част от професията «Агроекология и растителна защита»",
       "document": "Удостоверение 3-37 на МОН за завършен курс по част от професията",
       "included": "Безплатно настаняване, изхранване, пътуване и транспорт",
-      "format": "in-person"
+      "format": "in-person",
+      "audienceNote": "земеделски стопани и наети в стопанствата"
     },
     "sources": {
       "description": "https://euro-alliance.net/Professional-Education/Training-for-farmers: «Обученията се провеждат по проект „Повишаване знанията на земеделски стопани чрез професионални обучения в „ЕВРО-АЛИАНС“ ООД“, финансиран по Стратегическия план за развитието на земеделието и селските райони на Република България за периода 2023–2027 г.»; «тема: Иновации и екологични практики в растителната защита на съвременното земеделско стопанство»; «Препоръчителен курс за Млади фермери»",
@@ -528,7 +529,8 @@
       "program": "https://euro-alliance.net/Professional-Education/Training-for-farmers: «КУРСОВЕ ЗА ЧАСТ ОТ ПРОФЕСИЯТА Агроекология и растителна защита»",
       "document": "https://euro-alliance.net/Professional-Education/Training-for-farmers: «Документ при завършване - Удостоверение 3 37 на МОН за завършен курс по част от професията»",
       "included": "https://euro-alliance.net/Professional-Education/Training-for-farmers: «Включено безплатно настаняване, изхранване, пътуване и транспорт»",
-      "format": "https://euro-alliance.net/Professional-Education/Training-for-farmers: «Професионален курс 150 учебни часа - 19 дни - присъствено обучение»"
+      "format": "https://euro-alliance.net/Professional-Education/Training-for-farmers: «Професионален курс 150 учебни часа - 19 дни - присъствено обучение»",
+      "audienceNote": "Figma, the course page «Курс · професионален» (577:6266, approved copy): «земеделски стопани и наети в стопанствата»"
     },
     "notes": [
       "Doubt: the farmers' page doesn't say the training itself is free, only «Включено безплатно настаняване, изхранване, пътуване и транспорт». The Projects page says «100% безвъзмездна финансова помощ», and CLAUDE.md § 3 says «free». The description doesn't claim «безплатно»; add it if the client confirms.",

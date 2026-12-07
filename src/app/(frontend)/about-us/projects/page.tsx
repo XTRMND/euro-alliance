@@ -11,6 +11,7 @@ import { InquiryBand } from '@/components/shell/InquiryBand'
 import { Button } from '@/components/ui/Button'
 import { aboutShown, projectsSubnav } from '@/lib/about'
 import { getAbout, getFundedProjects } from '@/lib/cms'
+import { projectFactsById } from '@/lib/project-facts'
 import { anchors, queryParams, routes } from '@/lib/routes'
 import { pageMetadata } from '@/lib/seo'
 import type { FundedProject, Media } from '@/payload-types'
@@ -36,10 +37,13 @@ export async function generateMetadata(): Promise<Metadata> {
 const media = (value: unknown) =>
   typeof value === 'object' && value !== null ? (value as Media) : null
 
-const cardProps = (project: FundedProject) => ({
+type Facts = Awaited<ReturnType<typeof projectFactsById>>
+
+const cardProps = (project: FundedProject, facts: Facts) => ({
   title: project.title,
   stage: project.stage,
-  facts: (project.facts ?? []).map(({ label, value }) => ({ label, value })),
+  // «Обучения» is computed from the project's courses (Trello #27).
+  facts: facts.get(project.id) ?? [],
   goals: (project.goals ?? []).map(({ goal }) => goal),
   logoStrip: media(project.logoStrip),
 })
@@ -54,6 +58,7 @@ export default async function ProjectsPage({ searchParams }: Params) {
     searchParams,
   ])
   const page = about.projects?.page
+  const facts = await projectFactsById(projects)
   const opened = query[queryParams.project]
   const withSlug = projects.filter((project) => project.slug)
   const groups = (['current', 'finished'] as const)
@@ -108,7 +113,7 @@ export default async function ProjectsPage({ searchParams }: Params) {
           cards={group.projects.map((project) => (
             <ProjectCard
               key={project.id}
-              {...cardProps(project)}
+              {...cardProps(project, facts)}
               more={{ href: routes.projects(project.slug!), project: project.slug! }}
             />
           ))}
@@ -124,7 +129,7 @@ export default async function ProjectsPage({ searchParams }: Params) {
           closeLabel={tCard('close')}
         >
           <ProjectCard
-            {...cardProps(project)}
+            {...cardProps(project, facts)}
             headingLevel="h2"
             titleId={`proekt-${project.id}`}
             photo={<ProjectPhoto photo={media(project.photo)} />}

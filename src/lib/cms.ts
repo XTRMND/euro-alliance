@@ -174,11 +174,21 @@ export async function getCourseMonths() {
   return courseMonths(await getAllCourses(), startOfTodayInSofia())
 }
 
-/** A published course by slug, or null. */
+/**
+ * A published course by slug, or null. A profession's course is read with its profession and its
+ * funding project (Trello #27), so a change to either shows on the course's page.
+ */
 const getCourseCached = unstable_cache(
   async (slug: string) => findCourse(await payload(), slug),
   ['course'],
-  { tags: [tags.collection('courses'), tags.collection('offices')] },
+  {
+    tags: [
+      tags.collection('courses'),
+      tags.collection('offices'),
+      tags.collection('professions'),
+      tags.collection('funded-projects'),
+    ],
+  },
 )
 
 /** «Подобни курсове» for a course page. */

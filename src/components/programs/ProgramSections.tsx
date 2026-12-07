@@ -1,4 +1,5 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import { projectFactsById } from '@/lib/project-facts'
 import { getTranslations } from 'next-intl/server'
 import { LocationGrid } from '@/components/contact/LocationGrid'
 import { CalloutBand } from '@/components/patterns/CalloutBand'
@@ -82,6 +83,35 @@ async function ProfessionsSection({ section, id }: { section: Section; id: strin
     <Wrap section={section} id={id}>
       {'heading' in section && <Head section={section} id={id} />}
       <ProfessionsList directions={directions} />
+    </Wrap>
+  )
+}
+
+/** The section's funded projects; «Обучения» on each card is computed from its courses (Trello #27). */
+async function ProjectsSection({
+  section,
+  id,
+}: {
+  section: Extract<Section, { blockType: 'projects' }>
+  id: string
+}) {
+  const projects = objects<FundedProject>(section.projects)
+  if (projects.length === 0) return null
+  const facts = await projectFactsById(projects)
+  return (
+    <Wrap section={section} id={id} className={styles.beside}>
+      <Head section={section} id={id} />
+      <div className={styles.projects}>
+        {projects.map((project) => (
+          <ProjectCard
+            key={project.id}
+            title={project.title}
+            facts={facts.get(project.id) ?? []}
+            goals={(project.goals ?? []).map(({ goal }) => goal)}
+            logoStrip={typeof project.logoStrip === 'object' ? project.logoStrip : null}
+          />
+        ))}
+      </div>
     </Wrap>
   )
 }
@@ -262,26 +292,8 @@ function SectionContent({ section, index }: { section: Section; index: number })
         </Wrap>
       )
     }
-    case 'projects': {
-      const projects = objects<FundedProject>(section.projects)
-      if (projects.length === 0) return null
-      return (
-        <Wrap section={section} id={id} className={styles.beside}>
-          <Head section={section} id={id} />
-          <div className={styles.projects}>
-            {projects.map((project) => (
-              <ProjectCard
-                key={project.id}
-                title={project.title}
-                facts={(project.facts ?? []).map(({ label, value }) => ({ label, value }))}
-                goals={(project.goals ?? []).map(({ goal }) => goal)}
-                logoStrip={typeof project.logoStrip === 'object' ? project.logoStrip : null}
-              />
-            ))}
-          </div>
-        </Wrap>
-      )
-    }
+    case 'projects':
+      return <ProjectsSection section={section} id={id} />
     case 'sendDocument':
       return <SendDocumentSection section={section} id={id} />
     case 'priceFactors': {

@@ -14,6 +14,7 @@ import { adminEditedAtField, markAdminEdit } from '@/hooks/admin-edits'
 import { hasProfession } from '@/lib/professions'
 import {
   formNumberField,
+  isProfessionCourse,
   professionCourseBlock,
   professionCourseTab,
 } from '@/fields/profession-course'
@@ -147,6 +148,18 @@ export const Courses: CollectionConfig = {
           label: 'Съдържание',
           fields: [
             { name: 'title', type: 'text', label: 'Заглавие', required: true, localized: true },
+            // A profession's course (Trello #27): its title has no level to highlight.
+            {
+              name: 'highlight',
+              type: 'text',
+              label: 'Подчертана фраза в заглавието',
+              localized: true,
+              admin: {
+                condition: isProfessionCourse,
+                description:
+                  'Част от заглавието, която страницата на курса подчертава с пясъчен маркер, например «растителната защита». Празно: без маркер.',
+              },
+            },
             {
               name: 'description',
               type: 'textarea',

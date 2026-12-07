@@ -34,7 +34,7 @@ import {
   sharedScope,
 } from '@/lib/profession-page'
 import { professionDegrees } from '@/lib/professions'
-import { queryParams, routes, topicValues } from '@/lib/routes'
+import { anchors, queryParams, routes, topicValues } from '@/lib/routes'
 import { pageMetadata } from '@/lib/seo'
 import type { Media } from '@/payload-types'
 import styles from './page.module.css'
@@ -225,6 +225,7 @@ export default async function ProfessionPage({ params, searchParams }: Params) {
           id={coursesAnchor}
           title={t('courses.title', { degree, year })}
           courses={courses}
+          fullHours={row?.fullHours}
         />
       )}
 
@@ -240,7 +241,11 @@ export default async function ProfessionPage({ params, searchParams }: Params) {
       {project && <FundingBand project={project} free={free !== null} />}
 
       {(steps.length > 0 || conditions.length > 0) && (
-        <section className={styles.section} aria-labelledby="join-title">
+        <section
+          id={anchors.professionJoin}
+          className={styles.section}
+          aria-labelledby="join-title"
+        >
           <SectionHeading title={t('join.title')} id="join-title" />
           <CardGrid columns={2} className={styles.cards}>
             {steps.length > 0 && (

@@ -9,9 +9,26 @@ import { EnrolBar } from '@/components/courses/EnrolBar'
 import { EnrolButton } from '@/components/courses/EnrolButton'
 import { EnrolSection, enrolAnchor } from '@/components/courses/EnrolSection'
 import { TrackCourseView } from '@/components/courses/TrackCourseView'
+import { ProfessionLink } from '@/components/courses/ProfessionLink'
+import { SubjectsTable } from '@/components/courses/SubjectsTable'
+import { Brochure } from '@/components/professions/Brochure'
+import { Notebook } from '@/components/professions/Notebook'
 import { InquiryBand } from '@/components/shell/InquiryBand'
 import { Button } from '@/components/ui/Button'
-import { getCourse, getOffices, getProfession, getRelatedCourses } from '@/lib/cms'
+import { getAllCourses, getCourse, getOffices, getProfession, getRelatedCourses } from '@/lib/cms'
+import {
+  degreeConditions,
+  documentParts,
+  hoursSplit,
+  isFirstDegree,
+  otherCourseFacts,
+  otherProfessionCourses,
+  partOfHours,
+  professionOf,
+  projectOf,
+  sharedSubjects,
+} from '@/lib/course-profession'
+import { hasProfession, professionDegrees, subjectsTotal } from '@/lib/professions'
 import { CourseGroups } from '@/components/courses/CourseGroups'
 import { availabilityOf } from '@/lib/availability'
 import { courseState, currentGroups } from '@/lib/course-state'
@@ -29,6 +46,12 @@ import { courseLd } from '@/lib/structured-data'
 // «Запишете се» (91:1462): the contact wizard at Step 2 with the course chosen; «Попитайте за
 // записване» when the course is running or has no date. The enrol buttons scroll to it. A course
 // with more than one upcoming or running group lists them under the ticket (not in Figma).
+//
+// A profession's course (Trello #27, 577:5834 / 579:5406) is the same page with its profession in
+// it: the breadcrumb goes through the profession, the bubble has the hours, the ticket the
+// horarium, the document with its degree and the profession, then «За курса» (the notebook and the
+// profession's brochure), «Учебна програма» (the subjects) and, in place of «Подобни курсове»,
+// «Още по професията». The enrol section stays (not in those frames).
 
 export async function generateMetadata({
   params,
@@ -63,14 +86,28 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
   const paused = availabilityOf(found) === 'paused'
   const course = paused ? { ...found, groups: [], prices: [] } : found
 
-  const [related, offices, t] = await Promise.all([
-    getRelatedCourses(course),
+  // A profession's course (Trello #27, 577:5834 / 579:5406): its profession and project come with
+  // it (depth 1); the brochure and the profession's other courses are read beside it.
+  const profession = hasProfession(course.category) ? professionOf(course) : null
+  const project = profession ? projectOf(course) : null
+  const [related, offices, t, tp, professionPage, allCourses] = await Promise.all([
+    profession ? [] : getRelatedCourses(course),
     getOffices(),
     getTranslations(),
+    getTranslations('course.profession'),
+    profession?.slug ? getProfession(profession.slug) : null,
+    profession ? getAllCourses() : [],
   ])
   const today = startOfTodayInSofia()
   const state = courseState(course, today)
-  const closed = state.enrolment === 'inquiry'
+  // A profession's course without a group still takes enrolments (577:5851, 577:6263: «Следваща
+  // група: обявява се тук; запишете се, за да ви уведомим»), so its button is «Запиши се».
+  const awaitingGroup =
+    hasProfession(course.category) &&
+    Boolean(course.profession) &&
+    state.status === 'none' &&
+    !paused
+  const closed = state.enrolment === 'inquiry' && !awaitingGroup
   const voucher = state.pricing === 'voucher'
   const groups = currentGroups(course, today)
   // «495 € промоция», in the list of groups.
@@ -93,6 +130,79 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
     voucher: t('courses.voucher'),
     foreigners: t('program.bulgarian.adults'),
   })
+  const hours = course.hours?.total ?? subjectsTotal(course.subjects)
+  const split = profession ? hoursSplit(course.hours) : null
+  const fullHours = profession ? partOfHours(course, profession) : null
+  const others = profession ? otherProfessionCourses(allCourses, course) : []
+  const professionHref = profession?.slug
+    ? routes.profession(
+        profession.slug,
+        isFirstDegree(profession, course.degree) ? undefined : (course.degree ?? undefined),
+      )
+    : null
+  // The profession's sticker on its course's page, as in the frames (one sticker, one meaning: the
+  // hero's, the notebook's and the card's are the profession's).
+  const topic = profession?.topic ?? course.topic
+  const professionRoot = profession?.slug ? routes.profession(profession.slug) : null
+  const conditions = degreeConditions(profession, course.degree)
+  const conditionsHref = professionHref && `${professionHref}#${anchors.professionJoin}`
+  const documentLine = (() => {
+    const parts = profession && documentParts(course)
+    if (!parts) return null
+    const withDegree = parts.degree
+      ? tp('documentDegree', { document: parts.document, degree: parts.degree })
+      : parts.document
+    return parts.form ? tp('documentForm', { document: withDegree, form: parts.form }) : withDegree
+  })()
+  const professionFacts = profession && {
+    // «50 от 100 учебни часа» for a part, when the degree's full hours are written.
+    hours: hours
+      ? fullHours
+        ? course.hours?.days
+          ? tp('hoursOfDays', { hours, full: fullHours, days: course.hours.days })
+          : tp('hoursOf', { hours, full: fullHours })
+        : course.hours?.days
+          ? tp('hoursDays', { hours, days: course.hours.days })
+          : tp('hoursOnly', { hours })
+      : null,
+    theoryPractice: split && tp('theoryPractice', split),
+    conditions:
+      conditions.length && conditionsHref
+        ? { label: tp('conditions', { count: conditions.length }), href: conditionsHref }
+        : null,
+    document: documentLine,
+    profession: professionHref
+      ? {
+          label: tp('professionName', { name: profession.name, code: profession.code }),
+          href: professionHref,
+        }
+      : null,
+    priceChip: course.free && project ? tp('projectChip') : null,
+    priceNote: course.free ? project?.professionPage?.priceNote : null,
+  }
+  const professionTags = [
+    course.scope ? tp(`scope.${course.scope}`) : undefined,
+    format,
+    course.free ? t('course.free') : undefined,
+  ].filter((tag): tag is string => Boolean(tag))
+  const sharedCount = profession ? sharedSubjects(course, others) : null
+  const otherFacts = others.map(otherCourseFacts)
+  const alsoText = otherFacts.length
+    ? tp('more.also', {
+        courses: otherFacts
+          .map((other) =>
+            [
+              tp('more.course', { title: other.title }),
+              other.hours ? tp('more.hours', { hours: other.hours }) : null,
+              other.document,
+            ]
+              .filter(Boolean)
+              .join(', '),
+          )
+          .join('; '),
+      })
+    : null
+
   // «Провери нивото си»: the certificates section of the course's language page, where one exists.
   const levelCheckHref =
     course.language &&
@@ -138,21 +248,43 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
         level={course.level ?? undefined}
       />
       <CourseHero
-        breadcrumb={[
-          { label: t('courses.breadcrumb'), href: routes.courses() },
-          { label: course.title },
-        ]}
-        tags={paused ? [t('course.status.paused'), ...tags] : tags}
+        breadcrumb={
+          profession && professionHref
+            ? [
+                { label: profession.name, href: professionHref },
+                {
+                  label: course.title,
+                  short: hours ? tp('crumb', { hours }) : undefined,
+                },
+              ]
+            : [{ label: t('courses.breadcrumb'), href: routes.courses() }, { label: course.title }]
+        }
+        tags={
+          paused
+            ? [t('course.status.paused'), ...(profession ? professionTags : tags)]
+            : profession
+              ? professionTags
+              : tags
+        }
         title={course.title}
         level={course.level}
         levelLabel={t(course.levelUnit === 'grade' ? 'common.grade' : 'common.level')}
+        highlight={profession ? course.highlight : undefined}
+        longTitle={Boolean(profession)}
+        bubble={profession && hours ? { number: String(hours), label: tp('hours') } : undefined}
         description={course.description}
-        topic={course.topic}
+        topic={topic}
         enrol={closed ? null : enrol()}
         ask={
-          <Button href={`#${enrolAnchor}`} variant="link">
-            {t('course.ask')}
-          </Button>
+          professionFacts?.conditions && conditionsHref ? (
+            <Button href={conditionsHref} variant="link">
+              {tp('who')}
+            </Button>
+          ) : (
+            <Button href={`#${enrolAnchor}`} variant="link">
+              {t('course.ask')}
+            </Button>
+          )
         }
       />
       <div className={styles.content}>
@@ -164,7 +296,48 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
           format={format || undefined}
           levelCheckHref={levelCheckHref}
           action={enrol()}
+          profession={professionFacts || undefined}
         />
+        {profession && (course.longText || professionPage?.brochure?.url) && (
+          <section className={styles.about} aria-label={tp('about')}>
+            {course.longText && <Notebook text={course.longText} topic={topic} />}
+            {professionPage?.brochure?.url && (
+              <Brochure
+                file={professionPage.brochure}
+                name={profession.name}
+                topic={profession.topic}
+              />
+            )}
+          </section>
+        )}
+        {profession && (course.subjects?.length ?? 0) > 0 && (
+          <SubjectsTable
+            id="subjects-title"
+            title={tp('subjects.title')}
+            lead={sharedCount ? tp('subjects.shared', { count: sharedCount }) : null}
+            subjects={course.subjects ?? []}
+            total={hours ? tp('hoursOnly', { hours }) : null}
+            split={
+              split && {
+                theory: {
+                  hours: split.theory,
+                  label: tp('subjects.theory', { hours: split.theory }),
+                },
+                practice: {
+                  hours: split.practice,
+                  label: tp('subjects.practice', { hours: split.practice }),
+                },
+              }
+            }
+            labels={{
+              number: tp('subjects.number'),
+              subject: tp('subjects.subject'),
+              hours: tp('subjects.hours'),
+              total: tp('subjects.total'),
+              none: tp('subjects.none'),
+            }}
+          />
+        )}
         {groups.length > 1 && (
           <CourseGroups
             title={t('course.groups')}
@@ -191,6 +364,20 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
           path={routes.course(slug)}
         />
       </div>
+      {profession && professionRoot && (
+        <ProfessionLink
+          title={tp('more.title')}
+          kicker={tp('more.kicker', {
+            code: profession.code,
+            degrees: professionDegrees(profession.degrees).join(` ${tp('more.and')} `),
+          })}
+          name={profession.name}
+          href={professionRoot}
+          text={alsoText}
+          cta={tp('more.cta')}
+          topic={profession.topic}
+        />
+      )}
       {related.length > 0 && (
         <CourseCarousel
           title={t('course.related')}
@@ -215,11 +402,13 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
         note={
           paused
             ? t('course.status.paused')
-            : state.status === 'upcoming' && state.seats === 0
-              ? t('course.closedNote')
-              : state.status === 'running'
-                ? t('course.status.running')
-                : state.price?.label
+            : professionFacts?.priceChip
+              ? professionFacts.priceChip
+              : state.status === 'upcoming' && state.seats === 0
+                ? t('course.closedNote')
+                : state.status === 'running'
+                  ? t('course.status.running')
+                  : state.price?.label
         }
         action={enrol()}
       />

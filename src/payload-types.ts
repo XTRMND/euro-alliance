@@ -387,6 +387,10 @@ export interface Course {
   availability?: ('running' | 'paused' | 'hidden') | null;
   title: string;
   /**
+   * Част от заглавието, която страницата на курса подчертава с пясъчен маркер, например «растителната защита». Празно: без маркер.
+   */
+  highlight?: string | null;
+  /**
    * Под заглавието на страницата на курса.
    */
   description?: string | null;
@@ -789,7 +793,7 @@ export interface FundedProject {
    */
   code?: string | null;
   /**
-   * Сумите както са в договора, без преобразуване.
+   * Сумите както са в договора, без преобразуване. Ред «Обучения» се попълва сам от курсовете по проекта, щом има такива: написаното в него тогава не се показва.
    */
   facts?:
     | {
@@ -853,6 +857,10 @@ export interface FundedProject {
      * Например: Курсовете се провеждат по проект „…“, финансиран по …
      */
     courseText?: string | null;
+    /**
+     * Под «Безплатно» на страницата на курс по проекта, например «100% безвъзмездна помощ по Стратегическия план 2023–2027».
+     */
+    priceNote?: string | null;
     /**
      * До три: стойност, отпусната помощ, продължителност.
      */
@@ -2502,6 +2510,7 @@ export interface CoursesSelect<T extends boolean = true> {
   adminEditedAt?: T;
   availability?: T;
   title?: T;
+  highlight?: T;
   description?: T;
   category?: T;
   language?: T;
@@ -3240,6 +3249,7 @@ export interface FundedProjectsSelect<T extends boolean = true> {
     | T
     | {
         courseText?: T;
+        priceNote?: T;
         figures?:
           | T
           | {

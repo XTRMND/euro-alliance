@@ -65,7 +65,10 @@ export const FundedProjects: CollectionConfig = {
               name: 'facts',
               type: 'array',
               label: 'Данни',
-              admin: { description: 'Сумите както са в договора, без преобразуване.' },
+              admin: {
+                description:
+                  'Сумите както са в договора, без преобразуване. Ред «Обучения» се попълва сам от курсовете по проекта, щом има такива: написаното в него тогава не се показва.',
+              },
               fields: [
                 {
                   type: 'row',
@@ -160,6 +163,16 @@ export const FundedProjects: CollectionConfig = {
                   localized: true,
                   admin: {
                     description: 'Например: Курсовете се провеждат по проект „…“, финансиран по …',
+                  },
+                },
+                {
+                  name: 'priceNote',
+                  type: 'text',
+                  label: 'Бележка под цената на курса',
+                  localized: true,
+                  admin: {
+                    description:
+                      'Под «Безплатно» на страницата на курс по проекта, например «100% безвъзмездна помощ по Стратегическия план 2023–2027».',
                   },
                 },
                 {

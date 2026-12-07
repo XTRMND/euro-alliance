@@ -191,6 +191,12 @@ test.describe('a profession’s page', () => {
     await expect(page.getByText('Втора степен на професионална квалификация.')).toBeVisible()
     // Who can take part is the degree's own: II степен has Figma's four conditions.
     await expect(page.getByRole('heading', { name: 'Кой може да участва' })).toBeVisible()
+    // A course's «Кой може да участва» and «N условия за участие» land on this section.
+    await expect(
+      page.locator(`#${anchors.professionJoin}`).getByRole('heading', {
+        name: 'Кой може да участва',
+      }),
+    ).toBeVisible()
 
     await tabs.getByRole('link', { name: 'III степен' }).click()
     await expect(page).toHaveURL(routes.profession(slug, 'III'))

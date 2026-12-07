@@ -421,6 +421,22 @@ async function seedPrograms(payload: Payload) {
     })
     payload.logger.info('Filled the farmers’ project’s band for its profession page.')
   }
+  // And the line under its courses' price (Trello #27, v0.43.0), while it has none.
+  else if (existing && !existing.professionPage?.priceNote) {
+    await payload.update({
+      collection: 'funded-projects',
+      id: existing.id,
+      locale: 'bg',
+      ...(existing._status === 'published' ? {} : { draft: true }),
+      data: {
+        professionPage: {
+          ...existing.professionPage,
+          priceNote: farmersProject.professionPage.priceNote,
+        },
+      },
+    })
+    payload.logger.info('Filled the farmers’ project’s note under its courses’ price.')
+  }
   const project =
     found.docs[0] ??
     (await payload.create({
