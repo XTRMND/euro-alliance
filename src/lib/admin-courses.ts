@@ -53,6 +53,8 @@ export type CourseRow = {
   draft: boolean
   /** «Провежда се» (Trello #28): running, or switched off with «Скрий». */
   availability: Availability
+  /** Its profession is switched off, so the course is too, whatever its own switch says. */
+  professionOff?: Exclude<Availability, 'running'>
   /** «Възрастни • Онлайн» */
   tags: string
   level?: string
@@ -68,13 +70,20 @@ export type CourseRow = {
 export function courseRow(
   course: SiteCourse & { _status?: string | null; availability?: string | null },
   today: string,
+  /** The professions that aren't running (src/lib/profession-availability.ts). */
+  offProfessions?: Map<number, Exclude<Availability, 'running'>>,
 ): CourseRow {
+  const professionId =
+    course.profession && typeof course.profession === 'object'
+      ? course.profession.id
+      : course.profession
   const state: CourseState = courseState(course, today)
   return {
     id: course.id,
     title: course.title,
     draft: course._status !== 'published',
     availability: availabilityOf(course),
+    professionOff: professionId ? offProfessions?.get(professionId) : undefined,
     tags: courseTags(course, {
       audience: audienceLabels,
       format: formatLabels,

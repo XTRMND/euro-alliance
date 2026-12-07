@@ -1,4 +1,5 @@
 import { Link } from '@payloadcms/ui'
+import { switchedOffProfessions } from '@/lib/profession-availability'
 import type { ListViewServerProps, Where } from 'payload'
 import {
   type Grouping,
@@ -78,7 +79,8 @@ export async function CoursesList({ payload, searchParams }: ListViewServerProps
     groups: groups.docs.filter((group) => group.course === course.id),
     prices: prices.docs.filter((price) => price.course === course.id),
   })) as (SiteCourse & { _status?: string | null })[]
-  const rows = groupCourses(courses, grouping, (course) => courseRow(course, today))
+  const offProfessions = await switchedOffProfessions(payload)
+  const rows = groupCourses(courses, grouping, (course) => courseRow(course, today, offProfessions))
 
   // The audiences this branch has courses for (the chips), whatever chip is on.
   const audiences = (['adults', 'students', 'companies'] as const).filter(

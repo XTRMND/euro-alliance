@@ -6,6 +6,7 @@ import type {
 } from 'payload'
 import bg from '@/messages/bg.json'
 import { isListed } from './availability'
+import { courseAvailability, switchedOffProfessions } from './profession-availability'
 import { legalDescription } from './legal'
 import { type LexicalBody, nodeText } from './news'
 import { type Audience, type Language, routes } from './routes'
@@ -240,6 +241,8 @@ export const searchedCollections = [
  */
 export async function findSearchRecords(payload: Payload): Promise<SearchRecord[]> {
   const records: SearchRecord[] = []
+  // A course of a profession that is switched off isn't searched either (Trello #28).
+  const off = await switchedOffProfessions(payload)
   for (const collection of searchedCollections) {
     const { docs } = await payload.find({
       collection,
@@ -249,6 +252,7 @@ export async function findSearchRecords(payload: Payload): Promise<SearchRecord[
       overrideAccess: false,
     })
     for (const doc of docs) {
+      if (collection === 'courses' && courseAvailability(doc as never, off) !== 'running') continue
       const record = searchRecord(collection, doc as unknown as Doc)
       if (record) records.push({ ...record, updatedAt: (doc.updatedAt as string) ?? null })
     }
