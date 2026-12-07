@@ -1,5 +1,5 @@
 import { Link } from '@payloadcms/ui'
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps, Where } from 'payload'
 import {
   type Inbox,
   coursesCount,
@@ -46,6 +46,9 @@ export async function Dashboard({ payload }: AdminViewServerProps) {
   const until = new Date(today)
   until.setUTCDate(until.getUTCDate() + 30)
 
+  // A course switched off with «Скрий» doesn't start soon, whatever its groups say (Trello #28).
+  const runningCourse: Where = { 'course.availability': { equals: 'running' } }
+
   const [fresh, latest, starting, news] = await Promise.all([
     payload.find({
       collection: 'inquiries',
@@ -57,7 +60,7 @@ export async function Dashboard({ payload }: AdminViewServerProps) {
     payload.find({ collection: 'inquiries', sort: '-createdAt', limit: 12, depth: 1 }),
     payload.find({
       collection: 'groups',
-      where: { start: { greater_than_equal: today } },
+      where: { and: [{ start: { greater_than_equal: today } }, runningCourse] },
       sort: 'start',
       limit: 12,
       depth: 1,
@@ -72,6 +75,7 @@ export async function Dashboard({ payload }: AdminViewServerProps) {
       and: [
         { start: { greater_than_equal: today } },
         { start: { less_than_equal: until.toISOString() } },
+        runningCourse,
       ],
     },
     select: { course: true },

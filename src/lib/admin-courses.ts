@@ -1,3 +1,4 @@
+import { type Availability, availabilityOf } from './availability'
 import { type CourseState, type SiteCourse, courseState } from './course-state'
 import { type CourseCategoryValue, courseCategoryValues, courseTags } from './courses'
 import { formatDateLong, formatPrice } from './format'
@@ -50,6 +51,8 @@ export type CourseRow = {
   id: number
   title: string
   draft: boolean
+  /** «Провежда се» (Trello #28): running, or switched off with «Скрий». */
+  availability: Availability
   /** «Възрастни • Онлайн» */
   tags: string
   level?: string
@@ -63,7 +66,7 @@ export type CourseRow = {
 }
 
 export function courseRow(
-  course: SiteCourse & { _status?: string | null },
+  course: SiteCourse & { _status?: string | null; availability?: string | null },
   today: string,
 ): CourseRow {
   const state: CourseState = courseState(course, today)
@@ -71,6 +74,7 @@ export function courseRow(
     id: course.id,
     title: course.title,
     draft: course._status !== 'published',
+    availability: availabilityOf(course),
     tags: courseTags(course, {
       audience: audienceLabels,
       format: formatLabels,

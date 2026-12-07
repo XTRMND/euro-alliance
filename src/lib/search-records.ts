@@ -5,6 +5,7 @@ import type {
   Payload,
 } from 'payload'
 import bg from '@/messages/bg.json'
+import { isListed } from './availability'
 import { legalDescription } from './legal'
 import { type LexicalBody, nodeText } from './news'
 import { type Audience, type Language, routes } from './routes'
@@ -107,7 +108,8 @@ export function searchRecord(collection: string, doc: Doc): SearchRecord | null 
   const text = bodyText(doc)
   switch (collection) {
     case 'courses': {
-      if (!str(doc.slug)) return null
+      // A course switched off with «Скрий» isn't searched, nor in the sitemap (Trello #28).
+      if (!str(doc.slug) || !isListed(doc as { availability?: string | null })) return null
       return {
         type: 'course',
         title: str(doc.title),

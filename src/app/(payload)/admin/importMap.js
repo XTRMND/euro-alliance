@@ -23,6 +23,8 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { AvailabilityCell as AvailabilityCell_fbedbac0ecc9d4e51fc4d4ae60f4473a } from '@/components/admin/availability/AvailabilityCell'
+import { AvailabilityField as AvailabilityField_e32d1877682f15e766dc1972bf9ae2f2 } from '@/components/admin/edit/AvailabilityField'
 import { GroupsEditor as GroupsEditor_4a079c8c32d114fd700480713ad525f0 } from '@/components/admin/edit/GroupsEditor'
 import { PricesSummary as PricesSummary_04eb3f98c023bdff87631e3c61764dd7 } from '@/components/admin/edit/PricesSummary'
 import { CoursesList as CoursesList_8cee9583c29b047819c7337450cad17d } from '@/components/admin/lists/CoursesList'
@@ -72,6 +74,8 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@/components/admin/availability/AvailabilityCell#AvailabilityCell": AvailabilityCell_fbedbac0ecc9d4e51fc4d4ae60f4473a,
+  "@/components/admin/edit/AvailabilityField#AvailabilityField": AvailabilityField_e32d1877682f15e766dc1972bf9ae2f2,
   "@/components/admin/edit/GroupsEditor#GroupsEditor": GroupsEditor_4a079c8c32d114fd700480713ad525f0,
   "@/components/admin/edit/PricesSummary#PricesSummary": PricesSummary_04eb3f98c023bdff87631e3c61764dd7,
   "@/components/admin/lists/CoursesList#CoursesList": CoursesList_8cee9583c29b047819c7337450cad17d,

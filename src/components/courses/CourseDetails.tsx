@@ -25,6 +25,8 @@ type CourseDetailsProps = {
   levelCheckHref?: string
   /** The enrol or notify button (it tracks its clicks). */
   action: ReactNode
+  /** Switched off with «Остави страницата с бележка» (Trello #28): «В момента не се провежда». */
+  paused?: boolean
 }
 
 type Field = { label: string; value?: ReactNode }
@@ -38,6 +40,7 @@ export async function CourseDetails({
   format,
   levelCheckHref,
   action,
+  paused,
 }: CourseDetailsProps) {
   const t = await getTranslations('course')
   const group = state.group
@@ -56,7 +59,7 @@ export async function CourseDetails({
             ? state.status === 'running'
               ? t('status.runningSince', { date: formatDateLong(group.start) })
               : formatDateLong(group.start)
-            : t('status.none'),
+            : t(paused ? 'status.paused' : 'status.none'),
         },
         { label: t('field.end'), value: group?.end && formatDateLong(group.end) },
         { label: t('field.days'), value: group?.days },
@@ -150,7 +153,7 @@ export async function CourseDetails({
               <p className={ticket.label}>{t('field.price')}</p>
               <p className={styles.price}>
                 <span className={styles.amount}>{t('askPrice')}</span>
-                <span className={styles.note}>{t('askPriceNote')}</span>
+                <span className={styles.note}>{t(paused ? 'pausedNote' : 'askPriceNote')}</span>
               </p>
             </>
           )}

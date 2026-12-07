@@ -39,7 +39,10 @@ export async function withGroups(
   }))
 }
 
-/** Every published course, as an anonymous visitor. */
+/**
+ * Every published course that is running, as an anonymous visitor: a course switched off with
+ * «Скрий» is in no list (Trello #28).
+ */
 export async function findAllCourses(payload: Payload): Promise<SiteCourse[]> {
   const { docs } = await payload.find({
     collection: 'courses',
@@ -47,6 +50,7 @@ export async function findAllCourses(payload: Payload): Promise<SiteCourse[]> {
     depth: 0,
     joins: false,
     pagination: false,
+    where: { availability: { equals: 'running' } },
     overrideAccess: false,
   })
   return withGroups(payload, docs)
@@ -70,7 +74,10 @@ export async function findCourseMonths(payload: Payload, today: string): Promise
   return courseMonths(await findAllCourses(payload), today)
 }
 
-/** A published course by its slug, with its groups' offices, as an anonymous visitor. */
+/**
+ * A published course by its slug, with its groups' offices, as an anonymous visitor: also one
+ * switched off with «Остави страницата с бележка» (its page shows the notice), never one hidden.
+ */
 export async function findCourse(payload: Payload, slug: string): Promise<SiteCourse | null> {
   const { docs } = await payload.find({
     collection: 'courses',

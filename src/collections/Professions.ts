@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
-import { isStaff, publishedOrStaff } from '@/access'
+import { isStaff, shownOrStaff } from '@/access'
+import { availabilityField } from '@/fields/availability'
+import { availabilityEndpoint } from '@/lib/set-availability'
 import { revalidateCollection } from '@/hooks/revalidate'
 
 // ЦПО professions (docs/cms-schema.md § 3): the list on «Професии и специалности», one row per
@@ -12,14 +14,16 @@ export const Professions: CollectionConfig = {
   admin: {
     hideAPIURL: true,
     useAsTitle: 'name',
-    defaultColumns: ['name', 'code', 'directionCode', 'degrees'],
+    defaultColumns: ['name', 'code', 'directionCode', 'degrees', 'availability'],
     description:
       'Професиите на страницата «Професии и специалности», в този ред (подреждат се с влачене).',
   },
-  access: { read: publishedOrStaff, create: isStaff, update: isStaff, delete: isStaff },
+  access: { read: shownOrStaff, create: isStaff, update: isStaff, delete: isStaff },
   versions: { drafts: true },
+  endpoints: [availabilityEndpoint('professions')],
   hooks: { afterChange: [revalidateCollection], afterDelete: [revalidateCollection] },
   fields: [
+    availabilityField,
     {
       type: 'row',
       fields: [
