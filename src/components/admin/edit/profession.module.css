@@ -1,0 +1,48 @@
+/* A profession's course in the admin (Trello #27): the scope's radio cards and the hours' notes. */
+
+.scope {
+  margin: 0 0 24px;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--theme-elevation-800);
+  font: 600 13px / 1.3 var(--font-body);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cardHint {
+  color: var(--color-text-muted);
+  font: 400 14px / 1.4 var(--font-body);
+}
+
+.hint,
+.notes {
+  margin: 8px 0 0;
+  color: var(--color-text-muted);
+  font: 400 14px / 1.4 var(--font-body);
+}
+
+.notes {
+  margin: -8px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.warn {
+  color: #a3261f;
+}

@@ -130,3 +130,9 @@ export function HeadingRowLabel() {
     </span>
   )
 }
+
+/** A profession's degree (Trello #27): «II степен», its number until it has one. */
+export function DegreeRowLabel() {
+  const { data, rowNumber } = useRowLabel<{ degree?: string | null }>()
+  return <span>{data?.degree ? `${data.degree} степен` : `Степен ${(rowNumber ?? 0) + 1}`}</span>
+}

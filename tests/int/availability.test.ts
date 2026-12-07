@@ -146,7 +146,7 @@ describe('a profession switched off', () => {
         directionName: 'Тестово направление',
         name: 'Тестова професия',
         code: '999999',
-        degrees: ['I'],
+        degrees: [{ degree: 'I' }],
       },
     })
     const visible = async () =>

@@ -4,6 +4,7 @@ import type { Payload } from 'payload'
 import type { Media, Office } from '@/payload-types'
 import { defaultRouting } from '@/lib/inquiries'
 import { about, aboutDocuments, aboutPhotos, pkipProject } from './about'
+import { professionPages } from './professions'
 import {
   company,
   contact,
@@ -371,17 +372,21 @@ async function seedPrograms(payload: Payload) {
     payload.logger.info(`Renamed «${heading}» on «${doc.title}».`)
   }
 
-  // The ЦПО list, in order, while it's empty (the client's edits always win).
+  // The ЦПО list, in order, while it's empty (the client's edits always win), with the one
+  // profession page Figma has (081105, Trello #27).
   if ((await payload.count({ collection: 'professions' })).totalDocs === 0) {
     for (const profession of professions) {
       await payload.create({
         collection: 'professions',
         locale: 'bg',
-        data: { ...profession, _status: 'published' },
+        data: { ...withProfessionPage(profession), _status: 'published' },
       })
     }
     payload.logger.info(`Seeded ${professions.length} professions.`)
-  } else noteSkipped(payload, 'professions', professions.length)
+  } else {
+    noteSkipped(payload, 'professions', professions.length)
+    await seedProfessionPages(payload)
+  }
 
   // The programmes for pedagogical specialists, in order, while there are none.
   if ((await payload.count({ collection: 'teacher-programmes' })).totalDocs === 0) {
@@ -438,6 +443,80 @@ async function seedPrograms(payload: Payload) {
       } as never,
     })
     payload.logger.info(`Seeded the program «${program.title}».`)
+  }
+}
+
+type SeededProfession = (typeof professions)[number]
+type DegreeRow = { degree: string; entryRequirements?: { text: string }[] | null }
+
+/** A seeded profession with its page's content from Figma, where Figma has one. */
+function withProfessionPage(profession: SeededProfession) {
+  const page = professionPages.find((candidate) => candidate.code === profession.code)
+  if (!page) return profession
+  return {
+    ...profession,
+    longText: page.longText,
+    steps: page.steps.map((text) => ({ text })),
+    benefits: page.benefits.map((benefit) => ({ ...benefit })),
+    degrees: withEntryRequirements(profession.degrees, page.entryRequirements),
+  }
+}
+
+function withEntryRequirements<T extends DegreeRow>(
+  rows: T[],
+  requirements: Partial<Record<string, readonly string[]>>,
+): T[] {
+  return rows.map((row) => {
+    const texts = requirements[row.degree]
+    return texts && !row.entryRequirements?.length
+      ? { ...row, entryRequirements: texts.map((text) => ({ text })) }
+      : row
+  })
+}
+
+/**
+ * An existing database's profession that Figma has a page for (081105) gets that page while it
+ * has none: only when its long text, steps and benefits are all empty, so the client's own page
+ * is never touched. A degree's «Кой може да участва» is filled the same way, while empty.
+ */
+async function seedProfessionPages(payload: Payload) {
+  for (const page of professionPages) {
+    const { docs } = await payload.find({
+      collection: 'professions',
+      where: { code: { equals: page.code } },
+      locale: 'bg',
+      depth: 0,
+      limit: 1,
+      draft: true,
+    })
+    const profession = docs[0]
+    if (!profession) continue
+    const pageEmpty =
+      isEmpty(profession.longText) && !profession.steps?.length && !profession.benefits?.length
+    const degrees = withEntryRequirements(profession.degrees ?? [], page.entryRequirements)
+    const degreesChanged = degrees.some((row, i) => row !== profession.degrees?.[i])
+    if (!pageEmpty && !degreesChanged) {
+      noteSkipped(payload, 'professions:page')
+      continue
+    }
+    await payload.update({
+      collection: 'professions',
+      id: profession.id,
+      locale: 'bg',
+      // A draft stays a draft: only a published profession is published again.
+      ...(profession._status === 'published' ? {} : { draft: true }),
+      data: {
+        ...(pageEmpty
+          ? {
+              longText: page.longText,
+              steps: page.steps.map((text) => ({ text })),
+              benefits: page.benefits.map((benefit) => ({ ...benefit })),
+            }
+          : {}),
+        ...(degreesChanged ? { degrees } : {}),
+      } as never,
+    })
+    payload.logger.info(`Filled the page of profession ${page.code}.`)
   }
 }
 

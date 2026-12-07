@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server'
 import { Tape } from '@/components/visuals/Tape'
 import { availabilityOf } from '@/lib/availability'
+import { professionDegrees } from '@/lib/professions'
 import type { Profession } from '@/payload-types'
 import styles from './DirectionCard.module.css'
 
@@ -44,7 +45,7 @@ export async function DirectionCard({
               {profession.code}
             </span>
             <span className={styles.degrees}>
-              {t('degrees', { degrees: profession.degrees.join(', ') })}
+              {t('degrees', { degrees: professionDegrees(profession.degrees).join(', ') })}
             </span>
           </li>
         ))}

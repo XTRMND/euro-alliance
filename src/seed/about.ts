@@ -57,16 +57,19 @@ export const aboutDocuments = [
   {
     title: 'Свидетелство (образец)',
     type: 'sample',
+    sampleKind: 'qualification',
     scan: scan('sample-svidetelstvo.jpg', 'Образец на свидетелство за професионална квалификация'),
   },
   {
     title: 'Удостоверение (образец)',
     type: 'sample',
+    sampleKind: 'training',
     scan: scan('sample-udostoverenie.jpg', 'Образец на удостоверение за завършен курс'),
   },
   {
     title: 'Сертификат (образец)',
     type: 'sample',
+    sampleKind: 'certificate',
     scan: scan('sample-sertifikat.jpg', 'Образец на сертификат за завършен курс'),
   },
 ] as const

@@ -52,6 +52,7 @@ import * as migration_20261204_132759_course_availability from './20261204_13275
 import * as migration_20261204_153654_old_site_urls from './20261204_153654_old_site_urls';
 import * as migration_20261204_161832_funded_project_details from './20261204_161832_funded_project_details';
 import * as migration_20261206_135158_about_history_standards from './20261206_135158_about_history_standards';
+import * as migration_20261206_142030_profession_courses from './20261206_142030_profession_courses';
 
 export const migrations = [
   {
@@ -322,6 +323,11 @@ export const migrations = [
   {
     up: migration_20261206_135158_about_history_standards.up,
     down: migration_20261206_135158_about_history_standards.down,
-    name: '20261206_135158_about_history_standards'
+    name: '20261206_135158_about_history_standards',
+  },
+  {
+    up: migration_20261206_142030_profession_courses.up,
+    down: migration_20261206_142030_profession_courses.down,
+    name: '20261206_142030_profession_courses'
   },
 ];

@@ -11,6 +11,12 @@ import { languages, routes } from '@/lib/routes'
 import { metaField } from '@/fields/meta'
 import { groupLegacyUrls, legacyRedirectHooks } from '@/hooks/legacy-redirect'
 import { adminEditedAtField, markAdminEdit } from '@/hooks/admin-edits'
+import { hasProfession } from '@/lib/professions'
+import {
+  formNumberField,
+  professionCourseBlock,
+  professionCourseTab,
+} from '@/fields/profession-course'
 
 // docs/cms-schema.md § 3. A course is what the centre teaches; its dates belong to its groups
 // (the user's model of 02.11.2026): zero or more records of the groups collection
@@ -249,7 +255,19 @@ export const Courses: CollectionConfig = {
                 },
               ],
             },
-            { name: 'duration', type: 'textarea', label: 'Хорариум', localized: true },
+            {
+              name: 'duration',
+              type: 'textarea',
+              label: 'Хорариум',
+              localized: true,
+              // A profession's course has its hours in «Учебна програма» (Trello #27); the old
+              // text stays editable while there is one.
+              admin: {
+                condition: (data, siblingData) =>
+                  !hasProfession(data?.category) || Boolean(siblingData?.duration),
+              },
+            },
+            professionCourseBlock,
             {
               type: 'collapsible',
               label: 'Какво получавате',
@@ -279,6 +297,7 @@ export const Courses: CollectionConfig = {
                     { name: 'document', type: 'text', label: 'Документ', localized: true },
                   ],
                 },
+                formNumberField,
                 { name: 'included', type: 'text', label: 'Включено', localized: true },
               ],
             },
@@ -305,6 +324,7 @@ export const Courses: CollectionConfig = {
             },
           ],
         },
+        professionCourseTab,
         {
           label: 'Групи',
           description:
