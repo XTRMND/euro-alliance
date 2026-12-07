@@ -105,6 +105,12 @@ docker start staging-site && docker exec staging-site rm -rf /app/.next/cache/fe
 
 Locally: `pnpm seed:scrape` (about 7 minutes), then `git diff --stat seed/`. New old-site entries (a news article, a dated course) come in as they are. A dated course that the approved list (`scripts/import/courses.json`) doesn't take in is listed in the report, not imported. Commit `seed/` on a branch, open a PR (with its version, `docs/git-workflow.md` § 6), and run the steps above once it's merged and deployed.
 
+## A profession's courses
+
+- The farmers' two courses are linked to their profession (081105, II степен, «Част от професията») and project, with their hours and the ten subjects (`scripts/seed/profession-courses.ts`).
+- *(v0.43.0)* The 150 h course's page is the one course page with frames (577:5834 / 579:5406): its highlighted phrase («растителната защита») and its notebook («За курса») are Figma's copy; its participants («земеделски стопани и наети в стопанствата») are in the course fixture (`scripts/import/course-pages.json`, with the source). The description, «Включено» and «Документ» stay the old site's text. The 50 h course has no such copy yet. Like every course, one edited in the admin is reported, not overwritten.
+- The base seed gives the farmers' project its line under the courses' price (`professionPage.priceNote`, Figma 577:5910), on an empty database or while the project has none.
+
 ## Funded projects
 
 Since v0.38.0 (Trello #37) the seed's last step reads the old «Проекти» page (`seed/funded-projects.json`, made by `pnpm seed:scrape` from the crawl with `scripts/import/funded-projects.json`, which says which section is which project and what Figma's card gives each):
