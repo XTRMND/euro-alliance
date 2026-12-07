@@ -14,6 +14,7 @@ import {
 import type { Inquiry } from '@/payload-types'
 import { retentionDays } from '@/jobs/retention'
 import { ContractToggle, Notes, StatusSelect } from './InquiryControls'
+import { InquiryFiles } from './InquiryFiles'
 import { NavSelect } from './NavSelect'
 import { listParams } from './shared'
 import list from './list.module.css'
@@ -302,23 +303,22 @@ function Detail({ inquiry, admin }: { inquiry: Inquiry; admin: string }) {
 
         <section>
           <h3>Файлове</h3>
-          {files.length ? (
-            <ul className={styles.files}>
-              {files.map(
-                (file) =>
-                  typeof file === 'object' &&
-                  file.url && (
-                    <li key={file.id}>
-                      <a href={file.url} download={file.originalName ?? file.filename ?? true}>
-                        {file.originalName ?? file.filename}
-                      </a>
-                    </li>
-                  ),
-              )}
-            </ul>
-          ) : (
-            <p className={list.muted}>Няма прикачени файлове.</p>
-          )}
+          <InquiryFiles
+            key={`files-${inquiry.id}`}
+            countable={inquiry.topic === 'translation'}
+            files={files.flatMap((file) =>
+              typeof file === 'object' && file.url
+                ? [
+                    {
+                      id: file.id,
+                      url: file.url,
+                      name: file.originalName ?? file.filename ?? String(file.id),
+                      mimeType: file.mimeType,
+                    },
+                  ]
+                : [],
+            )}
+          />
         </section>
 
         <section>

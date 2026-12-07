@@ -777,6 +777,13 @@ From the two listings (v0.45.0, 07.12.2026; Trello #39; branch `feat/listings`, 
 - **For the user:** the header's labels are the CMS's. The frames show «Езици · Професии · Преводи»; the navigation still says «Курсове · Професионално обучение ▾ · Преводи» until it's changed in the admin («Навигация»). The homepage's «Виж всички курсове» goes to «Езици».
 - `/dev/listing-languages` and `/dev/listing-professions` render the listings with fake courses (CI's database has none); `tests/e2e/courses.spec.ts`, `tests/unit/listings.test.ts`. The `courses` and `professions` visual snapshots change with this PR.
 
+From the page count in the admin (v0.46.0, 07.12.2026; Trello #18; branch `feat/admin-page-count`, on top of `feat/listings`):
+- An open translation inquiry has «Преброй страниците» under its files (`src/components/admin/lists/InquiryFiles.tsx`). The staff member's browser fetches each file (they're signed in) and counts it there: «≈ 6,8 стр.» after each name, then «Общо ≈ N стр. (по изходния текст)». 1800 characters with spaces are one standard page, one decimal. Nothing is parsed on the server and nothing is stored (the user's decision of 23.11.2026: files from strangers aren't opened on the server); the count isn't in the notification e-mail.
+- A DOCX, an ODT, a text file and a PDF with a text layer are counted. A photo, a scan (a PDF without text), an old `.doc` and a file that can't be read say «не може да се преброи» with the reason. The note under the total says the count is of the source text, and that a quote is usually by the finished translation.
+- The counting code is the public Page counter's, back from git (removed in v0.24.0): `src/lib/page-count.ts`, `src/lib/pdf-text.ts`, `tests/unit/page-count.test.ts`, `tests/documents.ts`, and `pdfjs-dist` 6.4.299 again. PDF.js loads only in the admin, only on the click, only for a PDF; it runs under the admin's Content-Security-Policy as it is (its worker module on the main thread, no worker file).
+- Checked through the real admin on a fresh database (`tests/e2e/admin.spec.ts`): a Word file and a PDF with text of one page each, a PDF without text refused, and no request to the API during the count but the files' own downloads.
+- Other topics' inquiries list their files without the button (the card: translation inquiries).
+
 - Halftone is applied only to art, never to photos (resolves a conflict in the brief; see `docs/cms-schema.md`).
 - Amounts in лв: Bulgaria has used the euro since 01.01.2026. Course prices are converted (the import rules above). Funded-project amounts: ask whether they show the contracted лв amount, the euro amount, or both; never convert them silently.
 - Inquiry routing for non-language programmes (default: office@).
