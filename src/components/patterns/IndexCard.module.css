@@ -1,5 +1,7 @@
 .card {
   position: relative;
+  display: flex;
+  flex-direction: column;
   padding: 28px 28px 16px;
   border-radius: 8px;
   background: var(--color-bg-page);
@@ -31,4 +33,19 @@
   position: absolute;
   top: -20px;
   right: -8px;
+}
+
+/* Paired cards have equal heights: the shorter card's rows share the spare height, each row's
+   content in the middle between its hairlines (the user, 07.12.2026), so its last row ends where
+   the taller card's does. A card at its own height is unchanged. */
+.card > :is(ul, ol) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.card > :is(ul, ol) > li {
+  flex: 1 0 auto;
+  flex-wrap: wrap;
+  align-content: center;
 }
