@@ -4,7 +4,9 @@ import { getTranslations } from 'next-intl/server'
 import { AboutHero } from '@/components/about/AboutHero'
 import { AboutSubnav } from '@/components/about/AboutSubnav'
 import { DocumentPhoto } from '@/components/about/DocumentPhoto'
-import { Timeline } from '@/components/about/Timeline'
+import { HistoryTabs } from '@/components/about/HistoryTabs'
+import { MilestonePicture } from '@/components/about/MilestonePicture'
+import { StandardsBento } from '@/components/about/StandardsBento'
 import { FigureCard } from '@/components/patterns/FigureCard'
 import { FigureGrid } from '@/components/patterns/FigureGrid'
 import { withHighlight } from '@/components/patterns/Highlight'
@@ -12,12 +14,11 @@ import { List } from '@/components/patterns/List'
 import { Polaroid } from '@/components/patterns/Polaroid'
 import { ProjectCard } from '@/components/patterns/ProjectCard'
 import { SectionHeading } from '@/components/patterns/SectionHeading'
-import { Ticket, ticket } from '@/components/patterns/Ticket'
 import { InquiryBand } from '@/components/shell/InquiryBand'
 import { Button } from '@/components/ui/Button'
 import { Tape } from '@/components/visuals/Tape'
-import { aboutShown, subnavSections } from '@/lib/about'
-import { getAbout, getFundedProjects } from '@/lib/cms'
+import { aboutShown, historyYears, subnavSections } from '@/lib/about'
+import { getAbout, getFundedProjects, getProgramLanguages } from '@/lib/cms'
 import { hrefOf } from '@/lib/destinations'
 import { aboutSections, routes } from '@/lib/routes'
 import type { Document, Media } from '@/payload-types'
@@ -29,7 +30,8 @@ import { pageMetadata } from '@/lib/seo'
 // empty section isn't shown, nor its subnav item. Projects shows the first two published funded
 // projects (current ones first, then the list's order; Trello #36, #37), each linking to itself on
 // the Projects page, and «Виж всички проекти». «Екип» and e-learning are off the page (Trello
-// #35); the global keeps the team's content for later.
+// #35); the global keeps the team's content for later. History is year tabs and Standards a
+// bento grid (Trello #40).
 
 export async function generateMetadata(): Promise<Metadata> {
   const about = await getAbout()
@@ -46,9 +48,10 @@ const objects = <T,>(values: (number | T)[] | null | undefined) =>
   (values ?? []).filter((value): value is T => typeof value === 'object' && value !== null)
 
 export default async function AboutPage() {
-  const [about, projectCards, t, tProjects] = await Promise.all([
+  const [about, projectCards, taught, t, tProjects] = await Promise.all([
     getAbout(),
     getFundedProjects(),
+    getProgramLanguages(),
     getTranslations('about'),
     getTranslations('projects'),
   ])
@@ -56,6 +59,12 @@ export default async function AboutPage() {
   const media = (value: unknown) => (typeof value === 'object' ? (value as Media | null) : null)
 
   const licenceDocs = objects<Document>(licences?.documents)
+  // The licence and the first certificate (ISO) from «Лицензи», for the Standards tile.
+  const tileScans = (['licence', 'certificate'] as const).flatMap((type) => {
+    const scan = media(licenceDocs.find((doc) => doc.type === type)?.scan)
+    return scan?.url ? [scan] : []
+  })
+  const years = historyYears(history?.items)
   const samples = objects<Document>(documents?.samples)
   const photos = (statement?.photos ?? []).flatMap((item) => {
     const photo = media(item.photo)
@@ -128,11 +137,28 @@ export default async function AboutPage() {
       {shown.history && (
         <section
           id={aboutSections.history}
-          className={styles.section}
+          className={[styles.section, styles.feature].join(' ')}
           aria-labelledby="about-history"
         >
-          <SectionHeading id="about-history" title={history!.heading!} lead={history!.lead} />
-          <Timeline items={history!.items!} />
+          <SectionHeading
+            id="about-history"
+            kicker={history!.kicker}
+            title={history!.heading!}
+            highlight={history!.highlight}
+            lead={history!.lead}
+          />
+          <HistoryTabs
+            years={years.map(({ image, ...year }, i) => ({
+              ...year,
+              picture: image ? <MilestonePicture media={image} /> : undefined,
+              position: t('history.position', { index: i + 1, count: years.length }),
+            }))}
+            labels={{
+              tablist: t('history.tablist'),
+              previous: t('history.previous'),
+              next: t('history.next'),
+            }}
+          />
           {history!.closing && <p className={styles.closing}>{history!.closing}</p>}
         </section>
       )}
@@ -183,40 +209,36 @@ export default async function AboutPage() {
       {shown.standards && (
         <section
           id={aboutSections.standards}
-          className={styles.section}
+          className={[styles.section, styles.feature].join(' ')}
           aria-labelledby="about-standards"
         >
           <SectionHeading
             id="about-standards"
             kicker={standards!.kicker}
             title={standards!.heading!}
+            highlight={standards!.highlight}
             lead={standards!.lead}
           />
-          <Ticket
-            headingLevel="h3"
-            groups={standards!.groups!.map((group) => ({
-              title: group.title,
-              fields: (group.fields ?? []).map((field) => ({
-                label: field.label,
-                value: field.value,
-              })),
-            }))}
-            stubClassName={styles.stub}
-            stub={
-              <>
-                {standards!.stub?.label && <p className={ticket.label}>{standards!.stub.label}</p>}
-                {standards!.stub?.title && (
-                  <p className={styles.stubTitle}>{standards!.stub.title}</p>
-                )}
-                {standards!.stub?.chip && (
-                  <span className={styles.stubChip}>{standards!.stub.chip}</span>
-                )}
-                {standards!.stub?.buttonLabel && shown.licences && (
-                  <Button href={`#${aboutSections.licences}`}>{standards!.stub.buttonLabel}</Button>
-                )}
-                {standards!.stub?.note && <p className={styles.stubNote}>{standards!.stub.note}</p>}
-              </>
-            }
+          <StandardsBento
+            tiles={{
+              ...standards!,
+              programmes: {
+                ...standards!.programmes,
+                tags: (standards!.programmes?.tags ?? []).map((tag) => tag.text),
+              },
+            }}
+            languages={taught}
+            scans={tileScans}
+            labels={{
+              seats: (min, max) => t('standards.seats', { min, max }),
+              yourLevel: t('standards.yourLevel'),
+              discounts: t('standards.discounts'),
+              instalments: [
+                t('standards.instalments.first'),
+                t('standards.instalments.second'),
+                t('standards.instalments.third'),
+              ],
+            }}
           />
         </section>
       )}

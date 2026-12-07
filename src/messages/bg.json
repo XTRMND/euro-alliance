@@ -448,6 +448,22 @@
       "documents": "Документи",
       "projects": "Проекти"
     },
+    "history": {
+      "tablist": "Години",
+      "previous": "Предишна година",
+      "next": "Следваща година",
+      "position": "Година {index} от {count}"
+    },
+    "standards": {
+      "seats": "минимум {min} · до {max} места",
+      "yourLevel": "↓ вашето ниво",
+      "discounts": "отстъпки",
+      "instalments": {
+        "first": "1-ва вноска",
+        "second": "2-ра вноска",
+        "third": "3-та вноска"
+      }
+    },
     "document": {
       "open": "Виж в цял размер: {title}",
       "close": "Затвори"

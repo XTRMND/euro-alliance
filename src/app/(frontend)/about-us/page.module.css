@@ -93,26 +93,19 @@
   transform: none;
 }
 
-/* Standards (194:2900): the licence on the ticket's stub; its title never breaks in a word. */
-.stub > a {
-  justify-self: stretch;
+/* History and Standards (190:2742, 194:2895; Trello #40): more room, 64px above and 72 below on
+   a phone (104 and 112 from 1024px), 28px between the heading and the content (48), the heading
+   centred. */
+.feature {
+  gap: 28px;
+  padding-block: 64px 72px;
 }
 
-.stubTitle {
-  font: 800 clamp(1.625rem, 1.578rem + 0.19vw, 1.75rem) / 0.96 var(--font-display); /* 26 → 28 */
-  color: var(--color-brand-primary-strong);
-}
-
-.stubChip {
-  padding: 1px 6px 2px;
-  background: var(--color-brand-accent);
-  font: 500 0.8125rem / 1.5 var(--font-body);
-  color: var(--color-brand-primary-strong);
-}
-
-.stubNote {
-  font: 600 0.875rem / 1.5 var(--font-body);
-  color: var(--color-brand-primary);
+.feature > :first-child {
+  justify-items: center;
+  max-width: 760px;
+  margin-inline: auto;
+  text-align: center;
 }
 
 /* Licences (196:2783): four documents, two by two on a phone. */
@@ -208,6 +201,10 @@
     padding-block: 64px;
   }
 
+  .feature {
+    padding-block: 80px 88px;
+  }
+
   .wall {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -219,6 +216,11 @@
 }
 
 @media (min-width: 1024px) {
+  .feature {
+    gap: 48px;
+    padding-block: 104px 112px;
+  }
+
   .statement,
   .split {
     grid-template-columns: minmax(0, 1fr) minmax(0, 520px);

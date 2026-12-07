@@ -4029,12 +4029,23 @@ export interface About {
   history?: {
     kicker?: string | null;
     heading?: string | null;
+    /**
+     * Една дума или фраза от заглавието.
+     */
+    highlight?: string | null;
     lead?: string | null;
+    /**
+     * Събитията от една година се показват заедно, под годината. Картината е по избор: от първото събитие на годината, което има такава.
+     */
     items?:
       | {
           year: string;
           title: string;
           text?: string | null;
+          /**
+           * Сканиран документ или снимка.
+           */
+          image?: (number | null) | Media;
           id?: string | null;
         }[]
       | null;
@@ -4087,26 +4098,69 @@ export interface About {
   standards?: {
     kicker?: string | null;
     heading?: string | null;
+    /**
+     * Една дума или фраза от заглавието.
+     */
+    highlight?: string | null;
     lead?: string | null;
-    groups?:
-      | {
-          title: string;
-          fields?:
-            | {
-                label: string;
-                value: string;
-                id?: string | null;
-              }[]
-            | null;
-          id?: string | null;
-        }[]
-      | null;
-    stub?: {
-      label?: string | null;
+    /**
+     * Широката плочка с масата.
+     */
+    groups?: {
+      kicker?: string | null;
+      figure?: string | null;
+      figureLabel?: string | null;
+      caption?: string | null;
+    };
+    /**
+     * Със знамената.
+     */
+    languages?: {
       title?: string | null;
-      chip?: string | null;
-      buttonLabel?: string | null;
-      note?: string | null;
+      caption?: string | null;
+    };
+    /**
+     * Тъмносинята плочка.
+     */
+    centres?: {
+      kicker?: string | null;
+      figure?: string | null;
+      figureLabel?: string | null;
+      caption?: string | null;
+    };
+    /**
+     * С етикетите.
+     */
+    programmes?: {
+      title?: string | null;
+      caption?: string | null;
+      tags?:
+        | {
+            text: string;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    /**
+     * Със сканираните документи.
+     */
+    licence?: {
+      title?: string | null;
+      caption?: string | null;
+    };
+    /**
+     * Със скалата A1–C2.
+     */
+    approach?: {
+      title?: string | null;
+      caption?: string | null;
+    };
+    /**
+     * С вноските.
+     */
+    payment?: {
+      title?: string | null;
+      caption?: string | null;
     };
   };
   licences?: {
@@ -4548,6 +4602,7 @@ export interface AboutSelect<T extends boolean = true> {
     | {
         kicker?: T;
         heading?: T;
+        highlight?: T;
         lead?: T;
         items?:
           | T
@@ -4555,6 +4610,7 @@ export interface AboutSelect<T extends boolean = true> {
               year?: T;
               title?: T;
               text?: T;
+              image?: T;
               id?: T;
             };
         closing?: T;
@@ -4611,28 +4667,59 @@ export interface AboutSelect<T extends boolean = true> {
     | {
         kicker?: T;
         heading?: T;
+        highlight?: T;
         lead?: T;
         groups?:
           | T
           | {
-              title?: T;
-              fields?:
-                | T
-                | {
-                    label?: T;
-                    value?: T;
-                    id?: T;
-                  };
-              id?: T;
+              kicker?: T;
+              figure?: T;
+              figureLabel?: T;
+              caption?: T;
             };
-        stub?:
+        languages?:
           | T
           | {
-              label?: T;
               title?: T;
-              chip?: T;
-              buttonLabel?: T;
-              note?: T;
+              caption?: T;
+            };
+        centres?:
+          | T
+          | {
+              kicker?: T;
+              figure?: T;
+              figureLabel?: T;
+              caption?: T;
+            };
+        programmes?:
+          | T
+          | {
+              title?: T;
+              caption?: T;
+              tags?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+            };
+        licence?:
+          | T
+          | {
+              title?: T;
+              caption?: T;
+            };
+        approach?:
+          | T
+          | {
+              title?: T;
+              caption?: T;
+            };
+        payment?:
+          | T
+          | {
+              title?: T;
+              caption?: T;
             };
       };
   licences?:

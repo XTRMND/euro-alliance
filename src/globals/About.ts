@@ -47,6 +47,44 @@ const head = (withLead = true): Field[] => [
   ...(withLead ? [textarea('lead', 'Въвеждащ текст')] : []),
 ]
 
+/** A heading with its one highlighted phrase (Trello #40's sections). */
+const headWithHighlight = (): Field[] => [
+  {
+    type: 'row',
+    fields: [
+      text('kicker', 'Надзаглавие'),
+      text('heading', 'Заглавие'),
+      text('highlight', 'Подчертано', {
+        admin: { description: 'Една дума или фраза от заглавието.' },
+      }),
+    ],
+  },
+  textarea('lead', 'Въвеждащ текст'),
+]
+
+/** A tile of «Стандарти» (Trello #40): its words; the drawing above them is the site's. */
+const tile = (name: string, label: string, description: string, parts: string[]): Field => ({
+  name,
+  type: 'group',
+  label,
+  admin: { description },
+  fields: [
+    ...(parts.includes('figure')
+      ? [
+          {
+            type: 'row',
+            fields: [
+              text('kicker', 'Надзаглавие'),
+              text('figure', 'Число'),
+              text('figureLabel', 'Под числото'),
+            ],
+          } as Field,
+        ]
+      : [text('title', 'Заглавие')]),
+    textarea('caption', 'Текст'),
+  ],
+})
+
 export const About: GlobalConfig = {
   slug: 'about',
   admin: { hideAPIURL: true },
@@ -91,11 +129,16 @@ export const About: GlobalConfig = {
           name: 'history',
           label: 'История',
           fields: [
-            ...head(),
+            ...headWithHighlight(),
             {
               name: 'items',
               type: 'array',
-              label: 'Години',
+              label: 'Събития',
+              labels: { singular: 'събитие', plural: 'Събития' },
+              admin: {
+                description:
+                  'Събитията от една година се показват заедно, под годината. Картината е по избор: от първото събитие на годината, което има такава.',
+              },
               fields: [
                 {
                   type: 'row',
@@ -105,6 +148,14 @@ export const About: GlobalConfig = {
                   ],
                 },
                 textarea('text', 'Текст'),
+                {
+                  name: 'image',
+                  type: 'upload',
+                  relationTo: 'media',
+                  label: 'Картина (по избор)',
+                  admin: { description: 'Сканиран документ или снимка.' },
+                  filterOptions: { kind: { in: ['scan', 'photo'] } },
+                },
               ],
             },
             textarea('closing', 'Заключителен абзац'),
@@ -185,41 +236,27 @@ export const About: GlobalConfig = {
         {
           name: 'standards',
           label: 'Стандарти',
+          description:
+            'Седем плочки. Рисунката над текста е на сайта: масата и местата (от числото, напр. «6–12»), знамената на езиците с публикувана страница, програмите като етикети, сканираните лиценз и сертификат от «Лицензи», нивата A1–C2 и вноските. Плочка без заглавие и без число не се показва.',
           fields: [
-            ...head(),
+            ...headWithHighlight(),
+            tile('groups', 'Групи и преподаватели', 'Широката плочка с масата.', ['figure']),
+            tile('languages', 'Езици', 'Със знамената.', []),
+            tile('centres', 'Учебни центрове', 'Тъмносинята плочка.', ['figure']),
             {
-              name: 'groups',
-              type: 'array',
-              label: 'Групи',
-              maxRows: 3,
-              fields: [
-                text('title', 'Заглавие', { required: true }),
-                {
-                  name: 'fields',
-                  type: 'array',
-                  label: 'Редове',
-                  fields: [
-                    {
-                      type: 'row',
-                      fields: [
-                        text('label', 'Надпис', { required: true }),
-                        text('value', 'Стойност', { required: true }),
-                      ],
-                    },
-                  ],
-                },
-              ],
-            },
-            {
-              name: 'stub',
+              name: 'programmes',
               type: 'group',
-              label: 'Отрязък',
+              label: 'Програми',
+              admin: { description: 'С етикетите.' },
               fields: [
-                { type: 'row', fields: [text('label', 'Надпис'), text('title', 'Заглавие')] },
-                { type: 'row', fields: [text('chip', 'Етикет'), text('buttonLabel', 'Бутон')] },
-                textarea('note', 'Бележка'),
+                text('title', 'Заглавие'),
+                textarea('caption', 'Текст'),
+                lines('tags', 'Етикети'),
               ],
             },
+            tile('licence', 'Лиценз', 'Със сканираните документи.', []),
+            tile('approach', 'Подход', 'Със скалата A1–C2.', []),
+            tile('payment', 'Плащане', 'С вноските.', []),
           ],
         },
         {

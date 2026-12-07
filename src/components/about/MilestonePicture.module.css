@@ -1,0 +1,49 @@
+/* History's stage: 600 × 480 in Figma (342 × 300 on a phone). The panel is 360 × 486 (101% of
+   the stage's height) turned −2°; the picture 275 × 375 (78%) with a 10px white border, turned
+   6°, its centre 4px above the stage's. Sizes are fractions of the stage, so it scales. */
+.stage {
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 342 / 300;
+}
+
+.panel {
+  --halftone-opacity: 0.36;
+
+  position: absolute;
+  height: 101%;
+  aspect-ratio: 360 / 486;
+  border-radius: 9px;
+  background: var(--color-bg-warm);
+  rotate: -2deg;
+}
+
+.frame {
+  position: relative;
+  height: 78%;
+  aspect-ratio: 275 / 375;
+  overflow: hidden;
+  border: max(6px, 1.67cqw) solid var(--color-bg-page);
+  border-radius: 4px;
+  background: var(--color-bg-page);
+  box-shadow: 0 10px 22px rgb(var(--shadow-rgb) / 0.12);
+  translate: 0 -1%;
+  rotate: 6deg;
+}
+
+.scan {
+  object-fit: cover;
+  object-position: center top;
+}
+
+@media (min-width: 1024px) {
+  .stage {
+    aspect-ratio: 600 / 480;
+  }
+
+  .panel {
+    border-radius: 14px;
+  }
+}
