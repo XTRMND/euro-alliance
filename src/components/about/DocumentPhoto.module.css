@@ -46,23 +46,35 @@
   rotate: -3deg;
   transition:
     rotate var(--motion-card) var(--ease-out),
-    top var(--motion-card) var(--ease-out);
+    translate var(--motion-card) var(--ease-out);
 }
 
+/* Under the pointer or the keyboard the scan's shadow deepens; it straightens and its tape
+   settles 4px lower only where motion is welcome. */
 .button:focus-visible .scan {
-  rotate: 0deg;
   box-shadow: 0 16px 30px rgb(var(--shadow-rgb) / 0.22);
 }
 
 @media (hover: hover) {
   .button:hover .scan {
-    rotate: 0deg;
     box-shadow: 0 16px 30px rgb(var(--shadow-rgb) / 0.22);
   }
+}
 
-  .button:hover .tape {
-    top: -12px;
+@media (prefers-reduced-motion: no-preference) {
+  .button:focus-visible .scan {
     rotate: 0deg;
+  }
+
+  @media (hover: hover) {
+    .button:hover .scan {
+      rotate: 0deg;
+    }
+
+    .button:hover .tape {
+      translate: 0 4px;
+      rotate: 0deg;
+    }
   }
 }
 

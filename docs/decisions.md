@@ -586,3 +586,8 @@ From the motion of what opens (v0.52.0, 08.12.2026; Trello #46, step 4 of 5; bra
 - The Projects carousels' progress bar moves with a transform instead of `left` and `width`: the pass's rule is transform and opacity only.
 - Left out on purpose: a fade for the cards that a tab, a chip or «Покажи още» swaps in (the same cards would fade at the first paint, where a card can be the LCP element; it needs a way to tell a swap from a load), a fade between the wizard's steps (the focus moves to the new step at once), the header on scroll (it isn't sticky, and a sticky header is the user's call), the Contact globe's fade.
 - Checked in e2e (`motion.spec.ts`): the dropdown and the menu animate once with motion, nothing does with reduced motion.
+
+From the motion pass's small things (v0.53.0, 08.12.2026; Trello #46, step 5 of 5; branch `feat/motion-polish`, on top of `feat/motion-state-changes`):
+- The page hero's headline rises (News, Contact); About's bubble turns in from −40° like the others; the licence and document scans don't move with reduced motion and their tape moves with `translate`; the article's contents rail eases its colour. `docs/motion.md` § 14.
+- Not done, in `docs/motion-audit.md`: the course hero's headline rising on its own (its whole copy block fades as one: splitting it changes the hero's markup), the About island's polaroid straightening on keyboard focus, an underline that grows on the header's links.
+- Step 3 (the signature moments) is the only step of Trello #46 not built: `docs/motion-audit.md` § 3 has one proposal per page, each with a box for the user to tick.

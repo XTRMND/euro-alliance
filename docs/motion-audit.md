@@ -25,6 +25,8 @@ What stays a number, and why:
 
 ## 2. What moves today, and what's proposed
 
+**Step 5 shipped in v0.53.0:** the page hero's headline, About's bubble, the document scans with reduced motion, the contents rail (`docs/motion.md` § 14). Left for later: the course hero's headline (it fades with its block), the About island's polaroid on keyboard focus, the header links' underline.
+
 **Step 4 shipped in v0.52.0:** the dialogs, the dropdown, the FAQ answers and the Projects progress bar (`docs/motion.md` § 13). Left out, with the reason there: the fade of swapped cards, the wizard's steps, the Contact globe.
 
 **Step 2 shipped in v0.51.0:** every «Step 2» row below is built (`docs/motion.md` § 2 lists the sections that reveal and those that stay still). The «Today» column is the state at v0.49.0.
