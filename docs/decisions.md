@@ -604,3 +604,6 @@ From «Компютърни курсове» in the navigation (v0.54.0, 08.12.2
 - «Професионално обучение ▾» in the header, and the same group in the mobile menu, has a fourth link, «Компютърни курсове» (`/computer-education`), after «Земеделски производители». The page was reachable only from the homepage's card and the search.
 - The seed has it; the migration `20261208_135159_nav_computer_courses` adds it once to an existing navigation: last in the group that links the farmers' programme, unless that group already links the computer courses (SQL only, no schema change). Removed in the admin afterwards, it stays removed.
 - The page itself is still the old programme page; whether it becomes a third listing stays open (§ 12).
+
+From the logo's cursor (v0.54.1, 08.12.2026; branch `fix/logo-cursor`, on top of `feat/nav-computer-courses`; the user):
+- The header's logo sets `cursor: pointer` itself. It is a link, which gets the hand by default (Chromium reports it; WebKit reports `auto` and decides at the last moment), but the user saw the arrow over it; stated outright, every browser shows the hand, on the homepage too, where the logo scrolls to the top.

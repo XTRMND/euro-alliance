@@ -56,6 +56,9 @@
   justify-self: center;
   display: block;
   width: 127px;
+  /* Said outright: on the homepage the logo scrolls to the top instead of leaving the page, and
+     the hand must show there too (the user, 08.12.2026). */
+  cursor: pointer;
 }
 
 .logo img {
