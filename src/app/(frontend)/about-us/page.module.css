@@ -101,7 +101,8 @@
   padding-block: 64px 72px;
 }
 
-.feature > :first-child {
+/* The heading: the section's first part, after the reveal's hidden marker when there is one. */
+.feature > :is(:first-child, [hidden]:first-child + *) {
   justify-items: center;
   max-width: 760px;
   margin-inline: auto;
