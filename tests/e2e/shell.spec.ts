@@ -75,8 +75,10 @@ test.describe('desktop', () => {
 })
 
 // The header's controls never run into each other or the logo, on either side of the switches to
-// the tablet header (744px) and the desktop header (1270px).
-for (const width of [1440, 1280, 1270, 1269, 1180, 1140, 1024, 834, 820, 768, 744, 743, 390, 360]) {
+// the tablet header (744px) and the desktop header (1140px).
+for (const width of [
+  1440, 1280, 1270, 1269, 1180, 1140, 1139, 1024, 834, 820, 768, 744, 743, 390, 360,
+]) {
   test(`header controls don't overlap at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
@@ -101,10 +103,10 @@ for (const width of [1440, 1280, 1270, 1269, 1180, 1140, 1024, 834, 820, 768, 74
   })
 }
 
-// From 1270px the desktop header (1140px until v0.47.0: «Езикови курсове» is longer than «Курсове»;
-// a 14" MacBook at «Larger text», 1147px, and an iPad Air on its side, 1180px, get the tablet
-// header): every link on one line, none hidden, and room before the logo.
-for (const width of [1270, 1280, 1366, 1440]) {
+// From 1140px the desktop header, set tighter up to 1269px for «Езикови курсове» (v0.53.1: a 14"
+// MacBook, about 1147–1204px wide, had got the tablet header since v0.47.0): every link on one
+// line, none hidden, and room before the logo.
+for (const width of [1140, 1147, 1180, 1204, 1269, 1270, 1280, 1366, 1440]) {
   test(`the desktop header fits at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
@@ -154,10 +156,10 @@ for (const width of [1270, 1280, 1366, 1440]) {
   })
 }
 
-// From 744px to 1269px the tablet header (589:317, Trello #24): the right side's links, the logo
+// From 744px to 1139px the tablet header (589:317, Trello #24): the right side's links, the logo
 // and the button on top, the logo centred between two sides of equal width; under a perforation the
 // left side's links, centred, on one row. No menu button, nothing on two lines, no overflow.
-for (const width of [744, 768, 820, 834, 1024, 1147, 1180, 1269]) {
+for (const width of [744, 768, 820, 834, 1024, 1139]) {
   test(`the tablet header fits at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
