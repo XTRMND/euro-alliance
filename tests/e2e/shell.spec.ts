@@ -49,7 +49,12 @@ test.describe('desktop', () => {
 
     await button.click()
     await expect(button).toHaveAttribute('aria-expanded', 'true')
-    for (const name of ['ЦПО професии', 'Педагогически специалисти', 'Земеделски производители']) {
+    for (const name of [
+      'ЦПО професии',
+      'Педагогически специалисти',
+      'Земеделски производители',
+      'Компютърни курсове',
+    ]) {
       await expect(nav.getByRole('link', { name })).toBeVisible()
     }
 
@@ -281,6 +286,7 @@ test.describe('mobile menu', () => {
     await group.click()
     await expect(group).toHaveAttribute('aria-expanded', 'true')
     await expect(dialog.getByRole('link', { name: 'Земеделски производители' })).toBeVisible()
+    await expect(dialog.getByRole('link', { name: 'Компютърни курсове' })).toBeVisible()
 
     await page.keyboard.press('Escape')
     await expect(group).toHaveAttribute('aria-expanded', 'false')
