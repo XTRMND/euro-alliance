@@ -90,12 +90,12 @@ test.describe('with motion', () => {
     await expect(stops).toHaveCount(milestones.length)
     // Below the first screen every stop waits, hidden.
     for (const stop of await stops.all()) await expect(stop).toHaveAttribute('data-in', 'waiting')
-    await expect(stops.first().getByRole('heading', { level: 3 })).toHaveCSS('opacity', '0')
+    await expect(stops.first().locator('p').first()).toHaveCSS('opacity', '0')
 
     await stops.first().scrollIntoViewIfNeeded()
     await page.mouse.wheel(0, 300)
     for (const stop of await stops.all()) await expect(stop).toHaveAttribute('data-in', 'shown')
-    await expect(stops.last().getByRole('heading', { level: 3 })).toHaveCSS('opacity', '1')
+    await expect(stops.last().locator('p').first()).toHaveCSS('opacity', '1')
 
     // Once: scrolling away and back changes nothing.
     await page.mouse.wheel(0, -2000)
