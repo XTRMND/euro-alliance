@@ -1,0 +1,190 @@
+/* «Цена по оферта» (800:513) in the navy torn band. From 1024px the copy (560) and the slip (560)
+   side by side, centred on each other; below, the copy and then the slip at full width, without
+   its tilt (no phone frame yet). */
+
+.anchor {
+  scroll-margin-top: 16px;
+}
+
+.inner {
+  display: grid;
+  gap: 36px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 48px var(--page-margin) 56px;
+}
+
+.copy {
+  display: grid;
+  gap: 22px;
+  justify-items: start;
+  max-width: 560px;
+}
+
+.title {
+  font: 800 clamp(2.25rem, 1.89rem + 1.52vw, 3.25rem) / 1.25 var(--font-display); /* 36 → 52 */
+  color: var(--color-text-on-brand);
+}
+
+.title > span {
+  display: inline-block;
+  padding: 0 10px;
+  color: var(--color-brand-primary-strong);
+  transform: rotate(1.5deg);
+}
+
+.lead {
+  font: 400 clamp(1rem, 0.96rem + 0.19vw, 1.125rem) / 1.45 var(--font-body); /* 16 → 18 / 26 */
+  color: var(--color-text-on-brand);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  align-items: center;
+  padding-top: 8px;
+}
+
+/* «Рамков договор?»: white, on a sand underline. */
+.link {
+  padding-bottom: 3px;
+  border-bottom: 2px solid var(--color-brand-accent);
+  font: 700 1.0625rem / 1.2 var(--font-body);
+  color: var(--color-text-on-brand);
+  text-decoration: none;
+}
+
+.link:focus-visible {
+  outline: var(--focus-ring-on-brand);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    border-bottom-color: var(--color-text-on-brand);
+  }
+}
+
+/* The slip: white paper, 3px corners, a soft shadow, tape over its top edge. */
+.slip {
+  position: relative;
+  padding: 22px clamp(20px, 5.5vw, 32px) 20px;
+  border-radius: 3px;
+  background: var(--color-bg-page);
+  filter: drop-shadow(0 8px 9px rgb(0 0 0 / 0.22));
+}
+
+.tape {
+  position: absolute;
+  top: -15px;
+  left: calc(50% - 48px);
+  width: 96px;
+  height: 26px;
+  rotate: -3deg;
+}
+
+.rows {
+  margin: 0;
+  padding: 0 0 8px;
+  list-style: none;
+}
+
+/* A row (800:508): the number, then the title over its description; a hairline above every row
+   but the first. */
+.row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 13px 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--color-border-default);
+}
+
+.number {
+  flex: none;
+  font: 800 1.375rem / 1.18 var(--font-display);
+  color: var(--color-brand-primary-strong);
+}
+
+.body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowTitle {
+  font: 600 1.0625rem / 1.4 var(--font-body);
+  color: var(--color-brand-primary-strong);
+}
+
+.rowText {
+  font: 400 0.9375rem / 1.4 var(--font-body);
+  color: var(--color-text-muted);
+}
+
+/* The last line, under the perforation: a dashed rule from edge to edge of the slip's text, and a
+   notch in the band's navy bitten out of each side of the paper. */
+.total {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 2px dashed var(--color-border-default);
+}
+
+.total::before,
+.total::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-brand-primary-strong);
+}
+
+.total::before {
+  left: calc(-1 * clamp(20px, 5.5vw, 32px) - 11px);
+}
+
+.total::after {
+  right: calc(-1 * clamp(20px, 5.5vw, 32px) - 11px);
+}
+
+.totalLabel {
+  font: 800 1.875rem / 1 var(--font-display);
+  color: var(--color-brand-primary-strong);
+}
+
+/* «по оферта» in Caveat (a generic cursive until the page has loaded, src/styles/font-hand.ts). */
+.totalValue {
+  display: inline-block;
+  font: 700 2.125rem / 1 var(--font-hand);
+  color: var(--color-brand-primary-strong);
+  rotate: -2deg;
+}
+
+:global(html[data-hand-font]) .totalValue {
+  font-family: var(--font-hand-loaded);
+}
+
+@media (min-width: 1024px) {
+  .inner {
+    grid-template-columns: minmax(0, 560px) minmax(0, 560px);
+    gap: 48px;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 76px;
+  }
+
+  .slip {
+    rotate: -1deg;
+  }
+}

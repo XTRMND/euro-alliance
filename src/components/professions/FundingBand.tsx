@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { withHighlight } from '@/components/patterns/Highlight'
+import { TornBand } from '@/components/patterns/TornBand'
 import { Img } from '@/components/ui/Img'
 import { Tape } from '@/components/visuals/Tape'
 import { routes } from '@/lib/routes'
@@ -23,7 +24,7 @@ export async function FundingBand({ project, free }: { project: BandProject; fre
   const figures = project.professionPage?.figures ?? []
   const text = project.professionPage?.courseText
   return (
-    <section className={styles.band} aria-labelledby="funding-title">
+    <TornBand labelledBy="funding-title">
       <div className={styles.inner}>
         <div className={styles.statement}>
           <p className={styles.kicker}>{t('kicker')}</p>
@@ -64,6 +65,6 @@ export async function FundingBand({ project, free }: { project: BandProject; fre
           </dl>
         )}
       </div>
-    </section>
+    </TornBand>
   )
 }

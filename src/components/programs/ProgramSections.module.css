@@ -97,38 +97,6 @@
 
 /* «Цена по оферта» (172:2288, without its Page counter since v0.24.0): the heading, the factors,
    then the two actions; from 1024px the factors sit beside the heading and the actions. */
-.priceHead {
-  grid-area: head;
-}
-
-.price > .factorList {
-  grid-area: list;
-}
-
-.priceActions {
-  grid-area: actions;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 18px;
-  align-items: center;
-}
-
-.price {
-  grid-template-areas: 'head' 'list' 'actions';
-}
-
-/* The price factors: rows 14px apart without rules (172:2288). */
-.factorList {
-  display: grid;
-  gap: 14px;
-  padding-top: 6px;
-}
-
-.factorList > li {
-  padding: 0;
-  border-top: 0;
-}
-
 /* «Какво включва всяка тематика» and «Видове устни преводи» (172:2357): two columns from 1024px,
    64px apart, each with its own H2 (34px, 30 on a phone). */
 .faqColumns {
@@ -176,14 +144,6 @@
 
   .beside {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 64px;
-    align-items: start;
-  }
-
-  .price {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto 1fr;
-    grid-template-areas: 'head list' 'actions list';
     column-gap: 64px;
     align-items: start;
   }

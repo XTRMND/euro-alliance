@@ -31,6 +31,10 @@ test('the price section has its factors and no page counter, and the quote opens
   const price = page.locator('#tsena')
 
   await expect(price.getByRole('listitem')).toHaveCount(4)
+  // The quote slip (Trello #47): the factors as an ordered list, then «Цена … по оферта».
+  await expect(price.locator('ol > li').first()).toContainText('Обем')
+  await expect(price.getByText('по оферта', { exact: true })).toBeVisible()
+  await expect(price.getByRole('heading', { level: 2 })).toHaveText('Цена по оферта')
   await expect(page.getByRole('group', { name: 'Брояч на страници' })).toHaveCount(0)
   await expect(price.locator('textarea, input[type="file"]')).toHaveCount(0)
   await expect(price.getByRole('link', { name: 'Рамков договор?' })).toHaveAttribute(

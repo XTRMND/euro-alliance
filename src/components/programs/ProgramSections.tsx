@@ -1,11 +1,9 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { projectFactsById } from '@/lib/project-facts'
-import { getTranslations } from 'next-intl/server'
 import { LocationGrid } from '@/components/contact/LocationGrid'
 import { CalloutBand } from '@/components/patterns/CalloutBand'
 import { CardGrid } from '@/components/patterns/CardGrid'
 import { FigureCard } from '@/components/patterns/FigureCard'
-import { List } from '@/components/patterns/List'
 import { ProjectCard } from '@/components/patterns/ProjectCard'
 import { SectionHeading } from '@/components/patterns/SectionHeading'
 import { SwipeRow } from '@/components/patterns/SwipeRow'
@@ -19,7 +17,7 @@ import {
 } from '@/lib/cms'
 import { hrefOf } from '@/lib/destinations'
 import { groupByDirection, groupInOrder } from '@/lib/programs'
-import { anchors, routes } from '@/lib/routes'
+import { anchors } from '@/lib/routes'
 import type { Certificate, FundedProject, Program, TextbookSystem } from '@/payload-types'
 import { CertificateCard } from './CertificateCard'
 import { ChecklistPanel } from './ChecklistPanel'
@@ -34,6 +32,7 @@ import { TeacherProgrammesList } from './TeacherProgrammesList'
 import { VoucherApplyButton } from './VoucherApplyButton'
 import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
 import landing from '@/styles/landing.module.css'
+import { PriceBand } from './PriceBand'
 
 // A program page's sections, from its blocks (docs/cms-schema.md, Programs). Each is a paper
 // section with its heading; a section with nothing to show isn't rendered. A section with an
@@ -61,19 +60,6 @@ function Head({
       highlight={section.highlight}
       lead={section.lead}
     />
-  )
-}
-
-/** «Поискай оферта» and «Рамков договор?» under the price factors: both open the wizard on translations. */
-async function PriceActions() {
-  const t = await getTranslations('priceFactors')
-  return (
-    <div className={styles.priceActions}>
-      <Button href={routes.contact('prevodi')}>{t('quote')}</Button>
-      <Button variant="link" href={routes.contact('prevodi')}>
-        {t('framework')}
-      </Button>
-    </div>
   )
 }
 
@@ -315,31 +301,17 @@ function SectionContent({ section, index }: { section: Section; index: number })
       return <ProjectsSection section={section} id={id} />
     case 'sendDocument':
       return <SendDocumentSection section={section} id={id} />
-    case 'priceFactors': {
-      const items = section.items ?? []
+    case 'priceFactors':
       return (
-        <Wrap section={section} id={id} className={styles.price}>
-          <div className={styles.priceHead}>
-            <Head section={section} id={id} />
-          </div>
-          {items.length > 0 && (
-            <List
-              marker="number"
-              className={styles.factorList}
-              items={items.map((item) => ({
-                text: (
-                  <>
-                    <strong className={styles.itemTitle}>{item.title}</strong>
-                    {item.text && <span className={styles.itemText}>{item.text}</span>}
-                  </>
-                ),
-              }))}
-            />
-          )}
-          <PriceActions />
-        </Wrap>
+        <PriceBand
+          id={id}
+          anchor={section.anchor}
+          heading={section.heading}
+          highlight={section.highlight}
+          lead={section.lead}
+          items={section.items ?? []}
+        />
       )
-    }
     case 'faqColumns': {
       const columns = (section.columns ?? []).filter((column) => (column.items ?? []).length > 0)
       if (columns.length === 0) return null

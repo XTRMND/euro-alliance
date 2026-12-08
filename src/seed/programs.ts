@@ -698,6 +698,7 @@ export const singlePrograms = [
         blockType: 'priceFactors',
         anchor: 'tsena',
         heading: 'Цена по оферта',
+        highlight: 'оферта',
         lead: 'Заплащането е на стандартна страница според тематиката. За цени, срокове и условия ще се свържем с вас. Цената зависи от:',
         items: [
           {

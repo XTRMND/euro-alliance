@@ -1,0 +1,41 @@
+/* The navy torn band (575:5608): brand/primary-strong, the paper's torn edge over its top and
+   under its bottom (the header's tile, 960 × 14, 10px tall on a phone). */
+
+.band {
+  position: relative;
+  padding-block: 10px;
+  background: var(--color-brand-primary-strong);
+  color: var(--color-text-on-brand);
+}
+
+.band::before,
+.band::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 10px;
+  background: var(--color-bg-warm);
+  mask: url('../../assets/torn-edge-tile.svg') left top / 691px 100% repeat-x;
+  pointer-events: none;
+}
+
+.band::before {
+  top: 0;
+}
+
+.band::after {
+  bottom: 0;
+  scale: 1 -1;
+}
+
+@media (min-width: 1024px) {
+  .band {
+    padding-block: 14px;
+  }
+
+  .band::before,
+  .band::after {
+    height: 14px;
+    mask-size: 960px 100%;
+  }
+}
