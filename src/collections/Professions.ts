@@ -46,7 +46,7 @@ export const Professions: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'code', 'directionCode', 'coursesOverview', 'availability'],
     description:
-      'Професиите на страницата «Професии и специалности», в този ред (подреждат се с влачене).',
+      'Лицензираните професии, в този ред (подреждат се с влачене). На сайта професия се вижда чрез курсовете си: в «Професии» и на своята страница.',
   },
   access: { read: shownOrStaff, create: isStaff, update: isStaff, delete: isStaff },
   versions: { drafts: true },

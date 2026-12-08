@@ -279,6 +279,8 @@ Waiting on the user:
 - On staging, after the merges of 07.12.2026: `pnpm text-limits:report` (a value it lists blocks its record's next save, v0.34.0), and a look at «За нас › Стандарти» (v0.39.0's migration dropped the old ticket's texts).
 - The header's labels are the CMS's: the frames show «Езици · Професии · Преводи», the navigation still says «Курсове · Професионално обучение ▾ · Преводи» («Навигация» in the admin). The «Професии и специалности» programme in the admin is no longer rendered: delete it, or keep it for its texts? (v0.45.0)
 - The listings' addresses: «Езици» at `/courses` and «Професии» at `/professional-education/professions-and-specialty` are the default that moves no address; the card had left the choice open (v0.45.0).
+- The computer courses' page is still the old programme page: build it as a third listing from the same template (no frame yet), or leave it? The teachers' page likewise (v0.47.0).
+- The About subnav and «Виж всички проекти»: the user saw the page scroll back up on staging (07.12.2026); not reproduced locally in Chromium or WebKit, where each lands on its section. Which click, in which browser?
 - A profession's page is reached from its courses, the search and the sitemap only, since the index of the twenty professions went with the old page (v0.45.0).
 - A profession's course without a group has «Запиши се» (the frame); the 02.11 decision gave a free course «Запитване» (v0.43.0).
 - A virus scan (ClamAV on the VPS) for the wizard's uploads and «Файлове»; whether to lower the wizard's limit of 10 files of 20 MB (v0.24.1, v0.29.1). `TRUSTED_PROXY_HOPS=2` once a CDN is in front (v0.24.1).
@@ -286,6 +288,7 @@ Waiting on the user:
 - News: Figma's seven covers are 900 px wide, under the article banner's 908 px slot, so those banners show no photo: sharper originals, or a slot of 900? Are the GreenHost photos the covers of articles 212 and 211? (the staging seed, PR 16)
 - «Английски език ниво А2 В1 В2 С ВАУЧЕРИ ОТ АЗ» (/Courses/65) appeared on the old site after the approved list: a group of «Английски език A2–B2»? [not imported] (the staging seed)
 - Staging's before/after numbers for the About load time (v0.2.2); the screen-reader spot checks (PR 25).
+- Course cards about 241px wide, three in a row, in the user's Safari screenshot of 07.12.2026: on which page and at what window width? The grids give at least 280px everywhere tried; the card's footer no longer overflows at that width either way (v0.47.0).
 - A search control in the header and the mobile menu needs a design (PR 18). A dedicated 1200 × 630 sharing image (PR 22). Collect unknown old addresses after launch? (PR 19)
 
 Design questions for the user (the build follows the default in brackets until answered):

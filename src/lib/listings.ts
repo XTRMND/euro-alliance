@@ -2,6 +2,7 @@ import {
   type CourseState,
   type SiteCourse,
   compareCourses,
+  courseState,
   currentGroups,
   withStates,
 } from './course-state'
@@ -200,7 +201,11 @@ export function languageListing<C extends SiteCourse>(
   filters: ListingFilters<LanguageTab>,
   today: string,
 ): Listing<C, LanguageTab, Language> {
-  const base = courses.filter(isLanguageCourse)
+  // Only courses that are happening, with an upcoming or a running group (the user, 07.12.2026):
+  // one without a date keeps its page but isn't listed.
+  const base = courses.filter(
+    (course) => isLanguageCourse(course) && courseState(course, today).status !== 'none',
+  )
   const inTab = base.filter((course) => languageTabMatches(course, filters.tab, today))
   const inChip = filters.chip ? base.filter((course) => course.language === filters.chip) : base
   const matching = inTab.filter((course) => !filters.chip || course.language === filters.chip)

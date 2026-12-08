@@ -9,8 +9,8 @@ if (existsSync('public')) {
 }
 
 // Files the production seed uploads on first start (src/seed): the homepage photo, the partner
-// logos, the contact page's maps and the About page's photos and scans. Read at runtime from the
+// logos, the contact page's maps, the About page's photos and scans and a profession's brochure. Read at runtime from the
 // working directory, like public/.
-for (const dir of ['home', 'partners', 'contact', 'about']) {
+for (const dir of ['home', 'partners', 'contact', 'about', 'professions']) {
   cpSync(`src/seed/${dir}`, `.next/standalone/src/seed/${dir}`, { recursive: true })
 }

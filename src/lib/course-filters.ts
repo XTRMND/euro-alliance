@@ -32,6 +32,11 @@ export type CourseFilters = {
   voucher: boolean
   /** Upcoming, running or without a date; every course when unset. */
   status?: CourseStatus
+  /**
+   * Only courses with an upcoming or running group (the user, 07.12.2026: a course that isn't
+   * happening isn't listed; its page stays).
+   */
+  scheduled?: boolean
   /** A month, YYYY-MM. */
   start?: string
   sort: CourseSort
@@ -78,6 +83,7 @@ export function filterCourses<C extends SiteCourse>(
 ): Stated<C>[] {
   const listed = withStates(courses, today).filter(({ course, state }) => {
     if (filters.status && state.status !== filters.status) return false
+    if (filters.scheduled && state.status === 'none') return false
     if (filters.audience.length && !filters.audience.some((value) => value === course.audience))
       return false
     if (filters.category.length && !filters.category.includes(listingCategory(course))) return false
