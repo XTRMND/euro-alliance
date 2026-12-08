@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import euProjects from '@/assets/stickers/eu-projects.svg'
+import projectFolder from '@/assets/stickers/project-folder.svg'
 import heroStyles from '@/components/programs/ProgramHero.module.css'
 import { Breadcrumb } from '@/components/patterns/Breadcrumb'
 import { CountBubble } from '@/components/patterns/CountBubble'
@@ -9,12 +9,12 @@ import { CourseVisual } from '@/components/visuals/CourseVisual'
 import landing from '@/styles/landing.module.css'
 import styles from './ProjectsHero.module.css'
 
-// The Projects page hero (567:5252 / 568:4870, Trello #37): the programme pages' course-page hero
-// (its layout and styles), with the halftone panel and tape, the die-cut brand mark sticker
-// («Brand mark sticker (EU projects)», exported as it is in Figma) over it, and the navy count
-// bubble with the number of published projects. No photo. Like the programme heroes, the copy
-// comes before the art on a phone (Figma's mobile frame puts the art first; PR 14 kept the
-// buttons first everywhere). The mark settles as the course stickers do; the bubble turns in.
+// The Projects page hero (743:701 / 743:812, Trello #44; first 567:5252, Trello #37): the programme
+// pages' course-page hero (its layout and styles), with the halftone panel and tape, the die-cut
+// project-folder sticker (737:471, exported as it is in Figma: its fills are the tokens' values)
+// over it, and the navy count bubble with the number of published projects. No photo. The copy
+// comes before the art on a phone, as in the frame. The folder settles as the course stickers do;
+// the bubble turns in.
 
 type ProjectsHeroProps = {
   breadcrumb: { label: string; href?: string }[]
@@ -49,13 +49,13 @@ export function ProjectsHero({
           {lead && <p className={[heroStyles.lead, landing.copy].join(' ')}>{lead}</p>}
           <div className={[heroStyles.actions, landing.copy].join(' ')}>{actions}</div>
         </div>
-        <div className={heroStyles.art}>
+        <div className={[heroStyles.art, styles.art].join(' ')}>
           <CourseVisual landing className={heroStyles.visual} />
-          <span className={styles.mark}>
+          <span className={styles.folder} aria-hidden="true">
             {/* The page's LCP element on a phone: loaded at once and preloaded, as the
                 programme heroes' stickers are. */}
             <Img
-              src={euProjects}
+              src={projectFolder}
               alt=""
               unoptimized
               loading="eager"
@@ -67,7 +67,7 @@ export function ProjectsHero({
             <CountBubble
               number={bubble.number}
               label={bubble.label}
-              className={[heroStyles.bubble, landing.badge].join(' ')}
+              className={[heroStyles.bubble, styles.bubble, landing.badge].join(' ')}
             />
           )}
         </div>
