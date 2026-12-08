@@ -427,7 +427,9 @@
   },
   "priceFactors": {
     "quote": "Поискай оферта",
-    "framework": "Рамков договор?"
+    "framework": "Рамков договор?",
+    "total": "Цена",
+    "byQuote": "по оферта"
   },
   "news": {
     "breadcrumb": "Новини",

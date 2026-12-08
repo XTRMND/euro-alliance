@@ -610,3 +610,12 @@ From the logo's cursor (v0.54.1, 08.12.2026; branch `fix/logo-cursor`, on top of
 
 From the navigation's seed test (v0.54.2, 08.12.2026; branch `fix/nav-seed-test`):
 - `tests/int/seed.test.ts` still expected three links under «Професионално обучение» after v0.54.0 added «Компютърни курсове»: the `test` job failed on `main`, which holds back the staging deploy. v0.53.1–v0.54.1 were merged without waiting for CI (the user: «merge em no ci»), and v0.54.0's integration tests hadn't run anywhere. The test expects the four, the last being the computer courses.
+
+From «Цена по оферта» as the navy band (v0.55.0, 08.12.2026; Trello #47; branch `feat/translations-price-band`):
+- The price section of Translations (`#tsena`, the `priceFactors` block) is the navy torn band with a quote slip (800:513, approved 08.12.2026): the heading with «оферта» on the highlighter, the lead, «Поискай оферта» (Accent) and «Рамков договор?» on the left; on the right a white slip under tape, tilted 1°, with the factors as numbered rows (800:508: number 22px, title 17px, description 15px at 140%), a perforation with a notch each side, and «Цена … по оферта», the answer in Caveat. Both actions still open the wizard on translations.
+- The band is the one «Финансиране» has on a profession's page, now a shared `TornBand` (`src/components/patterns`): `FundingBand` uses it too, unchanged to the eye.
+- Content: every text is the CMS's, as before; the slip shows as many factors as the block has. «Цена» and «по оферта» are UI strings (`priceFactors.total`, `priceFactors.byQuote`). The heading's highlight is the block's own field: the seed has «оферта», and the migration `20261208_140904_price_highlight` sets it on a heading that still reads «Цена по оферта» and has none (SQL only).
+- The slip is an ordered list; its numbers are decoration (`aria-hidden`), since the list numbers itself.
+- Below 1024px (no phone frame: the card's default): the copy, then the slip at full width without its tilt, notches kept. Open: a phone frame.
+- The section fades up with the reveal of v0.51.0 (the copy, then the slip); nothing more.
+- The perforation is a dashed rule in border/default (CSS), not Figma's vector; the notches are navy circles over the slip's edges.

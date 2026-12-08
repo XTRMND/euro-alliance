@@ -427,7 +427,9 @@
   },
   "priceFactors": {
     "quote": "Ask for a quote",
-    "framework": "Framework agreement?"
+    "framework": "Framework agreement?",
+    "total": "Price",
+    "byQuote": "by quote"
   },
   "news": {
     "breadcrumb": "News",
