@@ -1,14 +1,18 @@
-/* The brand mark sticker in the hero's 420 × 500 art box (601:6237): a 248px square turned 8°
-   about its centre (190, 272), the file 17.4% larger than the square for its edge and shadow.
-   Positions are percentages of the box, so it scales with it on a phone. */
-.mark {
+/* The project-folder sticker in the hero's art box (743:718, 420 × 500; 743:829 on a phone, the
+   same box at 244 × 290). The art is 318 × 296.8 turned 4° about its centre; the file is larger by
+   its white edge and shadow (339.84 × 328.18). Positions are percentages of the box. */
+.art.art {
+  width: min(100%, 244px);
+}
+
+.folder {
   position: absolute;
-  top: 28.26%;
-  left: 10.47%;
-  width: 69.48%;
-  aspect-ratio: 1;
-  transform-origin: 50% 44.88%;
-  rotate: 8deg;
+  top: 24.6%;
+  left: 8.2%;
+  width: 81.4%;
+  aspect-ratio: 339.84 / 328.177;
+  transform-origin: 50% 48.4%;
+  rotate: 4deg;
 }
 
 .image {
@@ -17,14 +21,39 @@
   height: 100%;
 }
 
-/* As the course stickers land (CourseVisual's Pose=Intro): larger and higher, then settled. */
-@media (prefers-reduced-motion: no-preference) {
-  .mark {
-    animation: mark-drop var(--motion-landing) var(--ease-out) var(--landing-stagger) both;
+/* The bubble: 80px at the panel's lower left on a phone, 104px beside the folder from 1024px. */
+.art .bubble.bubble {
+  top: 66.5%;
+  left: -9.2%;
+  scale: 0.77;
+}
+
+@media (min-width: 1024px) {
+  .art.art {
+    width: 420px;
+  }
+
+  .folder {
+    top: 25.66%;
+    left: 5.32%;
+    width: 80.91%;
+  }
+
+  .art .bubble.bubble {
+    top: 60%;
+    left: -3.4%;
+    scale: 1;
   }
 }
 
-@keyframes mark-drop {
+/* As the course stickers land (CourseVisual's Pose=Intro): larger and higher, then settled. */
+@media (prefers-reduced-motion: no-preference) {
+  .folder {
+    animation: folder-drop var(--motion-landing) var(--ease-out) var(--landing-stagger) both;
+  }
+}
+
+@keyframes folder-drop {
   from {
     transform: translateY(-38%) scale(1.2);
   }
