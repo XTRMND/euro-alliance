@@ -85,6 +85,8 @@
   --motion-pop: 350ms; /* a sticker popping in */
   --motion-settle: 600ms; /* a short piece of line drawn, a plane landing */
   --motion-draw: 1400ms; /* a row of the History line drawing itself */
+  --section-rise: 24px; /* a section fading up as it comes into view */
+  --section-stagger: 60ms; /* between a revealed section's parts */
   --reveal-rise: 16px;
   --reveal-stagger: 200ms; /* between a stop's sticker and its text */
   --consent-delay: 600ms; /* the cookie banner waits for the landing motion */

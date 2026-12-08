@@ -52,31 +52,53 @@
   }
 }
 
-/* Sections below the first screen fade up the same way once, the first time they come into view
-   (RevealOnScroll): .revealCopy like .copy, .revealArt a stagger later; or the children of a
-   .revealItems block in order, a stagger apart (the third and later together). They're hidden
-   only while JavaScript holds them for that moment; none of it with reduced motion. */
+/* Sections below the first screen fade up once, the first time they come into view
+   (RevealOnScroll; docs/motion.md § 2): 24px, their parts a short stagger apart. .revealCopy, then
+   .revealArt; or the children of a .revealItems block in order (the fifth and later together).
+   They're hidden only while JavaScript holds them for that moment; none of it with reduced
+   motion. */
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal='waiting'] .revealCopy,
   [data-reveal='waiting'] .revealArt,
-  [data-reveal='waiting'] .revealItems > * {
+  [data-reveal='waiting'] .revealItems > *,
+  [data-reveal='waiting'].revealItems > * {
     opacity: 0;
   }
 
   [data-reveal='shown'] .revealCopy,
-  [data-reveal='shown'] .revealItems > * {
-    animation: fade-up var(--motion-landing) var(--ease-out) both;
+  [data-reveal='shown'] .revealArt,
+  [data-reveal='shown'] .revealItems > *,
+  [data-reveal='shown'].revealItems > * {
+    /* `backwards`, not `both`: once it has arrived a part is plain again, with no layer of its
+       own (a kept layer changes how its text is smoothed). */
+    animation: reveal-up var(--motion-landing) var(--ease-out) backwards;
   }
 
-  [data-reveal='shown'] .revealArt {
-    animation: fade-up var(--motion-landing) var(--ease-out) var(--landing-stagger) both;
+  [data-reveal='shown'] .revealArt,
+  [data-reveal='shown'] .revealItems > :nth-child(2),
+  [data-reveal='shown'].revealItems > :nth-child(2) {
+    animation-delay: var(--section-stagger);
   }
 
-  [data-reveal='shown'] .revealItems > :nth-child(2) {
-    animation-delay: var(--landing-stagger);
+  [data-reveal='shown'] .revealItems > :nth-child(3),
+  [data-reveal='shown'].revealItems > :nth-child(3) {
+    animation-delay: calc(2 * var(--section-stagger));
   }
 
-  [data-reveal='shown'] .revealItems > :nth-child(n + 3) {
-    animation-delay: calc(2 * var(--landing-stagger));
+  [data-reveal='shown'] .revealItems > :nth-child(4),
+  [data-reveal='shown'].revealItems > :nth-child(4) {
+    animation-delay: calc(3 * var(--section-stagger));
+  }
+
+  [data-reveal='shown'] .revealItems > :nth-child(n + 5),
+  [data-reveal='shown'].revealItems > :nth-child(n + 5) {
+    animation-delay: calc(4 * var(--section-stagger));
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--section-rise));
   }
 }

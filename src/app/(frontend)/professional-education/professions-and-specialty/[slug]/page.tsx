@@ -38,6 +38,8 @@ import { anchors, queryParams, routes, topicValues } from '@/lib/routes'
 import { pageMetadata } from '@/lib/seo'
 import type { Media } from '@/payload-types'
 import styles from './page.module.css'
+import landing from '@/styles/landing.module.css'
+import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
 
 // A profession's page (Trello #27; Figma 575:5568 / 576:5146) at
 // /professional-education/professions-and-specialty/<slug>, one tab per degree (?stepen=ii; the
@@ -230,7 +232,11 @@ export default async function ProfessionPage({ params, searchParams }: Params) {
       )}
 
       {(profession.longText || brochure?.url) && (
-        <section className={styles.about} aria-label={profession.name}>
+        <section
+          className={[styles.about, landing.revealItems].join(' ')}
+          aria-label={profession.name}
+        >
+          <RevealOnScroll />
           {profession.longText && <Notebook text={profession.longText} topic={topic} />}
           {brochure?.url && <Brochure file={brochure} name={profession.name} topic={topic} />}
         </section>
@@ -243,9 +249,10 @@ export default async function ProfessionPage({ params, searchParams }: Params) {
       {(steps.length > 0 || conditions.length > 0) && (
         <section
           id={anchors.professionJoin}
-          className={styles.section}
+          className={[styles.section, landing.revealItems].join(' ')}
           aria-labelledby="join-title"
         >
+          <RevealOnScroll />
           <SectionHeading title={t('join.title')} id="join-title" />
           <CardGrid columns={2} className={styles.cards}>
             {steps.length > 0 && (

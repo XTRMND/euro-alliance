@@ -13,6 +13,8 @@ import { queryParams, routes } from '@/lib/routes'
 import { slugify } from '@/lib/slug'
 import styles from './page.module.css'
 import { pageMetadata } from '@/lib/seo'
+import landing from '@/styles/landing.module.css'
+import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
 
 // Contact (119:1795 / 121:1145; the body is Option A, 513:2 / 515:63, docs/contact-offices.md):
 // the hero, the wizard beside the offices, and «Как да ни намерите». The wizard keeps its own
@@ -88,7 +90,11 @@ export default async function ContactPage({ searchParams }: PageProps<'/contact-
           />
           <GlobeSlot />
         </div>
-        <section className={styles.offices} aria-labelledby="offices-title">
+        <section
+          className={[styles.offices, landing.revealItems].join(' ')}
+          aria-labelledby="offices-title"
+        >
+          <RevealOnScroll />
           <h2 id="offices-title" className={styles.officesTitle}>
             {t('contact.offices')}
           </h2>
@@ -103,7 +109,11 @@ export default async function ContactPage({ searchParams }: PageProps<'/contact-
         </section>
       </div>
       {(contact.locations ?? []).length > 0 && (
-        <section className={styles.locations} aria-labelledby="locations-title">
+        <section
+          className={[styles.locations, landing.revealItems].join(' ')}
+          aria-labelledby="locations-title"
+        >
+          <RevealOnScroll />
           <div className={styles.locationsInner}>
             <h2 id="locations-title" className={styles.locationsTitle}>
               {t('contact.locations')}

@@ -66,6 +66,8 @@ const motion = [
   'ease-pop',
   'landing-rise',
   'landing-stagger',
+  'section-rise',
+  'section-stagger',
   'reveal-rise',
   'reveal-stagger',
   'consent-delay',

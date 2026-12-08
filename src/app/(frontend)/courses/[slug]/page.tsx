@@ -42,6 +42,8 @@ import styles from './page.module.css'
 import { pageMetadata } from '@/lib/seo'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { courseLd } from '@/lib/structured-data'
+import landing from '@/styles/landing.module.css'
+import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
 
 // Course (81:1226 / 117:895), in the states of board 126:1940 (src/lib/course-state.ts), with
 // «Запишете се» (91:1462): the contact wizard at Step 2 with the course chosen; «Попитайте за
@@ -305,7 +307,11 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
           profession={professionFacts || undefined}
         />
         {profession && (course.longText || professionPage?.brochure?.url) && (
-          <section className={styles.about} aria-label={tp('about')}>
+          <section
+            className={[styles.about, landing.revealItems].join(' ')}
+            aria-label={tp('about')}
+          >
+            <RevealOnScroll />
             {course.longText && <Notebook text={course.longText} topic={topic} />}
             {professionPage?.brochure?.url && (
               <Brochure

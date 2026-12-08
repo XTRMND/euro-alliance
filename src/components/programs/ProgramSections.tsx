@@ -32,6 +32,8 @@ import styles from './ProgramSections.module.css'
 import { SystemCard, type SystemCardData } from './SystemCard'
 import { TeacherProgrammesList } from './TeacherProgrammesList'
 import { VoucherApplyButton } from './VoucherApplyButton'
+import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
+import landing from '@/styles/landing.module.css'
 
 // A program page's sections, from its blocks (docs/cms-schema.md, Programs). Each is a paper
 // section with its heading; a section with nothing to show isn't rendered. A section with an
@@ -171,6 +173,13 @@ function calloutButton(
 }
 
 /** The section element: its anchor as the id, named by its heading. */
+const stillBlocks: Section['blockType'][] = [
+  'sendDocument',
+  'teacherProgrammes',
+  'exams',
+  'richText',
+]
+
 function Wrap({
   section,
   id,
@@ -186,12 +195,22 @@ function Wrap({
 }) {
   const target = anchor ?? ('anchor' in section ? section.anchor : null) ?? undefined
   const heading = 'heading' in section ? section.heading : null
+  // Forms, tables and long texts stay still; every other section fades up as it comes into view.
+  const still = stillBlocks.includes(section.blockType)
   return (
     <section
       id={target}
-      className={[styles.section, target && styles.anchor, className].filter(Boolean).join(' ')}
+      className={[
+        styles.section,
+        target && styles.anchor,
+        still ? '' : landing.revealItems,
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
       aria-labelledby={heading ? id : undefined}
     >
+      {!still && <RevealOnScroll />}
       {children}
     </section>
   )

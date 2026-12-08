@@ -160,7 +160,7 @@ test.describe('sections', () => {
       await expect(section).toHaveAttribute('data-reveal', 'shown')
       // The partners' logo strip runs its own loop beside the fade-up.
       const reveals = (await animationsIn(page, `section[aria-labelledby="${name}"]`)).filter(
-        (animation) => animation.name.includes('fade-up'),
+        (animation) => animation.name.includes('reveal-up'),
       )
       expect(reveals.length).toBeGreaterThan(0)
       expect(reveals.every((animation) => animation.iterations === 1)).toBe(true)

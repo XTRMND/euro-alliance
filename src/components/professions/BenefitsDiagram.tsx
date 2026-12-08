@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { getTranslations } from 'next-intl/server'
 import { SectionHeading } from '@/components/patterns/SectionHeading'
 import styles from './BenefitsDiagram.module.css'
+import landing from '@/styles/landing.module.css'
+import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
 
 // «Какво получават завършилите» (594:6275 / 595:5755): up to six benefits around the sample of the
 // document the degree's courses end with, from «Документи и лицензи». From 1024px the first three
@@ -45,7 +47,11 @@ export async function BenefitsDiagram({
   const half = Math.ceil(items.length / 2)
   const columns = [items.slice(0, half), items.slice(half)] as const
   return (
-    <section className={styles.section} aria-labelledby="benefits-title">
+    <section
+      className={[styles.section, landing.revealItems].join(' ')}
+      aria-labelledby="benefits-title"
+    >
+      <RevealOnScroll />
       <SectionHeading
         title={t('title')}
         highlight={t('highlight')}
