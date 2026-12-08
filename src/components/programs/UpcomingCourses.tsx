@@ -7,6 +7,8 @@ import { programCourseFilters, programListing, upcomingId } from '@/lib/programs
 import type { SiteCourse } from '@/lib/course-state'
 import type { Program } from '@/payload-types'
 import styles from './UpcomingCourses.module.css'
+import landing from '@/styles/landing.module.css'
+import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
 
 // «Курсове по …» on a program page (130:1993, 236:3479): every published course of the program
 // (src/lib/programs.ts) with its state, upcoming first, then running, then without a date
@@ -26,7 +28,12 @@ export async function loadUpcoming(program: Program): Promise<Upcoming> {
 export function UpcomingCourses({ program, upcoming }: { program: Program; upcoming: Upcoming }) {
   if (!upcoming.shown || !program.upcoming?.heading) return null
   return (
-    <section id={upcomingId} className={styles.upcoming} aria-labelledby={`${upcomingId}-title`}>
+    <section
+      id={upcomingId}
+      className={[styles.upcoming, landing.revealItems].join(' ')}
+      aria-labelledby={`${upcomingId}-title`}
+    >
+      <RevealOnScroll />
       <SectionHeading id={`${upcomingId}-title`} title={program.upcoming.heading} />
       <CourseGrid>
         {upcoming.courses.map((course) => (

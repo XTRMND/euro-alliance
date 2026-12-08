@@ -79,6 +79,7 @@ test('History lists every milestone in order, each with its sticker', async ({ p
   await expect(history.locator('svg:not([aria-hidden] svg)')).toHaveCount(0)
   // With reduced motion (this file's setting) nothing waits to be revealed.
   await expect(history.locator('[data-in]')).toHaveCount(0)
+  await expect(page.locator('[data-reveal]')).toHaveCount(0)
 })
 
 test.describe('with motion', () => {
@@ -101,6 +102,25 @@ test.describe('with motion', () => {
     await page.mouse.wheel(0, -2000)
     await page.mouse.wheel(0, 2000)
     for (const stop of await stops.all()) await expect(stop).toHaveAttribute('data-in', 'shown')
+  })
+})
+
+test.describe('with motion', () => {
+  test.use({ reducedMotion: 'no-preference' })
+
+  // Trello #46, step 2: the sections below the first screen fade up once.
+  test('the sections below fade up as they come into view', async ({ page }) => {
+    await page.goto(routes.about())
+    const standards = page.locator(`#${aboutSections.standards}`)
+    await expect(standards).toHaveAttribute('data-reveal', 'waiting')
+    await expect(standards.getByRole('heading', { level: 2 })).toHaveCSS('opacity', '0')
+    await standards.scrollIntoViewIfNeeded()
+    await expect(standards).toHaveAttribute('data-reveal', 'shown')
+    await expect(standards.getByRole('heading', { level: 2 })).toHaveCSS('opacity', '1')
+    // The navy band before the footer too.
+    const band = page.locator('[data-reveal]').last()
+    await band.scrollIntoViewIfNeeded()
+    await expect(band).toHaveAttribute('data-reveal', 'shown')
   })
 })
 

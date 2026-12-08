@@ -2,6 +2,8 @@ import Link from 'next/link'
 import buttons from '@/components/ui/Button.module.css'
 import { Sticker, type StickerTopic } from '@/components/visuals/Sticker'
 import styles from './ProfessionLink.module.css'
+import landing from '@/styles/landing.module.css'
+import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
 
 // «Още по професията» (577:6337 / 579:5547): one card for the course's profession, its sticker,
 // «Професия · 081105 · II и III степен», its name and the profession's other courses. The whole card
@@ -29,7 +31,11 @@ export function ProfessionLink({
   topic,
 }: ProfessionLinkProps) {
   return (
-    <section className={styles.section} aria-labelledby="profession-link-title">
+    <section
+      className={[styles.section, landing.revealItems].join(' ')}
+      aria-labelledby="profession-link-title"
+    >
+      <RevealOnScroll />
       <div className={styles.inner}>
         <h2 id="profession-link-title" className={styles.title}>
           {title}

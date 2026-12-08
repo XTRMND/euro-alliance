@@ -12,6 +12,7 @@ import landing from '@/styles/landing.module.css'
 import styles from './page.module.css'
 import { pageMetadata } from '@/lib/seo'
 import { queryParams, routes } from '@/lib/routes'
+import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
 
 // News (183:2437 / 188:2196): the hero, the newest as the lead story (page 1), then «Всички
 // новини», six a page, with the pagination. A page past the last is a 404. The lead story lands
@@ -55,7 +56,8 @@ export default async function NewsPage({ searchParams }: Params) {
         page === 1 && <p className={styles.empty}>{t('empty')}</p>
       )}
       {grid.length > 0 && (
-        <section className={styles.all} aria-labelledby="all-news">
+        <section className={[styles.all, landing.revealItems].join(' ')} aria-labelledby="all-news">
+          <RevealOnScroll />
           <h2 id="all-news" className={styles.allTitle}>
             {t('all')}
           </h2>

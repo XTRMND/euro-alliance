@@ -3,6 +3,8 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowIcon } from '@/components/ui/ArrowIcon'
 import styles from './ProjectCarousel.module.css'
+import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
+import landing from '@/styles/landing.module.css'
 
 // A Projects page carousel (600:6330 «Текущи», 600:6423 «Приключили»; mobile 602:5811): the
 // heading with the count, then the cards in a row that scrolls sideways and snaps. Desktop shows
@@ -81,7 +83,8 @@ export function ProjectCarousel({ id, heading, count, labels, cards }: ProjectCa
 
   return (
     <section id={id} className={styles.section} aria-labelledby={`${id}-title`}>
-      <div className={styles.inner}>
+      <div className={[styles.inner, landing.revealItems].join(' ')}>
+        <RevealOnScroll />
         <div className={styles.head}>
           {heading}
           <div className={styles.controls}>

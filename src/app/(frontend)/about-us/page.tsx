@@ -24,6 +24,8 @@ import { aboutSections, routes } from '@/lib/routes'
 import type { Document, Media } from '@/payload-types'
 import styles from './page.module.css'
 import { pageMetadata } from '@/lib/seo'
+import landing from '@/styles/landing.module.css'
+import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
 
 // About (190:2677 / 210:2395), from the `about` global: the hero, the subnav, then History, the
 // figures, who we train, Standards, the licences, the documents after a course and Projects. An
@@ -166,7 +168,8 @@ export default async function AboutPage() {
       )}
 
       {statement?.before && (
-        <section className={[styles.section, styles.statement].join(' ')}>
+        <section className={[styles.section, styles.statement, landing.revealItems].join(' ')}>
+          <RevealOnScroll />
           <div className={styles.statementText}>
             <h2 className={styles.statementTitle}>
               {withHighlight(
@@ -200,9 +203,10 @@ export default async function AboutPage() {
       {shown.standards && (
         <section
           id={aboutSections.standards}
-          className={[styles.section, styles.feature].join(' ')}
+          className={[styles.section, styles.feature, landing.revealItems].join(' ')}
           aria-labelledby="about-standards"
         >
+          <RevealOnScroll />
           <SectionHeading
             id="about-standards"
             kicker={standards!.kicker}
@@ -237,9 +241,10 @@ export default async function AboutPage() {
       {shown.licences && (
         <section
           id={aboutSections.licences}
-          className={styles.section}
+          className={[styles.section, landing.revealItems].join(' ')}
           aria-labelledby="about-licences"
         >
+          <RevealOnScroll />
           <SectionHeading
             id="about-licences"
             kicker={licences!.kicker}
@@ -265,9 +270,10 @@ export default async function AboutPage() {
       {shown.documents && (
         <section
           id={aboutSections.documents}
-          className={[styles.section, styles.split].join(' ')}
+          className={[styles.section, styles.split, landing.revealItems].join(' ')}
           aria-labelledby="about-documents"
         >
+          <RevealOnScroll />
           <div className={styles.splitText}>
             <SectionHeading
               id="about-documents"
@@ -301,9 +307,10 @@ export default async function AboutPage() {
       {shown.projects && (
         <section
           id={aboutSections.projects}
-          className={styles.section}
+          className={[styles.section, landing.revealItems].join(' ')}
           aria-labelledby="about-projects"
         >
+          <RevealOnScroll />
           <SectionHeading
             id="about-projects"
             kicker={projects!.kicker}

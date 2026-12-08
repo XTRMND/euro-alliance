@@ -14,6 +14,7 @@ import { ArticleBody } from './ArticleBody'
 import { ArticleContents } from './ArticleContents'
 import { ArticleSidebar } from './ArticleSidebar'
 import styles from './NewsArticle.module.css'
+import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
 
 // A news article (183:2574 / 188:2385): the hero (breadcrumb, date chip, H1, the cover in its 30%
 // tint, unless it's smaller than the banner or has text in it: src/lib/media/slots.ts), then the
@@ -94,7 +95,11 @@ export async function NewsArticle({ article, latest, more, url }: NewsArticlePro
         </div>
       </div>
       {more.length > 0 && (
-        <section className={styles.more} aria-labelledby="more-news">
+        <section
+          className={[styles.more, landing.revealItems].join(' ')}
+          aria-labelledby="more-news"
+        >
+          <RevealOnScroll />
           <h2 id="more-news" className={styles.moreTitle}>
             {t('related')}
           </h2>

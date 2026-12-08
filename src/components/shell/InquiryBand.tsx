@@ -2,6 +2,8 @@ import { getTranslations } from 'next-intl/server'
 import { Button } from '@/components/ui/Button'
 import { routes } from '@/lib/routes'
 import styles from './InquiryBand.module.css'
+import landing from '@/styles/landing.module.css'
+import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
 
 // Inquiry band (79:822, 114:306): the navy call to action placed between page sections. `topic`
 // preselects the contact wizard (docs/motion.md § 9).
@@ -17,7 +19,8 @@ export async function InquiryBand({ topic, id = 'inquiry-band' }: InquiryBandPro
 
   return (
     <section className={styles.band} aria-labelledby={id}>
-      <div className={styles.inner}>
+      <div className={[styles.inner, landing.revealItems].join(' ')}>
+        <RevealOnScroll />
         <div className={styles.copy}>
           <h2 id={id} className={styles.heading}>
             {t('heading')}

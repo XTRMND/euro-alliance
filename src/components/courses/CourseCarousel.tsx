@@ -3,6 +3,8 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import styles from './CourseCarousel.module.css'
+import landing from '@/styles/landing.module.css'
+import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
 
 // «Подобни курсове» (81:1359 / 117:1154): a row of Course cards that scrolls sideways, with ‹ ›
 // buttons from 768px (in-page actions, so buttons) and swiping below. A button is disabled at
@@ -52,7 +54,11 @@ export function CourseCarousel({ title, all, labels, cards }: CourseCarouselProp
   }
 
   return (
-    <section className={styles.section} aria-labelledby="related-title">
+    <section
+      className={[styles.section, landing.revealItems].join(' ')}
+      aria-labelledby="related-title"
+    >
+      <RevealOnScroll />
       <div className={styles.inner}>
         <div className={styles.head}>
           <h2 id="related-title" className={styles.title}>
