@@ -67,8 +67,14 @@ describe('seed', () => {
   it('seeds the navigation with picked links: programmes, fixed pages, one typed address', async () => {
     const nav = await payload.findGlobal({ slug: 'navigation', locale: 'bg', depth: 0 })
     const group = nav.header?.left?.find((link) => link.label === 'Професионално обучение')
-    // A group of three programmes, with no target of its own.
-    expect(group?.children?.map((link) => link.type)).toEqual(['program', 'program', 'program'])
+    // A group of four programmes (the computer courses since v0.54.0), with no target of its own.
+    expect(group?.children?.map((link) => link.type)).toEqual([
+      'program',
+      'program',
+      'program',
+      'program',
+    ])
+    expect(group?.children?.at(-1)?.label).toBe('Компютърни курсове')
     const footer = (nav.footer ?? []).flatMap((column) => column.links ?? [])
     const stored = (label: string) => footer.find((link) => link.label === label)
     expect(stored('Езици за възрастни')).toMatchObject({ type: 'page', page: 'languagesAdults' })
@@ -91,6 +97,7 @@ describe('seed', () => {
         '/professional-education/professions-and-specialty',
         '/professional-education/pedagogical-specialists',
         '/professional-education/training-for-farmers',
+        '/computer-education',
       ],
       '/translations',
     ])

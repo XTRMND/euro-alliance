@@ -607,3 +607,6 @@ From «Компютърни курсове» in the navigation (v0.54.0, 08.12.2
 
 From the logo's cursor (v0.54.1, 08.12.2026; branch `fix/logo-cursor`, on top of `feat/nav-computer-courses`; the user):
 - The header's logo sets `cursor: pointer` itself. It is a link, which gets the hand by default (Chromium reports it; WebKit reports `auto` and decides at the last moment), but the user saw the arrow over it; stated outright, every browser shows the hand, on the homepage too, where the logo scrolls to the top.
+
+From the navigation's seed test (v0.54.2, 08.12.2026; branch `fix/nav-seed-test`):
+- `tests/int/seed.test.ts` still expected three links under «Професионално обучение» after v0.54.0 added «Компютърни курсове»: the `test` job failed on `main`, which holds back the staging deploy. v0.53.1–v0.54.1 were merged without waiting for CI (the user: «merge em no ci»), and v0.54.0's integration tests hadn't run anywhere. The test expects the four, the last being the computer courses.
