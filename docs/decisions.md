@@ -599,3 +599,8 @@ From the one-row header on a small laptop (v0.53.1, 08.12.2026; branch `fix/head
 From the route links (v0.53.2, 08.12.2026; branch `fix/map-directions`, on top of `fix/header-one-row-laptop`; the user, on staging):
 - «Маршрут» on a location card (Contact, Translations) opened Google Maps at «SP SV Balance LTD»: the link sent the office's coordinates, and Google snaps a bare point to the nearest place it lists, №123 in Sofia (and №5 instead of №13 in Plovdiv). The link now sends the address in words, the card's street and address line. Checked in Google Maps: Sofia resolves to «ул. „Георги С. Раковски“ 125, 1000 София», Plovdiv to the company's own listing at «ул. „Самара“ 13».
 - The map picture and its link to OpenStreetMap still use the coordinates (Figma's; confirming them is open in CLAUDE.md § 12). An editor who changes a card's street or address changes where the route leads.
+
+From «Компютърни курсове» in the navigation (v0.54.0, 08.12.2026; branch `feat/nav-computer-courses`, on top of `fix/map-directions`; the user: «add it»):
+- «Професионално обучение ▾» in the header, and the same group in the mobile menu, has a fourth link, «Компютърни курсове» (`/computer-education`), after «Земеделски производители». The page was reachable only from the homepage's card and the search.
+- The seed has it; the migration `20261208_135159_nav_computer_courses` adds it once to an existing navigation: last in the group that links the farmers' programme, unless that group already links the computer courses (SQL only, no schema change). Removed in the admin afterwards, it stays removed.
+- The page itself is still the old programme page; whether it becomes a third listing stays open (§ 12).

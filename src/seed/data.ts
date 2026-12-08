@@ -83,6 +83,8 @@ const vocational = {
     { label: 'ЦПО професии', href: routes.professions() },
     { label: 'Педагогически специалисти', href: routes.teachers() },
     { label: 'Земеделски производители', href: routes.farmers() },
+    // The user, 08.12.2026: the page was reachable only from the homepage and the search.
+    { label: 'Компютърни курсове', href: routes.computerCourses() },
   ],
 }
 
