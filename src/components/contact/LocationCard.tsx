@@ -38,7 +38,12 @@ export async function LocationCard({
   const t = await getTranslations()
   const point = `${latitude},${longitude}`
   const live = `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=17/${point.replace(',', '/')}`
-  const directions = `https://www.google.com/maps/dir/?api=1&destination=${point}`
+  // The route goes to the address in words, not to the coordinates: Google snaps a bare point to
+  // the nearest place it lists, which was the neighbours' (№123 in Sofia, №5 in Plovdiv; the
+  // user, 08.12.2026). The address resolves to the right door in both cities.
+  const directions = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+    [street, address].filter(Boolean).join(', '),
+  )}`
 
   return (
     <article id={id} className={styles.card}>

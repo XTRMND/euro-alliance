@@ -282,3 +282,19 @@ test('the globe stays still with reduced motion', async ({ page }) => {
   await page.waitForTimeout(1000)
   expect(await draws()).toBe(drawn)
 })
+
+// The user, 08.12.2026: a route to bare coordinates ended at the neighbours' door (Google snaps a
+// point to the nearest place it lists). The route goes to the address in words.
+test('«Маршрут» leads to the office’s address, not to a point beside it', async ({ page }) => {
+  await page.goto(routes.contact())
+  const links = page.getByRole('link', { name: 'Маршрут' })
+  await expect(links).toHaveCount(2)
+  const destinations = await links.evaluateAll((anchors) =>
+    anchors.map((a) => new URL((a as HTMLAnchorElement).href).searchParams.get('destination')),
+  )
+  expect(destinations[0]).toContain('ул. Самара №13')
+  expect(destinations[0]).toContain('Пловдив')
+  expect(destinations[1]).toContain('ул. Георги С. Раковски 125')
+  expect(destinations[1]).toContain('София')
+  for (const destination of destinations) expect(destination).not.toMatch(/^\d+\.\d+,\d+\.\d+$/)
+})
