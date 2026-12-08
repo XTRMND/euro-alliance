@@ -288,6 +288,7 @@ Waiting on the user:
 - News: Figma's seven covers are 900 px wide, under the article banner's 908 px slot, so those banners show no photo: sharper originals, or a slot of 900? Are the GreenHost photos the covers of articles 212 and 211? (the staging seed, PR 16)
 - «Английски език ниво А2 В1 В2 С ВАУЧЕРИ ОТ АЗ» (/Courses/65) appeared on the old site after the approved list: a group of «Английски език A2–B2»? [not imported] (the staging seed)
 - Staging's before/after numbers for the About load time (v0.2.2); the screen-reader spot checks (PR 25).
+- «История»: the milestone's «Картина» isn't shown since the journey (v0.49.0): hide the field in the admin, or keep it for later? The journey between 640 and 1023px is the phone's layout in a 520px column (no tablet frame). Milestones without a sticker are a sand dot (not in Figma).
 - Course cards about 241px wide, three in a row, in the user's Safari screenshot of 07.12.2026: on which page and at what window width? The grids give at least 280px everywhere tried; the card's footer no longer overflows at that width either way (v0.47.0).
 - A search control in the header and the mobile menu needs a design (PR 18). A dedicated 1200 × 630 sharing image (PR 22). Collect unknown old addresses after launch? (PR 19)
 
@@ -306,7 +307,7 @@ Design questions for the user (the build follows the default in brackets until a
 - Exams: should the deadline and the place stay beside the link once the results are out? (v0.30.0) About: link the bento's licence tile to «Лицензи»? (v0.39.0)
 - «Езици»: «Изпити и сертификати» shows as a sixth tab only from its own link; the phone has the same hero as «Професии» (its mobile frame still has the old one) and keeps the sort (v0.45.0).
 - A profession's course page: the enrol section stays between the subjects and «Още по професията»; the hero's lead and «Документ» stay the old site's text (v0.43.0).
-- To mirror in Figma: the logo (18:21) and the hero photo (48:184); the header's torn edge as a tile; the footer without the funding notice (79:887); the deviations listed in the notes of v0.36.0, v0.37.0, v0.39.0, v0.41.0, v0.43.0 and v0.45.0.
+- To mirror in Figma: the logo (18:21) and the hero photo (48:184); the header's torn edge as a tile; the footer without the funding notice (79:887); the deviations listed in the notes of v0.36.0, v0.37.0, v0.39.0, v0.41.0, v0.43.0, v0.45.0, v0.48.0 and v0.49.0 (the History frame's lead still says «над 20 години»).
 
 Content questions from the shell (PR 5; the build uses the default in brackets):
 - «EN» in the header and menu: [hidden until English exists]

@@ -57,6 +57,7 @@ import * as migration_20261206_151207_profession_page from './20261206_151207_pr
 import * as migration_20261206_173401_profession_merge from './20261206_173401_profession_merge';
 import * as migration_20261207_085949_course_profession_page from './20261207_085949_course_profession_page';
 import * as migration_20261207_130349_header_language_courses from './20261207_130349_header_language_courses';
+import * as migration_20261208_090741_history_sticker from './20261208_090741_history_sticker';
 
 export const migrations = [
   {
@@ -352,6 +353,11 @@ export const migrations = [
   {
     up: migration_20261207_130349_header_language_courses.up,
     down: migration_20261207_130349_header_language_courses.down,
-    name: '20261207_130349_header_language_courses'
+    name: '20261207_130349_header_language_courses',
+  },
+  {
+    up: migration_20261208_090741_history_sticker.up,
+    down: migration_20261208_090741_history_sticker.down,
+    name: '20261208_090741_history_sticker'
   },
 ];

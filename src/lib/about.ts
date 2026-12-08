@@ -1,4 +1,5 @@
-import type { About, Media } from '@/payload-types'
+import type { About } from '@/payload-types'
+import { type HistorySticker, isHistorySticker } from './history-stickers'
 import { type AboutSection, aboutSections, routes } from './routes'
 
 // Which of About's sections show (an empty one hides itself and its subnav item), shared by the
@@ -62,27 +63,23 @@ export function seatRange(figure?: string | null): { min: number; max: number } 
 
 export type HistoryYearData = {
   year: string
-  caption: string
   events: { title: string; text?: string | null }[]
-  image: Media | null
+  sticker: HistorySticker | null
 }
 
 /**
- * History's events grouped by year, in the order the years first appear (Trello #40): the
- * rail's caption is the year's titles, the picture the first one an event of the year has.
+ * History's events grouped by year, in the order the years first appear: a stop of the journey
+ * each (Trello #45), with the first sticker an event of the year has.
  */
 export function historyYears(items: NonNullable<About['history']>['items']): HistoryYearData[] {
   const years = new Map<string, HistoryYearData>()
   for (const item of items ?? []) {
     const year = item.year.trim()
     if (!year) continue
-    const entry = years.get(year) ?? { year, caption: '', events: [], image: null }
+    const entry = years.get(year) ?? { year, events: [], sticker: null }
     entry.events.push({ title: item.title, text: item.text })
-    if (!entry.image && typeof item.image === 'object' && item.image?.url) entry.image = item.image
+    if (!entry.sticker && isHistorySticker(item.sticker)) entry.sticker = item.sticker
     years.set(year, entry)
   }
-  return [...years.values()].map((entry) => ({
-    ...entry,
-    caption: entry.events.map((event) => event.title).join(' · '),
-  }))
+  return [...years.values()]
 }

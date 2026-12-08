@@ -156,3 +156,13 @@ Removed in v0.24.0 (the user, Trello card #15): the client publishes no prices, 
 - Tabs are a proper tablist with counts in their accessible names.
 - Empty query: show the field only. No results: say so and suggest the main sections (from Figma; if Figma has no empty state, propose one in the PR).
 - Index and ranking: `docs/cms-schema.md` § Search.
+
+## 12. About: the History journey
+
+**Spec** (the user, 08.12.2026, Trello #45; Figma 766:627 / 766:738 has no motion of its own): once, when it comes into view; nothing loops.
+
+- **From 1024px** (four milestones to a row): a row's line draws itself from its start to its end in 1.4 s with `--ease-out`, revealed by a clip so the dots stay round. As the line reaches a milestone its sticker pops in (scale 0.6 → 1, from −12° to its resting tilt, 0.35 s with a slight overshoot, `cubic-bezier(0.34, 1.56, 0.64, 1)`), and its year and text fade up 16 px over 0.3 s, 0.2 s after the sticker. The paper plane flies in along the last stretch and settles as the line ends. With more than four milestones each row does this when it comes into view, and the turn to the next row fades in at the end of its row.
+- **Below 1024px** (the line down the left): each milestone appears when 30% of it is in view: the line draws down to it (0.6 s), then its sticker and its text as above. After the last one the line runs on to the plane.
+- **Hover** (wide screens, `hover: hover`): a milestone's sticker straightens and lifts 4 px, 0.2 s; back on leave.
+- A milestone already on screen when the page loads doesn't move (as the section reveals of § 2). `prefers-reduced-motion`: everything is in place, no motion. Without JavaScript everything is visible: a milestone is hidden only while the script holds it for its moment (`JourneyReveal`, `data-in="waiting"` → `"shown"`).
+- When the line reaches each milestone is computed from the ease-out curve (`stopDelays` in `src/lib/journey.ts`; a unit test keeps its curve the same as `--ease-out`).

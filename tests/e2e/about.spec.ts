@@ -52,56 +52,68 @@ test('the footer’s About links reach their sections', async ({ page }) => {
   }
 })
 
-// Trello #40: History's years are a tablist.
-test('History’s years are tabs the keyboard and the arrows move between', async ({ page }) => {
+// Trello #45: History is a journey along a dotted line, every milestone on the page.
+const milestones = [
+  { year: '1999', titles: ['Начало в Пловдив'] },
+  { year: '2003', titles: ['Лиценз от НАПОО', 'ISO 9001'] },
+  { year: '2017', titles: ['ISO 9001:2015'] },
+  { year: '2025', titles: ['Европейски проект'] },
+]
+
+test('History lists every milestone in order, each with its sticker', async ({ page }) => {
   await page.goto(routes.about('history'))
   const history = page.locator(`#${aboutSections.history}`)
-  const tabs = history.getByRole('tablist', { name: 'Години' }).getByRole('tab')
+  const stops = history.locator('ol > li')
 
-  await expect(tabs).toHaveCount(4)
-  await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
-  await expect(history.getByRole('tabpanel')).toHaveCount(1)
-  await expect(history.getByRole('tabpanel')).toContainText('Начало в Пловдив')
+  await expect(stops).toHaveCount(milestones.length)
+  for (const [i, { year, titles }] of milestones.entries()) {
+    const stop = stops.nth(i)
+    await expect(stop.locator('p').first()).toHaveText(year)
+    await expect(stop.getByRole('heading', { level: 3 })).toHaveText(titles)
+    // The sticker is decoration: an image without a name.
+    await expect(stop.locator('img[src*="history-"]')).toHaveAttribute('alt', '')
+  }
+  // The year tabs are gone: nothing to operate, and the line and the plane say nothing.
+  await expect(history.getByRole('tablist')).toHaveCount(0)
+  await expect(history.getByRole('button')).toHaveCount(0)
+  await expect(history.locator('svg:not([aria-hidden] svg)')).toHaveCount(0)
+  // With reduced motion (this file's setting) nothing waits to be revealed.
+  await expect(history.locator('[data-in]')).toHaveCount(0)
+})
 
-  await tabs.first().focus()
-  await page.keyboard.press('ArrowRight')
-  await expect(tabs.nth(1)).toBeFocused()
-  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true')
-  const panel = history.getByRole('tabpanel')
-  await expect(panel.getByRole('heading', { level: 3 })).toHaveText(['Лиценз от НАПОО', 'ISO 9001'])
-  // The 2003 licence's picture is the НАПОО licence's scan, from the CMS.
-  await expect(panel.getByRole('img')).toHaveAttribute('alt', /200312088/)
-  await expect(panel).toContainText('Година 2 от 4')
+test.describe('with motion', () => {
+  test.use({ reducedMotion: 'no-preference' })
 
-  await page.keyboard.press('End')
-  await expect(tabs.last()).toHaveAttribute('aria-selected', 'true')
-  await page.keyboard.press('ArrowRight')
-  await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
+  test('the journey appears once, as it comes into view', async ({ page }) => {
+    await page.goto(routes.about())
+    const stops = page.locator(`#${aboutSections.history} ol > li`)
+    await expect(stops).toHaveCount(milestones.length)
+    // Below the first screen every stop waits, hidden.
+    for (const stop of await stops.all()) await expect(stop).toHaveAttribute('data-in', 'waiting')
+    await expect(stops.first().getByRole('heading', { level: 3 })).toHaveCSS('opacity', '0')
 
-  // The arrows keep the focus on themselves as the year changes, and stop at either end.
-  await history.getByRole('tabpanel').getByRole('button', { name: 'Следваща година' }).click()
-  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true')
-  await expect(history.getByRole('button', { name: 'Следваща година' })).toBeFocused()
-  await history.getByRole('button', { name: 'Предишна година' }).click()
-  await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
-  await expect(history.getByRole('button', { name: 'Предишна година' })).toBeDisabled()
-  await expect(history.getByRole('button', { name: 'Следваща година' })).toBeFocused()
+    await stops.first().scrollIntoViewIfNeeded()
+    await page.mouse.wheel(0, 300)
+    for (const stop of await stops.all()) await expect(stop).toHaveAttribute('data-in', 'shown')
+    await expect(stops.last().getByRole('heading', { level: 3 })).toHaveCSS('opacity', '1')
+
+    // Once: scrolling away and back changes nothing.
+    await page.mouse.wheel(0, -2000)
+    await page.mouse.wheel(0, 2000)
+    for (const stop of await stops.all()) await expect(stop).toHaveAttribute('data-in', 'shown')
+  })
 })
 
 test.describe('without scripts', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('History lists every year', async ({ page }) => {
+  test('History shows every milestone', async ({ page }) => {
     await page.goto(routes.about('history'))
     const history = page.locator(`#${aboutSections.history}`)
-    await expect(history.getByRole('tablist')).toBeHidden()
-    for (const title of [
-      'Начало в Пловдив',
-      'Лиценз от НАПОО',
-      'ISO 9001:2015',
-      'Европейски проект',
-    ])
-      await expect(history.getByRole('heading', { name: title, exact: true })).toBeVisible()
+    for (const { titles } of milestones)
+      for (const title of titles)
+        await expect(history.getByRole('heading', { name: title, exact: true })).toBeVisible()
+    await expect(history.locator('img[src*="history-"]').first()).toBeVisible()
   })
 })
 

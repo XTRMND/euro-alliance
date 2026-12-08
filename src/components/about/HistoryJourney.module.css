@@ -1,0 +1,392 @@
+/* About › История as a journey (766:627 / 766:738). Below 1024px: the line down the left (the
+   frame's 342px column, to 520px on a tablet), a stop's 88px sticker on it and its text from
+   110px. From 1024px: four stops to a row, the line across the top 150px of the row, a 124px
+   sticker on it and the text centred below. */
+
+.journey {
+  --journey-line: var(--color-brand-primary-strong);
+  --journey-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* a slight overshoot */
+
+  position: relative;
+}
+
+.stops {
+  display: grid;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 40px 0 0;
+  list-style: none;
+}
+
+.stop {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  justify-items: start;
+  padding: 0 0 40px 110px;
+}
+
+.stop:last-child {
+  min-height: 300px;
+  padding-bottom: 0;
+}
+
+/* The dots: a round-capped dash of almost no length every 12px, 3px wide whatever the drawing is
+   stretched to. */
+.path {
+  display: block;
+  overflow: visible;
+}
+
+.path path {
+  fill: none;
+  stroke: var(--journey-line);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 11.9;
+  vector-effect: non-scaling-stroke;
+}
+
+.line,
+.turn {
+  display: none;
+}
+
+/* The line on a phone: into the first sticker, from each sticker's centre (38px down its stop) to
+   the next one's, and past the last to the plane. */
+.rail {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 92px;
+  pointer-events: none;
+}
+
+.leadIn,
+.segment,
+.tail {
+  position: absolute;
+  left: 0;
+  width: 92px;
+}
+
+.leadIn {
+  top: -40px;
+  height: 78px;
+}
+
+.segment {
+  top: 38px;
+  height: 100%;
+}
+
+.tail {
+  top: 38px;
+  height: 167px;
+}
+
+.railPlane {
+  position: absolute;
+  top: 247.5px;
+  left: 38px;
+  width: 46px;
+  height: 40px;
+  rotate: 70deg;
+}
+
+.planeImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The sticker, its centre on the line with the frame's small offset, tilted. */
+.art {
+  position: absolute;
+  top: calc(38px + var(--dy-narrow));
+  left: calc(46px + var(--dx-narrow));
+  width: 88px;
+  height: 88px;
+  translate: -50% -50%;
+  rotate: var(--tilt);
+  transition:
+    rotate 0.2s var(--ease-out),
+    translate 0.2s var(--ease-out);
+}
+
+.sticker {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* A milestone without a sticker: a sand dot on the line. */
+.plain {
+  display: grid;
+  place-items: center;
+  rotate: none;
+}
+
+.dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-brand-accent);
+  box-shadow: 0 0 0 5px var(--color-bg-warm);
+}
+
+.year {
+  font: 800 clamp(2.625rem, 2.506rem + 0.488vw, 3rem) / 0.955 var(--font-display); /* 42 → 48 */
+  color: var(--color-brand-primary-strong);
+}
+
+.events {
+  display: grid;
+  gap: 8px;
+  justify-items: inherit;
+  width: 100%;
+}
+
+.event {
+  display: grid;
+  gap: 4px;
+  justify-items: inherit;
+}
+
+/* The sand rule between two events of a year. */
+.event + .event::before {
+  width: 28px;
+  height: 3px;
+  margin-bottom: 4px;
+  background: var(--color-brand-accent);
+  content: '';
+}
+
+.title {
+  font: 800 clamp(1.4375rem, 1.418rem + 0.081vw, 1.5rem) / 1.085 var(--font-display); /* 23 → 24 */
+  color: var(--color-brand-primary-strong);
+}
+
+.text {
+  font: 400 0.9375rem / 1.533 var(--font-body); /* 15 / 23 */
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 1024px) {
+  .stops {
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    max-width: calc(var(--columns) * 320px);
+    padding-top: 0;
+  }
+
+  .stop,
+  .stop:last-child {
+    grid-row: var(--row);
+    grid-column: var(--col);
+    gap: 10px;
+    justify-items: center;
+    min-height: 0;
+    padding: 150px 24px 40px;
+    text-align: center;
+  }
+
+  .lastRow,
+  .lastRow:last-child {
+    padding-bottom: 0;
+  }
+
+  .rail {
+    display: none;
+  }
+
+  /* A row's piece of the line: as wide as the row, from the row's first stop, which is the last
+     column when the row runs right to left; that row's line is the same drawing, mirrored. */
+  .line {
+    position: absolute;
+    top: 0;
+    left: calc(var(--line-offset) * -100%);
+    display: block;
+    width: calc(var(--columns) * 100%);
+    height: 150px;
+    pointer-events: none;
+  }
+
+  .reversed {
+    transform: scaleX(-1);
+  }
+
+  .lineClip,
+  .line .path {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .plane {
+    position: absolute;
+    width: 46px;
+    height: 40px;
+  }
+
+  /* The turn between two rows: dots straight down from the end of one row's line to the start of
+     the next, 92 of the column's 320 past the row's last stop. */
+  .turn {
+    position: absolute;
+    top: var(--turn-from);
+    bottom: calc(-1 * var(--turn-to));
+    left: 78.75%;
+    display: block;
+    width: 3px;
+    margin-left: -1.5px;
+    background: radial-gradient(circle, var(--journey-line) 1.5px, transparent 1.6px) center top /
+      3px 12px repeat-y;
+  }
+
+  .turnLeft {
+    left: 21.25%;
+  }
+
+  .art {
+    top: calc(75px + var(--dy));
+    left: calc(50% + var(--dx));
+    width: 124px;
+    height: 124px;
+  }
+
+  .events {
+    gap: 10px;
+  }
+
+  .event + .event::before {
+    margin-bottom: 6px;
+  }
+}
+
+/* A stop's sticker straightens and lifts under the pointer. */
+@media (hover: hover) {
+  .stop:hover .art:not(.plain) {
+    translate: -50% calc(-50% - 4px);
+    rotate: 0deg;
+  }
+}
+
+/* The motion, once (docs/motion.md § 12), while JourneyReveal holds a stop for it. On a phone a
+   stop appears when it comes into view and the line draws down to it. On a wide screen a row's
+   line draws itself across in 1.4s, and each stop appears as the line reaches it (--reach). */
+@media (prefers-reduced-motion: no-preference) {
+  .stop {
+    --stop-delay: 0.25s;
+  }
+
+  .stop[data-in='waiting'] .art,
+  .stop[data-in='waiting'] .year,
+  .stop[data-in='waiting'] .events,
+  .stop[data-in='waiting'] .railPlane,
+  .stop[data-in='waiting'] .plane {
+    opacity: 0;
+  }
+
+  .stop[data-in='waiting'] .leadIn,
+  .stop[data-in='waiting'] .tail,
+  .stop:has(+ .stop[data-in='waiting']) .segment {
+    clip-path: inset(0 0 100%);
+  }
+
+  .stop[data-in='waiting'] .lineClip {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .stop[data-in='waiting'] .turn {
+    opacity: 0;
+  }
+
+  .stop[data-in='shown'] .art {
+    animation: journey-pop 0.35s var(--journey-pop) var(--stop-delay) backwards;
+  }
+
+  .stop[data-in='shown'] .year,
+  .stop[data-in='shown'] .events {
+    animation: journey-rise 0.3s var(--ease-out) calc(var(--stop-delay) + 0.2s) backwards;
+  }
+
+  .stop[data-in='shown'] .leadIn,
+  .stop:has(+ .stop[data-in='shown']) .segment {
+    animation: journey-down 0.6s var(--ease-out) backwards;
+  }
+
+  .stop[data-in='shown'] .tail {
+    animation: journey-down 0.6s var(--ease-out) 0.5s backwards;
+  }
+
+  .stop[data-in='shown'] .railPlane {
+    animation: journey-land 0.5s var(--ease-out) 0.8s backwards;
+  }
+
+  .stop[data-in='shown'] .lineClip {
+    animation: journey-across 1.4s var(--ease-out) backwards;
+  }
+
+  .stop[data-in='shown'] .plane {
+    animation: journey-land 0.6s var(--ease-out) 0.8s backwards;
+  }
+
+  .stop[data-in='shown'] .turn {
+    animation: journey-fade 0.3s var(--ease-out) 1.2s backwards;
+  }
+
+  @media (min-width: 1024px) {
+    .stop {
+      --stop-delay: var(--reach);
+    }
+  }
+}
+
+@keyframes journey-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+    rotate: -12deg;
+  }
+}
+
+@keyframes journey-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes journey-down {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes journey-across {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* The plane flies in along the last stretch of the line and settles. */
+@keyframes journey-land {
+  from {
+    opacity: 0;
+    transform: translate(-44px, 26px) rotate(-10deg);
+  }
+}
+
+@keyframes journey-fade {
+  from {
+    opacity: 0;
+  }
+}

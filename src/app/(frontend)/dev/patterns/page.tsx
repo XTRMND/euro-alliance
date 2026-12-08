@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { HistoryJourney } from '@/components/about/HistoryJourney'
 import { CalloutBand } from '@/components/patterns/CalloutBand'
 import { CardGrid } from '@/components/patterns/CardGrid'
 import { CountBubble } from '@/components/patterns/CountBubble'
@@ -273,6 +274,43 @@ export default function PatternsPage() {
             title: 'В момента няма обявени изпити.',
             text: 'Новите дати се публикуват тук.',
           }}
+        />
+      </section>
+
+      {/* About's History journey beyond the page's four milestones: six wrap onto a second row
+          that runs back; a milestone without a sticker is a dot. Fake text. */}
+      <section aria-label="History journey" className={styles.section}>
+        <HistoryJourney
+          stops={[
+            {
+              year: '2001',
+              sticker: 'key',
+              events: [{ title: 'Test milestone A', text: 'Text A' }],
+            },
+            { year: '2002', sticker: null, events: [{ title: 'Test milestone B' }] },
+            {
+              year: '2003',
+              sticker: 'diploma',
+              events: [
+                { title: 'Test milestone C', text: 'Text C' },
+                { title: 'Test milestone D', text: 'Text D' },
+              ],
+            },
+            { year: '2004', sticker: 'medal', events: [{ title: 'Test milestone E' }] },
+            { year: '2005', sticker: 'seedling', events: [{ title: 'Test milestone F' }] },
+            {
+              year: '2006',
+              sticker: null,
+              events: [{ title: 'Test milestone G', text: 'Text G' }],
+            },
+          ]}
+        />
+        <HistoryJourney
+          stops={[
+            { year: '2011', sticker: 'key', events: [{ title: 'Test milestone H' }] },
+            { year: '2012', sticker: 'medal', events: [{ title: 'Test milestone I' }] },
+            { year: '2013', sticker: null, events: [{ title: 'Test milestone J' }] },
+          ]}
         />
       </section>
     </div>
