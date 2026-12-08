@@ -132,9 +132,12 @@
   height: 100%;
   border-radius: 2px;
   background: var(--color-brand-primary-strong);
-  transition:
-    left var(--motion-card) var(--ease-out),
-    width var(--motion-card) var(--ease-out);
+  /* Moved and sized with a transform (--from and --share, 0–1), so nothing is laid out again. */
+  left: 0;
+  width: 100%;
+  transform: translateX(calc(var(--from) * 100%)) scaleX(var(--share));
+  transform-origin: left;
+  transition: transform var(--motion-card) var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {

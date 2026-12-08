@@ -1,0 +1,47 @@
+import { type Page, expect, test } from '@playwright/test'
+import { routes } from '@/lib/routes'
+
+// The motion pass's state changes (Trello #46, step 4; docs/motion.md § 13): what opens fades in
+// once, and nothing does with reduced motion.
+
+/** The names of the CSS animations on the elements matching `selector`. */
+const animationsOn = (page: Page, selector: string) =>
+  page.evaluate(
+    (sel) =>
+      [...document.querySelectorAll(sel)].flatMap((element) =>
+        element.getAnimations().map((animation) => (animation as CSSAnimation).animationName ?? ''),
+      ),
+    selector,
+  )
+
+test.describe('with motion', () => {
+  test('the header’s dropdown fades down as it opens', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(routes.home())
+    const button = page.getByRole('banner').getByRole('button', { name: 'Професионално обучение' })
+    await button.click()
+    const panel = `#${await button.getAttribute('aria-controls')}`
+    await expect(page.locator(panel)).toBeVisible()
+    expect((await animationsOn(page, panel)).join()).toContain('panel-down')
+  })
+
+  test('the mobile menu fades up as it opens', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(routes.home())
+    await page.getByRole('banner').getByRole('button', { name: 'Меню', exact: true }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    expect((await animationsOn(page, 'dialog[open]')).join()).toContain('dialog-in')
+  })
+})
+
+test.describe('with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' })
+
+  test('what opens is simply there', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(routes.home())
+    await page.getByRole('banner').getByRole('button', { name: 'Меню', exact: true }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    expect(await animationsOn(page, 'dialog[open]')).toEqual([])
+  })
+})
