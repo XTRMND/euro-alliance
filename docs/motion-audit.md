@@ -152,7 +152,7 @@ Built only when ticked. Nothing here loops, everything runs once on entering the
 - [ ] **About:** the «в цифри» tiles drop in with their tilt. Waits for Trello #42's design and its own card.
 - [ ] **Home:** already has two (the hero's landing and the globe). Proposal: none more.
 - [ ] **A language page:** the certificate cards' seals stamp in (scale 1.3 → 1, a 6° turn, `--motion-pop`) as the section reveals.
-- [ ] **Vouchers:** the three steps' numbers count bubbles turn in one after another (−40° → −8°), as the hero's bubble does.
+- [ ] **Vouchers:** the steps' numbers turn in one after another (−40° → −8°), as the hero's bubble does.
 - [ ] **Teachers:** the figures' count up is *not* proposed (numbers that change are hard to read and are official figures); instead the figure cards' tape settles, as the Course visual's does.
 - [ ] **Farmers:** the EU logo strip stays still (publicity rules); the checklist's ticks draw in, one a stagger after another.
 - [ ] **Computer courses:** the index cards' torn top edges slide in 8px from under the card.
