@@ -264,7 +264,7 @@
 }
 
 /* A stop's sticker straightens and lifts under the pointer. */
-@media (hover: hover) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .stop:hover .art:not(.plain) {
     translate: -50% calc(-50% - 4px);
     rotate: 0deg;
