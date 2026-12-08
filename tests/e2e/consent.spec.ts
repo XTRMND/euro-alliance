@@ -84,6 +84,12 @@ for (const width of [1440, 390]) {
 
     await banner(page).getByRole('button', { name: 'Настройки' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
+    // Nor halfway through the dialog's own fade.
+    await page
+      .getByRole('dialog')
+      .evaluate((element) =>
+        Promise.all(element.getAnimations().map((animation) => animation.finished)),
+      )
     results = await new AxeBuilder({ page }).include('dialog').analyze()
     expect(results.violations.map((v) => v.id)).toEqual([])
   })
