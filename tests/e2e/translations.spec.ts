@@ -44,3 +44,37 @@ test('the price section has its factors and no page counter, and the quote opens
   await price.getByRole('link', { name: 'Поискай оферта' }).click()
   await expect(page).toHaveURL(routes.contact('prevodi'))
 })
+
+// Trello #48 (800:584): the topics and the kinds of interpreting are two Index cards with every
+// row open; they were two accordions.
+test('the two lists are open cards of equal height, each with its count', async ({ page }) => {
+  await page.goto(routes.translations())
+  const topics = page.locator('#pismeni-prevodi')
+  const kinds = page.locator('#ustni-prevodi')
+
+  await expect(topics.getByRole('heading', { level: 2 })).toHaveText('Какво включва всяка тематика')
+  await expect(topics.locator('ol > li')).toHaveCount(7)
+  await expect(topics).toContainText(/7\s*тематики/i)
+  await expect(kinds.locator('ol > li')).toHaveCount(4)
+  await expect(kinds).toContainText(/4\s*вида/i)
+  // Nothing to open: every description is on the page, and there are no buttons.
+  await expect(topics.getByText('Епикризи, медицински бележки и други.')).toBeVisible()
+  await expect(kinds.getByText(/Превод с изчакване по време на бизнес преговори/)).toBeVisible()
+  await expect(topics.getByRole('button')).toHaveCount(0)
+  await expect(kinds.getByRole('button')).toHaveCount(0)
+
+  // The note sits at the foot of the shorter card, so both cards end on the same line, and the
+  // card has the height for its sticker.
+  await expect(kinds.getByText(/За устен превод направете предварителна заявка/)).toBeVisible()
+  const [a, b] = await Promise.all([topics.boundingBox(), kinds.boundingBox()])
+  expect(Math.abs(a!.y + a!.height - (b!.y + b!.height))).toBeLessThan(1)
+  expect(Math.abs(a!.y - b!.y)).toBeLessThan(1)
+  await expect(kinds.locator('img')).toBeVisible()
+
+  // On a phone the cards follow each other at their own heights, without the sticker.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(kinds.locator('img')).toBeHidden()
+  const [c, d] = await Promise.all([topics.boundingBox(), kinds.boundingBox()])
+  expect(d!.y).toBeGreaterThan(c!.y + c!.height)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
+})

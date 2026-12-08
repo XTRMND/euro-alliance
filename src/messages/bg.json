@@ -425,6 +425,12 @@
       "adults": "За чужденци"
     }
   },
+  "translationLists": {
+    "count": {
+      "topics": "{count, plural, one {тематика} other {тематики}}",
+      "kinds": "{count, plural, one {вид} other {вида}}"
+    }
+  },
   "priceFactors": {
     "quote": "Поискай оферта",
     "framework": "Рамков договор?",
