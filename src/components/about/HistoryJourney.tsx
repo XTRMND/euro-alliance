@@ -154,6 +154,9 @@ export function HistoryJourney({ stops }: { stops: JourneyStop[] }) {
                       src={historyStickers[stop.sticker]}
                       alt=""
                       sizes="124px"
+                      // Below the hero but near enough to load early: after the hero's photo
+                      // (the page's LCP element), not beside it.
+                      fetchPriority="low"
                       className={styles.sticker}
                     />
                   ) : (
