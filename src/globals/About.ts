@@ -3,6 +3,7 @@ import { anyone, isStaff } from '@/access'
 import { revalidateGlobal } from '@/hooks/revalidate'
 import { searchChangedGlobal } from '@/lib/search-records'
 import { destinationOptions } from '@/lib/destinations'
+import { historyStickerOptions } from '@/lib/history-stickers'
 import { inForm } from '@/fields/in-form'
 import { metaField } from '@/fields/meta'
 
@@ -137,7 +138,7 @@ export const About: GlobalConfig = {
               labels: { singular: 'събитие', plural: 'Събития' },
               admin: {
                 description:
-                  'Събитията от една година се показват заедно, под годината. Картината е по избор: от първото събитие на годината, което има такава.',
+                  'Събитията от една година се показват заедно, под годината, като спирка по линията. Стикерът е по избор: от първото събитие на годината, което има такъв; без стикер годината е точка на линията.',
               },
               fields: [
                 {
@@ -149,11 +150,20 @@ export const About: GlobalConfig = {
                 },
                 textarea('text', 'Текст'),
                 {
+                  name: 'sticker',
+                  type: 'select',
+                  label: 'Стикер (по избор)',
+                  options: [...historyStickerOptions],
+                },
+                {
                   name: 'image',
                   type: 'upload',
                   relationTo: 'media',
                   label: 'Картина (по избор)',
-                  admin: { description: 'Сканиран документ или снимка.' },
+                  admin: {
+                    description:
+                      'Сканиран документ или снимка. В момента не се показва на страницата.',
+                  },
                   filterOptions: { kind: { in: ['scan', 'photo'] } },
                 },
               ],

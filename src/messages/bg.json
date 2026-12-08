@@ -460,12 +460,6 @@
       "documents": "Документи",
       "projects": "Проекти"
     },
-    "history": {
-      "tablist": "Години",
-      "previous": "Предишна година",
-      "next": "Следваща година",
-      "position": "Година {index} от {count}"
-    },
     "standards": {
       "seats": "минимум {min} · до {max} места",
       "yourLevel": "↓ вашето ниво",

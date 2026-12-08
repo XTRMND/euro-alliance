@@ -4,8 +4,7 @@ import { getTranslations } from 'next-intl/server'
 import { AboutHero } from '@/components/about/AboutHero'
 import { AboutSubnav } from '@/components/about/AboutSubnav'
 import { DocumentPhoto } from '@/components/about/DocumentPhoto'
-import { HistoryTabs } from '@/components/about/HistoryTabs'
-import { MilestonePicture } from '@/components/about/MilestonePicture'
+import { HistoryJourney } from '@/components/about/HistoryJourney'
 import { StandardsBento } from '@/components/about/StandardsBento'
 import { FigureCard } from '@/components/patterns/FigureCard'
 import { FigureGrid } from '@/components/patterns/FigureGrid'
@@ -31,8 +30,8 @@ import { pageMetadata } from '@/lib/seo'
 // empty section isn't shown, nor its subnav item. Projects shows the first two published funded
 // projects (current ones first, then the list's order; Trello #36, #37), each linking to itself on
 // the Projects page, and «Виж всички проекти». «Екип» and e-learning are off the page (Trello
-// #35); the global keeps the team's content for later. History is year tabs and Standards a
-// bento grid (Trello #40).
+// #35); the global keeps the team's content for later. History is a journey along a
+// dotted line (Trello #45) and Standards a bento grid (Trello #40).
 
 export async function generateMetadata(): Promise<Metadata> {
   const about = await getAbout()
@@ -150,18 +149,7 @@ export default async function AboutPage() {
             highlight={history!.highlight}
             lead={history!.lead}
           />
-          <HistoryTabs
-            years={years.map(({ image, ...year }, i) => ({
-              ...year,
-              picture: image ? <MilestonePicture media={image} /> : undefined,
-              position: t('history.position', { index: i + 1, count: years.length }),
-            }))}
-            labels={{
-              tablist: t('history.tablist'),
-              previous: t('history.previous'),
-              next: t('history.next'),
-            }}
-          />
+          <HistoryJourney stops={years} />
           {history!.closing && <p className={styles.closing}>{history!.closing}</p>}
         </section>
       )}

@@ -4375,15 +4375,16 @@ export interface About {
     highlight?: string | null;
     lead?: string | null;
     /**
-     * Събитията от една година се показват заедно, под годината. Картината е по избор: от първото събитие на годината, което има такава.
+     * Събитията от една година се показват заедно, под годината, като спирка по линията. Стикерът е по избор: от първото събитие на годината, което има такъв; без стикер годината е точка на линията.
      */
     items?:
       | {
           year: string;
           title: string;
           text?: string | null;
+          sticker?: ('key' | 'diploma' | 'medal' | 'seedling') | null;
           /**
-           * Сканиран документ или снимка.
+           * Сканиран документ или снимка. В момента не се показва на страницата.
            */
           image?: (number | null) | Media;
           id?: string | null;
@@ -4950,6 +4951,7 @@ export interface AboutSelect<T extends boolean = true> {
               year?: T;
               title?: T;
               text?: T;
+              sticker?: T;
               image?: T;
               id?: T;
             };

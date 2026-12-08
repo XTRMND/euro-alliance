@@ -57,6 +57,10 @@ for (const { name, path } of snapshots) {
         for (const section of document.querySelectorAll<HTMLElement>('[data-reveal]')) {
           section.dataset.reveal = 'shown'
         }
+        // The History journey's stops likewise (JourneyReveal): as they are once they've arrived.
+        for (const stop of document.querySelectorAll<HTMLElement>('[data-in]')) {
+          delete stop.dataset.in
+        }
       })
 
       await expect(page).toHaveScreenshot(`${name}-${width}.png`, { fullPage: true })
