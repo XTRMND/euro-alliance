@@ -113,10 +113,11 @@ test.describe('with motion', () => {
     await page.goto(routes.about())
     const standards = page.locator(`#${aboutSections.standards}`)
     await expect(standards).toHaveAttribute('data-reveal', 'waiting')
-    await expect(standards.getByRole('heading', { level: 2 })).toHaveCSS('opacity', '0')
+    const part = standards.locator('> :not([hidden])').first()
+    await expect(part).toHaveCSS('opacity', '0')
     await standards.scrollIntoViewIfNeeded()
     await expect(standards).toHaveAttribute('data-reveal', 'shown')
-    await expect(standards.getByRole('heading', { level: 2 })).toHaveCSS('opacity', '1')
+    await expect(part).toHaveCSS('opacity', '1')
     // The navy band before the footer too.
     const band = page.locator('[data-reveal]').last()
     await band.scrollIntoViewIfNeeded()
