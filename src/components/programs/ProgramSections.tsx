@@ -1,14 +1,17 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import { getTranslations } from 'next-intl/server'
 import { projectFactsById } from '@/lib/project-facts'
 import { LocationGrid } from '@/components/contact/LocationGrid'
 import { CalloutBand } from '@/components/patterns/CalloutBand'
 import { CardGrid } from '@/components/patterns/CardGrid'
 import { FigureCard } from '@/components/patterns/FigureCard'
+import { IndexCard } from '@/components/patterns/IndexCard'
 import { ProjectCard } from '@/components/patterns/ProjectCard'
 import { SectionHeading } from '@/components/patterns/SectionHeading'
 import { SwipeRow } from '@/components/patterns/SwipeRow'
 import { SendDocument } from '@/components/sections/SendDocument'
 import { Button } from '@/components/ui/Button'
+import { Sticker } from '@/components/visuals/Sticker'
 import {
   getContact,
   getProfessions,
@@ -166,6 +169,52 @@ const stillBlocks: Section['blockType'][] = [
   'richText',
 ]
 
+/**
+ * «Какво включва всяка тематика» and «Видове устни преводи» on Translations (800:584, Trello #48):
+ * two Index cards of equal height, every row open (they were two accordions). The bubble counts
+ * the rows; its label is known for the page's two lists, by their anchor, and a list without
+ * one gets the count as a chip. The note sits at the card's foot, with the Translation sticker
+ * when the card has the height for it.
+ */
+async function DescribedCards({
+  columns,
+}: {
+  columns: NonNullable<Extract<Section, { blockType: 'faqColumns' }>['columns']>
+}) {
+  const t = await getTranslations('translationLists')
+  const labels: Record<string, 'topics' | 'kinds'> = {
+    [anchors.writtenTranslations]: 'topics',
+    [anchors.interpreting]: 'kinds',
+  }
+  return (
+    <section className={[styles.section, styles.describedCards, landing.revealItems].join(' ')}>
+      <RevealOnScroll />
+      {columns.map((column, i) => {
+        const count = column.items?.length ?? 0
+        const label = column.anchor ? labels[column.anchor] : undefined
+        return (
+          <IndexCard
+            key={column.id ?? i}
+            id={column.anchor ?? undefined}
+            className={column.anchor ? styles.anchor : undefined}
+            title={column.heading}
+            headingLevel="h2"
+            marker="number"
+            count={String(count)}
+            countLabel={label ? t(`count.${label}`, { count }) : undefined}
+            rows={(column.items ?? []).map((item) => ({
+              title: item.question,
+              description: <RichText data={item.answer} disableContainer />,
+            }))}
+            note={column.note}
+            sticker={<Sticker topic="translation" sizes="132px" />}
+          />
+        )
+      })}
+    </section>
+  )
+}
+
 function Wrap({
   section,
   id,
@@ -315,28 +364,7 @@ function SectionContent({ section, index }: { section: Section; index: number })
     case 'faqColumns': {
       const columns = (section.columns ?? []).filter((column) => (column.items ?? []).length > 0)
       if (columns.length === 0) return null
-      return (
-        <section className={[styles.section, styles.faqColumns].join(' ')}>
-          {columns.map((column, i) => (
-            <div
-              key={column.id ?? i}
-              id={column.anchor ?? undefined}
-              className={[styles.faqColumn, column.anchor && styles.anchor]
-                .filter(Boolean)
-                .join(' ')}
-            >
-              <h2 className={styles.columnTitle}>{column.heading}</h2>
-              <FaqList
-                items={(column.items ?? []).map((item) => ({
-                  question: item.question,
-                  answer: <RichText data={item.answer} disableContainer />,
-                }))}
-              />
-              {column.note && <p className={styles.note}>{column.note}</p>}
-            </div>
-          ))}
-        </section>
-      )
+      return <DescribedCards columns={columns} />
     }
     case 'locations':
       return <LocationsSection section={section} id={id} />

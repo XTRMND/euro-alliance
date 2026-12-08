@@ -425,6 +425,12 @@
       "adults": "For foreigners"
     }
   },
+  "translationLists": {
+    "count": {
+      "topics": "{count, plural, one {topic} other {topics}}",
+      "kinds": "{count, plural, one {kind} other {kinds}}"
+    }
+  },
   "priceFactors": {
     "quote": "Ask for a quote",
     "framework": "Framework agreement?",

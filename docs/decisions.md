@@ -616,3 +616,11 @@ From «Цена по оферта» as the navy band (v0.55.0, 08.12.2026; Trell
 - Below 1024px (no phone frame: the card's default): the copy, then the slip at full width without its tilt, notches kept. Open: a phone frame.
 - The section fades up with the reveal of v0.51.0 (the copy, then the slip); nothing more.
 - The perforation is a dashed rule in border/default (CSS), not Figma's vector; the notches are navy circles over the slip's edges.
+
+From the Translations page's two lists as Index cards (v0.56.0, 08.12.2026; Trello #48; branch `feat/translations-index-cards`, on top of `feat/translations-price-band`):
+- «Какво включва всяка тематика» and «Видове устни преводи» (the `faqColumns` block) are two Index cards of equal height, 32px apart, with every row open (800:584, approved 08.12.2026); they were two accordions, which hid one-line answers behind a click and ended at different heights. No schema change: a question is a row's title, its answer the description. The FAQ accordion stays for the other pages; `faqColumns` is used only here.
+- The Index card is extended, not forked: with `rows` it renders the row with a description (800:508: number 22px, title 17px, description 15px at 140%, a hairline above each row), an optional note in a sand-subtle box at its foot and an optional sticker. The older cards' rows share a paired card's spare height (07.12.2026); here the rows keep their height and the spare goes above the note, as the frame has it.
+- The count bubbles count the rows; their labels are UI strings with plural forms (`translationLists.count.topics`, `.kinds`), chosen by the list's anchor (`pismeni-prevodi`, `ustni-prevodi`, now in `anchors`). A list with another anchor shows its count as the card's chip.
+- The Translation sticker sits on the note's corner only when the card has at least 120px to spare above the note: the spare area is a size container and the sticker shows by a container query, so no script measures anything. The note keeps room for the sticker (150px on its right) from 1024px whether or not it shows: the query can't reach the note. Never on a phone.
+- Below 1024px (no phone frame: the card's default): one column, the topics first, each card at its own height, bubbles kept.
+- The section reveals as one (v0.51.0): the two cards, a stagger apart.

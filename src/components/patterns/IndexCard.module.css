@@ -49,3 +49,101 @@
   flex-wrap: wrap;
   align-content: center;
 }
+
+/* Rows with a description (800:584; the row is 800:508): the number (22px), the title (17px) over
+   its description (15px at 140%), a hairline above every row. All open; the rows keep their own
+   height, and a shorter card's spare height goes above its note. */
+.described {
+  padding-bottom: 24px;
+}
+
+.withBubble.described .head {
+  padding: 0 100px 14px 0;
+}
+
+.card.described > .rows {
+  display: block;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card.described > .rows > .row {
+  display: flex;
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 13px 0;
+  border-top: 1px solid var(--color-border-default);
+}
+
+.number {
+  flex: none;
+  font: 800 1.375rem / 1.18 var(--font-display);
+  color: var(--color-brand-primary-strong);
+}
+
+.body {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowTitle {
+  font: 600 1.0625rem / 1.4 var(--font-body);
+  color: var(--color-brand-primary-strong);
+}
+
+.rowText {
+  font: 400 0.9375rem / 1.4 var(--font-body);
+  color: var(--color-text-muted);
+}
+
+.rowText a {
+  color: var(--color-brand-primary);
+}
+
+/* The spare height above the note: it takes whatever a taller neighbour leaves, and is a
+   container, so the sticker inside it shows only when there are 120px of it. */
+.spare {
+  position: relative;
+  flex: 1;
+  min-height: 12px;
+  container-type: size;
+}
+
+.note {
+  padding: 14px 18px;
+  border-radius: 6px;
+  background: var(--color-brand-accent-subtle);
+  font: 400 1rem / 1.4 var(--font-body);
+  color: var(--color-text-primary);
+}
+
+/* The sticker on the note's right corner (132px, turned 6°, its top 53px above the note); never
+   on a phone, where the cards have their own heights. */
+.sticker {
+  position: absolute;
+  top: calc(100% - 53px);
+  right: -9px;
+  display: none;
+  width: 132px;
+  height: 132px;
+  rotate: 6deg;
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  @container (min-height: 120px) {
+    .sticker {
+      display: block;
+    }
+  }
+
+  .noteBeside {
+    padding-right: 150px;
+  }
+}

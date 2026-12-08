@@ -159,6 +159,9 @@ export const anchors = {
   /** The Projects page's two carousels (Trello #37). */
   currentProjects: 'tekushti',
   finishedProjects: 'priklyucheni',
+  /** The Translations page's two lists (Trello #48): the topics, and the kinds of interpreting. */
+  writtenTranslations: 'pismeni-prevodi',
+  interpreting: 'ustni-prevodi',
 } as const
 
 /** Location cards on the contact page. */
