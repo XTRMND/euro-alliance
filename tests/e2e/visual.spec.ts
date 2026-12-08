@@ -52,7 +52,12 @@ for (const { name, path } of snapshots) {
         await Promise.all(images.map((image) => image.decode().catch(() => undefined)))
       })
 
-      // Sections that fade up as they come into view (RevealOnScroll) are shown as they end up.
+      // Sections that fade up as they come into view (RevealOnScroll) are shown as they end up,
+      // and never mid-way: the full-page capture can bring one into view, and a part that is
+      // still animating has a layer of its own, which smooths its text differently.
+      await page.addStyleTag({
+        content: '[data-reveal], [data-reveal] * { animation: none !important; }',
+      })
       await page.evaluate(() => {
         for (const section of document.querySelectorAll<HTMLElement>('[data-reveal]')) {
           section.dataset.reveal = 'shown'
