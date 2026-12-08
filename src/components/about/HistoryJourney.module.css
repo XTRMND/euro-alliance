@@ -5,7 +5,9 @@
 
 .journey {
   --journey-line: var(--color-brand-primary-strong);
-  --journey-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* a slight overshoot */
+  /* After a stop appears: the line runs on past the last one, then the plane lands. */
+  --journey-tail: calc(2 * var(--motion-card));
+  --journey-plane: calc(var(--motion-draw) - var(--motion-settle));
 
   position: relative;
 }
@@ -110,8 +112,8 @@
   translate: -50% -50%;
   rotate: var(--tilt);
   transition:
-    rotate 0.2s var(--ease-out),
-    translate 0.2s var(--ease-out);
+    rotate var(--motion-lift) var(--ease-out),
+    translate var(--motion-lift) var(--ease-out);
 }
 
 .sticker {
@@ -276,7 +278,7 @@
    line draws itself across in 1.4s, and each stop appears as the line reaches it (--reach). */
 @media (prefers-reduced-motion: no-preference) {
   .stop {
-    --stop-delay: 0.25s;
+    --stop-delay: var(--motion-card);
   }
 
   .stop[data-in='waiting'] .art,
@@ -302,37 +304,39 @@
   }
 
   .stop[data-in='shown'] .art {
-    animation: journey-pop 0.35s var(--journey-pop) var(--stop-delay) backwards;
+    animation: journey-pop var(--motion-pop) var(--ease-pop) var(--stop-delay) backwards;
   }
 
   .stop[data-in='shown'] .year,
   .stop[data-in='shown'] .events {
-    animation: journey-rise 0.3s var(--ease-out) calc(var(--stop-delay) + 0.2s) backwards;
+    animation: journey-rise var(--motion-reveal) var(--ease-out)
+      calc(var(--stop-delay) + var(--reveal-stagger)) backwards;
   }
 
   .stop[data-in='shown'] .leadIn,
   .stop:has(+ .stop[data-in='shown']) .segment {
-    animation: journey-down 0.6s var(--ease-out) backwards;
+    animation: journey-down var(--motion-settle) var(--ease-out) backwards;
   }
 
   .stop[data-in='shown'] .tail {
-    animation: journey-down 0.6s var(--ease-out) 0.5s backwards;
+    animation: journey-down var(--motion-settle) var(--ease-out) var(--journey-tail) backwards;
   }
 
   .stop[data-in='shown'] .railPlane {
-    animation: journey-land 0.5s var(--ease-out) 0.8s backwards;
+    animation: journey-land var(--motion-settle) var(--ease-out) var(--journey-plane) backwards;
   }
 
   .stop[data-in='shown'] .lineClip {
-    animation: journey-across 1.4s var(--ease-out) backwards;
+    animation: journey-across var(--motion-draw) var(--ease-out) backwards;
   }
 
   .stop[data-in='shown'] .plane {
-    animation: journey-land 0.6s var(--ease-out) 0.8s backwards;
+    animation: journey-land var(--motion-settle) var(--ease-out) var(--journey-plane) backwards;
   }
 
   .stop[data-in='shown'] .turn {
-    animation: journey-fade 0.3s var(--ease-out) 1.2s backwards;
+    animation: journey-fade var(--motion-reveal) var(--ease-out)
+      calc(var(--motion-draw) - var(--reveal-stagger)) backwards;
   }
 
   @media (min-width: 1024px) {
@@ -353,7 +357,7 @@
 @keyframes journey-rise {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(var(--reveal-rise));
   }
 }
 

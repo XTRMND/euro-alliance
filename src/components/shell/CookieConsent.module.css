@@ -59,7 +59,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .banner {
-    animation: banner-in var(--motion-landing) var(--ease-out) 600ms both;
+    animation: banner-in var(--motion-landing) var(--ease-out) var(--consent-delay) both;
   }
 }
 

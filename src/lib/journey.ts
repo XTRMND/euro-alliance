@@ -154,7 +154,7 @@ export function easeOutTime(progress: number): number {
   return bezier((low + high) / 2, x1, x2)
 }
 
-/** How long a row's line takes to draw itself, in ms. */
+/** How long a row's line takes to draw itself, in ms: `--motion-draw` of tokens.css. */
 export const journeyDraw = 1400
 
 /**
