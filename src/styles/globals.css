@@ -98,6 +98,33 @@ main:focus {
 }
 
 /*
+ * Every modal dialog (the mobile menu, the cookie settings, a project's details, a document's
+ * scan) fades up as it opens, with its backdrop; it closes at once (docs/motion.md § 13).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: dialog-in var(--motion-card) var(--ease-out);
+  }
+
+  dialog[open]::backdrop {
+    animation: backdrop-in var(--motion-card) var(--ease-out);
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--reveal-rise));
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
  * Safety net for docs/motion.md § 6: any animation jumps straight to its end state. Components
  * still drop movement themselves; colour and opacity transitions stay.
  */

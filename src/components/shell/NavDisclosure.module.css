@@ -130,3 +130,27 @@
     transition: none;
   }
 }
+
+/* The panel fades in as it opens (down 8px under the header); it closes at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .panel:not([hidden]) {
+    animation: panel-in var(--motion-button) var(--ease-out);
+  }
+
+  .dropdown .panel:not([hidden]) {
+    animation-name: panel-down;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes panel-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}

@@ -25,6 +25,8 @@ What stays a number, and why:
 
 ## 2. What moves today, and what's proposed
 
+**Step 4 shipped in v0.52.0:** the dialogs, the dropdown, the FAQ answers and the Projects progress bar (`docs/motion.md` § 13). Left out, with the reason there: the fade of swapped cards, the wizard's steps, the Contact globe.
+
 **Step 2 shipped in v0.51.0:** every «Step 2» row below is built (`docs/motion.md` § 2 lists the sections that reveal and those that stay still). The «Today» column is the state at v0.49.0.
 
 «Landing» is the one-time motion of § 2 of `docs/motion.md`; «reveal» the one-time fade-up of a section below the first screen. B, C and N are the button (150ms), card (250ms) and news (350ms) hovers. «—» means nothing moves.

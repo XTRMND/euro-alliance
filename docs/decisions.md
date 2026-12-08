@@ -580,3 +580,9 @@ From the section reveals (v0.51.0, 08.12.2026; Trello #46, step 2 of 5; branch `
 - A programme page's blocks get it from their shared wrapper (`Wrap` in `ProgramSections`), except «Изпратете документ», the teachers' programmes, exams and long text.
 - No hero copy or image waits for a script, so LCP isn't touched; a section already on screen at load, a browser without JavaScript and reduced motion get no motion. Checked in e2e on the homepage and About (waiting → shown; nothing held with reduced motion).
 - Not done here: a stagger between the cards inside a grid (the grid arrives as one part). Steps 3–5 are next: the signature moments wait for the user's ticks in `docs/motion-audit.md` § 3.
+
+From the motion of what opens (v0.52.0, 08.12.2026; Trello #46, step 4 of 5; branch `feat/motion-state-changes`, on top of `feat/section-reveals`):
+- Every modal dialog fades up 16px with its backdrop (one rule for `dialog[open]` in `globals.css`: the mobile menu, the cookie settings, a project's details, a document's scan); the header's dropdown fades down 8px; a FAQ answer fades in. All close at once. `docs/motion.md` § 13.
+- The Projects carousels' progress bar moves with a transform instead of `left` and `width`: the pass's rule is transform and opacity only.
+- Left out on purpose: a fade for the cards that a tab, a chip or «Покажи още» swaps in (the same cards would fade at the first paint, where a card can be the LCP element; it needs a way to tell a swap from a load), a fade between the wizard's steps (the focus moves to the new step at once), the header on scroll (it isn't sticky, and a sticky header is the user's call), the Contact globe's fade.
+- Checked in e2e (`motion.spec.ts`): the dropdown and the menu animate once with motion, nothing does with reduced motion.

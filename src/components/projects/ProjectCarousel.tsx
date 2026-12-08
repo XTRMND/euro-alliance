@@ -1,6 +1,6 @@
 'use client'
 
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowIcon } from '@/components/ui/ArrowIcon'
 import styles from './ProjectCarousel.module.css'
 import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
@@ -138,10 +138,12 @@ export function ProjectCarousel({ id, heading, count, labels, cards }: ProjectCa
             <span className={styles.bar} aria-hidden="true">
               <span
                 className={styles.shown}
-                style={{
-                  left: `${(view.first / total) * 100}%`,
-                  width: `${((view.last - view.first + 1) / total) * 100}%`,
-                }}
+                style={
+                  {
+                    '--from': view.first / total,
+                    '--share': (view.last - view.first + 1) / total,
+                  } as CSSProperties
+                }
               />
             </span>
           </div>

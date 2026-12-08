@@ -177,3 +177,14 @@ Removed in v0.24.0 (the user, Trello card #15): the client publishes no prices, 
 - **Hover** (wide screens, `hover: hover`): a milestone's sticker straightens and lifts 4 px, 0.2 s; back on leave.
 - A milestone already on screen when the page loads doesn't move (as the section reveals of § 2). `prefers-reduced-motion`: everything is in place, no motion. Without JavaScript everything is visible: a milestone is hidden only while the script holds it for its moment (`JourneyReveal`, `data-in="waiting"` → `"shown"`).
 - When the line reaches each milestone is computed from the ease-out curve (`stopDelays` in `src/lib/journey.ts`; a unit test keeps its curve the same as `--ease-out`).
+
+## 13. What opens (Trello #46, step 4)
+
+**Spec** (the motion pass, 08.12.2026; not in Figma): what opens arrives in one short motion; what closes goes at once, so nothing is ever in the way.
+
+- **Modal dialogs** (the mobile menu, the cookie settings, a project's details, a document's scan): fade up 16 px (`--reveal-rise`) over `--motion-card`, with the backdrop fading in. One rule in `globals.css` for every `dialog[open]`.
+- **The header's dropdown:** its panel fades down 8 px over `--motion-button`; in the mobile menu it fades in place.
+- **A FAQ answer:** fades in over `--motion-card`. Its height isn't animated: nothing below it slides, so no layout shift.
+- **The Projects carousels' progress bar** moves and resizes with a transform (it animated `left` and `width`).
+- Not built, each for a reason in `docs/motion-audit.md`: a fade for the cards a tab or a chip swaps in (they'd also fade at the first paint, where a card can be the LCP element), the wizard's steps (the focus moves to the new step's heading at once: a fade under it would lag behind the screen reader), the Contact globe's arrival.
+- `prefers-reduced-motion`: none of it.
