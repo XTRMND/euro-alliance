@@ -44,6 +44,8 @@ export function IndexCard({
   className,
 }: IndexCardProps) {
   const bubble = Boolean(count && countLabel)
+  // A row's title is a heading one level under the card's, as the accordion's questions were.
+  const RowHeading = Heading === 'h2' ? 'h3' : 'h4'
   return (
     <article
       id={id}
@@ -68,7 +70,7 @@ export function IndexCard({
                   {pad(i + 1)}
                 </span>
                 <div className={styles.body}>
-                  <p className={styles.rowTitle}>{row.title}</p>
+                  <RowHeading className={styles.rowTitle}>{row.title}</RowHeading>
                   {row.description && <div className={styles.rowText}>{row.description}</div>}
                 </div>
               </li>
