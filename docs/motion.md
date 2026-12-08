@@ -4,7 +4,7 @@ Figma's design context does not reliably carry motion or behaviour, so implement
 
 ## 1. Tokens
 
-Put these in `src/styles/tokens.css` next to the colour tokens and use them everywhere. No magic numbers in components.
+Put these in `src/styles/tokens.css` next to the colour tokens and use them everywhere. No magic numbers in components. What moves on each page today, and what the motion pass (Trello #46) proposes, is `docs/motion-audit.md`.
 
 | Token | Value | Status | Used for |
 |---|---|---|---|
@@ -13,6 +13,15 @@ Put these in `src/styles/tokens.css` next to the colour tokens and use them ever
 | `--motion-news` | 350ms | spec | News photo clearing to full colour |
 | `--motion-landing` | 850ms | spec ("about 0.85 s") | One-time landing motion |
 | `--ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | proposed (spec says ease-out) | Landing and hovers |
+| `--ease-pop` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | spec ("a slight overshoot", Trello #45) | A sticker popping in |
+| `--motion-lift` | 200ms | spec (Trello #45) | A sticker straightening under the pointer |
+| `--motion-reveal` | 300ms | spec (Trello #45) | Text fading up after its art |
+| `--motion-pop` | 350ms | spec (Trello #45) | A sticker popping in |
+| `--motion-settle` | 600ms | proposed | A short piece of line drawn, a plane landing |
+| `--motion-draw` | 1400ms | spec ("about 1.4 s", Trello #45) | A row of the History line (§ 12) |
+| `--reveal-rise` | 16px | spec (Trello #45) | The distance text fades up after its art |
+| `--reveal-stagger` | 200ms | proposed | Between a sticker and its text |
+| `--consent-delay` | 600ms | proposed | The cookie banner waits for the landing motion |
 | `--landing-rise` | 30px | spec ("about 30 px") | Copy fade-up distance |
 | `--landing-stagger` | 120ms | proposed | Delay between copy, art and badge |
 | `--strip-height` | 56px | spec | Language strip (the partner logos' strip is 96px, as in Figma) |

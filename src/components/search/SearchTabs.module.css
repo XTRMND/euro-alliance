@@ -29,8 +29,8 @@
   color: var(--color-text-muted);
   cursor: pointer;
   transition:
-    color var(--motion-button) ease-out,
-    border-color var(--motion-button) ease-out;
+    color var(--motion-button) var(--ease-out),
+    border-color var(--motion-button) var(--ease-out);
 }
 
 /* The extra-bold width is reserved, so selecting a tab doesn't shift the row. */

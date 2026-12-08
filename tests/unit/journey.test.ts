@@ -58,10 +58,11 @@ describe('journeyRows', () => {
 })
 
 describe('the line’s timing', () => {
-  it('uses the ease-out curve of tokens.css', () => {
+  it('uses the ease-out curve and the draw time of tokens.css', () => {
     const tokens = readFileSync('src/styles/tokens.css', 'utf8')
     const curve = tokens.match(/--ease-out:\s*cubic-bezier\(([^)]+)\)/)?.[1]
     expect(curve?.split(',').map(Number)).toEqual([...easeOut])
+    expect(tokens).toContain(`--motion-draw: ${journeyDraw}ms;`)
   })
 
   it('finds when an ease-out animation has covered a share of its way', () => {

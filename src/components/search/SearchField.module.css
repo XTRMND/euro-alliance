@@ -56,7 +56,7 @@
   font: 600 0.9375rem / 1.5 var(--font-body);
   color: var(--color-text-on-brand);
   cursor: pointer;
-  transition: background-color var(--motion-button) ease-out;
+  transition: background-color var(--motion-button) var(--ease-out);
 }
 
 @media (hover: hover) {

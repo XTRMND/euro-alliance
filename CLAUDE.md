@@ -7,6 +7,7 @@ Read this file at the start of every session. It holds the rules that always app
 | `docs/pr-plan.md` | The ordered list of PRs. Work through it in order. |
 | `docs/figma-map.md` | Every page and component with its Figma node link, and the build order. |
 | `docs/motion.md` | Motion and behaviour. Not reliably in Figma's design context, so implement from this file. |
+| `docs/motion-audit.md` | The motion pass (Trello #46): what moves on every page today, what's proposed, the signature moments to tick. |
 | `docs/cms-schema.md` | Payload collections, access rules, image pipeline, inquiry routing, retention. |
 | `docs/i18n.md` | Keys for every fixed UI string (Bulgarian now, English later). |
 | `docs/content-import.md` | Importing the current site into Payload, the proposed URL scheme, the 301 map. |
@@ -289,6 +290,7 @@ Waiting on the user:
 - «Английски език ниво А2 В1 В2 С ВАУЧЕРИ ОТ АЗ» (/Courses/65) appeared on the old site after the approved list: a group of «Английски език A2–B2»? [not imported] (the staging seed)
 - Staging's before/after numbers for the About load time (v0.2.2); the screen-reader spot checks (PR 25).
 - «История»: the milestone's «Картина» isn't shown since the journey (v0.49.0): hide the field in the admin, or keep it for later? The journey between 640 and 1023px is the phone's layout in a 520px column (no tablet frame). Milestones without a sticker are a sand dot (not in Figma).
+- The motion pass (Trello #46): which signature moments of `docs/motion-audit.md` § 3 to build (none is built until ticked), and its open questions (how far to go, a sticky header) (v0.50.0).
 - Course cards about 241px wide, three in a row, in the user's Safari screenshot of 07.12.2026: on which page and at what window width? The grids give at least 280px everywhere tried; the card's footer no longer overflows at that width either way (v0.47.0).
 - A search control in the header and the mobile menu needs a design (PR 18). A dedicated 1200 × 630 sharing image (PR 22). Collect unknown old addresses after launch? (PR 19)
 
