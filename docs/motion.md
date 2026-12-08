@@ -188,3 +188,11 @@ Removed in v0.24.0 (the user, Trello card #15): the client publishes no prices, 
 - **The Projects carousels' progress bar** moves and resizes with a transform (it animated `left` and `width`).
 - Not built, each for a reason in `docs/motion-audit.md`: a fade for the cards a tab or a chip swaps in (they'd also fade at the first paint, where a card can be the LCP element), the wizard's steps (the focus moves to the new step's heading at once: a fade under it would lag behind the screen reader), the Contact globe's arrival.
 - `prefers-reduced-motion`: none of it.
+
+## 14. Small things (Trello #46, step 5)
+
+- The page hero's headline (News, Contact) rises as every other hero's does (`.rise`: a transform only, so the headline is painted at once).
+- About's «А» bubble turns in from −40°, as every count bubble (it turned from +40°).
+- A licence or document scan straightens, and its tape settles, only where motion is welcome; with reduced motion its shadow still deepens. The tape moves with `translate`, not `top`.
+- An article's contents rail changes colour over `--motion-button` as the reading moves on.
+- Focus rings and the skip link never animate: a focus ring must not lag behind the keyboard.
