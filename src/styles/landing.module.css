@@ -69,7 +69,9 @@
   [data-reveal='shown'] .revealArt,
   [data-reveal='shown'] .revealItems > *,
   [data-reveal='shown'].revealItems > * {
-    animation: reveal-up var(--motion-landing) var(--ease-out) both;
+    /* `backwards`, not `both`: once it has arrived a part is plain again, with no layer of its
+       own (a kept layer changes how its text is smoothed). */
+    animation: reveal-up var(--motion-landing) var(--ease-out) backwards;
   }
 
   [data-reveal='shown'] .revealArt,
