@@ -689,7 +689,12 @@ From the user's answers of 09.12.2026 (v0.60.1; branch `chore/hide-history-pictu
 - The official team photo stays out of the seed for now: «not now».
 - `/about-us` fails Lighthouse's 0.90 performance minimum on `main` (0.89) since the pinboard: the user declined a lower minimum for the page («we need another way») and approved merging v0.58.0–v0.60.0 past that one job. The fix is the page's render delay, about 1.7–1.9 s of its 3.7 s LCP in CI, not yet done; deferring the lower sections with `content-visibility` was tried and dropped, because on a phone it sent `#dokumenti` 1,800px from its section.
 
-From four more signature moments (v0.60.2, 09.12.2026; Trello #46, step 3; branch `feat/motion-more-moments`):
+From the About hero's rim and mask in the stylesheet (v0.60.3, 09.12.2026; branch `perf/about-hero-inline-svgs`):
+- `/about-us` has failed Lighthouse's 0.90 performance minimum on `main` since v0.58.0 (0.89; LCP 3.68–3.72 s against about 3.67 s), and the user declined a lower minimum («we need another way»). A first step at the page's render delay: the hero's photo is the LCP and is drawn through a mask, so it couldn't paint before the mask's SVG arrived, a file the browser only learned of once the CSS had loaded; the rim likewise. Both (1.4 and 1.7 KB) are now data URIs in `TornWindow.module.css`; the files in `src/assets` stay the source, and `tests/unit/torn-window.test.ts` fails if they differ.
+- Not measured locally (the laptop was busy with other builds, and CI is the reference): this PR's Lighthouse job is the measurement. If the page is still under 0.90, the rest of the delay is elsewhere (the page's scripts), still to look into.
+- Lint and format no longer read `.claude/` (Claude Code's worktrees are whole copies of the repository: `pnpm format` in the main checkout was reformatting an agent's generated files, and `pnpm lint` failed on them).
+
+From four more signature moments (v0.60.4, 09.12.2026; Trello #46, step 3; branch `feat/motion-more-moments`):
 - The user: «make autonomous decisions about where to add motion… skip the pages that are about to be reworked». Built, one per page (`docs/motion.md` § 17): the language page's certificate seals are stamped on; a profession's brochure fans its sheets out; the farmers' checklist rows arrive one after another; the news page's tape is pressed onto the lead story.
 - Changed from the audit's proposal: the farmers' «ticks draw in» became rows arriving, because the checklist's boxes are empty on purpose (what to bring) and a drawn tick would say something the page doesn't.
 - Not built: Vouchers' step numbers (their styles are in the file the programme pages' rebuild is changing; after Trello #51 and #52), and the two pages being rebuilt.

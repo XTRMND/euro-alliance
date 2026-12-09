@@ -152,7 +152,7 @@ What stays a number, and why:
 
 ## 3. Signature moments (step 3): one per page at most
 
-Built only when ticked. On 09.12.2026 the user ticked About, Translations and Contact, then left the rest to Claude Code, skipping pages about to be reworked: the language page, the profession page, Farmers (as rows arriving, not ticks) and News were built in v0.60.2 (`docs/motion.md` § 17); Vouchers waits for the programme pages' rebuild; Computer courses and Teachers are being rebuilt. Nothing here loops, everything runs once on entering the view, and none of it with reduced motion.
+Built only when ticked. On 09.12.2026 the user ticked About, Translations and Contact, then left the rest to Claude Code, skipping pages about to be reworked: the language page, the profession page, Farmers (as rows arriving, not ticks) and News were built in v0.60.4 (`docs/motion.md` § 17); Vouchers waits for the programme pages' rebuild; Computer courses and Teachers are being rebuilt. Nothing here loops, everything runs once on entering the view, and none of it with reduced motion.
 
 - [x] **About:** the History line draws itself (Trello #45, v0.49.0).
 - [x] **About:** the «в цифри» tiles drop in with their tilt. Built in v0.58.0 with the pinboard (`docs/motion.md` § 15).
