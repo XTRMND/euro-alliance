@@ -12,6 +12,7 @@
 
 .sheets {
   position: relative;
+  display: block;
   width: min(100%, 325px);
   aspect-ratio: 325.5 / 434;
   container-type: inline-size;

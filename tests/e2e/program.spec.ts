@@ -158,6 +158,18 @@ test.describe('a profession’s page', () => {
     }
   })
 
+  // The user, 09.12.2026: clicking the brochure's cover opens the PDF, as «Отвори» does.
+  test('the brochure’s cover opens the PDF', async ({ page }) => {
+    await page.goto(routes.profession(slug))
+    const brochure = page.locator('section[aria-labelledby="brochure-title"]')
+    test.skip((await brochure.count()) === 0, 'This database’s profession has no brochure.')
+    const open = brochure.getByRole('link', { name: /Отвори/ })
+    const cover = brochure.locator('a[aria-hidden="true"]')
+    await expect(cover).toHaveAttribute('href', (await open.getAttribute('href'))!)
+    await expect(cover).toHaveAttribute('target', '_blank')
+    await expect(cover).toHaveAttribute('tabindex', '-1')
+  })
+
   test('has the profession’s facts and a tab per degree', async ({ page }) => {
     await page.goto(routes.profession(slug))
 
