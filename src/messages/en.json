@@ -431,6 +431,18 @@
       "kinds": "{count, plural, one {kind} other {kinds}}"
     }
   },
+  "noUpcoming": {
+    "heading": "Upcoming courses",
+    "kicker": "No groups announced",
+    "title": "There are no upcoming courses right now",
+    "text": "New groups are announced here. Leave an e-mail or an inquiry and we'll get in touch when a group forms.",
+    "notify": "Tell me about the next course",
+    "inquiry": "Inquiry",
+    "missing": {
+      "title": "Can't find a suitable course?",
+      "cta": "Inquiry"
+    }
+  },
   "priceFactors": {
     "quote": "Ask for a quote",
     "framework": "Framework agreement?",

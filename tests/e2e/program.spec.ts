@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test'
 import { anchors, routes } from '@/lib/routes'
 
 // The language program template (PR 12) with the seeded English pages. The seeded database has
-// no courses, so «Предстоящи курсове» is hidden and the hero's first button goes to the listing.
+// no courses, so «Предстоящи курсове» shows its empty state (Trello #50) and the hero's first
+// button goes to the listing.
 
 const adults = routes.languageProgram('english', 'adults')
 const students = routes.languageProgram('english', 'students')
@@ -36,7 +37,19 @@ test.describe('English for adults', () => {
   test('the hero buttons go to the courses and the level test', async ({ page }) => {
     await page.goto(adults)
 
-    await expect(page.locator('#predstoyashti-kursove')).toHaveCount(0)
+    // No course is happening: the section stays, with the empty state in place of the cards.
+    const upcoming = page.locator('#predstoyashti-kursove')
+    await expect(upcoming.getByRole('heading', { level: 2 })).toBeVisible()
+    await expect(
+      upcoming.getByRole('heading', { name: 'В момента няма предстоящи курсове' }),
+    ).toBeVisible()
+    await expect(
+      upcoming.getByRole('link', { name: 'Уведоми ме за следващия курс' }),
+    ).toHaveAttribute('href', routes.contact('kursove'))
+    await expect(upcoming.getByRole('link', { name: 'Запитване', exact: true })).toHaveAttribute(
+      'href',
+      /^\/contact-us/,
+    )
     await expect(page.getByRole('link', { name: 'Виж предстоящите курсове' })).toHaveAttribute(
       'href',
       /^\/courses\?.*ezik=angliyski/,
@@ -115,14 +128,24 @@ test.describe('vouchers', () => {
     await expect(apply.getByRole('listitem')).toHaveCount(3)
   })
 
-  test('shows the approved programmes and no upcoming courses without courses', async ({
-    page,
-  }) => {
+  test('shows the approved programmes, and the empty state without courses', async ({ page }) => {
     await page.goto(routes.vouchers())
 
     for (const name of ['Многоезикова компетентност', 'Цифрова компетентност']) {
       await expect(page.getByRole('heading', { name, level: 3 })).toBeVisible()
     }
+    // «Уведоми ме» on the vouchers page opens the wizard on vouchers.
+    const upcoming = page.locator('#predstoyashti-kursove')
+    await expect(
+      upcoming.getByRole('heading', { name: 'В момента няма предстоящи курсове' }),
+    ).toBeVisible()
+    await expect(
+      upcoming.getByRole('link', { name: 'Уведоми ме за следващия курс' }),
+    ).toHaveAttribute('href', routes.contact('vaucheri'))
+  })
+
+  test('Translations has no courses section', async ({ page }) => {
+    await page.goto(routes.translations())
     await expect(page.locator('#predstoyashti-kursove')).toHaveCount(0)
   })
 })
@@ -213,8 +236,12 @@ test.describe('a profession’s page', () => {
   test('without courses or exams: the notebook, the benefits and how to join', async ({ page }) => {
     await page.goto(routes.profession(slug))
 
-    // CI's database has no courses: no course list, bubble, funding band or «Курсовете през …».
-    await expect(page.getByRole('heading', { name: /^Курсове за/ })).toHaveCount(0)
+    // CI's database has no courses: the courses section shows its empty state (Trello #50), and
+    // there's no bubble, funding band or «Курсовете през …».
+    await expect(page.getByRole('heading', { name: /^Курсове за/ })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'В момента няма предстоящи курсове' }),
+    ).toBeVisible()
     await expect(page.getByRole('link', { name: /^Курсовете през/ })).toHaveCount(0)
     await expect(page.getByRole('heading', { name: 'Обучението е безплатно' })).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Запитване за професията' })).toHaveAttribute(
