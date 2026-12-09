@@ -1,23 +1,27 @@
-import { IndexCard } from '@/components/patterns/IndexCard'
+import { List } from '@/components/patterns/List'
+import { Tape } from '@/components/visuals/Tape'
 import type { TeacherProgramme } from '@/payload-types'
 import styles from './TeacherProgrammesList.module.css'
 
-// The programmes for pedagogical specialists by theme (237:3823): an Index card per theme with
-// the number of its programmes on the chip and the programmes numbered as in the official list.
-// Two masonry columns from 1024px, in the list's order; one column below.
-export function TeacherProgrammesList({ themes }: { themes: TeacherProgramme[][] }) {
+// The programmes for pedagogical specialists (836:6572 / 836:12617, Trello #52): one taped white
+// sheet (the Index card's paper) with every programme as a numbered List row, in the admin's
+// order, which is the official one (01–29). One list: two columns from 1024px, the first with the
+// larger half (01–15 | 16–29), one column below. The numbers are the official list's.
+export function TeacherProgrammesList({
+  programmes,
+  labelledBy,
+}: {
+  programmes: Pick<TeacherProgramme, 'number' | 'title'>[]
+  labelledBy?: string
+}) {
   return (
-    <div className={styles.columns}>
-      {themes.map((programmes) => (
-        <div key={programmes[0].theme} className={styles.item}>
-          <IndexCard
-            title={programmes[0].theme}
-            count={String(programmes.length)}
-            marker="number"
-            items={programmes.map((programme) => ({ no: programme.number, text: programme.title }))}
-          />
-        </div>
-      ))}
+    <div className={styles.sheet} role="group" aria-labelledby={labelledBy}>
+      <Tape className={styles.tape} />
+      <List
+        marker="number"
+        secondColumnAt={programmes.length > 1 ? Math.ceil(programmes.length / 2) : undefined}
+        items={programmes.map((programme) => ({ no: programme.number, text: programme.title }))}
+      />
     </div>
   )
 }

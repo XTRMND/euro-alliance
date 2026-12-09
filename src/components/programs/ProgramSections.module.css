@@ -145,15 +145,15 @@
   }
 }
 
-/* The sticker shelf's section (258:3982 / 262:3790): the heading and its lead centred (760), the
-   shelf 32px under them (56 from 1024px); 64px above and below, 104 / 112 from 1024px. The
-   heading is the section's only div (the reveal's marker is a span). */
-.shelf {
+/* The sticker shelf's section (258:3982 / 262:3790) and the teachers' programme sheet's
+   (828:6361 / 831:6204): the heading and its lead centred (760), the content 32px under them (56
+   from 1024px); 64px above and below, 104 / 112 from 1024px. */
+.centred {
   gap: 32px;
   padding-block: 64px;
 }
 
-.shelf > div {
+.centredHead {
   justify-self: center;
   justify-items: center;
   max-width: 760px;
@@ -161,7 +161,7 @@
 }
 
 @media (min-width: 1024px) {
-  .shelf {
+  .centred {
     gap: 56px;
     padding-block: 104px 112px;
   }

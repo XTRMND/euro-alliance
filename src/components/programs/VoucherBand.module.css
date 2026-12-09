@@ -90,6 +90,23 @@
   border-bottom: 1px solid color-mix(in srgb, var(--color-text-on-brand) 20%, transparent);
 }
 
+/* The plain band (827:6713 / 831:6177): its rows end without a line, and its heading is no
+   larger than lets a two-word highlight («педагогически специалисти») stay on one line, on a
+   360px phone and in the narrower left column between 1024 and 1280px. */
+.inner[data-plain] .step:last-child {
+  border-bottom: 0;
+}
+
+.inner[data-plain] .title {
+  font-size: min(8.4vw, clamp(2.125rem, 1.72rem + 1.71vw, 3.25rem));
+}
+
+@media (min-width: 1024px) {
+  .inner[data-plain] .title {
+    font-size: min(3.9vw, clamp(2.125rem, 1.72rem + 1.71vw, 3.25rem));
+  }
+}
+
 .number {
   flex: none;
   width: 36px;

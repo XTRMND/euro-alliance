@@ -115,6 +115,7 @@ export const courseTopics = [
   'databases',
   'web-and-graphic-design',
   'specialised-software',
+  'teachers',
 ] as const satisfies readonly StickerTopic[]
 export type CourseTopic = (typeof courseTopics)[number]
 

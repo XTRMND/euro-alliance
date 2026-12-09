@@ -19,7 +19,7 @@ import {
   getTranslationLanguages,
 } from '@/lib/cms'
 import { hrefOf } from '@/lib/destinations'
-import { groupByDirection, groupInOrder } from '@/lib/programs'
+import { groupByDirection } from '@/lib/programs'
 import { anchors } from '@/lib/routes'
 import type { Certificate, FundedProject, Program, TextbookSystem } from '@/payload-types'
 import { CertificateCard } from './CertificateCard'
@@ -55,9 +55,11 @@ const objects = <T,>(values: (number | T)[] | null | undefined) =>
 function Head({
   section,
   id,
+  className,
 }: {
   section: { heading?: string | null; highlight?: string | null; lead?: string | null }
   id: string
+  className?: string
 }) {
   if (!section.heading) return null
   return (
@@ -66,6 +68,7 @@ function Head({
       title={section.heading}
       highlight={section.highlight}
       lead={section.lead}
+      className={className}
     />
   )
 }
@@ -111,14 +114,18 @@ async function ProjectsSection({
   )
 }
 
-/** The programmes for pedagogical specialists by theme; without any, no section. */
+/**
+ * The programmes for pedagogical specialists on one sheet, under a centred heading (828:6361);
+ * without any, no section.
+ */
 async function TeacherProgrammesSection({ section, id }: { section: Section; id: string }) {
-  const themes = groupInOrder(await getTeacherProgrammes(), (programme) => programme.theme)
-  if (themes.length === 0) return null
+  const programmes = await getTeacherProgrammes()
+  if (programmes.length === 0) return null
+  const heading = 'heading' in section ? section.heading : null
   return (
-    <Wrap section={section} id={id}>
-      {'heading' in section && <Head section={section} id={id} />}
-      <TeacherProgrammesList themes={themes} />
+    <Wrap section={section} id={id} className={styles.centred}>
+      {'heading' in section && <Head section={section} id={id} className={styles.centredHead} />}
+      <TeacherProgrammesList programmes={programmes} labelledBy={heading ? id : undefined} />
     </Wrap>
   )
 }
@@ -438,13 +445,18 @@ function SectionContent({
       const items = section.items ?? []
       if (items.length === 0) return null
       const callout = section.blockType === 'steps' ? section.callout : null
-      // «Стъпки» as the navy torn band (804:6409): the callout is its warning and its button.
-      if (section.blockType === 'steps' && section.layout === 'band') {
+      // «Стъпки» as the navy torn band (804:6409; without its kicker 827:6713): the callout is
+      // its warning and its button.
+      if (
+        section.blockType === 'steps' &&
+        (section.layout === 'band' || section.layout === 'plainBand')
+      ) {
         const button = calloutButton(callout?.cta)
         return (
           <VoucherBand
             id={id}
             anchor={section.anchor}
+            kicker={section.layout === 'band'}
             heading={section.heading}
             highlight={section.highlight}
             lead={section.lead}
@@ -496,8 +508,8 @@ function SectionContent({
       const items = section.items ?? []
       if (items.length === 0) return null
       return (
-        <Wrap section={section} id={id} className={styles.shelf}>
-          <Head section={section} id={id} />
+        <Wrap section={section} id={id} className={styles.centred}>
+          <Head section={section} id={id} className={styles.centredHead} />
           <StickerShelf items={items} labelledBy={section.heading ? id : undefined} />
         </Wrap>
       )
@@ -505,12 +517,15 @@ function SectionContent({
     case 'richText':
       if (!section.body) return null
       // The text on the profession page's notebook, alone and centred (818:6341), with the
-      // programme's sticker on its corner: the hero's, so the same meaning.
+      // programme's sticker on its corner: the hero's, so the same meaning. Or the section's
+      // own, with a meaning of its own (the teachers' books beside the hero's globe, 827:6621).
       if (section.layout === 'notebook') {
         return (
           <AboutSection
             labelledBy={id}
-            notebook={<Notebook text={section.body} topic={sticker} headingId={id} />}
+            notebook={
+              <Notebook text={section.body} topic={section.sticker ?? sticker} headingId={id} />
+            }
           />
         )
       }

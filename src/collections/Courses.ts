@@ -89,6 +89,7 @@ const topicLabels = {
   databases: 'Бази данни (картотека)',
   'web-and-graphic-design': 'Web и графичен дизайн (четки)',
   'specialised-software': 'Специализиран софтуер (дискети)',
+  teachers: 'Учители (книги и ябълка)',
 }
 
 /** The sticker choice, also offered on the homepage program cards. */

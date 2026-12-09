@@ -1,25 +1,23 @@
-/* Cards 40px apart in a column, the columns 32px apart (247:3853). The room above each card for
-   its tape is part of the item: a column break cuts off whatever sticks out above the column, so
-   the second column's first tape was clipped flat. The list's top padding and the gaps are less
-   by that room, so the cards stay where they were. */
-.columns {
-  --tape-room: 16px; /* the tape: 12px above its card, turned 3° (its corner about 15px) */
-  padding-top: 2px;
-  padding-bottom: var(--tape-room); /* the room the last card's margin gave up */
+/* The programme sheet (836:6572 / 836:12617): the Index card's paper (white, radius 8, the paper
+   shadow) with its tape; 32px above the rows and 20px beside them on a phone, 36px from 1024px. */
+.sheet {
+  position: relative;
+  padding: 32px 20px 16px;
+  border-radius: 8px;
+  background: var(--color-bg-page);
+  box-shadow: var(--shadow-paper);
 }
 
-.item {
-  display: inline-block;
-  width: 100%;
-  padding-top: var(--tape-room);
-  margin-bottom: calc(40px - var(--tape-room));
-  vertical-align: top;
-  break-inside: avoid;
+.tape {
+  left: 20px;
 }
 
 @media (min-width: 1024px) {
-  .columns {
-    column-count: 2;
-    column-gap: 32px;
+  .sheet {
+    padding: 36px 36px 24px;
+  }
+
+  .tape {
+    left: 36px;
   }
 }

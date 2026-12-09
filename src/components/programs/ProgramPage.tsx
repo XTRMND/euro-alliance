@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { InquiryBand } from '@/components/shell/InquiryBand'
-import { getProgram } from '@/lib/cms'
+import { getProgram, getTeacherProgrammes } from '@/lib/cms'
 import type { Program } from '@/payload-types'
 import { ProgramActions } from './ProgramActions'
 import { ProgramCourseCards } from './ProgramCourseCards'
@@ -18,7 +18,8 @@ import { withComputedBubble } from '@/lib/programs'
 // upcoming courses and its sections. A missing or unpublished program is a 404. «Компютърно
 // обучение» follows the profession page (Trello #51): its courses are System cards, and its
 // sections are the notebook, the navy voucher band and the sticker shelf, whose stickers the
-// hero's bubble counts.
+// hero's bubble counts. «Педагогически специалисти» follows it too (Trello #52): the notebook, the
+// plain navy band and the sheet of the programmes for teachers, which its bubble counts.
 
 type ProgramType = Exclude<Program['type'], 'language'>
 
@@ -52,16 +53,23 @@ export async function ProgramPage({
 }) {
   const program = await getProgram(type)
   if (!program) notFound()
-  const [upcoming, t] = await Promise.all([loadUpcoming(program), getTranslations()])
+  const [upcoming, t, listed] = await Promise.all([
+    loadUpcoming(program),
+    getTranslations(),
+    // The programmes for teachers, when the page lists them: the hero's bubble counts them.
+    (program.sections ?? []).some((section) => section.blockType === 'teacherProgrammes')
+      ? getTeacherProgrammes().then((programmes) => programmes.length)
+      : 0,
+  ])
 
   return (
     <>
       <ProgramHero
-        program={withComputedBubble(program)}
+        program={withComputedBubble(program, listed)}
         breadcrumb={[...(breadcrumb ?? []), { label: t(`program.pages.${type}`) }]}
         actions={<ProgramActions program={program} upcoming={upcoming} />}
       />
-      {type === 'computer' ? (
+      {type === 'computer' || type === 'teachers' ? (
         <ProgramCourseCards program={program} upcoming={upcoming} />
       ) : (
         <UpcomingCourses program={program} upcoming={upcoming} />

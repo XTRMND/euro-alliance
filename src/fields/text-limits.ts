@@ -54,7 +54,6 @@ const byName: Record<string, Partial<Record<TextField['type'], TextKind>>> = {
   duplicate: { text: 'line' },
   program: { text: 'line' },
   prep: { text: 'line' },
-  theme: { text: 'name' },
   name: { text: 'name' },
   directionName: { text: 'name' },
   legalName: { text: 'name' },
@@ -117,6 +116,8 @@ export const byPath: Record<string, TextKind> = {
   'inquiries:notes': 'notes',
   'inquiry-files:originalName': 'fileName',
   'files:title': 'title',
+  // The old site's full titles of the programmes for teachers run to 180 characters (Trello #52).
+  'teacher-programmes:title': 'line',
   // Built from the start date, the days and the name after validation (Groups' `setTitle`).
   'groups:title': 'line',
   // A funded project's official title: «Подкрепа за малки предприятия с оборот над 500 000 лв.

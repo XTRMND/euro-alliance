@@ -18,6 +18,7 @@ import russian from '@/assets/stickers/russian.png'
 import spanish from '@/assets/stickers/spanish.png'
 import student from '@/assets/stickers/student.png'
 import teaching from '@/assets/stickers/teaching.png'
+import teachers from '@/assets/stickers/teachers.png'
 import translation from '@/assets/stickers/translation.png'
 import accounting from '@/assets/stickers/accounting.png'
 import customs from '@/assets/stickers/customs.png'
@@ -101,6 +102,8 @@ export const stickers = {
   'web-and-graphic-design': webAndGraphicDesign,
   'specialised-software': specialisedSoftware,
   'italian-hero': italianHero,
+  // Books and an apple (803:6490): the notebook of «Педагогически специалисти» (Trello #52).
+  teachers,
 }
 
 export type StickerTopic = keyof typeof stickers

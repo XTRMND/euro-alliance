@@ -251,17 +251,17 @@ console.log("2/8 The ЦПО and teachers' lists against the old site…")
   for (const live of fixtures.teacherProgrammes) {
     const have = programmes.find((p) => p.number === live.number)
     if (!have) {
-      // Its theme (the page's grouping) isn't on the old site, and isn't made up.
       report.live.push(
-        `Teachers: programme ${live.code} «${live.title}» is on the old site, not in the CMS; not added (it needs a theme).`,
+        `Teachers: programme ${live.code} «${live.title}» is on the old site, not in the CMS; not added (its place in the list is the office's).`,
       )
       continue
     }
-    if (have.title !== live.title) wording++
+    // The CMS has the old site's titles since v0.62.0, with « – » for « - ».
+    if (have.title !== live.title.replace(/ - /g, ' – ')) wording++
   }
   if (wording)
     report.live.push(
-      `Teachers: ${wording} of ${fixtures.teacherProgrammes.length} programme titles are Figma's shorter wording of the old site's (codes 38010001–38010029 match); Figma's kept.`,
+      `Teachers: ${wording} of ${fixtures.teacherProgrammes.length} programme titles differ from the old site's (codes 38010001–38010029 match); the CMS's kept.`,
     )
 }
 
