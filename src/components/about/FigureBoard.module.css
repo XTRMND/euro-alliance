@@ -26,7 +26,7 @@
   --value-em: 0.43; /* a glyph of the condensed face, as a share of its size */
 
   order: var(--order);
-  height: 170px;
+  min-height: 170px;
   container-type: inline-size;
 }
 
@@ -41,7 +41,7 @@
   gap: 4px;
   justify-content: flex-end;
   height: 100%;
-  overflow: hidden;
+  min-height: inherit;
   rotate: var(--tilt, 0deg);
   box-shadow: var(--shadow);
 }
@@ -50,6 +50,8 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
 }
 
 .value {
@@ -58,7 +60,9 @@
   font: 800 min(var(--size), calc((100cqi - var(--pad)) / (var(--chars) * var(--value-em)))) / 0.905
     var(--font-display);
   color: var(--color-brand-primary-strong);
-  white-space: nowrap;
+  /* On one line at its fitted size; with a reader's wider text spacing it wraps and the object
+     grows, instead of being cut off. */
+  overflow-wrap: anywhere;
 }
 
 .caption {
@@ -75,7 +79,7 @@
   --pad: 44px;
   --tilt: 1deg;
 
-  height: 210px;
+  min-height: 210px;
 }
 
 .hero .object {
@@ -94,7 +98,6 @@
   padding-bottom: 12px;
   background: url('../../assets/figures/scribble.svg') left bottom / min(150px, 70%) 12px no-repeat;
   color: var(--color-brand-accent);
-  white-space: normal;
 }
 
 .hero .caption {
@@ -109,7 +112,7 @@
   --pad: 176px; /* the band, the paddings and the stub */
   --tilt: -1.2deg;
 
-  height: 120px;
+  min-height: 120px;
 }
 
 .ticket .object {
@@ -139,26 +142,34 @@
   width: 128px;
   padding: 18px 12px 14px 16px;
   border-left: 2px dashed var(--color-border-default);
+  border-radius: 0 14px 14px 0;
   background: var(--color-brand-accent-subtle);
 }
 
-/* The notches: the page's paper bitten out of the ticket where the perforation ends. */
-.stub::before,
-.stub::after {
+/* The notches: the page's paper bitten out of the ticket where the perforation ends. They're
+   decoration, clipped to the ticket's corners, over the stub's edge. */
+.ticket .decor {
+  --stub: 128px;
+
+  z-index: 1;
+}
+
+.ticket .decor::before,
+.ticket .decor::after {
   content: '';
   position: absolute;
-  left: -12px;
+  left: calc(100% - var(--stub) - 11px);
   width: 22px;
   height: 22px;
   border-radius: 50%;
   background: var(--color-bg-warm);
 }
 
-.stub::before {
+.ticket .decor::before {
   top: -11px;
 }
 
-.stub::after {
+.ticket .decor::after {
   bottom: -11px;
 }
 
@@ -212,6 +223,7 @@
 }
 
 .note .decor {
+  overflow: visible;
   background: url('../../assets/figures/fold.svg') right bottom / 26px 26px no-repeat;
 }
 
@@ -310,7 +322,7 @@
   --pad: 60px;
   --tilt: -1.8deg;
 
-  height: 200px;
+  min-height: 200px;
 }
 
 .polaroid .object {
@@ -328,9 +340,12 @@
   flex: 1;
   place-items: center;
   min-height: 0;
-  overflow: hidden;
   background: url('../../assets/figures/halftone-paper.svg') right -36px top -30px / 200px 120px
     no-repeat var(--color-brand-accent-subtle);
+}
+
+.polaroid .decor {
+  overflow: visible;
 }
 
 .polaroid .decor::before {
@@ -387,7 +402,7 @@
 @media (min-width: 1024px) {
   .board {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-auto-rows: 218px;
+    grid-auto-rows: minmax(218px, auto);
     gap: 21px;
     max-width: none;
   }
@@ -397,7 +412,7 @@
     grid-row: var(--row);
     grid-column: var(--column);
     order: 0;
-    height: auto;
+    min-height: 218px;
   }
 
   .tile {
@@ -448,8 +463,13 @@
     padding: 0 9px 0 23px;
   }
 
+  .ticket .decor {
+    --stub: 132px;
+  }
+
   .stub {
     width: 132px;
+    border-radius: 0 12px 12px 0;
     padding: 26px 14px 23px 19px;
   }
 
