@@ -4395,7 +4395,11 @@ export interface About {
   figures?: {
     heading?: string | null;
     /**
-     * Само официални числа.
+     * Една дума или фраза от заглавието.
+     */
+    highlight?: string | null;
+    /**
+     * Само официални числа. Първото число е голямата плочка; останалите се подреждат по реда си (от 3 до 8 числа изглеждат най-добре).
      */
     items?:
       | {
@@ -4961,6 +4965,7 @@ export interface AboutSelect<T extends boolean = true> {
     | T
     | {
         heading?: T;
+        highlight?: T;
         items?:
           | T
           | {

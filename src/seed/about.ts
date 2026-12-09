@@ -143,6 +143,7 @@ export const about = {
   },
   figures: {
     heading: 'ЕВРО-АЛИАНС в цифри',
+    highlight: 'цифри',
     items: [
       { figure: '1999', label: 'основани в Пловдив' },
       { figure: '2003', label: 'лиценз от НАПОО' },

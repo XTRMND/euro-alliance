@@ -1,0 +1,557 @@
+/* About › «в цифри» as a pinboard (750:486 / 750:878). From 1024px a 12-column board, 1126px
+   wide at most (the frame at 88%), rows 218px tall, 21px apart; below it two columns, 12px apart,
+   with the hero, the ticket and the polaroid on rows of their own. Every object is a little
+   askew; its tilt is outside the layout, so neighbours never touch. */
+
+.frame {
+  width: 100%;
+  max-width: 1126px;
+  margin-inline: auto;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+/* A tile: its place on the board, and the box its value is fitted to (--chars is the length of
+   the value, or of its longest word where the value may wrap). */
+.tile {
+  --shadow: 0 10px 24px rgb(var(--shadow-rgb) / 0.18);
+  --value-em: 0.43; /* a glyph of the condensed face, as a share of its size */
+
+  order: var(--order);
+  height: 170px;
+  container-type: inline-size;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.object {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  justify-content: flex-end;
+  height: 100%;
+  overflow: hidden;
+  rotate: var(--tilt, 0deg);
+  box-shadow: var(--shadow);
+}
+
+.decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.value {
+  position: relative;
+  margin: 0;
+  font: 800 min(var(--size), calc((100cqi - var(--pad)) / (var(--chars) * var(--value-em)))) / 0.905
+    var(--font-display);
+  color: var(--color-brand-primary-strong);
+  white-space: nowrap;
+}
+
+.caption {
+  position: relative;
+  margin: 0;
+  font: 500 0.875rem / 1.43 var(--font-body);
+  color: var(--color-brand-primary-strong);
+}
+
+/* The hero (the first figure): navy, the value in sand on a hand-drawn underline, halftone in
+   its top corner. Its value may wrap between words. */
+.hero {
+  --size: 49px;
+  --pad: 44px;
+  --tilt: 1deg;
+
+  height: 210px;
+}
+
+.hero .object {
+  gap: 10px;
+  padding: 0 22px 22px;
+  border-radius: 20px;
+  background: var(--color-brand-primary-strong);
+}
+
+.hero .decor {
+  background: url('../../assets/figures/halftone-navy.svg') right -30px top -20px / 160px 120px
+    no-repeat;
+}
+
+.hero .value {
+  padding-bottom: 12px;
+  background: url('../../assets/figures/scribble.svg') left bottom / min(150px, 70%) 12px no-repeat;
+  color: var(--color-brand-accent);
+  white-space: normal;
+}
+
+.hero .caption {
+  font: 500 1rem / 1.44 var(--font-body);
+  color: var(--color-text-on-brand);
+}
+
+/* The ticket: a sand band on its edge, the value, a perforation with a notch at each end, and the
+   caption on a sand-subtle stub with a barcode. */
+.ticket {
+  --size: 44px;
+  --pad: 176px; /* the band, the paddings and the stub */
+  --tilt: -1.2deg;
+
+  height: 120px;
+}
+
+.ticket .object {
+  flex-direction: row;
+  gap: 0;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding-left: 10px;
+  border-radius: 14px;
+  background: linear-gradient(var(--color-brand-accent) 0 0) left / 10px 100% no-repeat
+    var(--color-bg-page);
+}
+
+.ticket .value {
+  flex: 1;
+  align-self: center;
+  min-width: 0;
+  padding: 0 10px 0 14px;
+}
+
+.stub {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 128px;
+  padding: 18px 12px 14px 16px;
+  border-left: 2px dashed var(--color-border-default);
+  background: var(--color-brand-accent-subtle);
+}
+
+/* The notches: the page's paper bitten out of the ticket where the perforation ends. */
+.stub::before,
+.stub::after {
+  content: '';
+  position: absolute;
+  left: -12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-bg-warm);
+}
+
+.stub::before {
+  top: -11px;
+}
+
+.stub::after {
+  bottom: -11px;
+}
+
+/* Bars of 3, 1, 2, 1, 4, 1, 2, 3, 1, 2, 1 and 3px, 3px apart. */
+.barcode {
+  width: 57px;
+  height: 18px;
+  background: linear-gradient(
+    90deg,
+    currentcolor 0 3px,
+    transparent 3px 6px,
+    currentcolor 6px 7px,
+    transparent 7px 10px,
+    currentcolor 10px 12px,
+    transparent 12px 15px,
+    currentcolor 15px 16px,
+    transparent 16px 19px,
+    currentcolor 19px 23px,
+    transparent 23px 26px,
+    currentcolor 26px 27px,
+    transparent 27px 30px,
+    currentcolor 30px 32px,
+    transparent 32px 35px,
+    currentcolor 35px 38px,
+    transparent 38px 41px,
+    currentcolor 41px 42px,
+    transparent 42px 45px,
+    currentcolor 45px 47px,
+    transparent 47px 50px,
+    currentcolor 50px 51px,
+    transparent 51px 54px,
+    currentcolor 54px 57px
+  );
+  color: var(--color-brand-primary-strong);
+}
+
+/* The sticky note: sand, white tape over its top edge, a folded corner. */
+.note {
+  --size: 75px;
+  --pad: 36px;
+  --tilt: 2.4deg;
+}
+
+.note .object {
+  padding: 0 18px 22px;
+  overflow: visible;
+  border-radius: 2px;
+  background: var(--color-brand-accent);
+  box-shadow: none;
+  filter: drop-shadow(0 10px 12px rgb(var(--shadow-rgb) / 0.18));
+}
+
+.note .decor {
+  background: url('../../assets/figures/fold.svg') right bottom / 26px 26px no-repeat;
+}
+
+.note .decor::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: calc(50% - 30px);
+  width: 60px;
+  height: 20px;
+  background: var(--color-bg-page);
+  rotate: -3deg;
+}
+
+/* The small navy tile: brand/primary with two sand rings in its corner. */
+.navy {
+  --size: 92px;
+  --pad: 36px;
+  --tilt: -1.2deg;
+}
+
+.navy .object {
+  padding: 0 18px 18px;
+  border-radius: 20px;
+  background: var(--color-brand-primary);
+}
+
+.navy .decor::before,
+.navy .decor::after {
+  content: '';
+  position: absolute;
+  border: 1.5px solid var(--color-brand-accent);
+  border-radius: 50%;
+}
+
+.navy .decor::before {
+  top: -56px;
+  right: -50px;
+  width: 150px;
+  height: 150px;
+}
+
+.navy .decor::after {
+  top: -28px;
+  right: -22px;
+  width: 92px;
+  height: 92px;
+}
+
+.navy .value {
+  color: var(--color-brand-accent);
+}
+
+.navy .caption {
+  color: var(--color-text-on-brand);
+}
+
+/* The index card: white, a sand head rule, faint rules, a pin. */
+.card {
+  --size: 60px;
+  --pad: 36px;
+  --tilt: 1.3deg;
+}
+
+.card .object {
+  padding: 0 18px 16px;
+  border-radius: 6px;
+  background: var(--color-bg-page);
+}
+
+.card .decor {
+  background:
+    linear-gradient(var(--color-brand-accent) 0 0) left 30px / 100% 2px no-repeat,
+    repeating-linear-gradient(
+        transparent 0 25px,
+        rgb(from var(--color-border-default) r g b / 0.45) 25px 26px
+      )
+      left 30px / 100% 100% no-repeat;
+}
+
+.card .decor::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: calc(50% - 9px);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-brand-primary);
+  box-shadow: 2px 4px 4px rgb(var(--shadow-rgb) / 0.4);
+}
+
+/* The polaroid: the value on a sand-subtle panel with halftone, the caption under it, tape. */
+.polaroid {
+  --size: 88px;
+  --pad: 60px;
+  --tilt: -1.8deg;
+
+  height: 200px;
+}
+
+.polaroid .object {
+  gap: 12px;
+  justify-content: flex-start;
+  padding: 14px 14px 16px;
+  overflow: visible;
+  border-radius: 4px;
+  background: var(--color-bg-page);
+}
+
+.panel {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  background: url('../../assets/figures/halftone-paper.svg') right -36px top -30px / 200px 120px
+    no-repeat var(--color-brand-accent-subtle);
+}
+
+.polaroid .decor::before {
+  content: '';
+  position: absolute;
+  top: -11px;
+  left: calc(50% - 46px);
+  width: 92px;
+  height: 26px;
+  background: var(--color-brand-accent);
+  rotate: 4deg;
+}
+
+/* The bubble sticker: a navy circle with a white die-cut edge, tilted 8°, the caption under it. */
+.bubble {
+  --size: 66px;
+  --pad: 0px;
+}
+
+.bubble .object {
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  box-shadow: none;
+}
+
+.circle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 106px;
+  height: 106px;
+  margin: 0;
+  border: 7px solid var(--color-bg-page);
+  border-radius: 50%;
+  background: var(--color-brand-primary-strong);
+  box-shadow: var(--shadow);
+  rotate: 8deg;
+  container-type: inline-size;
+}
+
+.bubble .value {
+  /* Fitted to the circle, which is its container: five characters at most reach here. */
+  font-size: min(var(--size), calc(84cqi / (var(--chars) * var(--value-em))));
+  color: var(--color-brand-accent);
+}
+
+.bubble .caption {
+  font: 500 0.8125rem / 1.38 var(--font-body);
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .board {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: 218px;
+    gap: 21px;
+    max-width: none;
+  }
+
+  .tile,
+  .wide {
+    grid-row: var(--row);
+    grid-column: var(--column);
+    order: 0;
+    height: auto;
+  }
+
+  .tile {
+    --shadow: 0 9px 21px rgb(var(--shadow-rgb) / 0.18);
+  }
+
+  .object {
+    gap: 7px;
+  }
+
+  .hero {
+    --size: 98px;
+    --pad: 64px;
+  }
+
+  .hero .object {
+    gap: 16px;
+    padding: 0 32px 33px;
+    border-radius: 21px;
+  }
+
+  .hero .decor {
+    background-position:
+      right -35px top -23px,
+      0 0;
+    background-size: 232px 174px;
+  }
+
+  .hero .value {
+    background-size: min(202px, 70%) 12px;
+  }
+
+  .hero .caption {
+    font: 500 1.155rem / 1.43 var(--font-body);
+  }
+
+  .ticket {
+    --pad: 180px;
+  }
+
+  .ticket .object {
+    padding-left: 12px;
+    border-radius: 12px;
+    background-size: 12px 100%;
+  }
+
+  .ticket .value {
+    padding: 0 9px 0 23px;
+  }
+
+  .stub {
+    width: 132px;
+    padding: 26px 14px 23px 19px;
+  }
+
+  .barcode {
+    height: 26px;
+  }
+
+  .note {
+    --size: 76px;
+    --pad: 39px;
+  }
+
+  .note .object {
+    padding: 0 19px 30px;
+  }
+
+  .note .decor {
+    background-size: 30px 30px;
+  }
+
+  .note .decor::before {
+    top: -13px;
+    left: calc(50% - 37px);
+    width: 74px;
+    height: 23px;
+  }
+
+  .navy {
+    --size: 130px;
+    --pad: 39px;
+  }
+
+  .navy .object {
+    padding: 0 19px 21px;
+    border-radius: 18px;
+  }
+
+  .card {
+    --size: 100px;
+    --pad: 49px;
+  }
+
+  .card .object {
+    padding: 0 25px 23px;
+    border-radius: 5px;
+  }
+
+  .card .decor {
+    background-position:
+      left 37px,
+      left 37px;
+    background-image:
+      linear-gradient(var(--color-brand-accent) 0 0),
+      repeating-linear-gradient(
+        transparent 0 22px,
+        rgb(from var(--color-border-default) r g b / 0.45) 22px 23px
+      );
+  }
+
+  .card .decor::before {
+    top: 11px;
+    left: calc(50% - 8px);
+    width: 16px;
+    height: 16px;
+  }
+
+  .polaroid {
+    --size: 98px;
+    --pad: 50px;
+  }
+
+  .polaroid .object {
+    gap: 11px;
+    padding: 12px 12px 14px;
+  }
+
+  .polaroid .caption {
+    font: 500 0.825rem / 1.4 var(--font-body);
+  }
+
+  .panel {
+    background-position: right -20px top -26px;
+    background-size: 176px 106px;
+  }
+
+  .polaroid .decor::before {
+    left: calc(50% - 40px);
+    width: 81px;
+    height: 23px;
+  }
+
+  .bubble {
+    --size: 90px;
+  }
+
+  .bubble .object {
+    gap: 12px;
+  }
+
+  .circle {
+    width: 145px;
+    height: 145px;
+    border-width: 6px;
+  }
+}
