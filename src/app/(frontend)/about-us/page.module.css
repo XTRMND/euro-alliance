@@ -9,12 +9,6 @@
   scroll-margin-top: 16px;
 }
 
-.closing {
-  max-width: 900px;
-  font: 500 clamp(1.0625rem, 1.017rem + 0.19vw, 1.1875rem) / 1.6 var(--font-body); /* 17 → 19 */
-  color: var(--color-brand-primary-strong);
-}
-
 /* Who we train (194:2858): the statement beside the polaroid collage. */
 .statement {
   align-items: center;
