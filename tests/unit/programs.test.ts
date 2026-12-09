@@ -120,6 +120,16 @@ describe('a hero bubble that counts the sticker shelf', () => {
     expect(program.hero.countBubble).toEqual({ value: '3', label: 'програми' })
   })
 
+  it('counts a list the page shows when it has no shelf (the 29 programmes for teachers)', () => {
+    const program = withComputedBubble(
+      { hero: { countBubble: { value: '29', label: 'програми' } }, sections: [] },
+      30,
+    )
+    expect(program.hero.countBubble).toEqual({ value: '30', label: 'програми' })
+    const none = { hero: {}, sections: [] }
+    expect(withComputedBubble(none, 30)).toBe(none)
+  })
+
   it('leaves a programme without a shelf, an empty shelf, or no bubble as it is', () => {
     const plain = { hero, sections: [{ blockType: 'steps', items: [{}, {}] }] }
     expect(withComputedBubble(plain)).toBe(plain)
