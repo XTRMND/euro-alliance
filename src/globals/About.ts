@@ -160,10 +160,9 @@ export const About: GlobalConfig = {
                   type: 'upload',
                   relationTo: 'media',
                   label: 'Картина (по избор)',
-                  admin: {
-                    description:
-                      'Сканиран документ или снимка. В момента не се показва на страницата.',
-                  },
+                  // Not shown since the journey (v0.49.0): out of the editors' way (the user,
+                  // 09.12.2026). The field and the pictures already chosen are kept.
+                  admin: { hidden: true },
                   filterOptions: { kind: { in: ['scan', 'photo'] } },
                 },
               ],
