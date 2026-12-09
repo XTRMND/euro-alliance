@@ -20,8 +20,12 @@
   inset: 0;
 }
 
+/* Hidden, not `display: none`: an element that comes back from `display: none` starts its
+   animation again, so the tape was pressed on a second time whenever the window crossed 1024px
+   (and a full-page screenshot caught it mid-way). */
 .tape {
-  display: none;
+  position: absolute;
+  visibility: hidden;
 }
 
 .text {
@@ -104,7 +108,7 @@
     position: absolute;
     top: -10px;
     right: 18px;
-    display: block;
+    visibility: visible;
     width: 120px;
     height: 30px;
     background: var(--color-brand-accent);
