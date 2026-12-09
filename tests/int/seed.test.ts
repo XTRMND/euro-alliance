@@ -190,6 +190,43 @@ describe('seed', () => {
     }
   })
 
+  it('seeds «Компютърно обучение» as the notebook, the voucher band and the sticker shelf', async () => {
+    const { docs } = await payload.find({
+      collection: 'programs',
+      where: { type: { equals: 'computer' } },
+      locale: 'bg',
+    })
+    const program = docs[0]!
+
+    expect(program.hero.heading).toBe('Компютърно обучение за възрастни')
+    expect(program.hero.highlight).toBe('за възрастни')
+    expect(program.upcoming?.lead).toBe('Обучение с ваучери по програма на Агенция по заетостта.')
+    const sections = program.sections ?? []
+    expect(
+      sections.map((section) => [section.blockType, 'layout' in section && section.layout]),
+    ).toEqual([
+      ['richText', 'notebook'],
+      ['steps', 'band'],
+      ['stickers', false],
+    ])
+    const band = sections[1]!
+    expect(band.blockType === 'steps' && band.items?.length).toBe(5)
+    expect(band.blockType === 'steps' && band.callout?.cta?.destination).toBe('vouchers')
+    const shelf = sections[2]!
+    expect(shelf.blockType === 'stickers' && shelf.anchor).toBe('programi')
+    // The old site's order, one sticker each.
+    expect(shelf.blockType === 'stickers' && shelf.items?.map((item) => item.sticker)).toEqual([
+      'hardware-and-networks',
+      'word-processing',
+      'spreadsheets',
+      'presentations',
+      'internet-and-email',
+      'databases',
+      'web-and-graphic-design',
+      'specialised-software',
+    ])
+  })
+
   it('never seeds courses or news', async () => {
     const count = async () => [
       (await payload.count({ collection: 'courses' })).totalDocs,
