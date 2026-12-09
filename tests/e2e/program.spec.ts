@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { anchors, routes } from '@/lib/routes'
+import { anchors, routes, topicValues } from '@/lib/routes'
 
 // The language program template (PR 12) with the seeded English pages. The seeded database has
 // no courses, so «Предстоящи курсове» shows its empty state (Trello #50) and the hero's first
@@ -369,7 +369,7 @@ test.describe('computer courses', () => {
   test('the sections come in the card’s order, without the old cards', async ({ page }) => {
     await page.goto(routes.computerCourses())
 
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+    await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText([
       'Предстоящи курсове',
       'Компютърно обучение',
       'Как да кандидатствате за безплатен ваучер',
@@ -393,7 +393,7 @@ test.describe('computer courses', () => {
     ).toBeVisible()
     await expect(
       courses.getByRole('link', { name: 'Уведоми ме за следващия курс' }),
-    ).toHaveAttribute('href', routes.contact('kurs'))
+    ).toHaveAttribute('href', routes.contact(topicValues.course))
   })
 
   test('the notebook holds the old page’s text, alone and centred', async ({ page }) => {
