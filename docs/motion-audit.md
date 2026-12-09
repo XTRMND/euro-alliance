@@ -155,7 +155,7 @@ What stays a number, and why:
 Built only when ticked. Nothing here loops, everything runs once on entering the view, and none of it with reduced motion.
 
 - [x] **About:** the History line draws itself (Trello #45, v0.49.0).
-- [ ] **About:** the «в цифри» tiles drop in with their tilt. Waits for Trello #42's design and its own card.
+- [x] **About:** the «в цифри» tiles drop in with their tilt. Built in v0.58.0 with the pinboard (`docs/motion.md` § 15).
 - [ ] **Home:** already has two (the hero's landing and the globe). Proposal: none more.
 - [ ] **A language page:** the certificate cards' seals stamp in (scale 1.3 → 1, a 6° turn, `--motion-pop`) as the section reveals.
 - [ ] **Vouchers:** the steps' numbers turn in one after another (−40° → −8°), as the hero's bubble does.

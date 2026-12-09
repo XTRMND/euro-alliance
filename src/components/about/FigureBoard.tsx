@@ -2,7 +2,6 @@ import type { CSSProperties } from 'react'
 import { figureText, longestPart } from '@/components/patterns/FigureCard'
 import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
 import { boardTiles } from '@/lib/figure-board'
-import landing from '@/styles/landing.module.css'
 import styles from './FigureBoard.module.css'
 
 // About › «ЕВРО-АЛИАНС в цифри» as a pinboard (750:486 / 750:878, Trello #42 v3; a grid of white
@@ -11,7 +10,8 @@ import styles from './FigureBoard.module.css'
 // a stub, a sticky note, a small navy tile, a ruled index card, a polaroid and a bubble sticker
 // (src/lib/figure-board.ts). Value and caption are text from the CMS; tapes, pins, rings, rules,
 // notches, the barcode and the halftone are decoration. A value never leaves its object: it's set
-// at the frame's size where its longest unbreakable part fits, and smaller where it doesn't.
+// at the frame's size where its longest unbreakable part fits, and smaller where it doesn't. The
+// tiles drop onto the board once, one after another, as it comes into view (docs/motion.md § 15).
 
 type FigureBoardProps = { figures: { figure: string; label: string }[] }
 
@@ -21,13 +21,15 @@ export function FigureBoard({ figures }: FigureBoardProps) {
   return (
     <div className={styles.frame}>
       <RevealOnScroll />
-      <ul className={[styles.board, landing.revealItems].join(' ')}>
+      <ul className={styles.board}>
         {figures.map((item, i) => {
           const tile = tiles[i]
           const vars = {
             '--column': `${tile.column} / span ${tile.span}`,
             '--row': `${tile.row} / span ${tile.rows}`,
             '--order': tile.order,
+            // Its turn to drop onto the board: the list's order, which is the reading order.
+            '--turn': i,
             // The hero's value may wrap between words; the others stay on one line.
             '--chars': tile.kind === 'hero' ? longestPart(values[i]) : [...values[i]].length,
           } as CSSProperties

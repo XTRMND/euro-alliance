@@ -555,3 +555,28 @@
     border-width: 6px;
   }
 }
+
+/* The page's second signature moment (the user ticked it, 09.12.2026; docs/motion.md § 15): as
+   the board comes into view its tiles drop on, one after another, each landing with its tilt.
+   RevealOnScroll holds the board until then; none of it with reduced motion or without scripts. */
+@media (prefers-reduced-motion: no-preference) {
+  .frame[data-reveal='waiting'] .tile {
+    opacity: 0;
+  }
+
+  .frame[data-reveal='shown'] .tile {
+    animation: board-drop var(--motion-settle) var(--ease-pop)
+      calc(var(--turn) * var(--section-stagger)) backwards;
+  }
+}
+
+@keyframes board-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-28px) rotate(-5deg) scale(1.06);
+  }
+
+  60% {
+    opacity: 1;
+  }
+}

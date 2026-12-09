@@ -108,6 +108,18 @@ test.describe('with motion', () => {
 test.describe('with motion', () => {
   test.use({ reducedMotion: 'no-preference' })
 
+  // The pinboard's tiles drop on once, as it comes into view (docs/motion.md § 15).
+  test('the «в цифри» tiles wait below the screen and drop onto the board', async ({ page }) => {
+    await page.goto(routes.about())
+    const board = page.locator('section[aria-labelledby="about-figures"] ul')
+    const frame = board.locator('..')
+    await expect(frame).toHaveAttribute('data-reveal', 'waiting')
+    await expect(board.locator('> li').first()).toHaveCSS('opacity', '0')
+    await board.scrollIntoViewIfNeeded()
+    await expect(frame).toHaveAttribute('data-reveal', 'shown')
+    await expect(board.locator('> li').last()).toHaveCSS('opacity', '1')
+  })
+
   // Trello #46, step 2: the sections below the first screen fade up once.
   test('the sections below fade up as they come into view', async ({ page }) => {
     await page.goto(routes.about())
