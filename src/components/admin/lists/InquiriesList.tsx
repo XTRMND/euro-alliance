@@ -13,7 +13,7 @@ import {
 } from '@/lib/inquiries'
 import type { Inquiry } from '@/payload-types'
 import { retentionDays } from '@/jobs/retention'
-import { ContractToggle, Notes, StatusSelect } from './InquiryControls'
+import { ContractToggle, DeleteInquiry, Notes, StatusSelect } from './InquiryControls'
 import { InquiryFiles } from './InquiryFiles'
 import { NavSelect } from './NavSelect'
 import { listParams } from './shared'
@@ -56,7 +56,7 @@ const about = (inquiry: Inquiry) =>
     .filter(Boolean)
     .join(' · ')
 
-export async function InquiriesList({ payload, searchParams }: ListViewServerProps) {
+export async function InquiriesList({ payload, searchParams, user }: ListViewServerProps) {
   const admin = payload.config.routes.admin
   const params = listParams(searchParams)
   const [counts, inboxes] = await Promise.all([
@@ -179,7 +179,17 @@ export async function InquiriesList({ payload, searchParams }: ListViewServerPro
         </nav>
 
         {selected ? (
-          <Detail inquiry={selected} admin={admin} />
+          <Detail
+            inquiry={selected}
+            admin={admin}
+            // Deleting is the administrators' (the collection's access rule); the others don't
+            // see the button.
+            deleteHref={
+              (user as { role?: string } | null)?.role === 'admin'
+                ? params.href({ id: undefined })
+                : null
+            }
+          />
         ) : (
           <div className={styles.detail}>
             <p className={list.empty}>Изберете запитване от списъка.</p>
@@ -205,7 +215,16 @@ function UrgencyPill({ inquiry }: { inquiry: Inquiry }) {
   ) : null
 }
 
-function Detail({ inquiry, admin }: { inquiry: Inquiry; admin: string }) {
+function Detail({
+  inquiry,
+  admin,
+  deleteHref,
+}: {
+  inquiry: Inquiry
+  admin: string
+  /** The list without this inquiry, for an administrator: where deleting it leads. */
+  deleteHref: string | null
+}) {
   const course = typeof inquiry.course === 'object' ? inquiry.course : null
   const files = (inquiry.files ?? []).filter((file) => typeof file === 'object')
   const deletion = new Date(new Date(inquiry.createdAt).getTime() + retentionDays * 86_400_000)
@@ -343,6 +362,9 @@ function Detail({ inquiry, admin }: { inquiry: Inquiry; admin: string }) {
               ? 'Довело е до договор: не се изтрива автоматично.'
               : `Ще се изтрие автоматично на ${formatDateLong(deletion)} (1 година след получаването).`}
           </p>
+          {deleteHref && (
+            <DeleteInquiry key={`delete-${inquiry.id}`} id={inquiry.id} listHref={deleteHref} />
+          )}
         </section>
       </div>
     </article>

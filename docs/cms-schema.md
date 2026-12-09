@@ -347,6 +347,7 @@ Every kind also gets a 480 px WebP `thumbnail` for the admin list; it is never u
 ## 6. Retention (privacy policy)
 
 - Inquiries that don't lead to a contract are kept **1 year**. A daily Payload job deletes inquiries older than 365 days without the `contract` checkbox, together with their files.
+- An administrator can delete an inquiry sooner, from the open inquiry in the admin («Изтрий запитването», after confirming; v0.57.0). Its uploaded files are deleted with it by the collection's `afterDelete` hook, as they are when retention deletes it. Editors can't delete.
 - The cookie choice is kept 6 months (`docs/motion.md` § 7). No cookie lives longer than 12 months.
 - Log the number of deleted records per run (no personal data in logs).
 

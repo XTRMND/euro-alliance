@@ -31,6 +31,24 @@ export const Inquiries: CollectionConfig = {
   },
   defaultSort: '-createdAt',
   access: { read: isStaff, create: () => false, update: isStaff, delete: isAdmin },
+  hooks: {
+    // An inquiry's uploaded documents go with it, whoever deletes it: an administrator from the
+    // admin («Изтрий запитването») or the nightly retention. They are the visitor's own files.
+    afterDelete: [
+      async ({ doc, req }) => {
+        const files = ((doc as { files?: unknown[] }).files ?? []).map((file) =>
+          typeof file === 'object' && file ? (file as { id: number }).id : (file as number),
+        )
+        if (files.length === 0) return
+        await req.payload.delete({
+          collection: 'inquiry-files',
+          where: { id: { in: files } },
+          req,
+          overrideAccess: true,
+        })
+      },
+    ],
+  },
   fields: [
     {
       type: 'row',

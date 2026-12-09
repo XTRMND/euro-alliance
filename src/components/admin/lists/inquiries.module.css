@@ -407,3 +407,62 @@
   color: var(--color-brand-primary);
   font-weight: 600;
 }
+
+/* «Изтрий запитването» (administrators): a quiet red link-button under «Съхранение»; once
+   pressed, the question and the two answers. */
+.remove {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-default);
+}
+
+.removeButton,
+.cancel {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 14px / 1.2 var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.removeButton {
+  color: #a3261f;
+}
+
+.cancel {
+  color: var(--color-text-primary);
+}
+
+.removeQuestion {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: 400 14px / 1.4 var(--font-body);
+}
+
+.danger {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #a3261f;
+  color: var(--color-text-on-brand);
+  font: 600 14px / 1.2 var(--font-body);
+  cursor: pointer;
+}
+
+.danger:disabled,
+.cancel:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.removeButton:focus-visible,
+.cancel:focus-visible,
+.danger:focus-visible {
+  outline: 3px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}

@@ -743,6 +743,24 @@ test('a visitor’s file reaches staff under a random name, as a download only',
   )
   // Nothing went to the server but the two downloads (and pdf.js, a script of the site's own).
   expect(parsed.filter((line) => line.includes('/api/'))).toEqual([])
+
+  // «Изтрий запитването» (the user, 09.12.2026): an administrator deletes it after confirming,
+  // and its files go with it. «Отказ» first: nothing happens.
+  const storage = page.locator('section', {
+    has: page.getByRole('heading', { name: 'Съхранение' }),
+  })
+  await storage.getByRole('button', { name: 'Изтрий запитването' }).click()
+  await expect(storage.getByText(/ще бъдат изтрити завинаги/)).toBeVisible()
+  await storage.getByRole('button', { name: 'Отказ' }).click()
+  await expect(storage.getByRole('button', { name: 'Да, изтрий' })).toHaveCount(0)
+  expect((await page.request.get(`/api/inquiries/${inquiry!.id}`)).status()).toBe(200)
+
+  await storage.getByRole('button', { name: 'Изтрий запитването' }).click()
+  await storage.getByRole('button', { name: 'Да, изтрий' }).click()
+  await expect(page).not.toHaveURL(/[?&]id=/)
+  await expect(page.getByText('Изберете запитване от списъка.')).toBeVisible()
+  expect((await page.request.get(`/api/inquiries/${inquiry!.id}`)).status()).toBe(404)
+  expect((await page.request.get(file!.url!)).status()).toBe(404)
 })
 
 // «Файлове» (v0.29.0, hardened in v0.29.1): staff upload a document and get the address to link
