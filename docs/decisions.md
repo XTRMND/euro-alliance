@@ -680,3 +680,11 @@ From «няма предстоящи курсове» (v0.60.0, 09.12.2026; Trel
 - The two buttons: «Уведоми ме» opens the contact wizard on the page's topic (vouchers on the vouchers page, courses elsewhere), and «Запитване» goes where the hero's own inquiry button goes, or the same. There is no «leave your e-mail» flow of its own (as with a course's notify button, Trello #28): on most pages both buttons open the same wizard. Open: a real notify list.
 - An odd number of course cards gets the dashed «Не намирате подходящ курс?» card with «Запитване» to complete the last row (the grid's own trailing item, as on «Професии»). The card has only its title and the link: the frame gives no more text.
 - All texts are UI strings (`noUpcoming.*`).
+
+From the user's answers of 09.12.2026 (v0.60.1; branch `chore/hide-history-picture`):
+- History's «Картина» field is hidden in the admin: the journey doesn't show it (v0.49.0). The field and the pictures already chosen are kept; no migration.
+- «Уведоми ме за следващия курс» gets a flow of its own: a [Design] card for Claude Desktop (Trello #53). Until then both buttons of the empty state open the contact wizard (v0.60.0).
+- Phone frames for the two Translations sections: a [Design] card (Trello #54); the build keeps the cards' defaults until then.
+- The brochure's cover stays the drawn one (the profession's sticker and name), not the PDF's first page: «no».
+- The official team photo stays out of the seed for now: «not now».
+- `/about-us` fails Lighthouse's 0.90 performance minimum on `main` (0.89) since the pinboard: the user declined a lower minimum for the page («we need another way») and approved merging v0.58.0–v0.60.0 past that one job. The fix is the page's render delay, about 1.7–1.9 s of its 3.7 s LCP in CI, not yet done; deferring the lower sections with `content-visibility` was tried and dropped, because on a phone it sent `#dokumenti` 1,800px from its section.
