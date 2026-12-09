@@ -54,7 +54,9 @@ export async function SendDocument({
       className={[styles.section, tone === 'paper' && styles.paper].filter(Boolean).join(' ')}
       aria-labelledby={id}
     >
-      {reveal && <RevealOnScroll />}
+      {/* With `reveal` the section's parts fade up; without it (the Translations page, where the
+          form stays still) only the dropzone settles, as a sheet put on the desk. */}
+      <RevealOnScroll />
       <div className={[styles.inner, reveal && landing.revealItems].filter(Boolean).join(' ')}>
         <div className={styles.copy}>
           <SectionHeading title={title} lead={lead} id={id} />
@@ -80,19 +82,21 @@ export async function SendDocument({
               <SendDocumentLink label={cta.label} initial={initial} className={styles.cta} />
             ))}
         </div>
-        <Dropzone
-          art={
-            <Sticker
-              topic="translation"
-              sizes="143px"
-              className={[styles.dropArt, artOnMobileOnly && styles.artMobile]
-                .filter(Boolean)
-                .join(' ')}
-            />
-          }
-          labels={{ title: t('dropTitle'), hint: t('dropHint'), choose: t('chooseFile') }}
-          initial={initial}
-        />
+        <div className={reveal ? styles.drop : [styles.drop, styles.settle].join(' ')}>
+          <Dropzone
+            art={
+              <Sticker
+                topic="translation"
+                sizes="143px"
+                className={[styles.dropArt, artOnMobileOnly && styles.artMobile]
+                  .filter(Boolean)
+                  .join(' ')}
+              />
+            }
+            labels={{ title: t('dropTitle'), hint: t('dropHint'), choose: t('chooseFile') }}
+            initial={initial}
+          />
+        </div>
       </div>
     </section>
   )
