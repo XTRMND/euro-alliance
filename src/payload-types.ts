@@ -1143,6 +1143,7 @@ export interface Program {
     heading?: string | null;
     linkLabel?: string | null;
     linkScope?: ('program' | 'languages') | null;
+    lead?: string | null;
   };
   notebook?: {
     title?: string | null;
@@ -1281,6 +1282,10 @@ export interface Program {
                 }[]
               | null;
             note?: string | null;
+            /**
+             * В тъмната лента поканата е текст под заглавието («Внимание! …»), а бутонът ѝ стои под него.
+             */
+            layout?: ('list' | 'band') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'steps';
@@ -1520,6 +1525,10 @@ export interface Program {
               };
               [k: string]: unknown;
             } | null;
+            /**
+             * На листа: заглавие 2 с маркер на последната дума, списък с отметки, цитатът е бележка на ръка. Стикерът в ъгъла е този на програмата.
+             */
+            layout?: ('text' | 'notebook') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'richText';
@@ -1730,6 +1739,74 @@ export interface Program {
             id?: string | null;
             blockName?: string | null;
             blockType: 'priceFactors';
+          }
+        | {
+            /**
+             * По избор: адрес на секцията за бутоните в началото, например kak-da-kandidatstvate.
+             */
+            anchor?: string | null;
+            heading?: string | null;
+            /**
+             * Част от заглавието.
+             */
+            highlight?: string | null;
+            lead?: string | null;
+            /**
+             * Номерират се подред. Един стикер, едно значение.
+             */
+            items?:
+              | {
+                  title: string;
+                  sticker:
+                    | 'english'
+                    | 'german'
+                    | 'french'
+                    | 'italian'
+                    | 'spanish'
+                    | 'russian'
+                    | 'bulgarian'
+                    | 'exam-prep'
+                    | 'exams'
+                    | 'student'
+                    | 'teaching'
+                    | 'professional'
+                    | 'corporate'
+                    | 'computer'
+                    | 'farming'
+                    | 'translation'
+                    | 'accounting'
+                    | 'customs'
+                    | 'banking'
+                    | 'management'
+                    | 'small-business'
+                    | 'office'
+                    | 'sales'
+                    | 'marketing'
+                    | 'business-it'
+                    | 'security'
+                    | 'hotel'
+                    | 'cooking'
+                    | 'catering'
+                    | 'tour-guide'
+                    | 'travel'
+                    | 'animation'
+                    | 'plant-protection'
+                    | 'floristry'
+                    | 'real-estate'
+                    | 'hardware-and-networks'
+                    | 'word-processing'
+                    | 'spreadsheets'
+                    | 'presentations'
+                    | 'internet-and-email'
+                    | 'databases'
+                    | 'web-and-graphic-design'
+                    | 'specialised-software';
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'stickers';
           }
         | {
             /**
@@ -2672,6 +2749,7 @@ export interface ProgramsSelect<T extends boolean = true> {
         heading?: T;
         linkLabel?: T;
         linkScope?: T;
+        lead?: T;
       };
   notebook?:
     | T
@@ -2757,6 +2835,7 @@ export interface ProgramsSelect<T extends boolean = true> {
                     id?: T;
                   };
               note?: T;
+              layout?: T;
               id?: T;
               blockName?: T;
             };
@@ -2893,6 +2972,7 @@ export interface ProgramsSelect<T extends boolean = true> {
               highlight?: T;
               lead?: T;
               body?: T;
+              layout?: T;
               id?: T;
               blockName?: T;
             };
@@ -3006,6 +3086,23 @@ export interface ProgramsSelect<T extends boolean = true> {
                 | {
                     title?: T;
                     text?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        stickers?:
+          | T
+          | {
+              anchor?: T;
+              heading?: T;
+              highlight?: T;
+              lead?: T;
+              items?:
+                | T
+                | {
+                    title?: T;
+                    sticker?: T;
                     id?: T;
                   };
               id?: T;

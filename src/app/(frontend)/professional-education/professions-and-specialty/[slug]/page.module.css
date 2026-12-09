@@ -1,17 +1,5 @@
-/* The profession page's own sections. «За професията» (575:5909 / 595:5481): the notebook (640)
-   and the brochure, one under the other below 1024px, side by side from it; either alone is
-   centred (not in Figma: a profession without a brochure). «Как да се
-   включите» and the exams: the program pages' section rhythm. */
-
-.about {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 48px;
-  align-items: center;
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: 56px var(--page-margin) 48px;
-}
+/* The profession page's own sections: «Как да се включите» and the exams, in the program pages'
+   section rhythm. («За професията» is AboutSection.) */
 
 .section {
   display: grid;
@@ -27,23 +15,6 @@
 }
 
 @media (min-width: 1024px) {
-  .about {
-    grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
-    gap: 0;
-    padding-block: 88px;
-  }
-
-  /* One of the two alone: centred, in a 640 column. A lone brochure is the horizontal card, in
-     a shorter band (829:6497). */
-  .about:is([data-layout='notebook'], [data-layout='brochure']) {
-    grid-template-columns: minmax(0, 640px);
-    justify-content: center;
-  }
-
-  .about[data-layout='brochure'] {
-    padding-block: 64px;
-  }
-
   .section {
     padding-block: 64px;
   }

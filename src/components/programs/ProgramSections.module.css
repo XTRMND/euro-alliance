@@ -144,3 +144,25 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* The sticker shelf's section (258:3982 / 262:3790): the heading and its lead centred (760), the
+   shelf 32px under them (56 from 1024px); 64px above and below, 104 / 112 from 1024px. The
+   heading is the section's only div (the reveal's marker is a span). */
+.shelf {
+  gap: 32px;
+  padding-block: 64px;
+}
+
+.shelf > div {
+  justify-self: center;
+  justify-items: center;
+  max-width: 760px;
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .shelf {
+    gap: 56px;
+    padding-block: 104px 112px;
+  }
+}

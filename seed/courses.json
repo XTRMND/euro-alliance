@@ -656,11 +656,11 @@
   },
   {
     "slug": "digitalni-umenia-bazovo-nivo",
-    "title": "Дигитални умения – базово ниво",
+    "title": "Базово ниво на общи дигитални умения",
     "legacyUrls": [],
     "data": {
       "slug": "digitalni-umenia-bazovo-nivo",
-      "title": "Дигитални умения – базово ниво",
+      "title": "Базово ниво на общи дигитални умения",
       "category": "vouchers",
       "audience": "adults",
       "topic": "computer",
@@ -668,22 +668,22 @@
       "voucherEligible": true,
       "duration": "55 учебни часа",
       "description": "Обучение по цифрова компетентност: базово ниво на общи дигитални умения (ниво 1 и 2 по DigComp), с ваучер от Агенцията по заетостта, дистанционно в синхронна форма.",
-      "program": null,
+      "program": "„Развитие на човешките ресурси“ 2021–2027",
       "document": null,
       "included": null,
       "audienceNote": null,
-      "levelName": "Базово ниво (ниво 1 и 2 по DigComp)",
+      "levelName": "Базово ниво (ниво 1 и 2 съгласно DigComp)",
       "format": "online"
     },
     "groups": []
   },
   {
     "slug": "digitalni-umenia-sredno-nivo",
-    "title": "Дигитални умения – средно ниво",
+    "title": "Средно ниво на общи дигитални умения",
     "legacyUrls": [],
     "data": {
       "slug": "digitalni-umenia-sredno-nivo",
-      "title": "Дигитални умения – средно ниво",
+      "title": "Средно ниво на общи дигитални умения",
       "category": "vouchers",
       "audience": "adults",
       "topic": "computer",
@@ -691,11 +691,11 @@
       "voucherEligible": true,
       "duration": "45 учебни часа",
       "description": "Обучение по цифрова компетентност: средно ниво на общи дигитални умения (ниво 3 и 4 по DigComp), с ваучер от Агенцията по заетостта, дистанционно в синхронна форма.",
-      "program": null,
+      "program": "„Развитие на човешките ресурси“ 2021–2027",
       "document": null,
       "included": null,
       "audienceNote": null,
-      "levelName": "Средно ниво (ниво 3 и 4 по DigComp)",
+      "levelName": "Средно ниво (ниво 3 и 4 съгласно DigComp)",
       "format": "online"
     },
     "groups": []
