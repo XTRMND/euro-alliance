@@ -633,3 +633,7 @@ From deleting an inquiry in the admin (v0.57.0, 09.12.2026; branch `feat/admin-d
 - The visitor's uploaded files go with the inquiry: an `afterDelete` hook on `inquiries` deletes its `inquiry-files` (the records and the files on disk), whoever deletes it. Until now only the nightly retention removed them, in its own second step, which now finds nothing left to do. Without the hook a deleted inquiry would have left the visitor's documents behind.
 - Not in Figma (the admin frames have no delete): a quiet red text button, then a red «Да, изтрий». No bulk delete: one inquiry at a time. To make editors able to delete too, change the access rule; that's the user's call.
 - Checked: an integration test (an editor is refused; an administrator's delete removes the inquiry and its file) and the admin e2e (cancel does nothing; confirm removes the inquiry and its file answers 404).
+
+From «История» without its closing paragraph (v0.57.1, 09.12.2026; branch `fix/about-history-closing`, on top of `feat/admin-delete-inquiry`; the user, on staging: «get rid of this on about us»):
+- The paragraph under the History journey («ЕВРО-АЛИАНС непрекъснато развива и усъвършенства програмите си…», the `history.closing` field) is no longer shown: the section ends with its last milestone and the plane. Trello #45 had kept it as CMS text.
+- The field stays in the schema with its stored text, hidden in the admin, so nothing is lost and no migration is needed; the seed no longer fills it. To bring it back, show the field and render it again.

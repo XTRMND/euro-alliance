@@ -168,7 +168,9 @@ export const About: GlobalConfig = {
                 },
               ],
             },
-            textarea('closing', 'Заключителен абзац'),
+            // Not shown since v0.57.1 (the user, 09.12.2026: the journey ends with its last
+            // milestone). The field and its text are kept, out of the editors' way.
+            { ...textarea('closing', 'Заключителен абзац'), admin: { hidden: true } } as Field,
           ],
         },
         {

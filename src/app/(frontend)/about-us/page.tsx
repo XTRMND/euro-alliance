@@ -152,7 +152,6 @@ export default async function AboutPage() {
             lead={history!.lead}
           />
           <HistoryJourney stops={years} />
-          {history!.closing && <p className={styles.closing}>{history!.closing}</p>}
         </section>
       )}
 
