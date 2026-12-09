@@ -760,7 +760,10 @@ test('a visitor’s file reaches staff under a random name, as a download only',
   await expect(page).not.toHaveURL(/[?&]id=/)
   await expect(page.getByText('Изберете запитване от списъка.')).toBeVisible()
   expect((await page.request.get(`/api/inquiries/${inquiry!.id}`)).status()).toBe(404)
-  expect((await page.request.get(file!.url!)).status()).toBe(404)
+  // The file's record is gone, and its address serves nothing. (Signed in, Payload answers a
+  // missing file with an error rather than «not found»; either way it isn't the document.)
+  expect((await page.request.get(`/api/inquiry-files/${file!.id}`)).status()).toBe(404)
+  expect((await page.request.get(file!.url!)).status()).toBeGreaterThanOrEqual(400)
 })
 
 // «Файлове» (v0.29.0, hardened in v0.29.1): staff upload a document and get the address to link
