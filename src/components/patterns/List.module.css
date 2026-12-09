@@ -70,3 +70,20 @@
   font: 400 1rem / 1.55 var(--font-body);
   color: var(--color-text-on-brand);
 }
+
+/* One list in two columns from 1024px, 56px apart (836:6574): the second starts at the row the
+   component is told, not where the heights would balance. A row is never cut between columns. */
+@media (min-width: 1024px) {
+  .columns {
+    column-count: 2;
+    column-gap: 56px;
+  }
+
+  .columns .row {
+    break-inside: avoid;
+  }
+
+  .columns .columnStart {
+    break-before: column;
+  }
+}
