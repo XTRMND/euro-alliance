@@ -680,3 +680,9 @@ From «няма предстоящи курсове» (v0.60.0, 09.12.2026; Trel
 - The two buttons: «Уведоми ме» opens the contact wizard on the page's topic (vouchers on the vouchers page, courses elsewhere), and «Запитване» goes where the hero's own inquiry button goes, or the same. There is no «leave your e-mail» flow of its own (as with a course's notify button, Trello #28): on most pages both buttons open the same wizard. Open: a real notify list.
 - An odd number of course cards gets the dashed «Не намирате подходящ курс?» card with «Запитване» to complete the last row (the grid's own trailing item, as on «Професии»). The card has only its title and the link: the frame gives no more text.
 - All texts are UI strings (`noUpcoming.*`).
+
+From four more signature moments (v0.60.2, 09.12.2026; Trello #46, step 3; branch `feat/motion-more-moments`):
+- The user: «make autonomous decisions about where to add motion… skip the pages that are about to be reworked». Built, one per page (`docs/motion.md` § 17): the language page's certificate seals are stamped on; a profession's brochure fans its sheets out; the farmers' checklist rows arrive one after another; the news page's tape is pressed onto the lead story.
+- Changed from the audit's proposal: the farmers' «ticks draw in» became rows arriving, because the checklist's boxes are empty on purpose (what to bring) and a drawn tick would say something the page doesn't.
+- Not built: Vouchers' step numbers (their styles are in the file the programme pages' rebuild is changing; after Trello #51 and #52), and the two pages being rebuilt.
+- Each is CSS on the section's existing reveal (`[data-reveal]`), animating only `transform`, `translate`, `rotate`, `scale` and `opacity`. Not watched in a browser frame by frame: checked that nothing is left hidden.

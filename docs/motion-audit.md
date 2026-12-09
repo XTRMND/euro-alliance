@@ -152,20 +152,20 @@ What stays a number, and why:
 
 ## 3. Signature moments (step 3): one per page at most
 
-Built only when ticked. Nothing here loops, everything runs once on entering the view, and none of it with reduced motion.
+Built only when ticked. On 09.12.2026 the user ticked About, Translations and Contact, then left the rest to Claude Code, skipping pages about to be reworked: the language page, the profession page, Farmers (as rows arriving, not ticks) and News were built in v0.60.2 (`docs/motion.md` § 17); Vouchers waits for the programme pages' rebuild; Computer courses and Teachers are being rebuilt. Nothing here loops, everything runs once on entering the view, and none of it with reduced motion.
 
 - [x] **About:** the History line draws itself (Trello #45, v0.49.0).
 - [x] **About:** the «в цифри» tiles drop in with their tilt. Built in v0.58.0 with the pinboard (`docs/motion.md` § 15).
 - [ ] **Home:** already has two (the hero's landing and the globe). Proposal: none more.
-- [ ] **A language page:** the certificate cards' seals stamp in (scale 1.3 → 1, a 6° turn, `--motion-pop`) as the section reveals.
+- [x] **A language page:** the certificate cards' seals stamp in (scale 1.3 → 1, a 6° turn, `--motion-pop`) as the section reveals.
 - [ ] **Vouchers:** the steps' numbers turn in one after another (−40° → −8°), as the hero's bubble does.
 - [ ] **Teachers:** the figures' count up is *not* proposed (numbers that change are hard to read and are official figures); instead the figure cards' tape settles, as the Course visual's does.
-- [ ] **Farmers:** the EU logo strip stays still (publicity rules); the checklist's ticks draw in, one a stagger after another.
+- [x] **Farmers:** the EU logo strip stays still (publicity rules); the checklist's ticks draw in, one a stagger after another.
 - [ ] **Computer courses:** the index cards' torn top edges slide in 8px from under the card.
 - [x] **Translations:** the dropzone's paper and tape settle (a 2° turn), as a sheet put on the desk. Built in v0.59.0 (`docs/motion.md` § 16).
-- [ ] **A profession's page and its course:** the brochure's sheets fan out (the back sheet turns 3° further) as the section reveals.
+- [x] **A profession's page and its course:** the brochure's sheets fan out (the back sheet turns 3° further) as the section reveals.
 - [ ] **A course page:** already has the sticker's drop. Proposal: none more.
-- [ ] **News:** the feature's tape settles after the photo rises.
+- [x] **News:** the feature's tape settles after the photo rises.
 - [ ] **Projects:** a carousel's first card's logo strip stays still; the count bubble in the hero already turns in. Proposal: none more.
 - [x] **Contact:** the map pins drop onto the location cards (from 12px above, `--motion-pop`). Built in v0.59.0 (`docs/motion.md` § 16).
 - [ ] **404:** already has the scrap. Proposal: none more.

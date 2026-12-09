@@ -207,3 +207,13 @@ The user ticked these in `docs/motion-audit.md` § 3; each runs once, as its sec
 
 - **Translations:** the dropzone of «Изпратете документ» settles onto the page like a sheet put on a desk: from 14 px above and turned 2°, over `--motion-settle` with `--ease-pop`. The rest of that section stays still (it's a form). The frame's dropzone has no tape, so nothing else moves.
 - **Contact:** the pins drop onto the two maps from 12 px above, over `--motion-pop` with `--ease-pop`, half a landing after the cards begin to fade up. Only on the Contact page (`data-pins="drop"`); the same cards on Translations keep still pins, so that page has one moment, not two.
+
+## 17. Signature moments chosen on 09.12.2026
+
+The user left the remaining proposals of `docs/motion-audit.md` § 3 to Claude Code («make autonomous decisions about where to add motion», skipping the pages about to be reworked). One per page, each once, none with reduced motion or without JavaScript; all hang on the section's existing `RevealOnScroll`, except the news page's, which is part of the landing motion.
+
+- **A language page:** as the certificates come into view, each seal is stamped on: from 1.3× and 6° further round, over `--motion-pop` with `--ease-pop`, half a landing after its card begins to fade up.
+- **A profession's page and its course:** as the brochure comes into view, the two sheets behind the cover fan out from under it over `--motion-settle`.
+- **Farmers:** as the checklist comes into view its rows arrive one after another, 60 ms apart, 10 px from the left. The boxes stay empty: they are what to bring, not what is done (the audit's «ticks draw in» would have invented ticks).
+- **News:** once the lead story has risen into place, its tape is pressed on (from 12 px above, a little larger), from 1024px, where the tape shows.
+- **Not built:** Vouchers (the steps' numbers), until the programme pages' rebuild (Trello #51, #52) has landed in the same styles; Computer courses and Teachers (being rebuilt); Home, a course page, Projects and 404, which already have theirs.

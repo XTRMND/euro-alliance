@@ -134,3 +134,21 @@
     display: inline-block;
   }
 }
+
+/* The news page's signature moment (docs/motion.md § 17): once the lead story has risen into
+   place, its tape is pressed on (from 1024px, where the tape shows). Part of the landing motion:
+   once, on load; nothing with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .tape {
+    animation: tape-on var(--motion-pop) var(--ease-pop) var(--motion-landing) backwards;
+  }
+}
+
+@keyframes tape-on {
+  from {
+    opacity: 0;
+    /* Its own 28° is a transform: these leave it alone. */
+    translate: 0 -12px;
+    scale: 1.15;
+  }
+}
