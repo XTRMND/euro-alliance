@@ -155,19 +155,19 @@ What stays a number, and why:
 Built only when ticked. Nothing here loops, everything runs once on entering the view, and none of it with reduced motion.
 
 - [x] **About:** the History line draws itself (Trello #45, v0.49.0).
-- [ ] **About:** the «в цифри» tiles drop in with their tilt. Waits for Trello #42's design and its own card.
+- [x] **About:** the «в цифри» tiles drop in with their tilt. Built in v0.58.0 with the pinboard (`docs/motion.md` § 15).
 - [ ] **Home:** already has two (the hero's landing and the globe). Proposal: none more.
 - [ ] **A language page:** the certificate cards' seals stamp in (scale 1.3 → 1, a 6° turn, `--motion-pop`) as the section reveals.
 - [ ] **Vouchers:** the steps' numbers turn in one after another (−40° → −8°), as the hero's bubble does.
 - [ ] **Teachers:** the figures' count up is *not* proposed (numbers that change are hard to read and are official figures); instead the figure cards' tape settles, as the Course visual's does.
 - [ ] **Farmers:** the EU logo strip stays still (publicity rules); the checklist's ticks draw in, one a stagger after another.
 - [ ] **Computer courses:** the index cards' torn top edges slide in 8px from under the card.
-- [ ] **Translations:** the dropzone's paper and tape settle (a 2° turn), as a sheet put on the desk.
+- [x] **Translations:** the dropzone's paper and tape settle (a 2° turn), as a sheet put on the desk.
 - [ ] **A profession's page and its course:** the brochure's sheets fan out (the back sheet turns 3° further) as the section reveals.
 - [ ] **A course page:** already has the sticker's drop. Proposal: none more.
 - [ ] **News:** the feature's tape settles after the photo rises.
 - [ ] **Projects:** a carousel's first card's logo strip stays still; the count bubble in the hero already turns in. Proposal: none more.
-- [ ] **Contact:** the map pins drop onto the location cards (from 12px above, `--motion-pop`).
+- [x] **Contact:** the map pins drop onto the location cards (from 12px above, `--motion-pop`).
 - [ ] **404:** already has the scrap. Proposal: none more.
 
 ## 4. Found on the way (for step 5)

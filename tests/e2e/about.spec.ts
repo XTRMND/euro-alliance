@@ -108,6 +108,18 @@ test.describe('with motion', () => {
 test.describe('with motion', () => {
   test.use({ reducedMotion: 'no-preference' })
 
+  // The pinboard's tiles drop on once, as it comes into view (docs/motion.md § 15).
+  test('the «в цифри» tiles wait below the screen and drop onto the board', async ({ page }) => {
+    await page.goto(routes.about())
+    const board = page.locator('section[aria-labelledby="about-figures"] ul')
+    const frame = board.locator('..')
+    await expect(frame).toHaveAttribute('data-reveal', 'waiting')
+    await expect(board.locator('> li').first()).toHaveCSS('opacity', '0')
+    await board.scrollIntoViewIfNeeded()
+    await expect(frame).toHaveAttribute('data-reveal', 'shown')
+    await expect(board.locator('> li').last()).toHaveCSS('opacity', '1')
+  })
+
   // Trello #46, step 2: the sections below the first screen fade up once.
   test('the sections below fade up as they come into view', async ({ page }) => {
     await page.goto(routes.about())
@@ -123,6 +135,47 @@ test.describe('with motion', () => {
     await band.scrollIntoViewIfNeeded()
     await expect(band).toHaveAttribute('data-reveal', 'shown')
   })
+})
+
+// Trello #42 (v3): «в цифри» is a pinboard, the first figure its large navy tile.
+test('«в цифри» pins every figure to the board, and nothing leaves its object', async ({
+  page,
+}) => {
+  await page.goto(routes.about())
+  const section = page.locator('section[aria-labelledby="about-figures"]')
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText('ЕВРО-АЛИАНС в цифри')
+  const tiles = section.locator('ul > li')
+  const count = await tiles.count()
+  expect(count).toBeGreaterThanOrEqual(3)
+
+  for (const width of [1440, 1024, 768, 390, 360]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+      `${width}px`,
+    ).toBe(0)
+    // Every value and caption is inside its tile.
+    const outside = await tiles.evaluateAll((items) =>
+      items.flatMap((item) => {
+        const box = item.getBoundingClientRect()
+        return [...item.querySelectorAll('p')]
+          .filter((text) => {
+            const range = document.createRange()
+            range.selectNodeContents(text)
+            const rect = range.getBoundingClientRect()
+            return rect.left < box.left - 6 || rect.right > box.right + 6
+          })
+          .map((text) => text.textContent)
+      }),
+    )
+    expect(outside, `${width}px`).toEqual([])
+  }
+  // The first figure is the hero: the widest and tallest tile on the wide board.
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const boxes = await tiles.evaluateAll((items) =>
+    items.map((item) => item.getBoundingClientRect().height),
+  )
+  expect(boxes[0]).toBe(Math.max(...boxes))
 })
 
 test.describe('without scripts', () => {

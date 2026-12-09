@@ -177,12 +177,23 @@ export const About: GlobalConfig = {
           name: 'figures',
           label: 'В цифри',
           fields: [
-            text('heading', 'Заглавие'),
+            {
+              type: 'row',
+              fields: [
+                text('heading', 'Заглавие'),
+                text('highlight', 'Подчертано', {
+                  admin: { description: 'Една дума или фраза от заглавието.' },
+                }),
+              ],
+            },
             {
               name: 'items',
               type: 'array',
               label: 'Числа',
-              admin: { description: 'Само официални числа.' },
+              admin: {
+                description:
+                  'Само официални числа. Първото число е голямата плочка; останалите се подреждат по реда си (от 3 до 8 числа изглеждат най-добре).',
+              },
               fields: [
                 {
                   type: 'row',

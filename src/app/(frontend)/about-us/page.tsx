@@ -4,10 +4,9 @@ import { getTranslations } from 'next-intl/server'
 import { AboutHero } from '@/components/about/AboutHero'
 import { AboutSubnav } from '@/components/about/AboutSubnav'
 import { DocumentPhoto } from '@/components/about/DocumentPhoto'
+import { FigureBoard } from '@/components/about/FigureBoard'
 import { HistoryJourney } from '@/components/about/HistoryJourney'
 import { StandardsBento } from '@/components/about/StandardsBento'
-import { FigureCard } from '@/components/patterns/FigureCard'
-import { FigureGrid } from '@/components/patterns/FigureGrid'
 import { withHighlight } from '@/components/patterns/Highlight'
 import { List } from '@/components/patterns/List'
 import { Polaroid } from '@/components/patterns/Polaroid'
@@ -156,13 +155,16 @@ export default async function AboutPage() {
       )}
 
       {figures?.heading && (figures.items ?? []).length > 0 && (
-        <section className={styles.section} aria-labelledby="about-figures">
-          <SectionHeading id="about-figures" title={figures.heading} />
-          <FigureGrid count={figures.items!.length}>
-            {figures.items!.map((item, i) => (
-              <FigureCard key={item.id ?? i} figure={item.figure} label={item.label} />
-            ))}
-          </FigureGrid>
+        <section
+          className={[styles.section, styles.feature].join(' ')}
+          aria-labelledby="about-figures"
+        >
+          <SectionHeading
+            id="about-figures"
+            title={figures.heading}
+            highlight={figures.highlight}
+          />
+          <FigureBoard figures={figures.items!} />
         </section>
       )}
 
