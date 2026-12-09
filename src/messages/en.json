@@ -391,7 +391,7 @@
       "vocational": "Professions and specialities",
       "teachers": "Pedagogical specialists",
       "farmers": "Training for farmers",
-      "computer": "Computer courses",
+      "computer": "Computer training",
       "translations": "Translations"
     },
     "professions": {
@@ -448,6 +448,22 @@
     "framework": "Framework agreement?",
     "total": "Price",
     "byQuote": "by quote"
+  },
+  "computerCourses": {
+    "chip": "Digital competence · with a voucher",
+    "programme": "Programme {program}",
+    "format": {
+      "online": "Distance learning, synchronous",
+      "in-person": "In person"
+    },
+    "strip": {
+      "label": "With a voucher",
+      "note": "from the Employment Agency"
+    },
+    "link": "See the course: groups and enrolment →"
+  },
+  "voucherBand": {
+    "kicker": "Training with vouchers"
   },
   "news": {
     "breadcrumb": "News",

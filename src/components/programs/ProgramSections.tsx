@@ -11,7 +11,7 @@ import { SectionHeading } from '@/components/patterns/SectionHeading'
 import { SwipeRow } from '@/components/patterns/SwipeRow'
 import { SendDocument } from '@/components/sections/SendDocument'
 import { Button } from '@/components/ui/Button'
-import { Sticker } from '@/components/visuals/Sticker'
+import { Sticker, type StickerTopic } from '@/components/visuals/Sticker'
 import {
   getContact,
   getProfessions,
@@ -36,6 +36,10 @@ import { VoucherApplyButton } from './VoucherApplyButton'
 import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
 import landing from '@/styles/landing.module.css'
 import { PriceBand } from './PriceBand'
+import { AboutSection } from '@/components/professions/AboutSection'
+import { Notebook } from '@/components/professions/Notebook'
+import { StickerShelf } from './StickerShelf'
+import { VoucherBand } from './VoucherBand'
 
 // A program page's sections, from its blocks (docs/cms-schema.md, Programs). Each is a paper
 // section with its heading; a section with nothing to show isn't rendered. A section with an
@@ -251,7 +255,15 @@ function Wrap({
   )
 }
 
-function SectionContent({ section, index }: { section: Section; index: number }) {
+function SectionContent({
+  section,
+  index,
+  sticker,
+}: {
+  section: Section
+  index: number
+  sticker?: StickerTopic | null
+}) {
   const id = `section-${index}`
   switch (section.blockType) {
     case 'features': {
@@ -426,6 +438,30 @@ function SectionContent({ section, index }: { section: Section; index: number })
       const items = section.items ?? []
       if (items.length === 0) return null
       const callout = section.blockType === 'steps' ? section.callout : null
+      // «Стъпки» as the navy torn band (804:6409): the callout is its warning and its button.
+      if (section.blockType === 'steps' && section.layout === 'band') {
+        const button = calloutButton(callout?.cta)
+        return (
+          <VoucherBand
+            id={id}
+            anchor={section.anchor}
+            heading={section.heading}
+            highlight={section.highlight}
+            lead={section.lead}
+            warning={{ title: callout?.heading, text: callout?.text }}
+            steps={items.map((item) => ({ title: item.title ?? '', text: item.text }))}
+            note={section.note}
+            action={
+              button.action ??
+              (button.cta && (
+                <Button variant="accent" href={button.cta.href}>
+                  {button.cta.label}
+                </Button>
+              ))
+            }
+          />
+        )
+      }
       return (
         <Wrap section={section} id={id}>
           <Head section={section} id={id} />
@@ -456,8 +492,28 @@ function SectionContent({ section, index }: { section: Section; index: number })
         </Wrap>
       )
     }
+    case 'stickers': {
+      const items = section.items ?? []
+      if (items.length === 0) return null
+      return (
+        <Wrap section={section} id={id} className={styles.shelf}>
+          <Head section={section} id={id} />
+          <StickerShelf items={items} labelledBy={section.heading ? id : undefined} />
+        </Wrap>
+      )
+    }
     case 'richText':
       if (!section.body) return null
+      // The text on the profession page's notebook, alone and centred (818:6341), with the
+      // programme's sticker on its corner: the hero's, so the same meaning.
+      if (section.layout === 'notebook') {
+        return (
+          <AboutSection
+            labelledBy={id}
+            notebook={<Notebook text={section.body} topic={sticker} headingId={id} />}
+          />
+        )
+      }
       return (
         <Wrap section={section} id={id}>
           <Head section={section} id={id} />
@@ -471,11 +527,18 @@ function SectionContent({ section, index }: { section: Section; index: number })
   }
 }
 
-export function ProgramSections({ sections }: { sections: Program['sections'] }) {
+export function ProgramSections({
+  sections,
+  sticker,
+}: {
+  sections: Program['sections']
+  /** The programme's sticker (its hero's), for a notebook's corner. */
+  sticker?: StickerTopic | null
+}) {
   return (
     <>
       {(sections ?? []).map((section, i) => (
-        <SectionContent key={section.id ?? i} section={section} index={i} />
+        <SectionContent key={section.id ?? i} section={section} index={i} sticker={sticker} />
       ))}
     </>
   )

@@ -1,0 +1,170 @@
+/* «Как да кандидатствате за безплатен ваучер» (804:6409 / 805:5864) in the navy torn band. On a
+   phone one column: the copy, the steps, the button as wide as the page (its own width from 640px). From 1024px the copy
+   (560) with the button under it on the left and the steps on the right, 96px apart, each side
+   centred on the other. */
+
+.anchor {
+  scroll-margin-top: 16px;
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 48px var(--page-margin) 56px;
+}
+
+.copy {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+
+.kicker {
+  font: 700 0.8125rem / 1.25 var(--font-body);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-brand-accent);
+}
+
+.title {
+  font: 800 clamp(2.125rem, 1.72rem + 1.71vw, 3.25rem) / 1.25 var(--font-display); /* 34 → 52 */
+  color: var(--color-text-on-brand);
+}
+
+.title > span {
+  display: inline-block;
+  padding: 0 10px;
+  color: var(--color-brand-primary-strong);
+  transform: rotate(1.5deg);
+}
+
+/* The lead and the warning: 16/24 on a phone, 18/28 from 1024px, white at 85%. */
+.text {
+  max-width: 560px;
+  font: 400 clamp(1rem, 0.95rem + 0.19vw, 1.125rem) / 1.55 var(--font-body);
+  color: color-mix(in srgb, var(--color-text-on-brand) 85%, transparent);
+}
+
+.strong {
+  font-weight: 700;
+}
+
+.text a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-brand-accent);
+  text-underline-offset: 3px;
+}
+
+.text a:focus-visible {
+  outline: var(--focus-ring-on-brand);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .text a:hover {
+    color: var(--color-text-on-brand);
+    text-decoration-color: currentcolor;
+  }
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A step: the number (30, 40 from 1024px) and its text between white hairlines at 20%. */
+.step {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 15px 0 14px;
+  border-top: 1px solid color-mix(in srgb, var(--color-text-on-brand) 20%, transparent);
+}
+
+.step:last-child {
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text-on-brand) 20%, transparent);
+}
+
+.number {
+  flex: none;
+  width: 36px;
+  font: 800 1.875rem / 1 var(--font-display);
+  color: var(--color-brand-accent);
+}
+
+.body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font: 400 0.9375rem / 1.47 var(--font-body);
+  color: var(--color-text-on-brand);
+}
+
+.stepText,
+.note {
+  color: color-mix(in srgb, var(--color-text-on-brand) 85%, transparent);
+}
+
+.note {
+  margin-top: 14px;
+  font: 400 0.9375rem / 1.47 var(--font-body);
+}
+
+.action {
+  display: grid;
+}
+
+@media (min-width: 640px) {
+  .action {
+    justify-self: start;
+  }
+}
+
+@media (min-width: 1024px) {
+  .inner {
+    grid-template-columns: minmax(0, 560fr) minmax(0, 624fr); /* 560 and 624 at 1440 */
+    grid-template-rows: auto auto;
+    gap: 18px clamp(40px, 6.67vw, 96px);
+    align-content: center;
+    padding-block: 64px 72px;
+  }
+
+  .kicker {
+    font-size: 0.9375rem;
+  }
+
+  .copy {
+    grid-area: 1 / 1;
+    align-self: end;
+  }
+
+  .action {
+    grid-area: 2 / 1;
+    align-self: start;
+  }
+
+  .steps {
+    grid-area: 1 / 2 / span 2;
+    align-self: center;
+  }
+
+  .step {
+    gap: 20px;
+    align-items: center;
+    padding-block: 16px;
+  }
+
+  .number {
+    width: 48px;
+    font-size: 2.5rem;
+  }
+
+  .body {
+    font-size: 1.0625rem;
+  }
+}

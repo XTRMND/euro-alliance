@@ -8,6 +8,7 @@ import {
 } from './course-state'
 import {
   type CourseAudience,
+  type CourseCategoryValue,
   type ListingCategory,
   type CourseFormat,
   listingCategory,
@@ -27,6 +28,11 @@ export type CourseSort = 'soonest' | 'price'
 export type CourseFilters = {
   audience: CourseAudience[]
   category: ListingCategory[]
+  /**
+   * The stored category, whatever else lists the course: «Компютърно обучение» shows its voucher
+   * courses too, which the listing keeps under «Обучение с ваучери» (Trello #51).
+   */
+  branch?: CourseCategoryValue[]
   language: Language[]
   format: CourseFormat[]
   voucher: boolean
@@ -87,6 +93,7 @@ export function filterCourses<C extends SiteCourse>(
     if (filters.audience.length && !filters.audience.some((value) => value === course.audience))
       return false
     if (filters.category.length && !filters.category.includes(listingCategory(course))) return false
+    if (filters.branch?.length && !filters.branch.includes(course.category)) return false
     if (filters.language.length && !filters.language.some((value) => value === course.language))
       return false
     const groups = currentGroups(course, today)

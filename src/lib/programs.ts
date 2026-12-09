@@ -38,8 +38,8 @@ type ProgramType =
 
 /**
  * The courses a program page lists under «Предстоящи курсове»: a language page its language and
- * audience, the vouchers page the courses payable with a voucher, every other page its category
- * (the translations page has none).
+ * audience, the vouchers page the courses payable with a voucher, the computer courses' page
+ * every course of its branch, every other page its category (the translations page has none).
  */
 export function programCourseFilters(program: {
   type: ProgramType
@@ -49,7 +49,12 @@ export function programCourseFilters(program: {
   // A programme's page lists only the courses that are happening: with an upcoming or a running
   // group (the user, 07.12.2026). The farmers' are a profession's courses, which take enrolments
   // before their group is announced, so they stay listed.
-  const filters: CourseFilters = { ...emptyCourseFilters, scheduled: program.type !== 'farmers' }
+  // The computer courses' page is laid out as a profession's (Trello #51) and lists its courses
+  // the same way: every published one, with or without a group.
+  const filters: CourseFilters = {
+    ...emptyCourseFilters,
+    scheduled: program.type !== 'farmers' && program.type !== 'computer',
+  }
   switch (program.type) {
     case 'language':
       return {
@@ -59,6 +64,10 @@ export function programCourseFilters(program: {
       }
     case 'vouchers':
       return { ...filters, voucher: true }
+    case 'computer':
+      // By the stored category: its voucher courses («Цифрова компетентност») are listed under
+      // «Обучение с ваучери» and belong here as well.
+      return { ...filters, branch: ['computer'] }
     case 'translations':
       // No courses: the translation agency's page has no «Предстоящи курсове».
       return filters
@@ -152,4 +161,33 @@ export function programInquiryHrefs(program: {
     .map((cta) => (cta.anchor ? undefined : hrefOf(cta.destination)))
     .find((href) => href?.startsWith(contact))
   return { notify, inquiry: hero ?? notify }
+}
+
+/**
+ * The hours a course's «Хорариум» starts with («55 учебни часа» → 55), for the bubble of its
+ * System card; null when it says anything else first.
+ */
+export function durationHours(duration: string | null | undefined): number | null {
+  const match = duration?.trim().match(/^(\d+)\s+(?:уч\.\s*|учебни\s+)?час/i)
+  return match ? Number(match[1]) : null
+}
+
+type BubbleProgram = {
+  hero: { countBubble?: { value?: string | null; label?: string | null } | null }
+  sections?: { blockType: string; items?: unknown[] | null }[] | null
+}
+
+/**
+ * A programme whose hero bubble counts its sticker shelf («8 програми» on «Компютърно обучение»,
+ * Trello #51): the number is the shelf's, so adding a programme there moves it; the label stays
+ * the editor's. A programme without a shelf, or without a bubble, is returned as it is.
+ */
+export function withComputedBubble<P extends BubbleProgram>(program: P): P {
+  const shelf = (program.sections ?? []).find((section) => section.blockType === 'stickers')
+  const count = shelf?.items?.length ?? 0
+  if (!count || !program.hero.countBubble?.value) return program
+  return {
+    ...program,
+    hero: { ...program.hero, countBubble: { ...program.hero.countBubble, value: String(count) } },
+  }
 }
