@@ -118,3 +118,23 @@
     gap: 8px;
   }
 }
+
+/* On the Contact page (`data-pins="drop"` on its section; the user's tick, 09.12.2026;
+   docs/motion.md § 16) the pins drop onto the maps from 12px above, once the cards have faded
+   up. Elsewhere the pin is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-pins='drop'][data-reveal='waiting']) .pin {
+    opacity: 0;
+  }
+
+  :global([data-pins='drop'][data-reveal='shown']) .pin {
+    animation: pin-drop var(--motion-pop) var(--ease-pop) calc(var(--motion-landing) / 2) backwards;
+  }
+}
+
+@keyframes pin-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}

@@ -200,3 +200,10 @@ Removed in v0.24.0 (the user, Trello card #15): the client publishes no prices, 
 ## 15. About: the «в цифри» pinboard
 
 **Spec** (the user ticked it in `docs/motion-audit.md` § 3, 09.12.2026; Trello #42's card: «tiles drop in once with a stagger»): as the board comes into view, its tiles drop onto it one after another, 60 ms apart (`--section-stagger`), in the list's order: each falls 28 px, a little larger and turned 5° further, and lands with its own tilt over `--motion-settle` with the slight overshoot of `--ease-pop`. Once; a board already on screen at load doesn't move; nothing with reduced motion or without JavaScript (`RevealOnScroll`). About now has two signature moments, the History line and this board: the user's choice over the audit's one per page.
+
+## 16. Signature moments ticked on 09.12.2026
+
+The user ticked these in `docs/motion-audit.md` § 3; each runs once, as its section comes into view, and not at all with reduced motion or without JavaScript.
+
+- **Translations:** the dropzone of «Изпратете документ» settles onto the page like a sheet put on a desk: from 14 px above and turned 2°, over `--motion-settle` with `--ease-pop`. The rest of that section stays still (it's a form). The frame's dropzone has no tape, so nothing else moves.
+- **Contact:** the pins drop onto the two maps from 12 px above, over `--motion-pop` with `--ease-pop`, half a landing after the cards begin to fade up. Only on the Contact page (`data-pins="drop"`); the same cards on Translations keep still pins, so that page has one moment, not two.

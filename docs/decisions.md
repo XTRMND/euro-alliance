@@ -649,3 +649,8 @@ From «ЕВРО-АЛИАНС в цифри» as a pinboard (v0.58.0, 09.12.2026;
 - Motion: the tiles drop onto the board one after another, each landing with its tilt (`docs/motion.md` § 15). The user ticked it in `docs/motion-audit.md` § 3 (09.12.2026), so About has two signature moments, the History line and this; the audit's five other unticked proposals wait («some of these might be reworked»).
 - A reader's wider text spacing (WCAG 1.4.12, checked by `a11y.spec.ts`) clipped the tiles' text in the first build: the objects had fixed heights and hid their overflow. Now a tile's height is a minimum, a value wraps instead of leaving its object, and only the decoration clips itself to the object's corners; the ticket's notches are part of that decoration.
 - Also here: deleting an inquiry (v0.57.0) loads the list in full afterwards. With a soft navigation Payload's list view could write the deleted inquiry's `id` back into the address (seen once in CI; it had passed on the PR's own run).
+
+From two more signature moments (v0.59.0, 09.12.2026; Trello #46, step 3 in part; branch `feat/motion-signature-moments`, on top of `feat/about-figures-board`):
+- The user ticked three proposals in `docs/motion-audit.md` § 3: About's pinboard (built with it, v0.58.0), Translations and Contact. The other proposals wait: «some of these might be reworked».
+- Translations: the dropzone settles onto the page as it comes into view. Contact: the pins drop onto the maps. `docs/motion.md` § 16. Both hang on the sections' existing `RevealOnScroll`; a section already on screen at load doesn't move, so on a wide screen the Translations dropzone, which sits high on the page, usually just is there.
+- The Translations section otherwise stays still, as decided in v0.51.0 (a form).

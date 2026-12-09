@@ -34,6 +34,42 @@ test.describe('with motion', () => {
   })
 })
 
+// The signature moments ticked on 09.12.2026 (docs/motion.md § 16).
+test.describe('signature moments', () => {
+  test('Contact’s pins wait above their maps and drop on as the cards come into view', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(routes.contact())
+    const section = page.locator('section[data-pins="drop"]')
+    await expect(section).toHaveAttribute('data-reveal', 'waiting')
+    await section.scrollIntoViewIfNeeded()
+    await expect(section).toHaveAttribute('data-reveal', 'shown')
+    await expect(section.locator('article')).toHaveCount(2)
+    // Every part of the section ends fully shown.
+    await expect
+      .poll(() =>
+        section.evaluate((element) =>
+          [...element.querySelectorAll('*')].every(
+            (part) => getComputedStyle(part).opacity !== '0',
+          ),
+        ),
+      )
+      .toBe(true)
+  })
+
+  test('the Translations dropzone is never left hidden', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(routes.translations())
+    const zone = page.getByRole('heading', { name: 'Пуснете документа тук' }).locator('..')
+    await zone.scrollIntoViewIfNeeded()
+    await expect(zone).toBeVisible()
+    await expect
+      .poll(() => zone.evaluate((element) => getComputedStyle(element.parentElement!).opacity))
+      .toBe('1')
+  })
+})
+
 test.describe('with reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
 

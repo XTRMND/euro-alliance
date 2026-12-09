@@ -226,3 +226,27 @@
     display: none;
   }
 }
+
+/* The dropzone's place in the row; and, on the Translations page, its one motion (the user's
+   tick, 09.12.2026; docs/motion.md § 16): as it comes into view the sheet settles onto the page,
+   from a little above and turned 2°. */
+.drop {
+  display: grid;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal='waiting'] .settle {
+    opacity: 0;
+  }
+
+  [data-reveal='shown'] .settle {
+    animation: sheet-settle var(--motion-settle) var(--ease-pop) backwards;
+  }
+}
+
+@keyframes sheet-settle {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) rotate(2deg);
+  }
+}

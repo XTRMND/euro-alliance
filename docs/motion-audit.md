@@ -162,12 +162,12 @@ Built only when ticked. Nothing here loops, everything runs once on entering the
 - [ ] **Teachers:** the figures' count up is *not* proposed (numbers that change are hard to read and are official figures); instead the figure cards' tape settles, as the Course visual's does.
 - [ ] **Farmers:** the EU logo strip stays still (publicity rules); the checklist's ticks draw in, one a stagger after another.
 - [ ] **Computer courses:** the index cards' torn top edges slide in 8px from under the card.
-- [x] **Translations:** the dropzone's paper and tape settle (a 2° turn), as a sheet put on the desk.
+- [x] **Translations:** the dropzone's paper and tape settle (a 2° turn), as a sheet put on the desk. Built in v0.59.0 (`docs/motion.md` § 16).
 - [ ] **A profession's page and its course:** the brochure's sheets fan out (the back sheet turns 3° further) as the section reveals.
 - [ ] **A course page:** already has the sticker's drop. Proposal: none more.
 - [ ] **News:** the feature's tape settles after the photo rises.
 - [ ] **Projects:** a carousel's first card's logo strip stays still; the count bubble in the hero already turns in. Proposal: none more.
-- [x] **Contact:** the map pins drop onto the location cards (from 12px above, `--motion-pop`).
+- [x] **Contact:** the map pins drop onto the location cards (from 12px above, `--motion-pop`). Built in v0.59.0 (`docs/motion.md` § 16).
 - [ ] **404:** already has the scrap. Proposal: none more.
 
 ## 4. Found on the way (for step 5)

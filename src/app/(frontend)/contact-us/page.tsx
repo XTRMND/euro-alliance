@@ -112,6 +112,8 @@ export default async function ContactPage({ searchParams }: PageProps<'/contact-
         <section
           className={[styles.locations, landing.revealItems].join(' ')}
           aria-labelledby="locations-title"
+          // The page's signature moment: the pins drop onto the maps (docs/motion.md § 16).
+          data-pins="drop"
         >
           <RevealOnScroll />
           <div className={styles.locationsInner}>
