@@ -20,8 +20,12 @@
   inset: 0;
 }
 
+/* Hidden, not `display: none`: an element that comes back from `display: none` starts its
+   animation again, so the tape was pressed on a second time whenever the window crossed 1024px
+   (and a full-page screenshot caught it mid-way). */
 .tape {
-  display: none;
+  position: absolute;
+  visibility: hidden;
 }
 
 .text {
@@ -104,7 +108,7 @@
     position: absolute;
     top: -10px;
     right: 18px;
-    display: block;
+    visibility: visible;
     width: 120px;
     height: 30px;
     background: var(--color-brand-accent);
@@ -132,5 +136,23 @@
 
   .more {
     display: inline-block;
+  }
+}
+
+/* The news page's signature moment (docs/motion.md § 17): once the lead story has risen into
+   place, its tape is pressed on (from 1024px, where the tape shows). Part of the landing motion:
+   once, on load; nothing with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .tape {
+    animation: tape-on var(--motion-pop) var(--ease-pop) var(--motion-landing) backwards;
+  }
+}
+
+@keyframes tape-on {
+  from {
+    opacity: 0;
+    /* Its own 28° is a transform: these leave it alone. */
+    translate: 0 -12px;
+    scale: 1.15;
   }
 }

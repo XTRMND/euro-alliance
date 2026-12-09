@@ -33,3 +33,49 @@
     border-top: 0;
   }
 }
+
+/* The farmers' page's signature moment (docs/motion.md § 17): as the checklist comes into view,
+   its rows arrive one after another, like a list being written out. The boxes stay empty: they
+   are what to bring, not what is done. Held by the section's RevealOnScroll; nothing with reduced
+   motion. */
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-reveal='waiting']) .list > li {
+    opacity: 0;
+  }
+
+  :global([data-reveal='shown']) .list > li {
+    animation: row-in var(--motion-reveal) var(--ease-out) backwards;
+    animation-delay: calc(var(--motion-landing) / 2 + var(--row, 0) * var(--section-stagger));
+  }
+
+  .list > li:nth-child(2) {
+    --row: 1;
+  }
+
+  .list > li:nth-child(3) {
+    --row: 2;
+  }
+
+  .list > li:nth-child(4) {
+    --row: 3;
+  }
+
+  .list > li:nth-child(5) {
+    --row: 4;
+  }
+
+  .list > li:nth-child(6) {
+    --row: 5;
+  }
+
+  .list > li:nth-child(n + 7) {
+    --row: 6;
+  }
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
