@@ -8,6 +8,7 @@ import {
   languages,
   languageSegments,
   routes,
+  topicValues,
 } from './routes'
 
 // The language program URLs (/language-education/{audience}/{language}) back to their keys.
@@ -132,4 +133,23 @@ export function groupByDirection<P extends { directionCode: string; directionNam
     name: group[0].directionName,
     professions: group,
   }))
+}
+
+/**
+ * Where a programme's «няма предстоящи курсове» sends a visitor (Trello #50): «Уведоми ме» to the
+ * wizard on the programme's topic, and «Запитване» to where the hero's own inquiry button leads,
+ * when it has one, else the same.
+ */
+export function programInquiryHrefs(program: {
+  type: ProgramType
+  hero?: { ctas?: { destination?: string | null; anchor?: string | null }[] | null } | null
+}): { notify: string; inquiry: string } {
+  const notify = routes.contact(
+    program.type === 'vouchers' ? topicValues.voucher : topicValues.course,
+  )
+  const contact = routes.contact()
+  const hero = (program.hero?.ctas ?? [])
+    .map((cta) => (cta.anchor ? undefined : hrefOf(cta.destination)))
+    .find((href) => href?.startsWith(contact))
+  return { notify, inquiry: hero ?? notify }
 }

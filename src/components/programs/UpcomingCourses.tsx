@@ -1,32 +1,50 @@
+import { getTranslations } from 'next-intl/server'
 import { CourseCard } from '@/components/cards/CourseCard'
+import { MissingCourseNote, NoUpcomingCourses } from '@/components/patterns/NoUpcomingCourses'
 import { SectionHeading } from '@/components/patterns/SectionHeading'
 import { CourseGrid } from '@/components/patterns/CourseGrid'
 import { Button } from '@/components/ui/Button'
 import { getListedCourses } from '@/lib/cms'
-import { programCourseFilters, programListing, upcomingId } from '@/lib/programs'
+import {
+  programCourseFilters,
+  programInquiryHrefs,
+  programListing,
+  upcomingId,
+} from '@/lib/programs'
 import type { SiteCourse } from '@/lib/course-state'
 import type { Program } from '@/payload-types'
 import styles from './UpcomingCourses.module.css'
 import landing from '@/styles/landing.module.css'
 import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
 
-// «Курсове по …» on a program page (130:1993, 236:3479): every published course of the program
-// (src/lib/programs.ts) with its state, upcoming first, then running, then without a date
-// (src/lib/course-state.ts; «Предстоящи курсове по …» until 02.11.2026), and a link to them in the
-// listing. Without a heading or without courses the section isn't shown.
+// «Курсове по …» on a program page (130:1993, 236:3479): the program's published courses that
+// are happening (src/lib/programs.ts) with their state, upcoming first, then running
+// (src/lib/course-state.ts), and a link to them in the listing. Without such a course the section
+// stays, with the «няма предстоящи курсове» empty state in place of the cards (820:12373, Trello
+// #50: it used to disappear). The heading is the program's, or «Предстоящи курсове» when it has
+// none. Translations has no courses, so no section. An odd number of cards gets the dashed «Не
+// намирате подходящ курс?» card to complete the last row.
 
 export type Upcoming = { courses: SiteCourse[]; listing: string | null; shown: boolean }
 
 export async function loadUpcoming(program: Program): Promise<Upcoming> {
-  const filters = programCourseFilters(program)
   const listing = programListing(program)
-  if (!program.upcoming?.heading) return { courses: [], listing, shown: false }
-  const { docs } = await getListedCourses(filters)
+  if (program.type === 'translations') return { courses: [], listing, shown: false }
+  const { docs } = await getListedCourses(programCourseFilters(program))
+  // `shown`: there are cards to link to (the hero's «Виж курсовете» goes to the listing otherwise).
   return { courses: docs, listing, shown: docs.length > 0 }
 }
 
-export function UpcomingCourses({ program, upcoming }: { program: Program; upcoming: Upcoming }) {
-  if (!upcoming.shown || !program.upcoming?.heading) return null
+export async function UpcomingCourses({
+  program,
+  upcoming,
+}: {
+  program: Program
+  upcoming: Upcoming
+}) {
+  if (program.type === 'translations') return null
+  const t = await getTranslations('noUpcoming')
+  const hrefs = programInquiryHrefs(program)
   return (
     <section
       id={upcomingId}
@@ -34,13 +52,27 @@ export function UpcomingCourses({ program, upcoming }: { program: Program; upcom
       aria-labelledby={`${upcomingId}-title`}
     >
       <RevealOnScroll />
-      <SectionHeading id={`${upcomingId}-title`} title={program.upcoming.heading} />
-      <CourseGrid>
-        {upcoming.courses.map((course) => (
-          <CourseCard key={course.id} course={course} />
-        ))}
-      </CourseGrid>
-      {program.upcoming.linkLabel && upcoming.listing && (
+      <SectionHeading
+        id={`${upcomingId}-title`}
+        title={program.upcoming?.heading ?? t('heading')}
+      />
+      {upcoming.courses.length > 0 ? (
+        <CourseGrid
+          trailing={
+            upcoming.courses.length % 2 === 1 ? (
+              <MissingCourseNote inquiryHref={hrefs.inquiry} />
+            ) : undefined
+          }
+          cardsBefore={upcoming.courses.length}
+        >
+          {upcoming.courses.map((course) => (
+            <CourseCard key={course.id} course={course} />
+          ))}
+        </CourseGrid>
+      ) : (
+        <NoUpcomingCourses notifyHref={hrefs.notify} inquiryHref={hrefs.inquiry} />
+      )}
+      {upcoming.courses.length > 0 && program.upcoming?.linkLabel && upcoming.listing && (
         <Button href={upcoming.listing} variant="link" className={styles.all}>
           {program.upcoming.linkLabel}
         </Button>

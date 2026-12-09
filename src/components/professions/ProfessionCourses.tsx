@@ -3,9 +3,10 @@ import { getTranslations } from 'next-intl/server'
 import { SectionHeading } from '@/components/patterns/SectionHeading'
 import { SystemCard } from '@/components/programs/SystemCard'
 import { courseDocument, documentWord } from '@/lib/profession-page'
-import { routes } from '@/lib/routes'
+import { routes, topicValues } from '@/lib/routes'
 import type { Course } from '@/payload-types'
 import styles from './ProfessionCourses.module.css'
+import { NoUpcomingCourses } from '@/components/patterns/NoUpcomingCourses'
 
 // «Курсове за II степен през 2026 г.» (575:5589 / 576:5167): the degree's courses as System cards,
 // two to a row from 1024px. Everything on a card comes from the course: the chip from its document
@@ -46,7 +47,13 @@ export async function ProfessionCourses({
   return (
     <section id={id} className={styles.section} aria-labelledby={`${id}-title`}>
       <SectionHeading title={title} id={`${id}-title`} className={styles.heading} />
-      <ul className={styles.grid}>
+      {courses.length === 0 && (
+        <NoUpcomingCourses
+          notifyHref={routes.contact(topicValues.course)}
+          inquiryHref={routes.contact(topicValues.course)}
+        />
+      )}
+      <ul className={styles.grid} hidden={courses.length === 0}>
         {courses.map((course) => {
           const document = courseDocument(course)
           const hours = course.hours ?? {}

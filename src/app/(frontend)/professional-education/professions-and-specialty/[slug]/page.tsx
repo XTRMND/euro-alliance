@@ -222,7 +222,8 @@ export default async function ProfessionPage({ params, searchParams }: Params) {
         }
       />
 
-      {courses.length > 0 && degree && (
+      {/* Without courses in this degree the section stays, with the empty state (Trello #50). */}
+      {degree && (
         <ProfessionCourses
           id={coursesAnchor}
           title={t('courses.title', { degree, year })}
