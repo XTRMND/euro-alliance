@@ -108,6 +108,13 @@ export const sectionKinds = {
     icon: 'figures',
     list: { field: 'items', one: 'фактор', many: 'фактора', title: 'title' },
   },
+  stickers: {
+    name: 'Стикери',
+    hint: 'Номерирани стикери с надпис',
+    group: 'programmes',
+    icon: 'cards',
+    list: { field: 'items', one: 'стикер', many: 'стикера', title: 'title' },
+  },
   locations: { name: 'Локации', hint: 'Офиси с карта', group: 'contact', icon: 'single' },
   sendDocument: {
     name: 'Изпрати документ',

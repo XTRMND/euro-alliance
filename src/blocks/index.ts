@@ -1,5 +1,6 @@
 import type { Block, Field } from 'payload'
 import { systemCardFields } from '@/fields/system-card'
+import { topicOptions } from '@/collections/Courses'
 import { destinationOptions } from '@/lib/destinations'
 import {
   type SectionSlug,
@@ -144,6 +145,21 @@ export const StepsBlock: Block = {
       ],
     },
     { name: 'note', type: 'textarea', label: 'Бележка под стъпките', localized: true },
+    {
+      // «Как да кандидатствате за безплатен ваучер» on the computer courses' page (804:6409).
+      name: 'layout',
+      type: 'select',
+      label: 'Изглед',
+      defaultValue: 'list',
+      options: [
+        { value: 'list', label: 'Списък на хартия' },
+        { value: 'band', label: 'Тъмна лента «Обучение с ваучери»' },
+      ],
+      admin: {
+        description:
+          'В тъмната лента поканата е текст под заглавието («Внимание! …»), а бутонът ѝ стои под него.',
+      },
+    },
   ],
 }
 
@@ -479,7 +495,54 @@ export const CalloutBlock: Block = {
 export const RichTextBlock: Block = {
   slug: 'richText',
   labels: { singular: 'Текст', plural: 'Текстове' },
-  fields: [...heading, { name: 'body', type: 'richText', label: 'Текст', localized: true }],
+  fields: [
+    ...heading,
+    { name: 'body', type: 'richText', label: 'Текст', localized: true },
+    {
+      // The profession page's notebook (592:409), alone and centred (818:6341).
+      name: 'layout',
+      type: 'select',
+      label: 'Изглед',
+      defaultValue: 'text',
+      options: [
+        { value: 'text', label: 'Текст' },
+        { value: 'notebook', label: 'Лист от тетрадка' },
+      ],
+      admin: {
+        description:
+          'На листа: заглавие 2 с маркер на последната дума, списък с отметки, цитатът е бележка на ръка. Стикерът в ъгъла е този на програмата.',
+      },
+    },
+  ],
+}
+
+export const StickersBlock: Block = {
+  slug: 'stickers',
+  labels: { singular: 'Стикери', plural: 'Стикери' },
+  fields: [
+    ...heading,
+    {
+      name: 'items',
+      type: 'array',
+      label: 'Стикери',
+      admin: { description: 'Номерират се подред. Един стикер, едно значение.' },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'title', type: 'text', label: 'Надпис', required: true, localized: true },
+            {
+              name: 'sticker',
+              type: 'select',
+              label: 'Стикер',
+              required: true,
+              options: topicOptions,
+            },
+          ],
+        },
+      ],
+    },
+  ],
 }
 
 // A programme's sections, as «Добави секция» lists them (Figma 373:1726): each kind with its
@@ -519,6 +582,7 @@ export const programBlocks = [
   ProfessionsBlock,
   ExamsBlock,
   PriceFactorsBlock,
+  StickersBlock,
   // Контакт и проекти
   LocationsBlock,
   SendDocumentBlock,

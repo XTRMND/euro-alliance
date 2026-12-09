@@ -61,6 +61,7 @@ import * as migration_20261208_090741_history_sticker from './20261208_090741_hi
 import * as migration_20261208_135159_nav_computer_courses from './20261208_135159_nav_computer_courses';
 import * as migration_20261208_140904_price_highlight from './20261208_140904_price_highlight';
 import * as migration_20261209_083213_figures_highlight from './20261209_083213_figures_highlight';
+import * as migration_20261209_141749_computer_courses_page from './20261209_141749_computer_courses_page';
 
 export const migrations = [
   {
@@ -376,6 +377,11 @@ export const migrations = [
   {
     up: migration_20261209_083213_figures_highlight.up,
     down: migration_20261209_083213_figures_highlight.down,
-    name: '20261209_083213_figures_highlight'
+    name: '20261209_083213_figures_highlight',
+  },
+  {
+    up: migration_20261209_141749_computer_courses_page.up,
+    down: migration_20261209_141749_computer_courses_page.down,
+    name: '20261209_141749_computer_courses_page'
   },
 ];
