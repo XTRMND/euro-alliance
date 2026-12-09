@@ -291,6 +291,7 @@ Waiting on the user:
 - Staging's before/after numbers for the About load time (v0.2.2); the screen-reader spot checks (PR 25).
 - «История»: the milestone's «Картина» isn't shown since the journey (v0.49.0): hide the field in the admin, or keep it for later? The journey between 640 and 1023px is the phone's layout in a 520px column (no tablet frame). Milestones without a sticker are a sand dot (not in Figma).
 - The motion pass (Trello #46): which signature moments of `docs/motion-audit.md` § 3 to build (none is built until ticked), and its open questions (how far to go, a sticky header) (v0.50.0).
+- Lighthouse on `/about-us` and `/contact-us` sits on the 0.90 performance minimum in CI. About's hero photo is at quality 90 since v0.57.2 (measured 0.91 on a laptop); the lasting fix is the pages' render delay, not yet looked into. Should the official team photo (on staging) replace Figma's in the seed, so CI measures it? (v0.57.2)
 - Course cards about 241px wide, three in a row, in the user's Safari screenshot of 07.12.2026: on which page and at what window width? The grids give at least 280px everywhere tried; the card's footer no longer overflows at that width either way (v0.47.0).
 - A search control in the header and the mobile menu needs a design (PR 18). A dedicated 1200 × 630 sharing image (PR 22). Collect unknown old addresses after launch? (PR 19)
 
