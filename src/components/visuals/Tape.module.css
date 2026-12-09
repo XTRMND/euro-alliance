@@ -1,5 +1,9 @@
-/* Placed by the parent; 110 × 28 at 3°, as on Project card (259:574) and Index card (264:448). */
-.tape {
+/* Placed by the parent; 110 × 28 at 3°, as on Project card (259:574) and Index card (264:448).
+   `:where()` gives these defaults no specificity, so the parent's own class always wins. Without
+   it the two were equal and the later stylesheet won, which depends on the order pages' CSS is
+   bundled in: on Translations the price slip's tape sat at these defaults (left, 3°) instead of
+   its own place (centred, −3°) until another page's CSS changed the order (v0.61.0). */
+:where(.tape) {
   position: absolute;
   top: -12px;
   left: 40px;

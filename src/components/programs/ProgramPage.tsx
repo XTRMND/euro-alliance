@@ -5,15 +5,20 @@ import { InquiryBand } from '@/components/shell/InquiryBand'
 import { getProgram } from '@/lib/cms'
 import type { Program } from '@/payload-types'
 import { ProgramActions } from './ProgramActions'
+import { ProgramCourseCards } from './ProgramCourseCards'
 import { ProgramHero } from './ProgramHero'
 import { ProgramSections } from './ProgramSections'
 import { loadUpcoming, UpcomingCourses } from './UpcomingCourses'
 import { pageMetadata } from '@/lib/seo'
 import { routes } from '@/lib/routes'
+import { withComputedBubble } from '@/lib/programs'
 
 // The page of a program that isn't a language (Vouchers 236:3391, Professions 236:3667, Teachers
 // 237:3686, Farmers 237:3973, Computer courses 258:3937): the course-page hero, the program's
-// upcoming courses and its sections. A missing or unpublished program is a 404.
+// upcoming courses and its sections. A missing or unpublished program is a 404. «Компютърно
+// обучение» follows the profession page (Trello #51): its courses are System cards, and its
+// sections are the notebook, the navy voucher band and the sticker shelf, whose stickers the
+// hero's bubble counts.
 
 type ProgramType = Exclude<Program['type'], 'language'>
 
@@ -52,12 +57,16 @@ export async function ProgramPage({
   return (
     <>
       <ProgramHero
-        program={program}
+        program={withComputedBubble(program)}
         breadcrumb={[...(breadcrumb ?? []), { label: t(`program.pages.${type}`) }]}
         actions={<ProgramActions program={program} upcoming={upcoming} />}
       />
-      <UpcomingCourses program={program} upcoming={upcoming} />
-      <ProgramSections sections={program.sections} />
+      {type === 'computer' ? (
+        <ProgramCourseCards program={program} upcoming={upcoming} />
+      ) : (
+        <UpcomingCourses program={program} upcoming={upcoming} />
+      )}
+      <ProgramSections sections={program.sections} sticker={program.hero.sticker} />
       <InquiryBand />
     </>
   )

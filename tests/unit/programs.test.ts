@@ -9,7 +9,11 @@ import {
   programCtaHref,
   programListing,
   programCourseFilters,
+  durationHours,
+  withComputedBubble,
 } from '@/lib/programs'
+import { filterCourses } from '@/lib/course-filters'
+import type { SiteCourse } from '@/lib/course-state'
 import { routes } from '@/lib/routes'
 
 describe('language program URLs', () => {
@@ -50,6 +54,79 @@ describe('upcoming courses of a program page', () => {
   it('lists every other page its category', () => {
     expect(programCourseFilters({ type: 'farmers' }).category).toEqual(['farmers'])
     expect(programCourseFilters({ type: 'vocational' }).category).toEqual(['vocational'])
+  })
+})
+
+describe('the courses of «Компютърно обучение» (Trello #51)', () => {
+  const course = (title: string, data: Partial<SiteCourse>) =>
+    ({ title, category: 'computer', groups: [], prices: [], ...data }) as SiteCourse
+  const courses = [
+    course('Test course A', { voucherEligible: true }),
+    course('Test course B', {}),
+    course('Test course C', { category: 'languages', voucherEligible: true }),
+  ]
+  const titles = (filters: ReturnType<typeof programCourseFilters>) =>
+    filterCourses(courses, filters, '2026-12-09T00:00:00.000Z').map(({ course }) => course.title)
+
+  it('are every course of its branch: a voucher course too, and one without a group', () => {
+    const filters = programCourseFilters({ type: 'computer' })
+    expect(filters.category).toEqual([])
+    expect(filters.branch).toEqual(['computer'])
+    expect(filters.scheduled).toBe(false)
+    expect(titles(filters)).toEqual(['Test course A', 'Test course B'])
+  })
+
+  it('stay under «Обучение с ваучери» in the listing, and on the vouchers page', () => {
+    expect(
+      titles({ ...programCourseFilters({ type: 'computer' }), category: ['computer'] }),
+    ).toEqual(['Test course B'])
+    expect(titles({ ...programCourseFilters({ type: 'vouchers' }), scheduled: false })).toEqual([
+      'Test course A',
+      'Test course C',
+    ])
+  })
+
+  it('leaves the other programmes’ pages to the courses that are happening', () => {
+    expect(programCourseFilters({ type: 'vouchers' }).scheduled).toBe(true)
+    expect(programCourseFilters({ type: 'teachers' }).scheduled).toBe(true)
+    expect(programCourseFilters({ type: 'farmers' }).scheduled).toBe(false)
+  })
+})
+
+describe('the hours in a course card’s bubble', () => {
+  it('are the number its «Хорариум» starts with', () => {
+    expect(durationHours('55 учебни часа')).toBe(55)
+    expect(durationHours('45 уч. часа')).toBe(45)
+    expect(durationHours(' 300 уч.часа ')).toBe(300)
+    expect(durationHours('1 час')).toBe(1)
+  })
+
+  it('are none when it says anything else', () => {
+    expect(durationHours('3 месеца')).toBeNull()
+    expect(durationHours('Събота по 3 учебни часа')).toBeNull()
+    expect(durationHours('')).toBeNull()
+    expect(durationHours(null)).toBeNull()
+  })
+})
+
+describe('a hero bubble that counts the sticker shelf', () => {
+  const hero = { countBubble: { value: '8', label: 'програми' } }
+
+  it('takes its number from the shelf and keeps its label', () => {
+    const program = withComputedBubble({
+      hero,
+      sections: [{ blockType: 'richText' }, { blockType: 'stickers', items: [{}, {}, {}] }],
+    })
+    expect(program.hero.countBubble).toEqual({ value: '3', label: 'програми' })
+  })
+
+  it('leaves a programme without a shelf, an empty shelf, or no bubble as it is', () => {
+    const plain = { hero, sections: [{ blockType: 'steps', items: [{}, {}] }] }
+    expect(withComputedBubble(plain)).toBe(plain)
+    const empty = { hero, sections: [{ blockType: 'stickers', items: [] }] }
+    expect(withComputedBubble(empty)).toBe(empty)
+    const none = { hero: {}, sections: [{ blockType: 'stickers', items: [{}] }] }
+    expect(withComputedBubble(none)).toBe(none)
   })
 })
 

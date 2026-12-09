@@ -64,8 +64,8 @@ also on the review page with the other open questions (L1–L7).
 | 20 | Английски език A1–B1 (Roadmap, 300 уч. часа) | English | 2: онлайн, от 22.10.2026, вт и чт 18:00–21:00, стойност на ваучера 460,16 € (или 495 € на ниво самостоятелно); от 29.01.2026, 900 лв. → 460 €, ended ≈ 29.10.2026 | Old vouchers page: присъствено (Пловдив) and дистанционно синхронно |
 | 21 | Английски език A2–B2 (Roadmap, 300 уч. часа) | English | – | Old vouchers page, дистанционно синхронно |
 | 22 | Английски език B1–C1 (Roadmap, 300 уч. часа) | English | – | Old vouchers page, дистанционно синхронно |
-| 23 | Дигитални умения – базово ниво (DigComp 1–2, 55 уч. часа) | Computer | – | Old vouchers page, Ключова компетентност 4 |
-| 24 | Дигитални умения – средно ниво (DigComp 3–4, 45 уч. часа) | Computer | – | Old vouchers page |
+| 23 | Базово ниво на общи дигитални умения (DigComp 1–2, 55 уч. часа) | Computer | – | Old vouchers page, Ключова компетентност 4 |
+| 24 | Средно ниво на общи дигитални умения (DigComp 3–4, 45 уч. часа) | Computer | – | Old vouchers page |
 
 ## Vocational: ЦПО professions (20, in 5 directions, from the 2026 list): professions, not courses, since v0.42.0
 

@@ -1,0 +1,32 @@
+/* «За професията» (575:5909 / 595:5481): the notebook (640) and the brochure, one under the other
+   below 1024px, side by side from it; either alone is centred (818:6341: «Компютърно обучение»
+   has no brochure). */
+
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 56px var(--page-margin) 48px;
+}
+
+@media (min-width: 1024px) {
+  .about {
+    grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
+    gap: 0;
+    padding-block: 88px;
+  }
+
+  /* One of the two alone: centred, in a 640 column. A lone brochure is the horizontal card, in
+     a shorter band (829:6497). */
+  .about:is([data-layout='notebook'], [data-layout='brochure']) {
+    grid-template-columns: minmax(0, 640px);
+    justify-content: center;
+  }
+
+  .about[data-layout='brochure'] {
+    padding-block: 64px;
+  }
+}

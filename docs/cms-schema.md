@@ -82,7 +82,7 @@ Built in PR 12 (`src/collections/Programs.ts`, blocks in `src/blocks/index.ts`).
 | `type` | select, required | `language` / `vocational` / `vouchers` / `teachers` / `farmers` / `computer` / `translations` (the translation agency's page, /prevodi, PR 14) |
 | `language`, `audience` | select | For `language` only: the 7 languages; adults / students. One page per language and audience (a hook rejects a second one); no Russian for adults. The page lives at `/ezitsi/<language>/<audience>` (`routes.languageProgram`), and the pair feeds Audience tabs (129:321). Every other type has one page (a hook rejects a second one) at its route: `/vouchers`, `/professional-education/professions-and-specialty` … |
 | `hero` | group | `kicker`, `heading`, `highlight` (part of the heading; on the course-page hero it sits on its own line unless `highlightBreak` is off, as on Translations), `lead`, `ctas` (up to 2 × { label, destination or anchor }: an anchor links a section of the page), `sticker` and `countBubble` { value, label } (course-page hero only) |
-| `upcoming` | group | «Курсове по …» (renamed from «Предстоящи курсове», 02.11.2026): every course of the program with its state (`src/lib/programs.ts`): a language page lists its language and audience, the vouchers page the courses payable with a voucher (`voucherEligible`), every other page its course category. `linkScope`: the link goes to the program's courses in the listing, or to all language courses («Всички езикови курсове» on Bulgarian). Hidden without a heading or without courses. |
+| `upcoming` | group | «Курсове по …» (renamed from «Предстоящи курсове», 02.11.2026): every course of the program with its state (`src/lib/programs.ts`): a language page lists its language and audience, the vouchers page the courses payable with a voucher (`voucherEligible`), every other page its course category. `linkScope`: the link goes to the program's courses in the listing, or to all language courses («Всички езикови курсове» on Bulgarian). Hidden without a heading or without courses. `lead` (v0.61.0): a line under the heading. The computer courses' page (Trello #51) lists every published course of its branch (stored `category`, so its voucher courses too), with or without a group, as System cards (`ProgramCourseCards`). |
 | `notebook` | group | For `language` only: Program hero art 131:311. `title`, `phrases` (array of { phrase, translation }), `highlight` (1–4: the highlighted phrase), `note` { title, steps, done } (the optional sticky note) |
 | `sections` | blocks | See below |
 
@@ -94,16 +94,17 @@ Hero buttons and block links pick a destination from `src/lib/destinations.ts`. 
 
 | Block | Component | Data |
 |---|---|---|
-| `features` | Feature card 129:348 | `items` { title, text }; optional `callout` { heading, text, cta } under the cards (the computer courses' «Безплатно с ваучер») |
+| `features` | Feature card 129:348 | `items` { title, text }; optional `callout` { heading, text, cta } under the cards |
 | `levels` | Level card 129:357 | `items` { level, title, text } |
-| `steps` | Steps 129:372 (vertical) | `items` { title, text }; optional `callout` { heading, text, cta } above the steps (Callout band 259:449) and a `note` below them (the vouchers page) |
+| `steps` | Steps 129:372 (vertical) | `items` { title, text }; optional `callout` { heading, text, cta } above the steps (Callout band 259:449) and a `note` below them (the vouchers page). `layout` (v0.61.0): `list`, or `band`, the navy torn band «Обучение с ваучери» of the computer courses' page (804:6409), where the callout is the warning under the lead («Внимание!» in bold, then its text with its phone and e-mail as links), its button the band's accent button, and the steps numbered rows on the right |
 | `textbookSystems` | System card 135:389 | `systems` → Textbook systems; `columns` (two / one); `link` { label, destination } under the cards |
 | `systemCards` | System card 240:662 | `cards`: inline cards with the fields of a textbook system, for one page (the voucher programmes, the farmers' courses); `columns`; `link` |
 | `certificates` | Certificate card 145:364 | `certificates` → Certificates. The section's anchor is `sertifikati` (homepage «Изпити и сертификати» links here). |
 | `faq` | FAQ item 129:335 | `items` { question, answer (rich text, may hold links) } |
 | `figures` | Figure card 259:410 | `items` { figure, label } (two by two on a phone); `note` under them. Only official numbers. |
 | `callout` | Callout band 259:449 | `layout` (row / stack), `heading`, `text`, `cta`. Phone numbers and email addresses in a callout's text become links (`src/lib/linkify.ts`); a button into the voucher inquiry reports `voucher_apply_click`. |
-| `richText` | Section heading 259:2319 + prose | heading + rich text |
+| `richText` | Section heading 259:2319 + prose | heading + rich text. `layout` (v0.61.0): `text`, or `notebook`, the profession page's Long text / Notebook (592:409) alone and centred (818:6341): the body's H2 is the heading, a bullet list is ticked, a quote is the handwritten note, and the corner sticker is the programme's (`hero.sticker`) |
+| `stickers` | Sticker shelf 804:6341 / 835:12439 (v0.61.0) | heading, lead, `items` { title, sticker }: numbered die-cut stickers in the order entered, eight to a row from 1280px, four from 640px, two on a phone. The hero's count bubble takes its number from the shelf (`withComputedBubble`) |
 | `professions` | Direction card (236:3760) | heading only: every published profession, by direction |
 | `exams` | Data table 259:621 | heading only: the exams from 60 days ago on |
 | `teacherProgrammes` | Index card 264:448 with numbered List rows 259:2318 | heading only: every published programme, a card per theme |

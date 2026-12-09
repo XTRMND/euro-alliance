@@ -266,6 +266,13 @@ export const Programs: CollectionConfig = {
                     },
                   ],
                 },
+                {
+                  // Under the heading (818:6264): «Обучение с ваучери по програма на …».
+                  name: 'lead',
+                  type: 'textarea',
+                  label: 'Текст под заглавието',
+                  localized: true,
+                },
               ],
             },
           ],

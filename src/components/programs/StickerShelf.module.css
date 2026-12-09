@@ -1,0 +1,88 @@
+/* Sticker shelf (804:6341 / 835:12439): two to a row on a phone (12px apart, 24 between rows),
+   four from 640px, eight from 1280px (a 160px column each at 1440). The sticker is 100px in a
+   108px-tall box (122 in 128 from 1024px), then the number and the name, centred. */
+
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+}
+
+.sticker {
+  display: grid;
+  place-items: center;
+  width: 120px;
+  max-width: 100%;
+  height: 108px;
+}
+
+.sticker > span {
+  width: 100px;
+  rotate: var(--tilt, 0deg);
+}
+
+.number {
+  font: 700 0.875rem / 1.2 var(--font-display);
+  letter-spacing: 0.06em;
+  color: var(--color-brand-primary);
+}
+
+.title {
+  font: 800 1.25rem / 1.1 var(--font-display);
+  color: var(--color-brand-primary-strong);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 640px) {
+  .shelf {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px 12px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .item {
+    gap: 6px;
+    padding: 0 10px;
+  }
+
+  .sticker {
+    width: 140px;
+    height: 128px;
+    margin-bottom: 12px;
+  }
+
+  .sticker > span {
+    width: 122px;
+  }
+
+  .number {
+    font-size: 1rem;
+  }
+
+  .title {
+    font-size: 1.375rem;
+    line-height: 1.09;
+  }
+}
+
+/* One row once a column holds the longest word («Текстообработка» at 22px). */
+@media (min-width: 1280px) {
+  .shelf {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0;
+  }
+}

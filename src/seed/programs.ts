@@ -1,6 +1,7 @@
 import type { CourseTopic } from '@/lib/courses'
 import { destinations } from '@/lib/destinations'
 import { slugify } from '@/lib/slug'
+import { longText } from './professions'
 
 // The English language programs (130:1993 adults, 159:1993 students) with their textbook systems
 // and certificates: copy from the approved Figma file. Other languages have no frames and no
@@ -596,13 +597,17 @@ export const singlePrograms = [
       },
     ],
   },
+  // «Компютърно обучение» (258:3937 / 262:3673, Trello #51) on the profession page's layout. Every
+  // text is the old site's wording (euro-alliance.net/Computer-Education, and /Vouchers for the
+  // band and the courses' lead), changed only in case, dashes, quotes and the typo «ИНИДИВИДУАЛНО»;
+  // a slot the old site has no text for is empty. The bubble's number is counted from the shelf.
   {
     title: 'Компютърни курсове',
     type: 'computer',
     hero: {
-      heading: 'Компютърно обучение',
-      highlight: 'обучение',
-      lead: 'Професионални компютърни курсове и индивидуално обучение за възрастни: офис програми, интернет, уеб и графичен дизайн и специализиран софтуер.',
+      heading: 'Компютърно обучение за възрастни',
+      highlight: 'за възрастни',
+      lead: 'Професионални компютърни курсове и индивидуално обучение',
       ctas: [
         { label: 'Запишете се', destination: 'otherInquiry' },
         { label: 'Програмите', anchor: 'programi' },
@@ -610,57 +615,67 @@ export const singlePrograms = [
       sticker: 'computer',
       countBubble: { value: '8', label: 'програми' },
     },
+    upcoming: { lead: 'Обучение с ваучери по програма на Агенция по заетостта.' },
     sections: [
       {
-        blockType: 'indexCards',
-        anchor: 'programi',
-        heading: 'Програми по информационни технологии',
-        lead: 'Курсовете включват широко използвани програмни продукти за офис работа, графична обработка, работа в интернет и специализирани програми.',
-        cards: [
+        blockType: 'richText',
+        layout: 'notebook',
+        body: longText([
+          { h2: 'Компютърно обучение' },
           {
-            title: 'Офис програми',
-            marker: 'number',
-            count: 'chip',
-            rows: [
-              { text: 'Текстообработка' },
-              { text: 'Електронни таблици' },
-              { text: 'Презентации' },
-              { text: 'Бази данни' },
+            p: 'Курсове от малки групи с индивидуална компютърна техника за всеки в съвременно оборудвани кабинети.',
+          },
+          {
+            ul: [
+              'Групите в присъствената и смесена форма са с 8 до 12 лица.',
+              'Дистанционни компютърни обучения с Google Classroom.',
             ],
           },
           {
-            title: 'Интернет и дизайн',
-            marker: 'number',
-            count: 'chip',
-            rows: [{ text: 'Интернет и e-mail клиенти' }, { text: 'Web и графичен дизайн' }],
+            p: 'Преподаватели с дългогодишен опит в обучението и с необходимата професионална квалификация и сертификати.',
           },
+          { quote: 'компютърна техника за всеки' },
+        ]),
+      },
+      {
+        blockType: 'steps',
+        layout: 'band',
+        heading: 'Как да кандидатствате за безплатен ваучер',
+        highlight: 'безплатен ваучер',
+        lead: 'ЕВРО-АЛИАНС ООД има сключено споразумение с Агенция по заетостта за обучения с ваучери.',
+        callout: {
+          heading: 'Внимание!',
+          text: 'Преди да кандидатствате първо се свържете с ЕВРО-АЛИАНС ООД за съгласуване на вашето обучение! Тел.: 0886 601 108, e-mail: office@euro-alliance.net',
+          cta: { label: 'Обучение с ваучери', destination: 'vouchers' },
+        },
+        items: [
+          { title: 'На страницата на Агенцията натиснете на „Заяви ваучер за обучение тук!“' },
+          { title: 'Следвайте указанията във формуляра за кандидатстване' },
+          { title: 'За доставчик на обучение изберете ЕВРО-АЛИАНС ООД' },
+          { title: 'Попълнете изискуемите полета и подайте електронно заявлението' },
           {
-            title: 'Техника и софтуер',
-            marker: 'number',
-            count: 'chip',
-            rows: [{ text: 'Компютри, периферия и мрежи' }, { text: 'Специализиран софтуер' }],
+            title:
+              'В срока определен от Агенция по заетостта ще получите одобрение или отказ за издаването на ваучер.',
           },
         ],
       },
       {
-        blockType: 'features',
-        heading: 'Как протичат курсовете',
+        blockType: 'stickers',
+        anchor: 'programi',
+        heading: 'Програми по информационни технологии',
+        highlight: 'технологии',
+        lead: 'Компютърните курсове включват широко използвани програмни продукти с приложение в офис работата, графичната обработка, работа в Интернет и специализирани програмни продукти.',
+        // The old site's order.
         items: [
-          {
-            title: 'Присъствено и смесено',
-            text: 'Малки групи от 8 до 12 души, всеки със собствен компютър, в съвременно оборудвани кабинети.',
-          },
-          { title: 'Дистанционно', text: 'Онлайн компютърни курсове в Google Classroom.' },
-          {
-            title: 'Преподаватели',
-            text: 'С дългогодишен опит в обучението, професионална квалификация и сертификати.',
-          },
+          { title: 'Компютри, периферия и мрежи', sticker: 'hardware-and-networks' },
+          { title: 'Текстообработка', sticker: 'word-processing' },
+          { title: 'Електронни таблици', sticker: 'spreadsheets' },
+          { title: 'Презентации', sticker: 'presentations' },
+          { title: 'Интернет и e-mail клиенти', sticker: 'internet-and-email' },
+          { title: 'Бази данни', sticker: 'databases' },
+          { title: 'Web и графичен дизайн', sticker: 'web-and-graphic-design' },
+          { title: 'Специализиран софтуер', sticker: 'specialised-software' },
         ],
-        callout: {
-          heading: 'Безплатно с ваучер',
-          text: 'Курсове по дигитални умения (DigComp), базово и средно ниво, с ваучер от Агенцията по заетостта.',
-          cta: { label: 'Обучение с ваучери', destination: 'vouchers' },
-        },
       },
     ],
   },
