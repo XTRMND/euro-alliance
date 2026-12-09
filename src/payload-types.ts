@@ -4383,9 +4383,6 @@ export interface About {
           title: string;
           text?: string | null;
           sticker?: ('key' | 'diploma' | 'medal' | 'seedling') | null;
-          /**
-           * Сканиран документ или снимка. В момента не се показва на страницата.
-           */
           image?: (number | null) | Media;
           id?: string | null;
         }[]
