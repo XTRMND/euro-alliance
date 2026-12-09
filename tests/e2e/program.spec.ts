@@ -132,6 +132,20 @@ test.describe('a profession’s page', () => {
 
   const slug = 'agroekologia-i-rastitelna-zashtita'
 
+  // Trello #49: the layout of «За професията» is told by the page, so the reveal's hidden marker
+  // can't confuse it. Here the notebook sits beside the brochure.
+  test('lays the notebook and the brochure out as a pair', async ({ page }) => {
+    await page.goto(routes.profession(slug))
+    const about = page.locator('section[data-layout]')
+    await expect(about).toHaveAttribute('data-layout', 'pair')
+    const [notebook, brochure] = await Promise.all([
+      about.locator('> :not([hidden])').nth(0).boundingBox(),
+      about.locator('> :not([hidden])').nth(1).boundingBox(),
+    ])
+    // Side by side, the brochure in the right half.
+    expect(brochure!.x).toBeGreaterThan(notebook!.x + notebook!.width - 1)
+  })
+
   test('has the profession’s facts and a tab per degree', async ({ page }) => {
     await page.goto(routes.profession(slug))
 

@@ -12,6 +12,11 @@ import styles from './Brochure.module.css'
 // server isn't built, nor counting its pages (Figma's «4 стр.»), and the file has no description
 // for Figma's line under the title. Hidden without a brochure. On
 // hover or focus the front sheet straightens and lifts (0.25 s).
+//
+// Two layouts from 1024px (Trello #49): beside the notebook, the tall centred one (Size=Feature,
+// 592:415); on its own (`alone`), the horizontal card (Size=Desktop, 572:245 in 829:6497): a white
+// card 640 wide, the sheets on the left and the copy, left-aligned, on the right. Below 1024px
+// both are the stacked, centred one.
 
 type BrochureFile = Pick<File, 'title' | 'url' | 'filesize' | 'filename'>
 
@@ -19,15 +24,21 @@ export async function Brochure({
   file,
   name,
   topic,
+  alone = false,
 }: {
   file: BrochureFile
   name: string
   topic?: StickerTopic | null
+  /** The section has no notebook: the horizontal card, centred. */
+  alone?: boolean
 }) {
   const t = await getTranslations('profession.brochure')
   if (!file.url) return null
   return (
-    <section className={styles.brochure} aria-labelledby="brochure-title">
+    <section
+      className={[styles.brochure, alone ? styles.alone : ''].filter(Boolean).join(' ')}
+      aria-labelledby="brochure-title"
+    >
       <div className={styles.sheets} aria-hidden="true">
         <span className={styles.back} />
         <span className={styles.middle} />

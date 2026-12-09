@@ -33,7 +33,7 @@ import {
   sharedFormNumber,
   sharedScope,
 } from '@/lib/profession-page'
-import { professionDegrees } from '@/lib/professions'
+import { aboutLayout, professionDegrees } from '@/lib/professions'
 import { anchors, queryParams, routes, topicValues } from '@/lib/routes'
 import { pageMetadata } from '@/lib/seo'
 import type { Media } from '@/payload-types'
@@ -235,10 +235,20 @@ export default async function ProfessionPage({ params, searchParams }: Params) {
         <section
           className={[styles.about, landing.revealItems].join(' ')}
           aria-label={profession.name}
+          // The layout is told, not counted: the reveal's hidden marker is a child too, so
+          // `:only-child` never matched a lone brochure (Trello #49).
+          data-layout={aboutLayout(Boolean(profession.longText), Boolean(brochure?.url))}
         >
           <RevealOnScroll />
           {profession.longText && <Notebook text={profession.longText} topic={topic} />}
-          {brochure?.url && <Brochure file={brochure} name={profession.name} topic={topic} />}
+          {brochure?.url && (
+            <Brochure
+              file={brochure}
+              name={profession.name}
+              topic={topic}
+              alone={!profession.longText}
+            />
+          )}
         </section>
       )}
 

@@ -29,7 +29,7 @@ import {
   projectOf,
   sharedSubjects,
 } from '@/lib/course-profession'
-import { hasProfession, professionDegrees, subjectsTotal } from '@/lib/professions'
+import { aboutLayout, hasProfession, professionDegrees, subjectsTotal } from '@/lib/professions'
 import { CourseGroups } from '@/components/courses/CourseGroups'
 import { availabilityOf } from '@/lib/availability'
 import { courseState, currentGroups } from '@/lib/course-state'
@@ -310,6 +310,10 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
           <section
             className={[styles.about, landing.revealItems].join(' ')}
             aria-label={tp('about')}
+            data-layout={aboutLayout(
+              Boolean(course.longText),
+              Boolean(professionPage?.brochure?.url),
+            )}
           >
             <RevealOnScroll />
             {course.longText && <Notebook text={course.longText} topic={topic} />}
@@ -318,6 +322,7 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
                 file={professionPage.brochure}
                 name={profession.name}
                 topic={profession.topic}
+                alone={!course.longText}
               />
             )}
           </section>
