@@ -133,17 +133,29 @@ test.describe('a profession’s page', () => {
   const slug = 'agroekologia-i-rastitelna-zashtita'
 
   // Trello #49: the layout of «За професията» is told by the page, so the reveal's hidden marker
-  // can't confuse it. Here the notebook sits beside the brochure.
-  test('lays the notebook and the brochure out as a pair', async ({ page }) => {
+  // can't confuse it: a pair sits side by side, and one part alone is centred, never left in the
+  // first column with the other half empty. (Which of the two this database has depends on its
+  // seed.)
+  test('lays «За професията» out by what it holds', async ({ page }) => {
     await page.goto(routes.profession(slug))
     const about = page.locator('section[data-layout]')
-    await expect(about).toHaveAttribute('data-layout', 'pair')
-    const [notebook, brochure] = await Promise.all([
-      about.locator('> :not([hidden])').nth(0).boundingBox(),
-      about.locator('> :not([hidden])').nth(1).boundingBox(),
-    ])
-    // Side by side, the brochure in the right half.
-    expect(brochure!.x).toBeGreaterThan(notebook!.x + notebook!.width - 1)
+    const parts = about.locator('> :not([hidden])')
+    const count = await parts.count()
+    expect(count).toBeGreaterThanOrEqual(1)
+    const layout = await about.getAttribute('data-layout')
+    if (count === 2) {
+      expect(layout).toBe('pair')
+      const [first, second] = await Promise.all([
+        parts.nth(0).boundingBox(),
+        parts.nth(1).boundingBox(),
+      ])
+      expect(second!.x).toBeGreaterThan(first!.x + first!.width - 1)
+    } else {
+      expect(layout).toMatch(/^(notebook|brochure)$/)
+      const [section, part] = await Promise.all([about.boundingBox(), parts.first().boundingBox()])
+      const centre = (box: { x: number; width: number }) => box.x + box.width / 2
+      expect(Math.abs(centre(part!) - centre(section!))).toBeLessThan(2)
+    }
   })
 
   test('has the profession’s facts and a tab per degree', async ({ page }) => {
