@@ -8,6 +8,7 @@ import { IndexCard } from '@/components/patterns/IndexCard'
 import { SectionHeading } from '@/components/patterns/SectionHeading'
 import { AudienceTabs } from '@/components/programs/AudienceTabs'
 import { ExamsTable } from '@/components/programs/ExamsTable'
+import { AboutSection } from '@/components/professions/AboutSection'
 import { BenefitsDiagram } from '@/components/professions/BenefitsDiagram'
 import { Brochure } from '@/components/professions/Brochure'
 import { FundingBand } from '@/components/professions/FundingBand'
@@ -33,7 +34,7 @@ import {
   sharedFormNumber,
   sharedScope,
 } from '@/lib/profession-page'
-import { aboutLayout, professionDegrees } from '@/lib/professions'
+import { professionDegrees } from '@/lib/professions'
 import { anchors, queryParams, routes, topicValues } from '@/lib/routes'
 import { pageMetadata } from '@/lib/seo'
 import type { Media } from '@/payload-types'
@@ -232,26 +233,22 @@ export default async function ProfessionPage({ params, searchParams }: Params) {
         />
       )}
 
-      {(profession.longText || brochure?.url) && (
-        <section
-          className={[styles.about, landing.revealItems].join(' ')}
-          aria-label={profession.name}
-          // The layout is told, not counted: the reveal's hidden marker is a child too, so
-          // `:only-child` never matched a lone brochure (Trello #49).
-          data-layout={aboutLayout(Boolean(profession.longText), Boolean(brochure?.url))}
-        >
-          <RevealOnScroll />
-          {profession.longText && <Notebook text={profession.longText} topic={topic} />}
-          {brochure?.url && (
+      <AboutSection
+        label={profession.name}
+        notebook={
+          profession.longText ? <Notebook text={profession.longText} topic={topic} /> : undefined
+        }
+        brochure={
+          brochure?.url ? (
             <Brochure
               file={brochure}
               name={profession.name}
               topic={topic}
               alone={!profession.longText}
             />
-          )}
-        </section>
-      )}
+          ) : undefined
+        }
+      />
 
       {benefits.length > 0 && <BenefitsDiagram benefits={benefits} document={samplePhoto} />}
 
