@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  aboutLayout,
   degreeRow,
   hasProfession,
   professionDegrees,
@@ -45,5 +46,14 @@ describe('professions', () => {
     expect(slugs).toContain('hotelierstvo-101303')
     expect(slugs).toContain('agroekologia-i-rastitelna-zashtita')
     expect(professions.every((profession) => profession.topic)).toBe(true)
+  })
+})
+
+// Trello #49: the section's layout comes from what it holds, not from counting its children.
+describe('aboutLayout', () => {
+  it('names the pair, and either one alone', () => {
+    expect(aboutLayout(true, true)).toBe('pair')
+    expect(aboutLayout(true, false)).toBe('notebook')
+    expect(aboutLayout(false, true)).toBe('brochure')
   })
 })

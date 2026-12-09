@@ -33,9 +33,15 @@
     padding-block: 88px;
   }
 
-  .about:has(> :only-child) {
+  /* One of the two alone: centred, in a 640 column. A lone brochure is the horizontal card, in
+     a shorter band (829:6497). */
+  .about:is([data-layout='notebook'], [data-layout='brochure']) {
     grid-template-columns: minmax(0, 640px);
     justify-content: center;
+  }
+
+  .about[data-layout='brochure'] {
+    padding-block: 64px;
   }
 
   .section {

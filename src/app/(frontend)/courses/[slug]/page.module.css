@@ -31,7 +31,7 @@
     padding-top: 24px;
   }
 
-  .content .about:has(> :only-child) {
+  .content .about:is([data-layout='notebook'], [data-layout='brochure']) {
     grid-template-columns: minmax(0, 640px);
     justify-content: center;
   }

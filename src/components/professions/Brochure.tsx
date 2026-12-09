@@ -12,6 +12,11 @@ import styles from './Brochure.module.css'
 // server isn't built, nor counting its pages (Figma's «4 стр.»), and the file has no description
 // for Figma's line under the title. Hidden without a brochure. On
 // hover or focus the front sheet straightens and lifts (0.25 s).
+//
+// Two layouts from 1024px (Trello #49): beside the notebook, the tall centred one (Size=Feature,
+// 592:415); on its own (`alone`), the horizontal card (Size=Desktop, 572:245 in 829:6497): a white
+// card 640 wide, the sheets on the left and the copy, left-aligned, on the right. Below 1024px
+// both are the stacked, centred one.
 
 type BrochureFile = Pick<File, 'title' | 'url' | 'filesize' | 'filename'>
 
@@ -19,16 +24,31 @@ export async function Brochure({
   file,
   name,
   topic,
+  alone = false,
 }: {
   file: BrochureFile
   name: string
   topic?: StickerTopic | null
+  /** The section has no notebook: the horizontal card, centred. */
+  alone?: boolean
 }) {
   const t = await getTranslations('profession.brochure')
   if (!file.url) return null
   return (
-    <section className={styles.brochure} aria-labelledby="brochure-title">
-      <div className={styles.sheets} aria-hidden="true">
+    <section
+      className={[styles.brochure, alone ? styles.alone : ''].filter(Boolean).join(' ')}
+      aria-labelledby="brochure-title"
+    >
+      {/* The cover opens the PDF too, as «Отвори» does (the user, 09.12.2026). It's the same
+          destination twice, so the keyboard and screen readers get the one named link below. */}
+      <a
+        href={file.url}
+        target="_blank"
+        rel="noopener"
+        className={styles.sheets}
+        aria-hidden="true"
+        tabIndex={-1}
+      >
         <span className={styles.back} />
         <span className={styles.middle} />
         <span className={styles.front}>
@@ -40,7 +60,7 @@ export async function Brochure({
           <span className={styles.coverName}>{name}</span>
         </span>
         <Tape className={styles.tape} />
-      </div>
+      </a>
       <div className={styles.copy}>
         <p className={styles.kicker}>{t('kicker')}</p>
         <h2 className={styles.title} id="brochure-title">

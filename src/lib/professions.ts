@@ -74,3 +74,13 @@ export const scopeSample: Record<CourseScope, SampleKind> = {
   whole: 'qualification',
   part: 'training',
 }
+
+/**
+ * How «За професията» / «За курса» is laid out, from what it holds (Trello #49): the notebook
+ * beside the brochure, or one of them alone and centred. Told to the styles as `data-layout`,
+ * since the section also holds the reveal's hidden marker and can't count its own children.
+ */
+export function aboutLayout(notebook: boolean, brochure: boolean) {
+  if (notebook && brochure) return 'pair' as const
+  return notebook ? ('notebook' as const) : ('brochure' as const)
+}

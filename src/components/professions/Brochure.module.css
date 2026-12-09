@@ -12,6 +12,7 @@
 
 .sheets {
   position: relative;
+  display: block;
   width: min(100%, 325px);
   aspect-ratio: 325.5 / 434;
   container-type: inline-size;
@@ -107,6 +108,44 @@
   align-items: center;
   justify-content: center;
   padding-top: 8px;
+}
+
+/* On its own (829:6497; Size=Desktop, 572:245): a white card 640 wide, the sheets (226 × 305) on
+   the left, the copy on the right, left-aligned. Only from 1024px. */
+@media (min-width: 1024px) {
+  .alone {
+    grid-template-columns: 226px minmax(0, 1fr);
+    gap: 36px;
+    align-items: center;
+    justify-items: stretch;
+    width: min(100%, 640px);
+    padding: 28px 32px;
+    border-radius: 8px;
+    background: var(--color-bg-page);
+    filter: drop-shadow(0 6px 9px rgb(var(--shadow-rgb) / 0.08));
+  }
+
+  .alone .sheets {
+    width: 226px;
+    aspect-ratio: 226 / 305;
+  }
+
+  .alone .front {
+    background: var(--color-bg-page);
+  }
+
+  .alone .copy {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .alone .title {
+    font: 700 1.8125rem / 1.07 var(--font-display);
+  }
+
+  .alone .actions {
+    justify-content: flex-start;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
