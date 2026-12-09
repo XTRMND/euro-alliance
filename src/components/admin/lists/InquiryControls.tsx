@@ -129,7 +129,6 @@ export function Notes({ id, notes }: { id: number; notes: string }) {
  * go with it, by the collection's hook) and returns to the list.
  */
 export function DeleteInquiry({ id, listHref }: { id: number; listHref: string }) {
-  const router = useRouter()
   const [asking, setAsking] = useState(false)
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState(false)
@@ -142,8 +141,9 @@ export function DeleteInquiry({ id, listHref }: { id: number; listHref: string }
           credentials: 'include',
         })
         if (!response.ok) throw new Error(String(response.status))
-        router.replace(listHref)
-        router.refresh()
+        // A full load of the list: Payload's list view keeps writing its own query to the address,
+        // and a soft navigation could leave the deleted inquiry's id in it.
+        window.location.assign(listHref)
       } catch {
         setError(true)
       }
