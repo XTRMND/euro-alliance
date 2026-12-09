@@ -270,6 +270,58 @@ describe('submitting an inquiry', () => {
   })
 })
 
+describe('deleting an inquiry', () => {
+  // The user, 09.12.2026: administrators can delete an inquiry from the admin.
+  it('is the administrators’, and takes the visitor’s files with it', async () => {
+    const result = await submitInquiry(
+      payload,
+      { ...visitor, topic: 'translation', office: 'plovdiv' },
+      [pdf],
+    )
+    const id = (result as { id: number }).id
+    const inquiry = await payload.findByID({
+      collection: 'inquiries',
+      id,
+      depth: 0,
+      overrideAccess: true,
+    })
+    const [file] = inquiry.files as number[]
+    expect(file).toBeTypeOf('number')
+
+    // An editor can read and update inquiries, not delete them.
+    await expect(
+      payload.delete({
+        collection: 'inquiries',
+        id,
+        overrideAccess: false,
+        user: { id: 0, role: 'editor', collection: 'users' } as never,
+      }),
+    ).rejects.toThrow()
+    expect(
+      (await payload.count({ collection: 'inquiries', where: { id: { equals: id } } })).totalDocs,
+    ).toBe(1)
+
+    await payload.delete({
+      collection: 'inquiries',
+      id,
+      overrideAccess: false,
+      user: { id: 0, role: 'admin', collection: 'users' } as never,
+    })
+    expect(
+      (await payload.count({ collection: 'inquiries', where: { id: { equals: id } } })).totalDocs,
+    ).toBe(0)
+    expect(
+      (
+        await payload.count({
+          collection: 'inquiry-files',
+          where: { id: { equals: file } },
+          overrideAccess: true,
+        })
+      ).totalDocs,
+    ).toBe(0)
+  })
+})
+
 describe('retention', () => {
   it('deletes inquiries older than a year unless they led to a contract', async () => {
     const make = async (state: 'new' | 'contract', createdAt: string) =>

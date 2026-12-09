@@ -7,7 +7,8 @@ import styles from './inquiries.module.css'
 
 // What the team changes on an inquiry (371:1332): its status, whether it led to a contract, and
 // the internal notes. Each change is saved through Payload's API as the signed-in user, then the
-// screen is read again (the list's pills and the menu's count follow).
+// screen is read again (the list's pills and the menu's count follow). An administrator can also
+// delete the inquiry, with its files, after confirming (the user, 09.12.2026).
 
 async function save(id: number, data: Record<string, unknown>) {
   const response = await fetch(`/api/inquiries/${id}`, {
@@ -119,6 +120,66 @@ export function Notes({ id, notes }: { id: number; notes: string }) {
           </span>
         )}
       </div>
+    </div>
+  )
+}
+
+/**
+ * «Изтрий запитването», for administrators: asks once more, then deletes the inquiry (its files
+ * go with it, by the collection's hook) and returns to the list.
+ */
+export function DeleteInquiry({ id, listHref }: { id: number; listHref: string }) {
+  const router = useRouter()
+  const [asking, setAsking] = useState(false)
+  const [pending, startTransition] = useTransition()
+  const [error, setError] = useState(false)
+  const remove = () => {
+    setError(false)
+    startTransition(async () => {
+      try {
+        const response = await fetch(`/api/inquiries/${id}`, {
+          method: 'DELETE',
+          credentials: 'include',
+        })
+        if (!response.ok) throw new Error(String(response.status))
+        router.replace(listHref)
+        router.refresh()
+      } catch {
+        setError(true)
+      }
+    })
+  }
+  return (
+    <div className={styles.remove}>
+      {asking ? (
+        <>
+          <p className={styles.removeQuestion}>
+            Запитването и качените към него файлове ще бъдат изтрити завинаги. Сигурни ли сте?
+          </p>
+          <div className={styles.notesActions}>
+            <button type="button" className={styles.danger} disabled={pending} onClick={remove}>
+              Да, изтрий
+            </button>
+            <button
+              type="button"
+              className={styles.cancel}
+              disabled={pending}
+              onClick={() => setAsking(false)}
+            >
+              Отказ
+            </button>
+          </div>
+        </>
+      ) : (
+        <button type="button" className={styles.removeButton} onClick={() => setAsking(true)}>
+          Изтрий запитването
+        </button>
+      )}
+      {error && (
+        <span role="alert" className={styles.error}>
+          Не се изтри. Опитайте пак.
+        </span>
+      )}
     </div>
   )
 }
