@@ -275,6 +275,7 @@ Waiting on the client:
 
 Waiting on the user:
 - Which CDN (purge API for `docs/cms-schema.md` § 9).
+- «Обучение за земеделци» (v0.72.0) has no page: its address leads to the profession's. Its texts stay in the admin, shown nowhere: which move to the profession's page (the seven subjects, the fifth condition, the documents' checklist, the «настаняване, изхранване…» strip, the hero's lead)? Then the programme's editor can go from the admin.
 - «Уведоми ме» (v0.66.0): the site e-mails nobody, the office writes to «Чакащи известие» by hand: sending from the site needs SMTP and double opt-in first. A request is deleted a year after it was left or the night after it is marked «Уведомен»: is that the wanted reading of «or until notified»? The error colour is the wizard's navy, not Figma's red [the card]. A profession's degree without courses still opens the wizard. The rate limits are in memory, per app instance.
 - SMTP provider and sender domain (PR 11).
 - How scheduled jobs run (PR 11 built both): `JOBS_AUTORUN=true` in the app (single server only), or a system cron calling `/api/payload-jobs/run` every minute and `/handle-schedules` plus `/run?queue=nightly` nightly with `CRON_SECRET` (README). Until one is set up, failed inquiry emails aren't retried and retention doesn't run.

@@ -16,7 +16,6 @@ const snapshots = [
   { name: 'vouchers', path: routes.vouchers() },
   { name: 'professions', path: routes.professions() },
   { name: 'teachers', path: routes.teachers() },
-  { name: 'farmers', path: routes.farmers() },
   { name: 'computer-courses', path: routes.computerCourses() },
   { name: 'translations', path: routes.translations() },
   { name: 'news', path: routes.news() },

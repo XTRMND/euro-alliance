@@ -247,6 +247,9 @@ function withQuery(path: string, name: string, value: string | undefined): strin
   return value ? `${path}?${new URLSearchParams({ [name]: value })}` : path
 }
 
+/** The slug of the farmers' profession, 081105 (the seed's). */
+export const farmersProfessionSlug = 'agroekologia-i-rastitelna-zashtita'
+
 export const routes = {
   home: () => '/',
   /** «Езици», the language courses' listing (Trello #39), on one of its tabs or languages. */
@@ -267,7 +270,18 @@ export const routes = {
       degree?.toLowerCase(),
     ),
   teachers: () => `/${segments.vocational}/${segments.teachers}`,
+  /**
+   * «Обучение за земеделци», the old address: no page of its own since v0.72.0 (Trello #62), it
+   * leads to the farmers' profession (301).
+   */
   farmers: () => `/${segments.vocational}/${segments.farmers}`,
+  /**
+   * The farmers' one overview: the page of their profession, «Агроекология и растителна защита»
+   * (081105). Its slug is the seed's; a profession renamed in the admin keeps its address only
+   * if its slug is left alone.
+   */
+  farmersProfession: () =>
+    `/${segments.vocational}/${segments.professions}/${farmersProfessionSlug}`,
   computerCourses: () => `/${segments.computerCourses}`,
   translations: () => `/${segments.translations}`,
   news: (page = 1) =>

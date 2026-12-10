@@ -96,7 +96,8 @@ describe('seed', () => {
       [
         '/professional-education/professions-and-specialty',
         '/professional-education/pedagogical-specialists',
-        '/professional-education/training-for-farmers',
+        // The farmers' one overview is their profession's page (Trello #62).
+        '/professional-education/professions-and-specialty/agroekologia-i-rastitelna-zashtita',
         '/computer-education',
       ],
       '/translations',

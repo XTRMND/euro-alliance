@@ -511,37 +511,36 @@ test.describe('pedagogical specialists', () => {
   })
 })
 
+// «Обучение за земеделци» has no page of its own (Trello #62): its address, and the old site's,
+// lead to the farmers' profession, where their courses are.
 test.describe('farmers', () => {
-  test.use({ viewport: { width: 1440, height: 900 } })
+  test('the programme’s address leads to the profession’s page for good', async ({
+    page,
+    request,
+  }) => {
+    const target = routes.farmersProfession()
+    const first = await request.get(routes.farmers(), { maxRedirects: 0 })
+    expect(first.status()).toBe(308)
+    expect(first.headers().location).toBe(target)
 
-  test('who can take part: the curriculum, the conditions and the documents', async ({ page }) => {
-    await page.goto(routes.farmers())
-
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Обучение за земеделци')
-    await page.getByRole('link', { name: 'Кой може да участва' }).click()
-    const part = page.locator('#uchastie')
-    await expect(part).toBeInViewport()
-    const card = (name: string) =>
-      part.locator('article', { has: page.getByRole('heading', { name }) })
-    await expect(card('Учебна програма').getByRole('listitem')).toHaveCount(7)
-    await expect(card('Кой може да участва').getByRole('listitem')).toHaveCount(5)
-    await expect(
-      part.getByRole('heading', { name: 'Документи преди старта на обучението' }),
-    ).toBeVisible()
+    // The old site's address: its case is fixed first, then the same way.
+    await page.goto('/Professional-Education/Training-for-farmers')
+    await expect(page).toHaveURL(target)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Агроекология и растителна защита',
+    )
   })
 
-  test('the funding shows the project with its EU logos', async ({ page }) => {
-    await page.goto(routes.farmers())
-
-    const project = page.locator('article', {
-      has: page.getByRole('heading', {
-        name: 'Повишаване знанията на земеделски стопани чрез професионални обучения',
-      }),
-    })
-    await expect(project).toContainText('808 140,00 лв (413 195,42 €)')
-    await expect(
-      project.getByRole('img', { name: /Съфинансирано от Европейския съюз/ }),
-    ).toBeVisible()
+  test('the homepage’s card and the header’s link go to the profession’s page', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(routes.home())
+    const hrefs = await page
+      .getByRole('link', { name: /земеделци|Земеделски производители/ })
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+    expect(hrefs.length).toBeGreaterThan(0)
+    for (const href of hrefs) expect(href).toBe(routes.farmersProfession())
   })
 })
 
