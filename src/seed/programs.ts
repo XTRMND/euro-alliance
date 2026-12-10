@@ -488,7 +488,7 @@ export const singlePrograms = [
       },
       {
         blockType: 'steps',
-        layout: 'plainBand',
+        layout: 'board',
         heading: 'Обучения за педагогически специалисти',
         highlight: 'педагогически специалисти',
         callout: { cta: { label: 'Заявете обучение', destination: 'otherInquiry' } },

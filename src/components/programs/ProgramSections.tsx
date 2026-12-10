@@ -38,7 +38,7 @@ import landing from '@/styles/landing.module.css'
 import { PriceBand } from './PriceBand'
 import { AboutSection } from '@/components/professions/AboutSection'
 import { Notebook } from '@/components/professions/Notebook'
-import { VoucherBand } from './VoucherBand'
+import { FormatsBoard } from './FormatsBoard'
 import { VoucherWindow } from './VoucherWindow'
 import { externalUrl } from '@/lib/destinations'
 
@@ -479,15 +479,14 @@ function SectionContent({
           />
         )
       }
-      // «Стъпки» as the navy torn band, without a kicker (827:6713): the callout is its warning
-      // and its button.
-      if (section.blockType === 'steps' && section.layout === 'plainBand') {
+      // «Стъпки» as rows on a chalkboard, on paper (912:1690, Trello #57): the callout's button is
+      // its primary button.
+      if (section.blockType === 'steps' && section.layout === 'board') {
         const button = calloutButton(callout?.cta)
         return (
-          <VoucherBand
+          <FormatsBoard
             id={id}
             anchor={section.anchor}
-            kicker={false}
             heading={section.heading}
             highlight={section.highlight}
             lead={section.lead}
@@ -496,11 +495,7 @@ function SectionContent({
             note={section.note}
             action={
               button.action ??
-              (button.cta && (
-                <Button variant="accent" href={button.cta.href}>
-                  {button.cta.label}
-                </Button>
-              ))
+              (button.cta && <Button href={button.cta.href}>{button.cta.label}</Button>)
             }
           />
         )

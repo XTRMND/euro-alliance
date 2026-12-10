@@ -3,6 +3,7 @@ import { Breadcrumb } from '@/components/patterns/Breadcrumb'
 import { CountBubble } from '@/components/patterns/CountBubble'
 import { withHighlight } from '@/components/patterns/Highlight'
 import { CourseVisual } from '@/components/visuals/CourseVisual'
+import { ChalkboardArt } from '@/components/visuals/ChalkboardArt'
 import { WindowsArt } from '@/components/visuals/WindowsArt'
 import type { Program } from '@/payload-types'
 import landing from '@/styles/landing.module.css'
@@ -16,7 +17,8 @@ import styles from './ProgramHero.module.css'
 // follows the buttons. It lands once like the course page: the copy rises, the sticker settles
 // from Pose=Intro, the bubble turns in. The H1 rises without fading (it's the LCP candidate).
 // «Компютърно обучение» has art of its own in the same box: two windows with the sticker on the
-// front one's screen (895:1338, Trello #56).
+// front one's screen (895:1338, Trello #56); «Педагогически специалисти» a chalkboard with the
+// sticker on its slate, and a white edge on its bubble (911:1533, Trello #57).
 
 type ProgramHeroProps = {
   program: Program
@@ -49,6 +51,8 @@ export function ProgramHero({ program, breadcrumb, actions }: ProgramHeroProps) 
           <div className={styles.art}>
             {program.type === 'computer' ? (
               <WindowsArt topic={hero.sticker} className={styles.windows} />
+            ) : program.type === 'teachers' ? (
+              <ChalkboardArt topic={hero.sticker} className={styles.windows} />
             ) : (
               <CourseVisual
                 topic={hero.sticker}
@@ -65,6 +69,7 @@ export function ProgramHero({ program, breadcrumb, actions }: ProgramHeroProps) 
                 className={[
                   styles.bubble,
                   program.type === 'computer' && styles.windowsBubble,
+                  program.type === 'teachers' && styles.boardBubble,
                   landing.badge,
                 ]
                   .filter(Boolean)
