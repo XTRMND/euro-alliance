@@ -796,3 +796,10 @@ From profession → course nesting, part 2: the farmers' one overview (v0.72.0, 
 - In the admin «Земеделски стопани › Страница» still opens that programme: an editor can change texts that no page shows. Not hidden yet: it waits for the decision above.
 - Checked: e2e (the 308 and its target, the old site's address end to end, the homepage's and the header's links), the seed test's header addresses, by hand.
 
+From profession → course nesting, part 3: the eight IT courses (v0.73.0, 10.12.2026; Trello #62, point 5; branch `feat/nesting-it-courses`, on top of `feat/nesting-farmers`):
+- The eight IT programmes were already course records: `seed/courses.json` has had them since the first staging seed, in the computer branch, published, running and without a group, with one shared description. So staging's «Компютърно обучение» listed ten cards (the eight and the two DigComp voucher courses), not the two the notes of v0.61.0 and v0.63.0 speak of. No duplicates are made.
+- They are hidden («Скрий напълно») until the office announces them: in the fixture (`availability: hidden`, for a new database) and by the migration `it_courses_hidden` for an existing one, each only while it is still as imported (computer branch, running, no group). «Покажи отново» in the admin brings one back as a normal Course card on the page.
+- The staging seed gives a fixture's «Провежда се» to a new course only: run again, it never hides a course the office has shown.
+- The hero's bubble still says «8 програми», counted from the sticker shelf kept in the CMS (v0.63.0). The shelf and these eight courses now say the same thing twice in the admin: open.
+- Checked: a unit test on the fixture (the eight titles in the old site's order, hidden, no groups; every other course untouched), the migration against a local database seeded like staging (the eight hidden in the published row and every version, the two DigComp courses left running).
+

@@ -69,6 +69,7 @@ import * as migration_20261210_115824_teachers_v2 from './20261210_115824_teache
 import * as migration_20261210_120612_notify_requests from './20261210_120612_notify_requests';
 import * as migration_20261210_164012_history_pennant from './20261210_164012_history_pennant';
 import * as migration_20261210_170824_header_vocational_label from './20261210_170824_header_vocational_label';
+import * as migration_20261210_172026_it_courses_hidden from './20261210_172026_it_courses_hidden';
 
 export const migrations = [
   {
@@ -424,6 +425,11 @@ export const migrations = [
   {
     up: migration_20261210_170824_header_vocational_label.up,
     down: migration_20261210_170824_header_vocational_label.down,
-    name: '20261210_170824_header_vocational_label'
+    name: '20261210_170824_header_vocational_label',
+  },
+  {
+    up: migration_20261210_172026_it_courses_hidden.up,
+    down: migration_20261210_172026_it_courses_hidden.down,
+    name: '20261210_172026_it_courses_hidden'
   },
 ];
