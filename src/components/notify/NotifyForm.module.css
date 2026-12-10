@@ -1,0 +1,197 @@
+/* Notify me (858:1281). Stack: the label, the field, the button as wide as the host, the consent.
+   Row (wide hosts, from 1024px): 440 wide, the button beside the field. 12px between the parts. */
+
+.notify {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.label {
+  font: 500 0.875rem / 1.5 var(--font-body);
+  color: var(--color-text-muted);
+}
+
+.controls {
+  display: grid;
+  gap: 12px;
+}
+
+.inputWrap {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-button);
+  background: var(--color-bg-page);
+  font: 400 0.9375rem / 1.5 var(--font-body);
+  color: var(--color-text-primary);
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Invalid: the contact wizard's error colour (the site has no red; Figma's is a stand-in). */
+.input[aria-invalid='true'] {
+  border-color: var(--color-brand-primary-strong);
+  box-shadow: inset 0 0 0 0.5px var(--color-brand-primary-strong);
+}
+
+.error {
+  font: 600 0.875rem / 20px var(--font-body);
+  color: var(--color-brand-primary-strong);
+}
+
+.error::before {
+  content: '! ';
+}
+
+.submit {
+  width: 100%;
+}
+
+.submit:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Sending: the field and the consent step back. */
+.field[data-pending],
+.consent[data-pending] {
+  opacity: 0.6;
+}
+
+.consent {
+  display: grid;
+  gap: 6px;
+}
+
+.notify .tick {
+  align-items: flex-start;
+  font: 400 0.875rem / 20px var(--font-body);
+  color: var(--color-text-muted);
+}
+
+/* The label in the form's own size and colour, whatever the Checkbox gives it. */
+.notify .tick > span:last-child {
+  font: inherit;
+  color: inherit;
+}
+
+/* The 18px box beside the first line of 20. */
+.notify .tick > input,
+.notify .tick > span:first-of-type {
+  margin-top: 1px;
+}
+
+.notify .tick > input {
+  inset: 0 auto auto 0;
+}
+
+.link {
+  color: var(--color-brand-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.alert {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--color-brand-accent-subtle);
+  font: 400 0.875rem / 20px var(--font-body);
+  color: var(--color-text-primary);
+}
+
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Sent: the tick in a navy disc, the title and the line with the address. */
+.sent {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.sent:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+.check {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+
+.check circle {
+  fill: var(--color-brand-primary-strong);
+}
+
+.check path {
+  fill: none;
+  stroke: var(--color-text-on-brand);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sentText {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sentTitle {
+  font: 600 1.0625rem / 26px var(--font-body);
+  color: var(--color-brand-primary-strong);
+}
+
+.sentLine {
+  font: 400 0.9375rem / 22px var(--font-body);
+  color: var(--color-text-muted);
+}
+
+.address {
+  font-weight: 500;
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1024px) {
+  .row {
+    width: 440px;
+    max-width: 100%;
+  }
+
+  .row .controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .row .submit {
+    width: auto;
+  }
+}

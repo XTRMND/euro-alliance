@@ -443,6 +443,20 @@
       "cta": "Inquiry"
     }
   },
+  "notify": {
+    "label": "Email",
+    "placeholder": "name@example.com",
+    "submit": "Notify me",
+    "sending": "Sending…",
+    "consent": "I agree to my email being processed so that I can be told about a new group. <link>Privacy policy</link>",
+    "invalidEmail": "Enter a valid email address.",
+    "consentRequired": "Tick the consent so we can add you.",
+    "error": "We couldn't save your email. Try again or send an inquiry.",
+    "sentTitle": "You're on the list",
+    "sentText": "We'll write to <b>{email}</b> when we announce a new group.",
+    "pausedTitle": "Not running at the moment",
+    "pausedText": "The course has no group this year. Leave your email and we'll tell you when we announce the next one."
+  },
   "priceFactors": {
     "quote": "Ask for a quote",
     "framework": "Framework agreement?",
