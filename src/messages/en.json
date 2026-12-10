@@ -532,7 +532,7 @@
     "all": "See all projects"
   },
   "profession": {
-    "breadcrumb": "Professions",
+    "breadcrumb": "Vocational training",
     "kicker": "{direction} · Code {code} · degree {degrees}",
     "and": "and",
     "degreeTabs": "Degree",
@@ -734,7 +734,7 @@
       "allChips": "All languages"
     },
     "professions": {
-      "breadcrumb": "Professions",
+      "breadcrumb": "Vocational training",
       "heading": "Vocational training",
       "highlight": "training",
       "lead": "Courses for a whole profession or a part of one, level {degrees}. A licensed vocational training centre — the courses change every year.",

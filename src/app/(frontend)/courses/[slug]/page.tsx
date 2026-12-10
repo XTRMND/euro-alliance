@@ -17,7 +17,14 @@ import { Brochure } from '@/components/professions/Brochure'
 import { Notebook } from '@/components/professions/Notebook'
 import { InquiryBand } from '@/components/shell/InquiryBand'
 import { Button } from '@/components/ui/Button'
-import { getAllCourses, getCourse, getOffices, getProfession, getRelatedCourses } from '@/lib/cms'
+import {
+  getAllCourses,
+  getCourse,
+  getOffices,
+  getProfession,
+  getProgram,
+  getRelatedCourses,
+} from '@/lib/cms'
 import {
   awaitsGroup,
   degreeConditions,
@@ -95,13 +102,19 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
   // it (depth 1); the brochure and the profession's other courses are read beside it.
   const profession = hasProfession(course.category) ? professionOf(course) : null
   const project = profession ? projectOf(course) : null
-  const [related, offices, t, tp, professionPage, allCourses] = await Promise.all([
+  // A computer or a teachers' course belongs to its programme's page as a profession's course
+  // belongs to its profession (the user, 10.12.2026, Trello #62): the same path in the breadcrumb
+  // and the same «Още по професията» card at the foot, in place of «Подобни курсове».
+  const parentType =
+    course.category === 'computer' || course.category === 'teachers' ? course.category : null
+  const [related, offices, t, tp, professionPage, allCourses, parentProgram] = await Promise.all([
     profession ? [] : getRelatedCourses(course),
     getOffices(),
     getTranslations(),
     getTranslations('course.profession'),
     profession?.slug ? getProfession(profession.slug) : null,
     profession ? getAllCourses() : [],
+    parentType ? getProgram(parentType) : null,
   ])
   const today = startOfTodayInSofia()
   const state = courseState(course, today)
@@ -130,6 +143,9 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
         : course.category === 'teachers'
           ? { label: t('program.pages.teachers'), href: routes.teachers() }
           : { label: t('listing.professions.breadcrumb'), href: routes.professions() }
+  // «Професионално обучение», the parent of every profession and of the programme pages with
+  // courses of their own: its page is the «Професии» listing.
+  const vocational = { label: t('program.vocational'), href: routes.professions() }
   const tags = courseTags(course, {
     audience: {
       students: t('courses.audience.students'),
@@ -263,13 +279,16 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
         breadcrumb={
           profession && professionHref
             ? [
+                vocational,
                 { label: profession.name, href: professionHref },
                 {
                   label: course.title,
                   short: hours ? tp('crumb', { hours }) : undefined,
                 },
               ]
-            : [home, { label: course.title }]
+            : parentType
+              ? [vocational, home, { label: course.title }]
+              : [home, { label: course.title }]
         }
         tags={
           paused
@@ -413,7 +432,26 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
           topic={profession.topic}
         />
       )}
-      {related.length > 0 && (
+      {parentType && parentProgram && (
+        <ProfessionLink
+          title={tp('more.title')}
+          kicker={t('program.vocational')}
+          name={home.label}
+          href={home.href}
+          text={
+            related.length
+              ? tp('more.also', {
+                  courses: related
+                    .map((item) => tp('more.course', { title: item.title }))
+                    .join('; '),
+                })
+              : null
+          }
+          cta={tp('more.cta')}
+          topic={parentProgram.hero.sticker}
+        />
+      )}
+      {!parentType && related.length > 0 && (
         <CourseCarousel
           title={t('course.related')}
           all={{ href: home.href, label: t('course.allCourses') }}
