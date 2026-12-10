@@ -227,6 +227,56 @@ describe('seed', () => {
     ])
   })
 
+  it('seeds «Педагогически специалисти» as the notebook, the plain band and the 29 programmes', async () => {
+    const { docs } = await payload.find({
+      collection: 'programs',
+      where: { type: { equals: 'teachers' } },
+      locale: 'bg',
+    })
+    const program = docs[0]!
+
+    expect(program.hero.lead).toBe(
+      'По одобрени от МОН програми за педагогически кадри с придобиване на кредити',
+    )
+    // The globe on the hero, the books on the notebook: one sticker, one meaning.
+    expect(program.hero.sticker).toBe('teaching')
+    const sections = program.sections ?? []
+    expect(
+      sections.map((section) => [section.blockType, 'layout' in section && section.layout]),
+    ).toEqual([
+      ['richText', 'notebook'],
+      ['steps', 'plainBand'],
+      ['teacherProgrammes', false],
+    ])
+    const notebook = sections[0]!
+    expect(notebook.blockType === 'richText' && notebook.sticker).toBe('teachers')
+    const band = sections[1]!
+    expect(band.blockType === 'steps' && band.items?.map((item) => item.title)).toEqual([
+      'Обучения на място',
+      'Изнесени обучения',
+      'Безплатно обучение по ОП Наука и образование за интелигентен растеж',
+    ])
+    expect(band.blockType === 'steps' && band.lead).toBeFalsy()
+    expect(band.blockType === 'steps' && band.callout?.cta?.destination).toBe('otherInquiry')
+    const list = sections[2]!
+    expect(list.blockType === 'teacherProgrammes' && list.anchor).toBe('programi')
+    expect(list.blockType === 'teacherProgrammes' && list.lead).toBeFalsy()
+
+    // The official order 01–29, with the old site's full titles.
+    const programmes = await payload.find({
+      collection: 'teacher-programmes',
+      locale: 'bg',
+      sort: '_order',
+      limit: 100,
+    })
+    expect(programmes.docs.map((programme) => programme.number)).toEqual(
+      Array.from({ length: 29 }, (_, i) => String(i + 1).padStart(2, '0')),
+    )
+    expect(programmes.docs[21]!.title).toBe(
+      'Дигитално гражданство. Защита на личните данни и киберсигурност. Опасности за децата в мрежата. Детска престъпност, наказателна и административна отговорност на деца и родители.',
+    )
+  })
+
   it('never seeds courses or news', async () => {
     const count = async () => [
       (await payload.count({ collection: 'courses' })).totalDocs,

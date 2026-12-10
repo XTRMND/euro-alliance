@@ -442,7 +442,8 @@ export interface Course {
     | 'internet-and-email'
     | 'databases'
     | 'web-and-graphic-design'
-    | 'specialised-software';
+    | 'specialised-software'
+    | 'teachers';
   audience?: ('students' | 'adults' | 'companies') | null;
   /**
    * Например «12 клас». Показва се след аудиторията.
@@ -644,6 +645,7 @@ export interface Profession {
         | 'databases'
         | 'web-and-graphic-design'
         | 'specialised-software'
+        | 'teachers'
       )
     | null;
   /**
@@ -1129,6 +1131,7 @@ export interface Program {
           | 'databases'
           | 'web-and-graphic-design'
           | 'specialised-software'
+          | 'teachers'
         )
       | null;
     countBubble?: {
@@ -1283,9 +1286,9 @@ export interface Program {
               | null;
             note?: string | null;
             /**
-             * В тъмната лента поканата е текст под заглавието («Внимание! …»), а бутонът ѝ стои под него.
+             * В тъмната лента поканата е текст под заглавието («Внимание! …»), а бутонът ѝ стои под него. «Тъмна лента» е без надписа «Обучение с ваучери» над заглавието.
              */
-            layout?: ('list' | 'band') | null;
+            layout?: ('list' | 'band' | 'plainBand') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'steps';
@@ -1529,6 +1532,57 @@ export interface Program {
              * На листа: заглавие 2 с маркер на последната дума, списък с отметки, цитатът е бележка на ръка. Стикерът в ъгъла е този на програмата.
              */
             layout?: ('text' | 'notebook') | null;
+            /**
+             * Празно: стикерът на програмата. Един стикер, едно значение: друг стикер тук значи нещо различно от този горе.
+             */
+            sticker?:
+              | (
+                  | 'english'
+                  | 'german'
+                  | 'french'
+                  | 'italian'
+                  | 'spanish'
+                  | 'russian'
+                  | 'bulgarian'
+                  | 'exam-prep'
+                  | 'exams'
+                  | 'student'
+                  | 'teaching'
+                  | 'professional'
+                  | 'corporate'
+                  | 'computer'
+                  | 'farming'
+                  | 'translation'
+                  | 'accounting'
+                  | 'customs'
+                  | 'banking'
+                  | 'management'
+                  | 'small-business'
+                  | 'office'
+                  | 'sales'
+                  | 'marketing'
+                  | 'business-it'
+                  | 'security'
+                  | 'hotel'
+                  | 'cooking'
+                  | 'catering'
+                  | 'tour-guide'
+                  | 'travel'
+                  | 'animation'
+                  | 'plant-protection'
+                  | 'floristry'
+                  | 'real-estate'
+                  | 'hardware-and-networks'
+                  | 'word-processing'
+                  | 'spreadsheets'
+                  | 'presentations'
+                  | 'internet-and-email'
+                  | 'databases'
+                  | 'web-and-graphic-design'
+                  | 'specialised-software'
+                  | 'teachers'
+                )
+              | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'richText';
@@ -1800,7 +1854,8 @@ export interface Program {
                     | 'internet-and-email'
                     | 'databases'
                     | 'web-and-graphic-design'
-                    | 'specialised-software';
+                    | 'specialised-software'
+                    | 'teachers';
                   id?: string | null;
                 }[]
               | null;
@@ -1988,7 +2043,7 @@ export interface Exam {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Програмите на страницата «Педагогически специалисти», по теми, в този ред (подреждат се с влачене).
+ * Програмите на страницата «Педагогически специалисти», в този ред (подреждат се с влачене).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "teacher-programmes".
@@ -2000,7 +2055,6 @@ export interface TeacherProgramme {
    * Номерът от официалния списък, както е даден (например 01).
    */
   number: string;
-  theme: string;
   title: string;
   hours?: number | null;
   credits?: number | null;
@@ -2973,6 +3027,7 @@ export interface ProgramsSelect<T extends boolean = true> {
               lead?: T;
               body?: T;
               layout?: T;
+              sticker?: T;
               id?: T;
               blockName?: T;
             };
@@ -3302,7 +3357,6 @@ export interface ExamsSelect<T extends boolean = true> {
 export interface TeacherProgrammesSelect<T extends boolean = true> {
   _order?: T;
   number?: T;
-  theme?: T;
   title?: T;
   hours?: T;
   credits?: T;
@@ -4148,7 +4202,8 @@ export interface Home {
             | 'internet-and-email'
             | 'databases'
             | 'web-and-graphic-design'
-            | 'specialised-software';
+            | 'specialised-software'
+            | 'teachers';
           text?: string | null;
           linkLabel: string;
           destination:
@@ -4242,6 +4297,7 @@ export interface Home {
           | 'databases'
           | 'web-and-graphic-design'
           | 'specialised-software'
+          | 'teachers'
         )
       | null;
     cta?: {

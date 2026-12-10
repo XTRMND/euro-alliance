@@ -12,15 +12,29 @@ export type ListMarker = 'number' | 'check' | 'box'
 type ListProps = {
   marker: ListMarker
   items: { text: ReactNode; no?: string | null }[]
+  /**
+   * The row (from 0) a second column starts with, from 1024px: one list in two columns (the
+   * teachers' programmes, 836:6574). Without it the list is one column.
+   */
+  secondColumnAt?: number
   className?: string
 }
 
-export function List({ marker, items, className }: ListProps) {
+export function List({ marker, items, secondColumnAt, className }: ListProps) {
   const Tag = marker === 'number' ? 'ol' : 'ul'
   return (
-    <Tag className={[styles.list, styles[marker], className].filter(Boolean).join(' ')}>
+    <Tag
+      className={[styles.list, styles[marker], secondColumnAt && styles.columns, className]
+        .filter(Boolean)
+        .join(' ')}
+    >
       {items.map(({ text, no }, i) => (
-        <li key={i} className={styles.row}>
+        <li
+          key={i}
+          className={[styles.row, secondColumnAt === i && styles.columnStart]
+            .filter(Boolean)
+            .join(' ')}
+        >
           {marker === 'number' && (
             <span className={styles.no}>{no ?? String(i + 1).padStart(2, '0')}</span>
           )}

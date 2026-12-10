@@ -179,12 +179,14 @@ type BubbleProgram = {
 
 /**
  * A programme whose hero bubble counts its sticker shelf («8 програми» on «Компютърно обучение»,
- * Trello #51): the number is the shelf's, so adding a programme there moves it; the label stays
- * the editor's. A programme without a shelf, or without a bubble, is returned as it is.
+ * Trello #51), or the list of a collection its page shows (`listed`: «29 програми» on
+ * «Педагогически специалисти», Trello #52): the number is the list's, so adding a programme there
+ * moves it; the label stays the editor's. A programme without either, or without a bubble, is
+ * returned as it is.
  */
-export function withComputedBubble<P extends BubbleProgram>(program: P): P {
+export function withComputedBubble<P extends BubbleProgram>(program: P, listed = 0): P {
   const shelf = (program.sections ?? []).find((section) => section.blockType === 'stickers')
-  const count = shelf?.items?.length ?? 0
+  const count = shelf?.items?.length || listed
   if (!count || !program.hero.countBubble?.value) return program
   return {
     ...program,

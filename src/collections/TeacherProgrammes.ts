@@ -2,11 +2,12 @@ import type { CollectionConfig } from 'payload'
 import { isStaff, publishedOrStaff } from '@/access'
 import { revalidateCollection } from '@/hooks/revalidate'
 
-// Programmes for pedagogical specialists under Наредба 12 (docs/cms-schema.md § 3), listed by
-// theme on «Педагогически специалисти» (237:3823). The order here is the page's order: drag the
-// rows in the admin; a theme's card comes where its first programme is. Hours and credits per
-// programme aren't on the page yet (Figma doesn't show them) and stay empty until the client
-// gives them.
+// Programmes for pedagogical specialists under Наредба 12 (docs/cms-schema.md § 3), listed on one
+// sheet on «Педагогически специалисти» (836:6572, Trello #52) in the official order 01–29, with
+// the old site's full titles. The order here is the page's order: drag the rows in the admin.
+// There is no theme: the five themes of the first build were ours, not the old site's. Hours and
+// credits per programme aren't on the page (Figma doesn't show them) and stay empty until the
+// client gives them.
 export const TeacherProgrammes: CollectionConfig = {
   slug: 'teacher-programmes',
   labels: { singular: 'Програма за учители', plural: 'Програми за учители' },
@@ -14,26 +15,20 @@ export const TeacherProgrammes: CollectionConfig = {
   admin: {
     hideAPIURL: true,
     useAsTitle: 'title',
-    defaultColumns: ['number', 'title', 'theme'],
+    defaultColumns: ['number', 'title'],
     description:
-      'Програмите на страницата «Педагогически специалисти», по теми, в този ред (подреждат се с влачене).',
+      'Програмите на страницата «Педагогически специалисти», в този ред (подреждат се с влачене).',
   },
   access: { read: publishedOrStaff, create: isStaff, update: isStaff, delete: isStaff },
   versions: { drafts: true },
   hooks: { afterChange: [revalidateCollection], afterDelete: [revalidateCollection] },
   fields: [
     {
-      type: 'row',
-      fields: [
-        {
-          name: 'number',
-          type: 'text',
-          label: 'Номер',
-          required: true,
-          admin: { description: 'Номерът от официалния списък, както е даден (например 01).' },
-        },
-        { name: 'theme', type: 'text', label: 'Тема', required: true, localized: true },
-      ],
+      name: 'number',
+      type: 'text',
+      label: 'Номер',
+      required: true,
+      admin: { description: 'Номерът от официалния списък, както е даден (например 01).' },
     },
     { name: 'title', type: 'text', label: 'Програма', required: true, localized: true },
     {

@@ -13,11 +13,15 @@ import styles from './VoucherBand.module.css'
 // between white hairlines on the right; the accent button under the copy, or under the steps and
 // as wide as the page on a phone. A «Стъпки» section with the band layout: the warning is its
 // callout («Внимание!» in bold, then its text, whose phone and e-mail are links), the button the
-// callout's. A part without content isn't rendered.
+// callout's. A part without content isn't rendered. Without the kicker it is the band of any
+// other programme: «Обучения за педагогически специалисти» (827:6713 / 831:6177, Trello #52), a
+// heading, the button and the formats as rows, with no line under the last one.
 
 type VoucherBandProps = {
   id: string
   anchor?: string | null
+  /** «Обучение с ваучери» over the heading: the voucher band's. */
+  kicker?: boolean
   heading?: string | null
   highlight?: string | null
   lead?: string | null
@@ -33,6 +37,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 export async function VoucherBand({
   id,
   anchor,
+  kicker = true,
   heading,
   highlight,
   lead,
@@ -48,10 +53,13 @@ export async function VoucherBand({
       labelledBy={heading ? id : undefined}
       className={anchor ? styles.anchor : undefined}
     >
-      <div className={[styles.inner, landing.revealItems].join(' ')}>
+      <div
+        className={[styles.inner, landing.revealItems].join(' ')}
+        data-plain={kicker ? undefined : ''}
+      >
         <RevealOnScroll />
         <div className={styles.copy}>
-          <p className={styles.kicker}>{t('kicker')}</p>
+          {kicker && <p className={styles.kicker}>{t('kicker')}</p>}
           {heading && (
             <h2 id={id} className={styles.title}>
               {withHighlight(heading, highlight)}

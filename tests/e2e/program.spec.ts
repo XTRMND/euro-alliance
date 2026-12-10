@@ -276,33 +276,182 @@ test.describe('a profession’s page', () => {
 test.describe('pedagogical specialists', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('lists the 29 programmes by theme with their official numbers', async ({ page }) => {
+  test('the hero has the old homepage’s line and the count of the programmes', async ({ page }) => {
     await page.goto(routes.teachers())
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Педагогически специалисти')
-    await page.getByRole('link', { name: 'Всички 29 програми' }).click()
-    const list = page.locator('#programi')
-    await expect(list).toBeInViewport()
-    await expect(list.getByRole('heading', { level: 3 })).toHaveCount(5)
-    await expect(list.getByRole('listitem')).toHaveCount(29)
-    const languages = list.locator('article', {
-      has: page.getByRole('heading', { name: 'Чужди езици' }),
-    })
-    await expect(languages.getByRole('listitem')).toHaveCount(4)
-    await expect(languages.getByRole('listitem').first()).toContainText('04')
+    await expect(
+      page.getByText(
+        'По одобрени от МОН програми за педагогически кадри с придобиване на кредити',
+        { exact: true },
+      ),
+    ).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Заявете обучение' }).first()).toHaveAttribute(
+      'href',
+      routes.contact('drugo'),
+    )
+    // The bubble counts the programmes of the list.
+    await expect(page.locator('#programi').getByRole('listitem')).toHaveCount(29)
+    await expect(page.getByText('29програми')).toBeVisible()
   })
 
-  test('shows the figures with their note, and the formats', async ({ page }) => {
+  test('the sections come in the card’s order, without the figures, the formats’ cards or the themes', async ({
+    page,
+  }) => {
     await page.goto(routes.teachers())
-    const figures = page.locator('section', {
-      has: page.getByRole('heading', { name: 'Как протичат обученията' }),
-    })
 
-    for (const figure of ['29', '10–25', '16–48', '1–3']) {
-      await expect(figures.getByText(figure, { exact: true })).toBeVisible()
+    await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText([
+      'Предстоящи курсове',
+      '29 одобрени програми',
+      'Обучения за педагогически специалисти',
+      'Списък на програмите',
+      /Запитване/,
+    ])
+    await expect(page.getByRole('main').getByRole('heading', { level: 3 })).toHaveText([
+      'В момента няма предстоящи курсове',
+    ])
+    for (const gone of [
+      'Как протичат обученията',
+      'Формати на обучение',
+      'Дигитални технологии',
+      'Чужди езици',
+      'В учебните зали на ЕВРО-АЛИАНС.',
+      'подредени по тема',
+    ]) {
+      await expect(page.getByText(gone)).toHaveCount(0)
     }
-    await expect(figures.getByText(/удостоверение с присъдения брой кредити/)).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Безплатно обучение' })).toBeVisible()
+  })
+
+  test('without a group the courses section is the empty state', async ({ page }) => {
+    await page.goto(routes.teachers())
+
+    const courses = page.locator('#predstoyashti-kursove')
+    await expect(
+      courses.getByRole('heading', { name: 'В момента няма предстоящи курсове' }),
+    ).toBeVisible()
+    await expect(
+      courses.getByRole('link', { name: 'Уведоми ме за следващия курс' }),
+    ).toHaveAttribute('href', routes.contact(topicValues.course))
+  })
+
+  test('the notebook holds the old page’s text, alone and centred, with the books on its corner', async ({
+    page,
+  }) => {
+    await page.goto(routes.teachers())
+
+    const notebook = page.locator('article', {
+      has: page.getByRole('heading', { level: 2, name: '29 одобрени програми' }),
+    })
+    await expect(notebook.locator('p').first()).toHaveText(
+      'Програми за обучение на: учители, директори, възпитатели, психолози, логопеди, педагогически съветници.',
+    )
+    await expect(notebook.getByRole('listitem')).toHaveText([
+      'Групово обучение – от 10 до 25 лица (според вида на програмата).',
+      'Хорариум на програмите – 16, 18, 32 или 48 учебни часа.',
+    ])
+    // Non-breaking spaces keep «Наредба 12» and «2016 г.» together.
+    await expect(
+      notebook.getByText(
+        'Програмите за обучение предоставят на педагогическите специалисти 1, 2 или 3 кредита. Преминалите обучение получават Удостоверение с присъдени брой кредити по Наредба\u00a012 / 01.09.2016\u00a0г.',
+        { exact: true },
+      ),
+    ).toBeVisible()
+    await expect(notebook.locator('blockquote')).toHaveText('1, 2 или 3 кредита')
+    const box = (await notebook.boundingBox())!
+    expect(Math.abs(box.x + box.width / 2 - 720)).toBeLessThan(8)
+    // One sticker, one meaning: the books here, the globe on the hero.
+    const sources = async (scope: ReturnType<typeof page.locator>) =>
+      scope.locator('img').evaluateAll((images) => images.map((image) => image.getAttribute('src')))
+    expect((await sources(notebook)).join()).toContain('teachers')
+    expect((await sources(page.locator('main > :first-child'))).join()).not.toContain('teachers')
+  })
+
+  test('the navy band has the three formats and the button, without a kicker or a paragraph', async ({
+    page,
+  }) => {
+    await page.goto(routes.teachers())
+
+    const band = page.locator('section', {
+      has: page.getByRole('heading', { name: 'Обучения за педагогически специалисти' }),
+    })
+    await expect(band.getByRole('listitem')).toHaveText([
+      /^01\s*Обучения на място$/,
+      /^02\s*Изнесени обучения$/,
+      /^03\s*Безплатно обучение по ОП Наука и образование за интелигентен растеж$/,
+    ])
+    await expect(band.getByText('Обучение с ваучери')).toHaveCount(0)
+    await expect(band.locator('p')).toHaveCount(0)
+    await expect(band.getByRole('link', { name: 'Заявете обучение' })).toHaveAttribute(
+      'href',
+      routes.contact('drugo'),
+    )
+    // The highlight is one line of its own, under «Обучения за».
+    const highlight = band.getByRole('heading').locator('span')
+    await expect(highlight).toHaveText('педагогически специалисти')
+    for (const width of [1440, 1024, 390, 360]) {
+      await page.setViewportSize({ width, height: 900 })
+      const { lines, below } = await band.getByRole('heading').evaluate((heading) => {
+        const span = heading.querySelector('span')!
+        const lineHeight = parseFloat(getComputedStyle(heading).lineHeight)
+        return {
+          lines: Math.round(span.offsetHeight / lineHeight),
+          below:
+            span.getBoundingClientRect().top > heading.getBoundingClientRect().top + lineHeight / 2,
+        }
+      })
+      expect(lines, `the highlight at ${width}px`).toBe(1)
+      expect(below, `the highlight on its own line at ${width}px`).toBe(true)
+    }
+  })
+
+  test('«Всички 29 програми» goes to the sheet: one list in the official order, with the full titles', async ({
+    page,
+  }) => {
+    await page.goto(routes.teachers())
+
+    await page.getByRole('link', { name: 'Всички 29 програми' }).click()
+    const sheet = page.locator('#programi')
+    await expect(sheet).toBeInViewport()
+    await expect(sheet.getByRole('list')).toHaveCount(1)
+    await expect(sheet.locator('ol')).toHaveCount(1)
+    const items = sheet.getByRole('listitem')
+    await expect(items).toHaveCount(29)
+    const numbers = await items.evaluateAll((nodes) =>
+      nodes.map((node) => node.firstElementChild?.textContent),
+    )
+    expect(numbers).toEqual(Array.from({ length: 29 }, (_, i) => String(i + 1).padStart(2, '0')))
+    await expect(items.nth(6)).toContainText(
+      'Усъвършенстване на умения за комуникация на английски език при участия в международни проекти',
+    )
+    await expect(items.nth(21)).toContainText(
+      'Дигитално гражданство. Защита на личните данни и киберсигурност. Опасности за децата в мрежата. Детска престъпност, наказателна и административна отговорност на деца и родители.',
+    )
+    await expect(items.nth(27)).toContainText('GDPR – РЕГЛАМЕНТ (ЕС) 2016/679.')
+    // Two columns: 01–15 and 16–29.
+    const lefts = await items.evaluateAll((nodes) =>
+      nodes.map((node) => Math.round(node.getBoundingClientRect().left)),
+    )
+    expect(new Set(lefts).size).toBe(2)
+    expect(lefts.filter((left) => left === lefts[0])).toHaveLength(15)
+    expect(lefts.slice(0, 15).every((left) => left === lefts[0])).toBe(true)
+  })
+
+  test('on a phone the list is one column and nothing overflows', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(routes.teachers())
+
+    const lefts = await page
+      .locator('#programi')
+      .getByRole('listitem')
+      .evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().left)))
+    expect(new Set(lefts).size).toBe(1)
+    for (const width of [1024, 768, 390, 360]) {
+      await page.setViewportSize({ width, height: 900 })
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+        `no overflow at ${width}px`,
+      ).toBeLessThanOrEqual(0)
+    }
   })
 })
 
