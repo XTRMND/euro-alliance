@@ -4540,7 +4540,7 @@ export interface About {
           year: string;
           title: string;
           text?: string | null;
-          sticker?: ('key' | 'diploma' | 'medal' | 'seedling') | null;
+          sticker?: ('key' | 'diploma' | 'medal' | 'seedling' | 'pennant') | null;
           image?: (number | null) | Media;
           id?: string | null;
         }[]

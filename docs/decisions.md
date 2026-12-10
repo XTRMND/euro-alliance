@@ -758,3 +758,9 @@ From «Педагогически специалисти» v2 (v0.65.0, 10.12.20
 - No 390 frame (Trello #59): the copy stacks over the board and the hero art scales with its column; nothing else is invented.
 - Checked: `program.spec.ts` (the hero's sticker and count, the order of the sections, the wide sheet, the chalk rows' text, colour and font, the highlight on one line at 1440, 1024, 390 and 360, the list of 29), the seed test, the shared page checks. Screenshots beside Figma's in `docs/screenshots/teachers-v2/`. The visual snapshots `teachers-1440/390` change. Not checked: Safari, Lighthouse locally.
 
+From the History pennant (v0.67.0, 10.12.2026; Trello #64; branch `feat/history-pennant`, from `main`):
+- A fifth History sticker, «Флагче» (`pennant`; «History pennant» 936:257 in the Course sticker set), for the 2013 milestone the office added on staging, which showed the fallback dot: there were four stickers and the seed uses all four. `src/assets/stickers/history-pennant.png` is Figma's image fill (1024px) at the others' 496px.
+- It is one more option of a milestone's «Стикер» (migration `history_pennant`: one value added to the list's type). **2013 gets it in the admin on staging**, after the deploy: the year isn't in the seed, and its text isn't confirmed, so the seed and the About page's visual snapshot are unchanged. The dev gallery's second journey has a pennant stop, so the `patterns` snapshots change.
+- A milestone without a sticker is still the sand dot. One sticker, one meaning: the pennant is for one year.
+- Noted: the image's soft white halo is wider than the other four's (about 6% of its pixels are faintly transparent, against 2%). Used as Figma has it; on paper the halo is barely visible.
+
