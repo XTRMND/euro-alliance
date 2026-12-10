@@ -335,6 +335,8 @@ test.describe('the other hosts (dev gallery)', () => {
     expect(button.y).toBeGreaterThan(field.y + field.height - 1)
 
     const clean = async () => {
+      // Not while a request is on its way: the sending state dims the form on purpose, for a moment.
+      await expect(card.locator('form[aria-busy="true"]')).toHaveCount(0)
       const { violations } = await new AxeBuilder({ page })
         .include('#predstoyashti-kursove')
         .analyze()
