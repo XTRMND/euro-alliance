@@ -17,6 +17,7 @@ import { LegalPages } from './collections/LegalPages'
 import { Redirects } from './collections/Redirects'
 import { Inquiries } from './collections/Inquiries'
 import { InquiryFiles } from './collections/InquiryFiles'
+import { NotifyRequests } from './collections/NotifyRequests'
 import { Media } from './collections/Media'
 import { MediaTints } from './collections/MediaTints'
 import { News } from './collections/News'
@@ -145,6 +146,7 @@ export default buildConfig({
     Redirects,
     Inquiries,
     InquiryFiles,
+    NotifyRequests,
   ]
     .map(namedLists)
     .map(limitedTexts),

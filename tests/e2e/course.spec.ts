@@ -33,7 +33,10 @@ test.describe('course states (dev gallery)', () => {
     const closed = state(page, 'Няма места')
     await expect(closed).toContainText('записването приключи')
     await expect(closed).toContainText('Няма свободни места')
-    await expect(closed.getByRole('link', { name: 'Уведоми ме за следващия курс' })).toBeVisible()
+    // The «Уведоми ме» form is in the stub itself (Trello #55), not a button to a wizard.
+    await expect(closed.getByLabel('Имейл', { exact: true })).toBeVisible()
+    await expect(closed.getByRole('button', { name: 'Уведоми ме' })).toBeVisible()
+    await expect(closed.getByRole('link', { name: 'Уведоми ме за следващия курс' })).toHaveCount(0)
   })
 
   test('a running group: «В ход от …» and an inquiry; no group: «Попитайте»', async ({ page }) => {

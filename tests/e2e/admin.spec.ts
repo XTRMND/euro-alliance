@@ -955,6 +955,10 @@ test('a course is switched off from its row: with its notice, or altogether', as
     await expect(
       site.getByRole('link', { name: 'Уведоми ме за следващия курс' }).first(),
     ).toBeVisible()
+    // The notice with the «Уведоми ме» form, where that button scrolls to (Trello #55).
+    const notice = site.getByRole('region', { name: 'В момента не се провежда' })
+    await expect(notice.getByRole('button', { name: 'Уведоми ме' })).toBeVisible()
+    await expect(notice.locator('input[name="target"]')).toHaveValue(`course:${slug}`)
 
     await row.getByRole('button', { name: `Покажи отново: ${title}` }).click()
     await expect(row.getByText('Не се провежда', { exact: true })).toHaveCount(0)
@@ -1036,4 +1040,20 @@ test('a profession’s course takes one of its degrees, and its scope fills in �
   } finally {
     await page.request.delete(`/api/courses/${doc.id}`)
   }
+})
+
+// «Чакащи известие» (Trello #55): the e-mails left through «Уведоми ме», reached from
+// «Запитвания». Staff only; the public API's side is in notify.spec.ts.
+test('the notify list opens from the inquiries and keeps its place in the menu', async ({
+  page,
+}) => {
+  await logIn(page)
+  await page.goto('/admin/collections/inquiries')
+  await page.getByRole('link', { name: 'Чакащи известие' }).click()
+
+  await expect(page).toHaveURL(/\/admin\/collections\/notify-requests/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Чакащи известие' })).toBeVisible()
+  await expect(page.getByText('Сайтът не изпраща нищо сам')).toBeVisible()
+  // Nobody adds a row by hand: only the form's server action does.
+  await expect(page.getByRole('link', { name: /Създай|Добави|Create/ })).toHaveCount(0)
 })

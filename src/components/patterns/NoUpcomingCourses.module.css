@@ -91,3 +91,36 @@
     width: auto;
   }
 }
+
+/* With the «Уведоми ме» form (Trello #55): the form, then «Запитване» under it, 14px apart; the
+   form (440) beside the text only from 1024px. */
+.card[data-form] .actions {
+  gap: 14px;
+}
+
+@media (min-width: 768px) {
+  .card[data-form] {
+    flex-direction: column;
+    gap: 24px;
+    align-items: flex-start;
+  }
+
+  .card[data-form] .actions {
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .card[data-form] {
+    flex-direction: row;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .card[data-form] .actions {
+    flex: none;
+    width: auto;
+  }
+}

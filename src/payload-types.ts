@@ -89,6 +89,7 @@ export interface Config {
     redirects: Redirect;
     inquiries: Inquiry;
     'inquiry-files': InquiryFile;
+    'notify-requests': NotifyRequest;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -130,6 +131,7 @@ export interface Config {
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     'inquiry-files': InquiryFilesSelect<false> | InquiryFilesSelect<true>;
+    'notify-requests': NotifyRequestsSelect<false> | NotifyRequestsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -2246,6 +2248,24 @@ export interface InquiryFile {
   focalY?: number | null;
 }
 /**
+ * Имейли, оставени от «Уведоми ме» на страниците. Сайтът не изпраща нищо сам: пишете им на ръка и отбележете «Уведомен». Пазят се 1 година или докато бъдат отбелязани.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notify-requests".
+ */
+export interface NotifyRequest {
+  id: number;
+  status: 'waiting' | 'notified';
+  email: string;
+  course?: (number | null) | Course;
+  program?: (number | null) | Program;
+  targetKey: string;
+  consentAt: string;
+  consentVersion: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -2457,6 +2477,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'inquiry-files';
         value: number | InquiryFile;
+      } | null)
+    | ({
+        relationTo: 'notify-requests';
+        value: number | NotifyRequest;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -3556,6 +3580,21 @@ export interface InquiryFilesSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notify-requests_select".
+ */
+export interface NotifyRequestsSelect<T extends boolean = true> {
+  status?: T;
+  email?: T;
+  course?: T;
+  program?: T;
+  targetKey?: T;
+  consentAt?: T;
+  consentVersion?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

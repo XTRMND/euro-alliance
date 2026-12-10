@@ -200,6 +200,9 @@ export async function InquiriesList({ payload, searchParams, user }: ListViewSer
       <p className={styles.routing}>
         Коя поща получава кое запитване:{' '}
         <Link href={`${admin}/globals/inquiry-routing`}>Маршрутизиране на запитвания</Link>
+        {' · '}
+        Имейли от «Уведоми ме»:{' '}
+        <Link href={`${admin}/collections/notify-requests`}>Чакащи известие</Link>
       </p>
     </div>
   )
