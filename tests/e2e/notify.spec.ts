@@ -337,6 +337,15 @@ test.describe('the other hosts (dev gallery)', () => {
     const clean = async () => {
       // Not while a request is on its way: the sending state dims the form on purpose, for a moment.
       await expect(card.locator('form[aria-busy="true"]')).toHaveCount(0)
+      // Nor while the section is still fading in as it comes into view.
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+            .map((a) => a.finished.catch(() => undefined)),
+        ),
+      )
       const { violations } = await new AxeBuilder({ page })
         .include('#predstoyashti-kursove')
         .analyze()

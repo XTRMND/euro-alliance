@@ -1,5 +1,4 @@
-import { NextIntlClientProvider } from 'next-intl'
-import { getMessages } from 'next-intl/server'
+import { getTranslations } from 'next-intl/server'
 import { routes } from '@/lib/routes'
 import { type NotifyTarget, targetValue } from '@/lib/notify'
 import { NotifyForm } from './NotifyForm'
@@ -18,20 +17,35 @@ export async function NotifyMe({
   id?: string
   className?: string
 }) {
-  // Only the form's own strings go to the browser.
-  const messages = await getMessages()
+  // The form's strings, resolved here: the browser gets a dozen plain strings, no library. The
+  // two sentences with something inside them are split at their tags.
+  const t = await getTranslations('notify')
+  const [consent, consentLink = ''] = t.raw('consent').split(/<link>|<\/link>/)
+  const [sentBefore, sentAfter = ''] = t.raw('sentText').split('<b>{email}</b>')
   return (
-    <NextIntlClientProvider messages={{ notify: messages.notify }}>
-      <NotifyForm
-        target={targetValue(target)}
-        layout={layout}
-        privacyHref={routes.privacy()}
-        // eslint-disable-next-line react-hooks/purity -- the request's own time, once per render
-        startedAt={Date.now()}
-        id={id}
-        className={className}
-      />
-    </NextIntlClientProvider>
+    <NotifyForm
+      labels={{
+        label: t('label'),
+        placeholder: t('placeholder'),
+        submit: t('submit'),
+        sending: t('sending'),
+        consent: consent.trim(),
+        consentLink,
+        invalidEmail: t('invalidEmail'),
+        consentRequired: t('consentRequired'),
+        error: t('error'),
+        sentTitle: t('sentTitle'),
+        sentBefore,
+        sentAfter,
+      }}
+      target={targetValue(target)}
+      layout={layout}
+      privacyHref={routes.privacy()}
+      // eslint-disable-next-line react-hooks/purity -- the request's own time, once per render
+      startedAt={Date.now()}
+      id={id}
+      className={className}
+    />
   )
 }
 

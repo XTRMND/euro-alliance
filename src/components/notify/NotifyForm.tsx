@@ -1,6 +1,5 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import { useActionState, useEffect, useId, useRef } from 'react'
 import { type NotifyState, requestNotify } from '@/app/(frontend)/notify-actions'
 import { Button } from '@/components/ui/Button'
@@ -14,9 +13,29 @@ import styles from './NotifyForm.module.css'
 // invalid (the messages at their fields, focus on the first), sending, error (a generic line
 // over the form) and sent, which replaces the form and takes the focus; an address already on the
 // list gets the same sent state. The course or programme is the page's, in a hidden field, never
-// typed. The typed address is only ever shown as text.
+// typed. The typed address is only ever shown as text. Its strings come as props from the server
+// (NotifyMe): the form is on many pages, and a translation library in the browser for a dozen
+// strings cost the farmers' page its Lighthouse score (v0.66.0's first CI runs).
+
+export type NotifyLabels = {
+  label: string
+  placeholder: string
+  submit: string
+  sending: string
+  /** The consent's sentence, and the words that link to the privacy page. */
+  consent: string
+  consentLink: string
+  invalidEmail: string
+  consentRequired: string
+  error: string
+  sentTitle: string
+  /** «Ще ви пишем на » and «, когато обявим нова група.»: the address goes between them. */
+  sentBefore: string
+  sentAfter: string
+}
 
 type NotifyFormProps = {
+  labels: NotifyLabels
   /** «course:{slug}» or «program:{id}», from the page. */
   target: string
   /** `row`: Row from 1024px, Stack below. `stack`: always Stack (the ticket's stub). */
@@ -31,6 +50,7 @@ type NotifyFormProps = {
 const idle: NotifyState = { status: 'idle' }
 
 export function NotifyForm({
+  labels: t,
   target,
   layout = 'row',
   privacyHref,
@@ -38,7 +58,6 @@ export function NotifyForm({
   id,
   className,
 }: NotifyFormProps) {
-  const t = useTranslations('notify')
   const [state, action, pending] = useActionState(requestNotify, idle)
   const uid = useId()
   const email = useRef<HTMLInputElement>(null)
@@ -69,13 +88,12 @@ export function NotifyForm({
           <path d="M10.5 18.5 16 24 26 13" />
         </svg>
         <div className={styles.sentText}>
-          <p className={styles.sentTitle}>{t('sentTitle')}</p>
+          <p className={styles.sentTitle}>{t.sentTitle}</p>
           <p className={styles.sentLine}>
-            {t.rich('sentText', {
-              // The address is a text node in a span: never markup.
-              email: state.email,
-              b: (chunks) => <span className={styles.address}>{chunks}</span>,
-            })}
+            {t.sentBefore}
+            {/* The address is a text node in a span: never markup. */}
+            <span className={styles.address}>{state.email}</span>
+            {t.sentAfter}
           </p>
         </div>
       </div>
@@ -89,12 +107,12 @@ export function NotifyForm({
     <form id={id} action={action} noValidate className={classes} aria-busy={pending}>
       {state.status === 'error' && (
         <p className={styles.alert} role="alert">
-          {t('error')}
+          {t.error}
         </p>
       )}
       <div className={styles.field} data-pending={pending || undefined}>
         <label htmlFor={`${uid}-email`} className={styles.label}>
-          {t('label')}
+          {t.label}
         </label>
         <div className={styles.controls}>
           <div className={styles.inputWrap}>
@@ -110,7 +128,7 @@ export function NotifyForm({
               spellCheck={false}
               maxLength={254}
               required
-              placeholder={t('placeholder')}
+              placeholder={t.placeholder}
               defaultValue={typed}
               readOnly={pending}
               aria-invalid={errors.email ? true : undefined}
@@ -119,12 +137,12 @@ export function NotifyForm({
             />
             {errors.email && (
               <p id={`${uid}-email-error`} className={styles.error} role="alert">
-                {t('invalidEmail')}
+                {t.invalidEmail}
               </p>
             )}
           </div>
           <Button type="submit" disabled={pending} aria-busy={pending} className={styles.submit}>
-            {pending ? t('sending') : t('submit')}
+            {pending ? t.sending : t.submit}
           </Button>
         </div>
       </div>
@@ -138,17 +156,18 @@ export function NotifyForm({
           aria-invalid={errors.consent ? true : undefined}
           aria-describedby={errors.consent ? `${uid}-consent-error` : undefined}
           className={styles.tick}
-          label={t.rich('consent', {
-            link: (chunks) => (
+          label={
+            <>
+              {t.consent}{' '}
               <a href={privacyHref} className={styles.link}>
-                {chunks}
+                {t.consentLink}
               </a>
-            ),
-          })}
+            </>
+          }
         />
         {errors.consent && (
           <p id={`${uid}-consent-error`} className={styles.error} role="alert">
-            {t('consentRequired')}
+            {t.consentRequired}
           </p>
         )}
       </div>
