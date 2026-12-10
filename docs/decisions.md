@@ -758,3 +758,11 @@ From «Педагогически специалисти» v2 (v0.65.0, 10.12.20
 - No 390 frame (Trello #59): the copy stacks over the board and the hero art scales with its column; nothing else is invented.
 - Checked: `program.spec.ts` (the hero's sticker and count, the order of the sections, the wide sheet, the chalk rows' text, colour and font, the highlight on one line at 1440, 1024, 390 and 360, the list of 29), the seed test, the shared page checks. Screenshots beside Figma's in `docs/screenshots/teachers-v2/`. The visual snapshots `teachers-1440/390` change. Not checked: Safari, Lighthouse locally.
 
+From the voucher island under «С ваучер» (v0.68.0, 10.12.2026; Trello #65; branch `feat/voucher-island-listings`, from `main`):
+- Wherever a visitor filters to «С ваучер», the voucher island follows the results: on «Езици» (918:1707) and under the homepage's «Предстоящи курсове» (918:1932). Nowhere else has that filter (the search's tabs are kinds of result; «Професии» has no voucher view).
+- One island, one text: `VoucherIsland` reads the «Стъпки» section with the window layout from «Обучение с ваучери» and draws it with the same `VoucherWindow`; a programme's own page draws its own section through the same `StepsWindow`. Editing the section on the vouchers page changes the island in both listings. (The computer page still has a section of its own: open since v0.64.0.)
+- «Езици»: the view is in the address, so the server renders the island with it, with or without results; no other view has it in the page. Homepage: the tabs are in-page buttons, so the island comes with the page and is put into the document only while «С ваучер» is pressed; without JavaScript the tabs don't filter and the island doesn't show.
+- On the homepage the tab exists only when two or more voucher courses are upcoming or running (the 02.11.2026 rule), so today's staging may not show it.
+- No 390 frame (Trello #59): the copy stacks over the window, as on the programme pages.
+- Checked: an e2e test on «Езици» (absent on other views, present under the empty results, the same text as the vouchers page), and by hand on both pages with a local database; screenshots in `docs/screenshots/voucher-island-listings/` (the homepage's with the two-course rule relaxed locally to show the tab, not committed).
+

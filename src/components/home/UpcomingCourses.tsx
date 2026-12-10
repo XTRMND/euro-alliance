@@ -9,6 +9,7 @@ import type { SiteCourse } from '@/lib/course-state'
 import landing from '@/styles/landing.module.css'
 import { SectionHead } from './SectionHead'
 import { UpcomingTabs } from './UpcomingTabs'
+import { VoucherIsland } from '@/components/programs/VoucherIsland'
 import styles from './UpcomingCourses.module.css'
 
 // «Предстоящи курсове» (48:227 / 115:439): the courses with an upcoming group (the soonest
@@ -67,6 +68,11 @@ export async function UpcomingCourses({
           tabs={tabs.length > 1 ? tabs : []}
           items={items}
           perTab={upcomingPerTab}
+          after={
+            tabs.some((tab) => tab.filter === 'voucher')
+              ? { voucher: <VoucherIsland id="voucher-island" inset /> }
+              : undefined
+          }
         />
       </div>
     </section>
