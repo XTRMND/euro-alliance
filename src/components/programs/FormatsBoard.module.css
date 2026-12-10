@@ -1,0 +1,163 @@
+/* «Обучения за педагогически специалисти» on paper (912:1690). One column below 1024px: the copy,
+   then the board. From it the copy (520 at 1440) beside the board, 72px apart, centred on each
+   other; 72px above and 96 below. */
+
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 48px var(--page-margin) 64px;
+  scroll-margin-top: 16px;
+}
+
+.copy {
+  display: grid;
+  gap: 28px;
+  justify-items: start;
+  min-width: 0;
+}
+
+/* No larger than lets a two-word highlight («педагогически специалисти», 502px at 52) stay on one
+   line: on a 360px phone, and in the narrower left column between 1024 and 1440px. It isn't
+   `nowrap`: with a reader's wider text spacing it must wrap, not push the page wide. */
+.title {
+  font: 800 min(8.4vw, clamp(2.125rem, 1.72rem + 1.71vw, 3.25rem)) / 1.2 var(--font-display);
+  color: var(--color-brand-primary-strong);
+}
+
+/* The highlight on a line of its own, 6px under the first, at 1°. */
+.title > span {
+  display: table;
+  margin-top: 6px;
+  padding: 0 10px;
+  transform: rotate(1deg);
+}
+
+.lead {
+  font: 400 clamp(1rem, 0.95rem + 0.19vw, 1.125rem) / 1.55 var(--font-body);
+  color: var(--color-text-primary);
+}
+
+.lead strong {
+  font-weight: 700;
+}
+
+.lead a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.board {
+  min-width: 0;
+}
+
+.slate {
+  padding: 14px 20px 18px;
+}
+
+/* The Course visual's dots in white at 10%, in the slate's lower right (300 × 260). */
+.corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  width: min(300px, 55%);
+  height: min(260px, 100%);
+}
+
+.corner .dots {
+  --halftone-opacity: 0.1;
+
+  inset: auto 0 0 auto;
+  width: 425px;
+  height: 556px;
+  border-radius: 0;
+  background: var(--color-bg-page);
+}
+
+.list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A row: its number (40, 30 on a phone) in sand and its text in chalk, between dashed white
+   lines at 28%. */
+.row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 0;
+}
+
+.row + .row {
+  border-top: 1.5px dashed color-mix(in srgb, var(--color-text-on-brand) 28%, transparent);
+}
+
+.number {
+  flex: none;
+  width: 36px;
+  font: 800 1.875rem / 1.2 var(--font-display);
+  color: var(--color-brand-accent);
+}
+
+/* Chalk handwriting: Caveat Bold 32/36 (26/30 on a phone), white. */
+.chalk {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font: 700 1.625rem / 1.15 var(--font-hand);
+  color: var(--color-text-on-brand);
+}
+
+:global(html[data-hand-font]) .chalk {
+  font-family: var(--font-hand-loaded);
+}
+
+.rowText,
+.note {
+  font: 400 1rem / 1.47 var(--font-body);
+  color: var(--color-text-on-brand);
+}
+
+.note {
+  position: relative;
+  padding-top: 12px;
+  border-top: 1.5px dashed color-mix(in srgb, var(--color-text-on-brand) 28%, transparent);
+}
+
+@media (min-width: 1024px) {
+  .section {
+    grid-template-columns: minmax(0, 520fr) minmax(0, 688fr);
+    gap: clamp(40px, 5vw, 72px);
+    align-items: center;
+    padding-block: 72px 96px;
+  }
+
+  .title {
+    font-size: min(3.6vw, 3.25rem);
+  }
+
+  .slate {
+    padding: 18px 36px 22px;
+  }
+
+  .row {
+    gap: 22px;
+    padding: 16px 0;
+  }
+
+  .number {
+    width: 48px;
+    font-size: 2.5rem;
+  }
+
+  .chalk {
+    font-size: 2rem;
+    line-height: 36px;
+  }
+}

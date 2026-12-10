@@ -5,7 +5,6 @@ import { InquiryBand } from '@/components/shell/InquiryBand'
 import { getProgram, getTeacherProgrammes } from '@/lib/cms'
 import type { Program } from '@/payload-types'
 import { ProgramActions } from './ProgramActions'
-import { ProgramCourseCards } from './ProgramCourseCards'
 import { ProgramHero } from './ProgramHero'
 import { ProgramSections } from './ProgramSections'
 import { loadUpcoming, UpcomingCourses } from './UpcomingCourses'
@@ -19,8 +18,9 @@ import { withComputedBubble } from '@/lib/programs'
 // обучение» (895:1320, Trello #56) has its courses as Course cards under the programme's lead,
 // then the wide notebook and the voucher steps in a browser window; its bubble still counts the
 // programmes of the sticker shelf, which the page no longer shows. «Педагогически специалисти»
-// follows the profession page (Trello #52): System cards, the notebook, the plain navy band and
-// the sheet of the programmes for teachers, which its bubble counts.
+// (911:1515, Trello #57) is built the same way, with a chalkboard where that page has windows:
+// Course cards, the wide notebook, the formats on a chalkboard and the sheet of the programmes
+// for teachers, which its bubble counts.
 
 type ProgramType = Exclude<Program['type'], 'language'>
 
@@ -63,6 +63,10 @@ export async function ProgramPage({
       : 0,
   ])
 
+  // The two pages rebuilt on 10.12.2026 (Trello #56, #57): the wide notebook, and the dashed card
+  // after any number of course cards that doesn't fill a row.
+  const v2 = type === 'computer' || type === 'teachers'
+
   return (
     <>
       <ProgramHero
@@ -70,15 +74,11 @@ export async function ProgramPage({
         breadcrumb={[...(breadcrumb ?? []), { label: t(`program.pages.${type}`) }]}
         actions={<ProgramActions program={program} upcoming={upcoming} />}
       />
-      {type === 'teachers' ? (
-        <ProgramCourseCards program={program} upcoming={upcoming} />
-      ) : (
-        <UpcomingCourses program={program} upcoming={upcoming} fill={type === 'computer'} />
-      )}
+      <UpcomingCourses program={program} upcoming={upcoming} fill={v2} />
       <ProgramSections
         sections={program.sections}
         sticker={program.hero.sticker}
-        wideNotebook={type === 'computer'}
+        wideNotebook={v2}
       />
       <InquiryBand />
     </>

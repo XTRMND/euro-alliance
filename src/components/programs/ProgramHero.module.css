@@ -98,6 +98,14 @@
   left: -5.6%;
 }
 
+/* The chalkboard's bubble (911:1535): 104 at (−26, 379), with a 3px white edge. */
+.art .boardBubble {
+  top: 75.8%;
+  left: -6.1%;
+  box-sizing: border-box;
+  border: 3px solid var(--color-bg-page);
+}
+
 @media (min-width: 640px) {
   .actions {
     flex-flow: row wrap;

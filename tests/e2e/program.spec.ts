@@ -310,7 +310,9 @@ test.describe('a profession’s page', () => {
 test.describe('pedagogical specialists', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('the hero has the old homepage’s line and the count of the programmes', async ({ page }) => {
+  test('the hero has the old homepage’s line, the chalkboard and the count of the programmes', async ({
+    page,
+  }) => {
     await page.goto(routes.teachers())
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Педагогически специалисти')
@@ -327,6 +329,13 @@ test.describe('pedagogical specialists', () => {
     // The bubble counts the programmes of the list.
     await expect(page.locator('#programi').getByRole('listitem')).toHaveCount(29)
     await expect(page.getByText('29програми')).toBeVisible()
+    // The globe is on the board's slate, in the hero.
+    const hero = page.locator('main > :first-child')
+    expect(
+      (
+        await hero.locator('img').evaluateAll((images) => images.map((i) => i.getAttribute('src')))
+      ).join(),
+    ).toContain('teaching')
   })
 
   test('the sections come in the card’s order, without the figures, the formats’ cards or the themes', async ({
@@ -368,7 +377,7 @@ test.describe('pedagogical specialists', () => {
     ).toHaveAttribute('href', routes.contact(topicValues.course))
   })
 
-  test('the notebook holds the old page’s text, alone and centred, with the books on its corner', async ({
+  test('the notebook is the wide sheet with the old page’s text, and the books on its corner', async ({
     page,
   }) => {
     await page.goto(routes.teachers())
@@ -391,8 +400,13 @@ test.describe('pedagogical specialists', () => {
       ),
     ).toBeVisible()
     await expect(notebook.locator('blockquote')).toHaveText('1, 2 или 3 кредита')
+    // The wide sheet (Trello #57): the ticks beside the first paragraph, level with it.
     const box = (await notebook.boundingBox())!
-    expect(Math.abs(box.x + box.width / 2 - 720)).toBeLessThan(8)
+    expect(box.width).toBeGreaterThan(1200)
+    const paragraph = (await notebook.locator('p').first().boundingBox())!
+    const ticks = (await notebook.getByRole('list').boundingBox())!
+    expect(ticks.x).toBeGreaterThan(paragraph.x + paragraph.width)
+    expect(Math.abs(ticks.y - paragraph.y)).toBeLessThan(8)
     // One sticker, one meaning: the books here, the globe on the hero.
     const sources = async (scope: ReturnType<typeof page.locator>) =>
       scope.locator('img').evaluateAll((images) => images.map((image) => image.getAttribute('src')))
@@ -400,7 +414,7 @@ test.describe('pedagogical specialists', () => {
     expect((await sources(page.locator('main > :first-child'))).join()).not.toContain('teachers')
   })
 
-  test('the navy band has the three formats and the button, without a kicker or a paragraph', async ({
+  test('the formats are chalk rows on a board, on paper, with the button and no kicker or paragraph', async ({
     page,
   }) => {
     await page.goto(routes.teachers())
@@ -415,6 +429,15 @@ test.describe('pedagogical specialists', () => {
     ])
     await expect(band.getByText('Обучение с ваучери')).toHaveCount(0)
     await expect(band.locator('p')).toHaveCount(0)
+    // On paper (it was a navy band), the rows white on the navy slate, as live text.
+    expect(await band.evaluate((node) => getComputedStyle(node).backgroundColor)).not.toBe(
+      'rgb(24, 49, 105)',
+    )
+    const row = band.getByRole('listitem').first().locator('span').last()
+    expect(await row.evaluate((node) => getComputedStyle(node).color)).toBe('rgb(255, 255, 255)')
+    await expect
+      .poll(() => row.evaluate((node) => getComputedStyle(node).fontFamily))
+      .toContain('Caveat')
     await expect(band.getByRole('link', { name: 'Заявете обучение' })).toHaveAttribute(
       'href',
       routes.contact('drugo'),

@@ -221,3 +221,8 @@ The user left the remaining proposals of `docs/motion-audit.md` § 3 to Claude C
 ## 18. «Компютърно обучение»: the windows (v0.63.0)
 
 The hero's art is two drawn windows (895:1338). On landing the front window settles into place: from 5% higher and −4° to its −1.5°, with the landing's duration, easing and stagger; the count bubble turns in as on every programme hero. The back window, the tape and the pointer are still. The voucher steps' window comes in with its section's reveal and has no motion of its own. With `prefers-reduced-motion` nothing moves.
+
+## 19. «Педагогически специалисти»: the chalkboard (v0.65.0)
+
+The hero's art is a chalkboard over a ruled sheet (911:1533). On landing the board settles into place as the computer page's front window does (§ 18): from 5% higher and −4° to its −1.5°; the bubble turns in. The sheet and the tape are still. The formats' board comes in with its section's reveal; the chalk text is never animated (it is the content). With `prefers-reduced-motion` nothing moves.
+

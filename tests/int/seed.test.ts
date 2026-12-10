@@ -247,7 +247,7 @@ describe('seed', () => {
       sections.map((section) => [section.blockType, 'layout' in section && section.layout]),
     ).toEqual([
       ['richText', 'notebook'],
-      ['steps', 'plainBand'],
+      ['steps', 'board'],
       ['teacherProgrammes', false],
     ])
     const notebook = sections[0]!
