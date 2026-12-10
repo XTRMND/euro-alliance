@@ -19,7 +19,7 @@
 .status {
   align-self: flex-start;
   padding: 4px 10px 5px;
-  border-radius: 999px;
+  border-radius: var(--radius-label);
   font: 700 0.8125rem / normal var(--font-body);
   color: var(--color-text-on-brand);
   background: var(--color-brand-primary-strong);

@@ -93,7 +93,7 @@
 
 .degrees {
   padding: 2px 8px 3px;
-  border-radius: 6px;
+  border-radius: var(--radius-label);
   background: var(--color-bg-warm);
   font: 700 0.8125rem / 1.55 var(--font-display);
   color: var(--color-brand-primary-strong);

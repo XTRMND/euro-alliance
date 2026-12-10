@@ -57,6 +57,9 @@
 
   /* Shape */
   --radius-button: 10px;
+  /* A label that isn't a control (a status, a tag, a price note) is square: only what can be
+     clicked is rounded (the user, 10.12.2026, Trello #66). */
+  --radius-label: 0;
   --radius-image: 14px;
   --radius-card: 16px;
 
