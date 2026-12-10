@@ -466,9 +466,11 @@ function SectionContent({
             address={url ? url.hostname.replace(/^www\./, '') : undefined}
             action={
               url && callout?.cta?.label ? (
-                <Button href={url.href} target="_blank" rel="noopener">
-                  {callout.cta.label}
-                </Button>
+                <VoucherApplyButton
+                  href={url.href}
+                  label={callout.cta.label}
+                  destination="agency"
+                />
               ) : (
                 (button.action ??
                 (button.cta && <Button href={button.cta.href}>{button.cta.label}</Button>))

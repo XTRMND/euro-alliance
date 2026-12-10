@@ -38,7 +38,7 @@ Two jobs: analytics events on the new site (behind consent), and the before/afte
 | `mailto_click` | a `mailto:` link is clicked | `inbox` (office / prevod / trans), `office` (on the contact page's office cards), `placement` |
 | `course_view` | a course page is viewed | `course`, `language`, `audience`, `level` |
 | `search` | a search is run | `search_term` (cleaned), `results_count`, `tab` |
-| `voucher_apply_click` | the voucher application link or button | `destination` |
+| `voucher_apply_click` | the voucher application link or button | `destination`: `wizard` (our voucher inquiry) or `agency` (the voucher island's button to the Employment Agency's site, v0.64.0) |
 | `cookie_consent` | a consent choice is made | `choice` (essential_only / all / custom), `functional`, `statistics`, `marketing` |
 
 `cookie_consent` can only reach GA4 when statistics was granted. To count every choice, including «Само задължителни», the server can keep an **anonymous aggregate counter** per choice and day (no cookie, no IP, no identifier). Proposed; the user decides.

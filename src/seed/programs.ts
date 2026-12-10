@@ -337,6 +337,34 @@ const voucherCard = (card: {
   levels: card.levels.map((level) => ({ level })),
 })
 
+// «Как да кандидатствате за безплатен ваучер» (909:1519, 915:6486): one island on «Компютърно
+// обучение» and on «Обучение с ваучери» (the user, 10.12.2026; Trello #56, #60), in the old site's
+// words (euro-alliance.net/Vouchers). The seed gives both pages this one text; in the CMS each
+// page then has its own section. The button opens the Employment Agency's site in a new tab (the
+// old site's link «Агенцията»); the window's address bar shows the site's name.
+const voucherIsland = {
+  blockType: 'steps' as const,
+  layout: 'window' as const,
+  heading: 'Как да кандидатствате за безплатен ваучер',
+  highlight: 'безплатен ваучер',
+  lead: 'ЕВРО-АЛИАНС ООД има сключено споразумение с Агенция по заетостта за обучения с ваучери.',
+  callout: {
+    heading: 'Внимание!',
+    text: 'Преди да кандидатствате първо се свържете с ЕВРО-АЛИАНС ООД за съгласуване на вашето обучение! Тел.: 0886 601 108, e-mail: office@euro-alliance.net',
+    cta: { label: 'Обучение с ваучери', url: 'https://www.az.government.bg/bg/' },
+  },
+  items: [
+    { title: 'На страницата на Агенцията натиснете на „Заяви ваучер за обучение тук!“' },
+    { title: 'Следвайте указанията във формуляра за кандидатстване' },
+    { title: 'За доставчик на обучение изберете ЕВРО-АЛИАНС ООД' },
+    { title: 'Попълнете изискуемите полета и подайте електронно заявлението' },
+    {
+      title:
+        'В срока определен от Агенция по заетостта ще получите одобрение или отказ за издаването на ваучер.',
+    },
+  ],
+}
+
 export const singlePrograms = [
   {
     title: 'Обучение с ваучери',
@@ -387,22 +415,8 @@ export const singlePrograms = [
           }),
         ],
       },
-      {
-        blockType: 'steps',
-        anchor: 'kak-da-kandidatstvate',
-        heading: 'Как да кандидатствате за безплатен ваучер',
-        callout: {
-          heading: 'Преди да кандидатствате, първо се свържете с нас',
-          text: 'за да съгласуваме вашето обучение: 0886 601 108, office@euro-alliance.net',
-          cta: { label: 'Свържете се', destination: 'voucherInquiry' },
-        },
-        items: [
-          { title: 'На сайта на Агенцията натиснете «Заяви ваучер за обучение тук!»' },
-          { title: 'За доставчик на обучение изберете ЕВРО-АЛИАНС ООД' },
-          { title: 'Попълнете полетата и подайте заявлението' },
-        ],
-        note: 'В срока, определен от Агенцията по заетостта, ще получите одобрение или отказ за издаването на ваучер.',
-      },
+      // The same island as on «Компютърно обучение» (915:6486, Trello #60), in the old site's words.
+      { ...voucherIsland, anchor: 'kak-da-kandidatstvate' },
     ],
   },
   {
@@ -651,30 +665,7 @@ export const singlePrograms = [
           { quote: 'компютърна техника за всеки' },
         ]),
       },
-      {
-        blockType: 'steps',
-        layout: 'window',
-        heading: 'Как да кандидатствате за безплатен ваучер',
-        highlight: 'безплатен ваучер',
-        lead: 'ЕВРО-АЛИАНС ООД има сключено споразумение с Агенция по заетостта за обучения с ваучери.',
-        callout: {
-          heading: 'Внимание!',
-          text: 'Преди да кандидатствате първо се свържете с ЕВРО-АЛИАНС ООД за съгласуване на вашето обучение! Тел.: 0886 601 108, e-mail: office@euro-alliance.net',
-          // To the Employment Agency, in a new tab (the user, 10.12.2026): the old site's link
-          // «Агенцията». The window's address bar shows the site's name.
-          cta: { label: 'Обучение с ваучери', url: 'https://www.az.government.bg/bg/' },
-        },
-        items: [
-          { title: 'На страницата на Агенцията натиснете на „Заяви ваучер за обучение тук!“' },
-          { title: 'Следвайте указанията във формуляра за кандидатстване' },
-          { title: 'За доставчик на обучение изберете ЕВРО-АЛИАНС ООД' },
-          { title: 'Попълнете изискуемите полета и подайте електронно заявлението' },
-          {
-            title:
-              'В срока определен от Агенция по заетостта ще получите одобрение или отказ за издаването на ваучер.',
-          },
-        ],
-      },
+      voucherIsland,
       {
         blockType: 'stickers',
         anchor: 'programi',
