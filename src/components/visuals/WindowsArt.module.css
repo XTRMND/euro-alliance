@@ -1,0 +1,99 @@
+/* The windows of «Компютърно обучение» (895:1338) on Figma's 420 × 500 stage. One frame pixel is
+   `--u`, a 420th of the art's width, so everything scales with the column. */
+
+.art {
+  container-type: inline-size;
+  aspect-ratio: 420 / 500;
+}
+
+.stage {
+  --u: calc(100cqw / 420);
+  --halftone-opacity: 0.36;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.stage > * {
+  position: absolute;
+}
+
+/* 300 × 230 at 3°, centred on (199.8, 156.7). */
+.back {
+  top: calc(var(--u) * 41.7);
+  left: calc(var(--u) * 49.8);
+  width: calc(var(--u) * 300);
+  height: calc(var(--u) * 230);
+  rotate: 3deg;
+}
+
+/* 380 × 320 at −1.5°, centred on (216.1, 297). */
+.front {
+  top: calc(var(--u) * 137);
+  left: calc(var(--u) * 26.1);
+  width: calc(var(--u) * 380);
+  height: calc(var(--u) * 320);
+  rotate: -1.5deg;
+}
+
+.screen {
+  overflow: hidden;
+  background: var(--color-bg-warm);
+}
+
+/* The Course visual's dots (425 × 556 here), shifted as in the frame. */
+.stage .backDots,
+.stage .frontDots {
+  inset: auto;
+  width: calc(var(--u) * 425);
+  height: calc(var(--u) * 556);
+  border-radius: 0;
+}
+
+.stage .backDots {
+  top: calc(var(--u) * -360);
+  left: calc(var(--u) * -60);
+}
+
+.stage .frontDots {
+  top: calc(var(--u) * -250);
+  left: calc(var(--u) * -22);
+}
+
+/* 290 at (43, −3) on the front screen, cut by its lower edge. */
+.stage .sticker {
+  position: absolute;
+  top: calc(var(--u) * -3);
+  left: calc(var(--u) * 43);
+  width: calc(var(--u) * 290);
+}
+
+/* 112 × 30 at 4°, centred on (208.8, 40.9). */
+.stage .tape {
+  top: calc(var(--u) * 25.9);
+  left: calc(var(--u) * 152.8);
+  width: calc(var(--u) * 112);
+  height: calc(var(--u) * 30);
+  transform: rotate(4deg);
+}
+
+.cursor {
+  top: calc(var(--u) * 400);
+  left: calc(var(--u) * 352);
+  width: calc(var(--u) * 49.3);
+  height: calc(var(--u) * 73.5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .front {
+    animation: window-settle var(--motion-landing) var(--ease-out) var(--landing-stagger) both;
+  }
+}
+
+@keyframes window-settle {
+  from {
+    translate: 0 -5%;
+    rotate: -4deg;
+  }
+}

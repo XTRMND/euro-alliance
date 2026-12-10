@@ -23,7 +23,9 @@ import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
 // stays, with the «няма предстоящи курсове» empty state in place of the cards (820:12373, Trello
 // #50: it used to disappear). The heading is the program's, or «Предстоящи курсове» when it has
 // none. Translations has no courses, so no section. An odd number of cards gets the dashed «Не
-// намирате подходящ курс?» card to complete the last row.
+// намирате подходящ курс?» card to complete the last row. «Компютърно обучение» (895:1341, Trello
+// #56) has the programme's lead under the heading, and with `fill` the dashed card takes whatever
+// the cards leave of a row of four (two cards and the card across the other half).
 
 export type Upcoming = { courses: SiteCourse[]; listing: string | null; shown: boolean }
 
@@ -38,9 +40,12 @@ export async function loadUpcoming(program: Program): Promise<Upcoming> {
 export async function UpcomingCourses({
   program,
   upcoming,
+  fill = false,
 }: {
   program: Program
   upcoming: Upcoming
+  /** The dashed card after any number of cards that doesn't fill a row of four. */
+  fill?: boolean
 }) {
   if (program.type === 'translations') return null
   const t = await getTranslations('noUpcoming')
@@ -55,11 +60,12 @@ export async function UpcomingCourses({
       <SectionHeading
         id={`${upcomingId}-title`}
         title={program.upcoming?.heading ?? t('heading')}
+        lead={program.upcoming?.lead}
       />
       {upcoming.courses.length > 0 ? (
         <CourseGrid
           trailing={
-            upcoming.courses.length % 2 === 1 ? (
+            upcoming.courses.length % (fill ? 4 : 2) !== 0 ? (
               <MissingCourseNote inquiryHref={hrefs.inquiry} />
             ) : undefined
           }

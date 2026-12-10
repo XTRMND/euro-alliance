@@ -6,6 +6,7 @@ import {
   hasLanguagePage,
   languageFromSegment,
   otherAudience,
+  hiddenAnchors,
   programCtaHref,
   programListing,
   programCourseFilters,
@@ -160,6 +161,24 @@ describe('hero buttons of a program page', () => {
       '/contact-us?tema=test-za-nivo',
     )
     expect(programCtaHref({ destination: 'nowhere' }, { shown: false, listing })).toBeUndefined()
+  })
+
+  it('go nowhere when their section is kept in the CMS but not shown on the page', () => {
+    const program = {
+      sections: [
+        { blockType: 'steps', anchor: 'kak-da-kandidatstvate' },
+        { blockType: 'stickers', anchor: 'programi' },
+        { blockType: 'stickers' },
+      ],
+    }
+    const hidden = hiddenAnchors(program)
+    expect(hidden).toEqual(['programi'])
+    expect(
+      programCtaHref({ anchor: 'programi' }, { shown: false, listing }, hidden),
+    ).toBeUndefined()
+    expect(
+      programCtaHref({ anchor: 'kak-da-kandidatstvate' }, { shown: false, listing }, hidden),
+    ).toBe('#kak-da-kandidatstvate')
   })
 })
 

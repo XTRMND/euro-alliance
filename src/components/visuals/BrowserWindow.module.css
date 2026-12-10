@@ -1,0 +1,110 @@
+/* The drawn window (895:1338, 909:1532). `--u` is one frame pixel: 1px unless a parent sets it to
+   scale the art (the hero's windows shrink with their column). It is read with a fallback and
+   never set here: set on the window itself it would undo the parent's scale. */
+
+.window {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: calc(var(--u, 1px) * 2) solid var(--color-brand-primary-strong);
+  border-radius: calc(var(--u, 1px) * 10);
+  background: var(--color-bg-page);
+  box-shadow: calc(var(--u, 1px) * 8) calc(var(--u, 1px) * 8) 0 var(--color-brand-accent);
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  gap: calc(var(--u, 1px) * 14);
+  align-items: center;
+  min-height: calc(var(--u, 1px) * 40);
+  padding: calc(var(--u, 1px) * 8) calc(var(--u, 1px) * 16);
+  background: var(--color-brand-primary-strong);
+}
+
+.dots {
+  display: flex;
+  flex: none;
+  gap: calc(var(--u, 1px) * 6);
+}
+
+.dots > span {
+  width: calc(var(--u, 1px) * 10);
+  height: calc(var(--u, 1px) * 10);
+  border-radius: 50%;
+}
+
+/* On navy: sand, light sand, white at 45%. On light sand: navy at 100, 55 and 25%. */
+.dots > :nth-child(1) {
+  background: var(--color-brand-accent);
+}
+
+.dots > :nth-child(2) {
+  background: var(--color-brand-accent-subtle);
+}
+
+.dots > :nth-child(3) {
+  background: color-mix(in srgb, var(--color-bg-page) 45%, transparent);
+}
+
+.window[data-tone='sand'] .bar {
+  background: var(--color-brand-accent-subtle);
+}
+
+.window[data-tone='sand'] .dots > span {
+  background: var(--color-brand-primary-strong);
+}
+
+.window[data-tone='sand'] .dots > :nth-child(2) {
+  opacity: 0.55;
+}
+
+.window[data-tone='sand'] .dots > :nth-child(3) {
+  opacity: 0.25;
+}
+
+.blank {
+  flex: 1;
+  height: calc(var(--u, 1px) * 14);
+  border-radius: calc(var(--u, 1px) * 7);
+  background: color-mix(in srgb, var(--color-bg-page) 25%, transparent);
+}
+
+.address {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 4px 14px 5px;
+  border-radius: 13px;
+  background: var(--color-bg-page);
+  font: 500 0.8125rem / 1.25 var(--font-body);
+  color: var(--color-brand-primary-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.cursor {
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cursorShadow {
+  fill: var(--color-brand-accent);
+  stroke: var(--color-brand-accent);
+  stroke-width: 4.25;
+  stroke-linejoin: round;
+}
+
+.cursorArrow {
+  fill: var(--color-bg-page);
+  stroke: var(--color-brand-primary-strong);
+  stroke-width: 4.25;
+  stroke-linejoin: round;
+}

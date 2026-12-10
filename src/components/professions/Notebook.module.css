@@ -172,3 +172,77 @@
     font-size: 1.875rem;
   }
 }
+
+/* Wide (902:1803): the sheet across the page, in three parts: the heading, the left text and the
+   right. Stacked below 1024px; from it the heading over the left column (470) and the right one
+   (the rest, 72px away) level with the left text. The sticker and the right tape sit inside the
+   sheet's corner. */
+.wide {
+  max-width: none;
+}
+
+.columns {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: 48px 24px 44px 56px;
+}
+
+.columns > .body {
+  padding: 0;
+}
+
+/* Only the heading clears the sticker. */
+.columns > .body:not([data-part='heading']) > :first-child {
+  padding-right: 0;
+}
+
+@media (min-width: 640px) {
+  .columns {
+    gap: 32px;
+    padding: 60px 56px 52px 92px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .wide .tapeLeft {
+    left: 28px;
+  }
+
+  .wide .tapeRight {
+    right: 38px;
+  }
+
+  .wide .sticker {
+    top: 31px;
+    right: 51px;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 470fr) minmax(0, 592fr);
+    column-gap: 72px;
+    align-items: start;
+  }
+
+  .columns > [data-part='heading'] {
+    grid-column: 1;
+  }
+
+  .columns > [data-part='left'] {
+    grid-column: 1;
+  }
+
+  .columns > [data-part='right'] {
+    grid-column: 2;
+  }
+
+  /* Beside the left text, under the heading's row; without a heading, from the top. */
+  .columns > [data-part='heading'] ~ [data-part='right'] {
+    grid-row: 2;
+  }
+
+  .columns > .body > :first-child {
+    padding-right: 0;
+  }
+}

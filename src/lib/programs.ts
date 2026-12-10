@@ -115,12 +115,31 @@ export const upcomingId = 'predstoyashti-kursove'
 export function programCtaHref(
   cta: { destination?: string | null; anchor?: string | null },
   upcoming: { shown: boolean; listing: string | null },
+  /** Anchors of sections the page doesn't show: a button to one has no destination. */
+  hidden: string[] = [],
 ): string | undefined {
-  if (cta.anchor) return `#${cta.anchor}`
+  if (cta.anchor) return hidden.includes(cta.anchor) ? undefined : `#${cta.anchor}`
   if (cta.destination === 'languageCourses') {
     return upcoming.shown ? `#${upcomingId}` : (upcoming.listing ?? routes.courses())
   }
   return hrefOf(cta.destination)
+}
+
+/** The kinds of section a programme keeps in the CMS but its page doesn't show. */
+export const hiddenSections: string[] = ['stickers']
+
+/**
+ * The anchors of a programme's sections that its page doesn't show: the sticker shelf («Програми
+ * по информационни технологии») left the computer courses' page (Trello #56) and keeps its data,
+ * so the hero's «Програмите» button, which led to it, isn't shown either.
+ */
+export function hiddenAnchors(program: {
+  sections?: { blockType: string; anchor?: string | null }[] | null
+}): string[] {
+  return (program.sections ?? [])
+    .filter((section) => hiddenSections.includes(section.blockType))
+    .map((section) => section.anchor)
+    .filter((anchor): anchor is string => Boolean(anchor))
 }
 
 /** Items grouped by a key, in the list's order: a group comes where its first item is. */
@@ -179,7 +198,7 @@ type BubbleProgram = {
 
 /**
  * A programme whose hero bubble counts its sticker shelf («8 програми» on «Компютърно обучение»,
- * Trello #51), or the list of a collection its page shows (`listed`: «29 програми» on
+ * Trello #51; the shelf is kept in the CMS though the page no longer shows it, Trello #56), or the list of a collection its page shows (`listed`: «29 програми» on
  * «Педагогически специалисти», Trello #52): the number is the list's, so adding a programme there
  * moves it; the label stays the editor's. A programme without either, or without a bubble, is
  * returned as it is.

@@ -609,7 +609,9 @@ export const singlePrograms = [
       },
     ],
   },
-  // «Компютърно обучение» (258:3937 / 262:3673, Trello #51) on the profession page's layout. Every
+  // «Компютърно обучение» (895:1320, Trello #56; first 258:3937 / 262:3673, Trello #51). The page
+  // doesn't show the sticker shelf any more, nor the «Програмите» button to it: both stay in the
+  // CMS, and the bubble counts the shelf. Every
   // text is the old site's wording (euro-alliance.net/Computer-Education, and /Vouchers for the
   // band and the courses' lead), changed only in case, dashes, quotes and the typo «ИНИДИВИДУАЛНО»;
   // a slot the old site has no text for is empty. The bubble's number is counted from the shelf.
@@ -651,14 +653,16 @@ export const singlePrograms = [
       },
       {
         blockType: 'steps',
-        layout: 'band',
+        layout: 'window',
         heading: 'Как да кандидатствате за безплатен ваучер',
         highlight: 'безплатен ваучер',
         lead: 'ЕВРО-АЛИАНС ООД има сключено споразумение с Агенция по заетостта за обучения с ваучери.',
         callout: {
           heading: 'Внимание!',
           text: 'Преди да кандидатствате първо се свържете с ЕВРО-АЛИАНС ООД за съгласуване на вашето обучение! Тел.: 0886 601 108, e-mail: office@euro-alliance.net',
-          cta: { label: 'Обучение с ваучери', destination: 'vouchers' },
+          // To the Employment Agency, in a new tab (the user, 10.12.2026): the old site's link
+          // «Агенцията». The window's address bar shows the site's name.
+          cta: { label: 'Обучение с ваучери', url: 'https://www.az.government.bg/bg/' },
         },
         items: [
           { title: 'На страницата на Агенцията натиснете на „Заяви ваучер за обучение тук!“' },

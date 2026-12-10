@@ -49,3 +49,17 @@ export function hrefOf(destination: string | null | undefined): string | undefin
     ? destinations[destination as Destination].href
     : undefined
 }
+
+/**
+ * A button's address on another site (the Employment Agency's, from «Компютърно обучение», Trello
+ * #56): https only, or nothing. Such a button opens in a new tab.
+ */
+export function externalUrl(value: string | null | undefined): URL | undefined {
+  if (!value) return undefined
+  try {
+    const url = new URL(value.trim())
+    return url.protocol === 'https:' ? url : undefined
+  } catch {
+    return undefined
+  }
+}

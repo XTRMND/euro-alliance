@@ -110,7 +110,7 @@ export const sectionKinds = {
   },
   stickers: {
     name: 'Стикери',
-    hint: 'Номерирани стикери с надпис',
+    hint: 'Номерирани стикери с надпис (засега не се показват на страницата)',
     group: 'programmes',
     icon: 'cards',
     list: { field: 'items', one: 'стикер', many: 'стикера', title: 'title' },

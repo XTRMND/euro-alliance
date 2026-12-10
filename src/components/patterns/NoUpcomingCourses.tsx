@@ -46,16 +46,15 @@ export async function NoUpcomingCourses({
 
 /**
  * «Не намирате подходящ курс?» with «Запитване»: the dashed card that completes the last row of
- * an odd number of course cards, so no half of it stays empty (Trello #50).
+ * the course cards, so no part of it stays empty (Trello #50). Centred, with the primary button,
+ * as the frame of «Компютърно обучение» has it (906:8087, Trello #56).
  */
 export async function MissingCourseNote({ inquiryHref }: { inquiryHref: string }) {
   const t = await getTranslations('noUpcoming.missing')
   return (
     <div className={styles.missing}>
       <h3 className={styles.missingTitle}>{t('title')}</h3>
-      <Button href={inquiryHref} variant="link">
-        {t('cta')}
-      </Button>
+      <Button href={inquiryHref}>{t('cta')}</Button>
     </div>
   )
 }

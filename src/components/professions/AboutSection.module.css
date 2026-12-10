@@ -26,6 +26,10 @@
     justify-content: center;
   }
 
+  .about[data-layout='wide'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .about[data-layout='brochure'] {
     padding-block: 64px;
   }
