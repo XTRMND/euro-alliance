@@ -3,16 +3,21 @@
 import { Button, type ButtonVariant } from '@/components/ui/Button'
 import { track } from '@/lib/analytics'
 
-/** A button into the voucher inquiry that reports `voucher_apply_click` (docs/measurement.md). */
+/**
+ * A button that reports `voucher_apply_click` (docs/measurement.md): into the voucher inquiry
+ * (`wizard`), or to the Employment Agency's site in a new tab (`agency`: the voucher island's).
+ */
 export function VoucherApplyButton({
   href,
   label,
   variant = 'primary',
+  destination = 'wizard',
   className,
 }: {
   href: string
   label: string
   variant?: ButtonVariant
+  destination?: 'wizard' | 'agency'
   className?: string
 }) {
   return (
@@ -20,7 +25,8 @@ export function VoucherApplyButton({
       href={href}
       variant={variant}
       className={className}
-      onClick={() => track('voucher_apply_click', { destination: 'wizard' })}
+      {...(destination === 'agency' ? { target: '_blank', rel: 'noopener' } : {})}
+      onClick={() => track('voucher_apply_click', { destination })}
     >
       {label}
     </Button>

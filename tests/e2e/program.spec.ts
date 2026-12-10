@@ -113,10 +113,19 @@ test.describe('vouchers', () => {
     ).toBeVisible()
   })
 
-  test('the callout links the phone and the email, and the steps follow it', async ({ page }) => {
+  // The island of «Компютърно обучение» (915:6486, Trello #60): the same component, the same text.
+  test('how to apply is the voucher island: the old site’s note and five steps in a window', async ({
+    page,
+  }) => {
     await page.goto(routes.vouchers())
     const apply = page.locator('#kak-da-kandidatstvate')
 
+    await expect(apply.getByText('Внимание!')).toBeVisible()
+    await expect(
+      apply.getByText(
+        'ЕВРО-АЛИАНС ООД има сключено споразумение с Агенция по заетостта за обучения с ваучери.',
+      ),
+    ).toBeVisible()
     await expect(apply.getByRole('link', { name: '0886 601 108' })).toHaveAttribute(
       'href',
       'tel:+359886601108',
@@ -125,7 +134,32 @@ test.describe('vouchers', () => {
       'href',
       'mailto:office@euro-alliance.net',
     )
-    await expect(apply.getByRole('listitem')).toHaveCount(3)
+    await expect(apply.getByRole('listitem')).toHaveText([
+      /На страницата на Агенцията натиснете на „Заяви ваучер за обучение тук!“$/,
+      /Следвайте указанията във формуляра за кандидатстване$/,
+      /За доставчик на обучение изберете ЕВРО-АЛИАНС ООД$/,
+      /Попълнете изискуемите полета и подайте електронно заявлението$/,
+      /В срока определен от Агенция по заетостта ще получите одобрение или отказ за издаването на ваучер\.$/,
+    ])
+    const button = apply.getByRole('link', { name: 'Обучение с ваучери' })
+    await expect(button).toHaveAttribute('href', 'https://www.az.government.bg/bg/')
+    await expect(button).toHaveAttribute('target', '_blank')
+    await expect(apply.getByText('az.government.bg', { exact: true })).toBeVisible()
+    await expect(apply.getByRole('link', { name: 'Свържете се' })).toHaveCount(0)
+    // On paper, and the last section before the navy inquiry band.
+    expect(await apply.evaluate((node) => getComputedStyle(node).backgroundColor)).not.toBe(
+      'rgb(24, 49, 105)',
+    )
+
+    // The same island as on the computer courses' page, text for text.
+    const here = await apply.innerText()
+    await page.goto(routes.computerCourses())
+    const there = await page
+      .locator('section', {
+        has: page.getByRole('heading', { name: 'Как да кандидатствате за безплатен ваучер' }),
+      })
+      .innerText()
+    expect(there).toBe(here)
   })
 
   test('shows the approved programmes, and the empty state without courses', async ({ page }) => {
