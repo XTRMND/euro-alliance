@@ -747,7 +747,6 @@ From the voucher island on «Обучение с ваучери» (v0.64.0, 10.1
 - The motion audit's proposal for this page (the step numbers) referred to the old tiles and is moot.
 - No 390 frame (Trello #59): the copy stacks over the window. Checked: `program.spec.ts` (the note, the five steps in order, the button's address and new tab, the same text as on the computer page), the seed test, screenshots in `docs/screenshots/vouchers-island/`. The visual snapshots `vouchers-1440/390` change.
 
-<<<<<<< HEAD
 From «Педагогически специалисти» v2 (v0.65.0, 10.12.2026; Trello #57; branch `feat/teachers-v2`, on top of `feat/vouchers-island`):
 - The user approved the page's second version on 10.12.2026 (911:1515, desktop only): «same logic behind the screens, not the same islands». Where «Компютърно обучение» has browser windows, this page has a chalkboard. The texts stay the old site's, as in v0.62.0: no visible string changes.
 - The hero's art (911:1533) is `ChalkboardArt`: a `Chalkboard` (CSS: sand frame, navy slate, the tray with two chalks, a hard soft-navy shadow) with the globe on its slate over the Course visual's dots in white at 12%, a ruled sheet behind and tape. The bubble has a 3px white edge on this page. Nothing is an image but the sticker.
@@ -759,5 +758,3 @@ From «Педагогически специалисти» v2 (v0.65.0, 10.12.20
 - No 390 frame (Trello #59): the copy stacks over the board and the hero art scales with its column; nothing else is invented.
 - Checked: `program.spec.ts` (the hero's sticker and count, the order of the sections, the wide sheet, the chalk rows' text, colour and font, the highlight on one line at 1440, 1024, 390 and 360, the list of 29), the seed test, the shared page checks. Screenshots beside Figma's in `docs/screenshots/teachers-v2/`. The visual snapshots `teachers-1440/390` change. Not checked: Safari, Lighthouse locally.
 
-=======
->>>>>>> origin/main
