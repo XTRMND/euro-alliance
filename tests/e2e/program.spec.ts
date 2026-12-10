@@ -489,13 +489,12 @@ test.describe('farmers', () => {
   })
 })
 
-// «Компютърно обучение» on the profession page's layout (Trello #51; 258:3937 / 262:3673), every
-// text the old site's. The seeded database has no courses, so «Предстоящи курсове» is the empty
-// state under the programme's lead.
+// «Компютърно обучение» v2 (Trello #56; 895:1320), every text the old site's. The seeded database
+// has no courses, so «Предстоящи курсове» is the empty state under the programme's lead.
 test.describe('computer courses', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('the hero is the old site’s heading, with the shelf’s count in its bubble', async ({
+  test('the hero is the old site’s heading, with the windows and the programmes’ count', async ({
     page,
   }) => {
     await page.goto(routes.computerCourses())
@@ -509,23 +508,31 @@ test.describe('computer courses', () => {
       page.getByText('Професионални компютърни курсове и индивидуално обучение', { exact: true }),
     ).toBeVisible()
     await expect(page.getByRole('link', { name: 'Запишете се' })).toBeVisible()
-    // The bubble counts the stickers of the shelf.
-    const programmes = page.locator('#programi')
-    await expect(programmes.getByRole('listitem')).toHaveCount(8)
+    // The bubble still counts the programmes kept in the CMS; the page no longer lists them, so
+    // the button that led to the list is gone with it.
     await expect(page.getByText('8програми')).toBeVisible()
+    await expect(page.locator('#programi')).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Програмите' })).toHaveCount(0)
+    await expect(page.locator('[data-tone="sand"]')).toBeVisible()
+    await expect(page.locator('[data-tone="navy"]').first()).toBeVisible()
   })
 
-  test('the sections come in the card’s order, without the old cards', async ({ page }) => {
+  test('the sections come in the card’s order, without the shelf', async ({ page }) => {
     await page.goto(routes.computerCourses())
 
     await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText([
       'Предстоящи курсове',
       'Компютърно обучение',
       'Как да кандидатствате за безплатен ваучер',
-      'Програми по информационни технологии',
       /Запитване/,
     ])
-    for (const gone of ['Как протичат курсовете', 'Безплатно с ваучер', 'Офис програми']) {
+    for (const gone of [
+      'Как протичат курсовете',
+      'Безплатно с ваучер',
+      'Офис програми',
+      'Програми по информационни технологии',
+      'Текстообработка',
+    ]) {
       await expect(page.getByText(gone)).toHaveCount(0)
     }
   })
@@ -545,7 +552,9 @@ test.describe('computer courses', () => {
     ).toHaveAttribute('href', routes.contact(topicValues.course))
   })
 
-  test('the notebook holds the old page’s text, alone and centred', async ({ page }) => {
+  test('the notebook is the wide sheet: the text left, the ticks right, level with it', async ({
+    page,
+  }) => {
     await page.goto(routes.computerCourses())
 
     const notebook = page.locator('article', {
@@ -557,77 +566,55 @@ test.describe('computer courses', () => {
     ])
     await expect(notebook.locator('blockquote')).toHaveText('компютърна техника за всеки')
     const box = (await notebook.boundingBox())!
-    expect(Math.abs(box.x + box.width / 2 - 720)).toBeLessThan(8)
+    expect(box.width).toBeGreaterThan(1200)
+    const paragraph = (await notebook.getByText('Курсове от малки групи').boundingBox())!
+    const ticks = (await notebook.getByRole('list').boundingBox())!
+    expect(ticks.x).toBeGreaterThan(paragraph.x + paragraph.width)
+    expect(Math.abs(ticks.y - paragraph.y)).toBeLessThan(8)
+
+    // Below 1024px the columns stack.
+    await page.setViewportSize({ width: 768, height: 900 })
+    const stacked = (await notebook.getByRole('list').boundingBox())!
+    const above = (await notebook.locator('blockquote').boundingBox())!
+    expect(stacked.y).toBeGreaterThan(above.y)
   })
 
-  test('the voucher band has the five steps, the warning’s links and the way to Vouchers', async ({
+  test('the voucher steps are in a window on paper, and the button opens the Agency’s site', async ({
     page,
   }) => {
     await page.goto(routes.computerCourses())
 
-    const band = page.locator('section', {
+    const section = page.locator('section', {
       has: page.getByRole('heading', { name: 'Как да кандидатствате за безплатен ваучер' }),
     })
-    await expect(band.getByText('Обучение с ваучери', { exact: true }).first()).toBeVisible()
-    await expect(band.getByRole('listitem')).toHaveCount(5)
-    await expect(band.getByRole('listitem').first()).toContainText(
+    await expect(section.getByText('Обучение с ваучери', { exact: true }).first()).toBeVisible()
+    await expect(section.getByRole('listitem')).toHaveCount(5)
+    await expect(section.getByRole('listitem').first()).toContainText(
       'На страницата на Агенцията натиснете на „Заяви ваучер за обучение тук!“',
     )
-    await expect(band.getByText('Внимание!')).toBeVisible()
-    await expect(band.getByRole('link', { name: '0886 601 108' })).toHaveAttribute(
+    await expect(section.getByText('Внимание!')).toBeVisible()
+    await expect(section.getByRole('link', { name: '0886 601 108' })).toHaveAttribute(
       'href',
       'tel:+359886601108',
     )
-    await expect(band.getByRole('link', { name: 'office@euro-alliance.net' })).toHaveAttribute(
+    await expect(section.getByRole('link', { name: 'office@euro-alliance.net' })).toHaveAttribute(
       'href',
       'mailto:office@euro-alliance.net',
     )
-    await expect(band.getByRole('link', { name: 'Обучение с ваучери' })).toHaveAttribute(
-      'href',
-      routes.vouchers(),
+    const button = section.getByRole('link', { name: 'Обучение с ваучери' })
+    await expect(button).toHaveAttribute('href', 'https://www.az.government.bg/bg/')
+    await expect(button).toHaveAttribute('target', '_blank')
+    // The window's address bar names the site the button leads to.
+    await expect(section.getByText('az.government.bg', { exact: true })).toBeVisible()
+    // On paper: no navy section sits next to the navy inquiry band.
+    expect(await section.evaluate((node) => getComputedStyle(node).backgroundColor)).not.toBe(
+      'rgb(24, 49, 105)',
     )
-    // The band never sits next to the navy inquiry band: the shelf is between them.
-    const shelf = (await page.locator('#programi').boundingBox())!
-    const bandBox = (await band.boundingBox())!
-    expect(shelf.y).toBeGreaterThanOrEqual(bandBox.y + bandBox.height - 1)
   })
 
-  test('«Програмите» goes to the shelf: eight stickers in the old site’s order, in one row', async ({
-    page,
-  }) => {
+  test('nothing overflows at the audit widths', async ({ page }) => {
     await page.goto(routes.computerCourses())
 
-    await page.getByRole('link', { name: 'Програмите' }).click()
-    const programmes = page.locator('#programi')
-    await expect(programmes).toBeInViewport()
-    const items = programmes.getByRole('listitem')
-    await expect(items).toHaveText([
-      /Компютри, периферия и мрежи$/,
-      /Текстообработка$/,
-      /Електронни таблици$/,
-      /Презентации$/,
-      /Интернет и e-mail клиенти$/,
-      /Бази данни$/,
-      /Web и графичен дизайн$/,
-      /Специализиран софтуер$/,
-    ])
-    await expect(items.first()).toContainText('01')
-    await expect(items.last()).toContainText('08')
-    const tops = await items.evaluateAll((nodes) =>
-      nodes.map((node) => Math.round(node.getBoundingClientRect().top)),
-    )
-    expect(new Set(tops).size).toBe(1)
-  })
-
-  test('on a phone the stickers are two to a row and nothing overflows', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto(routes.computerCourses())
-
-    const items = page.locator('#programi').getByRole('listitem')
-    const lefts = await items.evaluateAll((nodes) =>
-      nodes.map((node) => Math.round(node.getBoundingClientRect().left)),
-    )
-    expect(new Set(lefts).size).toBe(2)
     for (const width of [1024, 768, 390, 360]) {
       await page.setViewportSize({ width, height: 900 })
       expect(

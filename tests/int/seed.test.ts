@@ -206,12 +206,14 @@ describe('seed', () => {
       sections.map((section) => [section.blockType, 'layout' in section && section.layout]),
     ).toEqual([
       ['richText', 'notebook'],
-      ['steps', 'band'],
+      ['steps', 'window'],
       ['stickers', false],
     ])
     const band = sections[1]!
     expect(band.blockType === 'steps' && band.items?.length).toBe(5)
-    expect(band.blockType === 'steps' && band.callout?.cta?.destination).toBe('vouchers')
+    expect(band.blockType === 'steps' && band.callout?.cta?.url).toBe(
+      'https://www.az.government.bg/bg/',
+    )
     const shelf = sections[2]!
     expect(shelf.blockType === 'stickers' && shelf.anchor).toBe('programi')
     // The old site's order, one sticker each.

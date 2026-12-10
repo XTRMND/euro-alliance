@@ -3,6 +3,7 @@ import { Breadcrumb } from '@/components/patterns/Breadcrumb'
 import { CountBubble } from '@/components/patterns/CountBubble'
 import { withHighlight } from '@/components/patterns/Highlight'
 import { CourseVisual } from '@/components/visuals/CourseVisual'
+import { WindowsArt } from '@/components/visuals/WindowsArt'
 import type { Program } from '@/payload-types'
 import landing from '@/styles/landing.module.css'
 import styles from './ProgramHero.module.css'
@@ -14,6 +15,8 @@ import styles from './ProgramHero.module.css'
 // line, 171:2527). On mobile the visual
 // follows the buttons. It lands once like the course page: the copy rises, the sticker settles
 // from Pose=Intro, the bubble turns in. The H1 rises without fading (it's the LCP candidate).
+// «Компютърно обучение» has art of its own in the same box: two windows with the sticker on the
+// front one's screen (895:1338, Trello #56).
 
 type ProgramHeroProps = {
   program: Program
@@ -44,18 +47,28 @@ export function ProgramHero({ program, breadcrumb, actions }: ProgramHeroProps) 
         </div>
         {hero.sticker && (
           <div className={styles.art}>
-            <CourseVisual
-              topic={hero.sticker}
-              landing
-              eager
-              sizes="(min-width: 1024px) 362px, 72vw"
-              className={styles.visual}
-            />
+            {program.type === 'computer' ? (
+              <WindowsArt topic={hero.sticker} className={styles.windows} />
+            ) : (
+              <CourseVisual
+                topic={hero.sticker}
+                landing
+                eager
+                sizes="(min-width: 1024px) 362px, 72vw"
+                className={styles.visual}
+              />
+            )}
             {bubble && (
               <CountBubble
                 number={bubble.value!}
                 label={bubble.label ?? ''}
-                className={[styles.bubble, landing.badge].join(' ')}
+                className={[
+                  styles.bubble,
+                  program.type === 'computer' && styles.windowsBubble,
+                  landing.badge,
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
               />
             )}
           </div>

@@ -38,8 +38,9 @@ import landing from '@/styles/landing.module.css'
 import { PriceBand } from './PriceBand'
 import { AboutSection } from '@/components/professions/AboutSection'
 import { Notebook } from '@/components/professions/Notebook'
-import { StickerShelf } from './StickerShelf'
 import { VoucherBand } from './VoucherBand'
+import { VoucherWindow } from './VoucherWindow'
+import { externalUrl } from '@/lib/destinations'
 
 // A program page's sections, from its blocks (docs/cms-schema.md, Programs). Each is a paper
 // section with its heading; a section with nothing to show isn't rendered. A section with an
@@ -266,10 +267,12 @@ function SectionContent({
   section,
   index,
   sticker,
+  wideNotebook,
 }: {
   section: Section
   index: number
   sticker?: StickerTopic | null
+  wideNotebook: boolean
 }) {
   const id = `section-${index}`
   switch (section.blockType) {
@@ -445,18 +448,44 @@ function SectionContent({
       const items = section.items ?? []
       if (items.length === 0) return null
       const callout = section.blockType === 'steps' ? section.callout : null
-      // «Стъпки» as the navy torn band (804:6409; without its kicker 827:6713): the callout is
-      // its warning and its button.
-      if (
-        section.blockType === 'steps' &&
-        (section.layout === 'band' || section.layout === 'plainBand')
-      ) {
+      // «Стъпки» in a browser window on paper (909:1519, Trello #56): the callout is its warning
+      // and its button, which may lead to another site, in a new tab.
+      if (section.blockType === 'steps' && section.layout === 'window') {
+        const button = calloutButton(callout?.cta)
+        const url = externalUrl(callout?.cta?.url)
+        return (
+          <VoucherWindow
+            id={id}
+            anchor={section.anchor}
+            heading={section.heading}
+            highlight={section.highlight}
+            lead={section.lead}
+            warning={{ title: callout?.heading, text: callout?.text }}
+            steps={items.map((item) => ({ title: item.title ?? '', text: item.text }))}
+            note={section.note}
+            address={url ? url.hostname.replace(/^www\./, '') : undefined}
+            action={
+              url && callout?.cta?.label ? (
+                <Button href={url.href} target="_blank" rel="noopener">
+                  {callout.cta.label}
+                </Button>
+              ) : (
+                (button.action ??
+                (button.cta && <Button href={button.cta.href}>{button.cta.label}</Button>))
+              )
+            }
+          />
+        )
+      }
+      // «Стъпки» as the navy torn band, without a kicker (827:6713): the callout is its warning
+      // and its button.
+      if (section.blockType === 'steps' && section.layout === 'plainBand') {
         const button = calloutButton(callout?.cta)
         return (
           <VoucherBand
             id={id}
             anchor={section.anchor}
-            kicker={section.layout === 'band'}
+            kicker={false}
             heading={section.heading}
             highlight={section.highlight}
             lead={section.lead}
@@ -504,27 +533,29 @@ function SectionContent({
         </Wrap>
       )
     }
-    case 'stickers': {
-      const items = section.items ?? []
-      if (items.length === 0) return null
-      return (
-        <Wrap section={section} id={id} className={styles.centred}>
-          <Head section={section} id={id} className={styles.centredHead} />
-          <StickerShelf items={items} labelledBy={section.heading ? id : undefined} />
-        </Wrap>
-      )
-    }
+    case 'stickers':
+      // «Програми по информационни технологии» left the page (the user, 10.12.2026, Trello #56:
+      // it belongs inside the course pages, not designed yet). The section and its stickers stay
+      // in the CMS, and the hero's bubble still counts them (`hiddenSections`, src/lib/programs.ts).
+      return null
     case 'richText':
       if (!section.body) return null
-      // The text on the profession page's notebook, alone and centred (818:6341), with the
+      // The text on the notebook, alone and centred (818:6341) or as the wide sheet across the
+      // page (902:1803, Trello #56: «Компютърно обучение»), with the
       // programme's sticker on its corner: the hero's, so the same meaning. Or the section's
       // own, with a meaning of its own (the teachers' books beside the hero's globe, 827:6621).
       if (section.layout === 'notebook') {
         return (
           <AboutSection
             labelledBy={id}
+            wide={wideNotebook}
             notebook={
-              <Notebook text={section.body} topic={section.sticker ?? sticker} headingId={id} />
+              <Notebook
+                text={section.body}
+                topic={section.sticker ?? sticker}
+                headingId={id}
+                wide={wideNotebook}
+              />
             }
           />
         )
@@ -545,15 +576,24 @@ function SectionContent({
 export function ProgramSections({
   sections,
   sticker,
+  wideNotebook = false,
 }: {
   sections: Program['sections']
   /** The programme's sticker (its hero's), for a notebook's corner. */
   sticker?: StickerTopic | null
+  /** A notebook section is the wide sheet across the page. */
+  wideNotebook?: boolean
 }) {
   return (
     <>
       {(sections ?? []).map((section, i) => (
-        <SectionContent key={section.id ?? i} section={section} index={i} sticker={sticker} />
+        <SectionContent
+          key={section.id ?? i}
+          section={section}
+          index={i}
+          sticker={sticker}
+          wideNotebook={wideNotebook}
+        />
       ))}
     </>
   )

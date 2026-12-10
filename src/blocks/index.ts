@@ -1,7 +1,7 @@
 import type { Block, Field } from 'payload'
 import { systemCardFields } from '@/fields/system-card'
 import { topicOptions } from '@/collections/Courses'
-import { destinationOptions } from '@/lib/destinations'
+import { destinationOptions, externalUrl } from '@/lib/destinations'
 import {
   type SectionSlug,
   sectionGroups,
@@ -45,7 +45,7 @@ const heading: Field[] = [
   { name: 'lead', type: 'textarea', label: 'Въвеждащ текст', localized: true },
 ]
 
-const link = (name: string, label: string): Field => ({
+const link = (name: string, label: string, more: Field[] = []): Field => ({
   name,
   type: 'group',
   label,
@@ -57,8 +57,23 @@ const link = (name: string, label: string): Field => ({
         { name: 'destination', type: 'select', label: 'Води към', options: destinationOptions },
       ],
     },
+    ...more,
   ],
 })
+
+// The button of the steps in a browser window may lead to another site (the Employment Agency's,
+// Trello #56): the window's address bar shows that site's name.
+const externalUrlField: Field = {
+  name: 'url',
+  type: 'text',
+  label: 'Адрес на друг сайт (по избор)',
+  admin: {
+    description:
+      'Само за изгледа «Прозорец»: бутонът отваря този адрес в нов раздел, вместо «Води към», а лентата на прозореца показва името на сайта. Започва с https://.',
+  },
+  validate: (value: string | null | undefined) =>
+    !value || externalUrl(value) !== undefined || 'Пълен адрес, който започва с https://.',
+}
 
 const levelColumns = (defaultValue: 'one' | 'two'): Field => ({
   name: 'columns',
@@ -71,7 +86,7 @@ const levelColumns = (defaultValue: 'one' | 'two'): Field => ({
   ],
 })
 
-const callout = (name: string, label: string): Field => ({
+const callout = (name: string, label: string, { external = false } = {}): Field => ({
   name,
   type: 'group',
   label,
@@ -84,7 +99,7 @@ const callout = (name: string, label: string): Field => ({
       localized: true,
       admin: { description: 'Телефоните и имейлите в текста стават връзки.' },
     },
-    link('cta', 'Бутон'),
+    link('cta', 'Бутон', external ? [externalUrlField] : []),
   ],
 })
 
@@ -134,7 +149,7 @@ export const StepsBlock: Block = {
   labels: { singular: 'Стъпки', plural: 'Стъпки' },
   fields: [
     ...heading,
-    callout('callout', 'Покана над стъпките (по избор)'),
+    callout('callout', 'Покана над стъпките (по избор)', { external: true }),
     {
       name: 'items',
       type: 'array',
@@ -146,20 +161,21 @@ export const StepsBlock: Block = {
     },
     { name: 'note', type: 'textarea', label: 'Бележка под стъпките', localized: true },
     {
-      // «Как да кандидатствате за безплатен ваучер» on the computer courses' page (804:6409).
+      // «Как да кандидатствате за безплатен ваучер» on the computer courses' page (909:1519): the
+      // steps in a browser window, on paper. It was the navy band `band` until v0.63.0.
       name: 'layout',
       type: 'select',
       label: 'Изглед',
       defaultValue: 'list',
       options: [
         { value: 'list', label: 'Списък на хартия' },
-        { value: 'band', label: 'Тъмна лента «Обучение с ваучери»' },
+        { value: 'window', label: 'Прозорец на хартия «Обучение с ваучери»' },
         // «Обучения за педагогически специалисти» (827:6713): the same band without the kicker.
         { value: 'plainBand', label: 'Тъмна лента' },
       ],
       admin: {
         description:
-          'В тъмната лента поканата е текст под заглавието («Внимание! …»), а бутонът ѝ стои под него. «Тъмна лента» е без надписа «Обучение с ваучери» над заглавието.',
+          'В прозореца и в тъмната лента поканата е текст под заглавието («Внимание! …»), а бутонът ѝ стои под него. Прозорецът има надписа «Обучение с ваучери» над заглавието; тъмната лента е без него.',
       },
     },
   ],
@@ -539,7 +555,10 @@ export const StickersBlock: Block = {
       name: 'items',
       type: 'array',
       label: 'Стикери',
-      admin: { description: 'Номерират се подред. Един стикер, едно значение.' },
+      admin: {
+        description:
+          'Номерират се подред. Един стикер, едно значение. Секцията засега не се показва на страницата (10.12.2026); балонът в началото брои стикерите ѝ.',
+      },
       fields: [
         {
           type: 'row',

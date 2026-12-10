@@ -4,6 +4,7 @@ import { withHighlight } from '@/components/patterns/Highlight'
 import { List } from '@/components/patterns/List'
 import { Sticker, type StickerTopic } from '@/components/visuals/Sticker'
 import { Tape } from '@/components/visuals/Tape'
+import { notebookColumns } from '@/lib/notebook'
 import type { Profession } from '@/payload-types'
 import styles from './Notebook.module.css'
 
@@ -13,6 +14,11 @@ import styles from './Notebook.module.css'
 // Bold; bullets → sand ticks; links → underlined brand blue; a quote → a handwritten note (Caveat,
 // after the page has loaded) with an arrow, slightly tilted. The profession's sticker sits on the
 // corner: the hero's sticker, so the same meaning.
+//
+// `wide` (902:1803, Trello #56) is the sheet across the page where there's no brochure beside it,
+// on a programme's page: two columns from 1024px, the heading, the first paragraph and the note on
+// the left, the ticks and the rest on the right, level with the first paragraph
+// (src/lib/notebook.ts). Below 1024px the columns stack.
 
 type LongText = NonNullable<Profession['longText']>
 
@@ -35,10 +41,12 @@ export function Notebook({
   text,
   topic,
   headingId,
+  wide = false,
 }: {
   text: LongText
   topic?: StickerTopic | null
   headingId?: string
+  wide?: boolean
 }) {
   // The first H2 takes headingId (found before rendering: converters must not keep state).
   const firstH2 = (text.root.children as { type?: string; tag?: string }[]).find(
@@ -79,8 +87,11 @@ export function Notebook({
     ),
   })
 
+  const columns = wide ? notebookColumns(text.root.children) : null
+  const parts = ['heading', 'left', 'right']
+
   return (
-    <article className={styles.sheet}>
+    <article className={[styles.sheet, wide && styles.wide].filter(Boolean).join(' ')}>
       <span className={styles.rules} aria-hidden="true" />
       <Tape className={styles.tapeLeft} />
       <Tape className={styles.tapeRight} />
@@ -89,9 +100,26 @@ export function Notebook({
           <Sticker topic={topic} sizes="120px" />
         </span>
       )}
-      <div className={styles.body}>
-        <RichText data={text} converters={converters} disableContainer />
-      </div>
+      {columns ? (
+        <div className={styles.columns}>
+          {[columns.heading, columns.left, columns.right].map(
+            (children, i) =>
+              children.length > 0 && (
+                <div key={i} className={styles.body} data-part={parts[i]}>
+                  <RichText
+                    data={{ ...text, root: { ...text.root, children } }}
+                    converters={converters}
+                    disableContainer
+                  />
+                </div>
+              ),
+          )}
+        </div>
+      ) : (
+        <div className={styles.body}>
+          <RichText data={text} converters={converters} disableContainer />
+        </div>
+      )}
     </article>
   )
 }

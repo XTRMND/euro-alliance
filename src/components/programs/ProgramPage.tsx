@@ -16,10 +16,11 @@ import { withComputedBubble } from '@/lib/programs'
 // The page of a program that isn't a language (Vouchers 236:3391, Professions 236:3667, Teachers
 // 237:3686, Farmers 237:3973, Computer courses 258:3937): the course-page hero, the program's
 // upcoming courses and its sections. A missing or unpublished program is a 404. «Компютърно
-// обучение» follows the profession page (Trello #51): its courses are System cards, and its
-// sections are the notebook, the navy voucher band and the sticker shelf, whose stickers the
-// hero's bubble counts. «Педагогически специалисти» follows it too (Trello #52): the notebook, the
-// plain navy band and the sheet of the programmes for teachers, which its bubble counts.
+// обучение» (895:1320, Trello #56) has its courses as Course cards under the programme's lead,
+// then the wide notebook and the voucher steps in a browser window; its bubble still counts the
+// programmes of the sticker shelf, which the page no longer shows. «Педагогически специалисти»
+// follows the profession page (Trello #52): System cards, the notebook, the plain navy band and
+// the sheet of the programmes for teachers, which its bubble counts.
 
 type ProgramType = Exclude<Program['type'], 'language'>
 
@@ -69,12 +70,16 @@ export async function ProgramPage({
         breadcrumb={[...(breadcrumb ?? []), { label: t(`program.pages.${type}`) }]}
         actions={<ProgramActions program={program} upcoming={upcoming} />}
       />
-      {type === 'computer' || type === 'teachers' ? (
+      {type === 'teachers' ? (
         <ProgramCourseCards program={program} upcoming={upcoming} />
       ) : (
-        <UpcomingCourses program={program} upcoming={upcoming} />
+        <UpcomingCourses program={program} upcoming={upcoming} fill={type === 'computer'} />
       )}
-      <ProgramSections sections={program.sections} sticker={program.hero.sticker} />
+      <ProgramSections
+        sections={program.sections}
+        sticker={program.hero.sticker}
+        wideNotebook={type === 'computer'}
+      />
       <InquiryBand />
     </>
   )

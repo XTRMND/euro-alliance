@@ -1,0 +1,177 @@
+/* «Как да кандидатствате за безплатен ваучер» on paper (909:1519). One column below 1024px: the
+   copy, then the window. From it the copy (520 at 1440) beside the window, 72px apart, centred on
+   each other; 72px above and 112 below. */
+
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 48px var(--page-margin) 72px;
+  scroll-margin-top: 16px;
+}
+
+.copy {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+
+.kicker {
+  font: 700 0.8125rem / 1.25 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-brand-primary);
+}
+
+.title {
+  font: 800 clamp(2.125rem, 1.72rem + 1.71vw, 3.25rem) / 1.2 var(--font-display); /* 34 → 52 */
+  color: var(--color-brand-primary-strong);
+  text-wrap: balance;
+}
+
+/* The highlight on a line of its own, 6px under the first, at 1°. */
+.title > span {
+  display: table;
+  margin-top: 6px;
+  padding: 0 10px;
+  transform: rotate(1deg);
+}
+
+.lead {
+  font: 400 clamp(1rem, 0.95rem + 0.19vw, 1.125rem) / 1.55 var(--font-body); /* 16 → 18 / 28 */
+  color: var(--color-text-primary);
+}
+
+/* The warning: light sand, a 3px navy rule on its left, 16/26. */
+.warning {
+  width: 100%;
+  padding: 14px 20px 16px;
+  border-left: 3px solid var(--color-brand-primary-strong);
+  background: var(--color-brand-accent-subtle);
+  font: 400 1rem / 1.625 var(--font-body);
+  color: var(--color-text-primary);
+}
+
+.warning strong {
+  font-weight: 700;
+}
+
+.warning a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .warning a:hover {
+    color: var(--color-brand-primary);
+  }
+}
+
+.side {
+  position: relative;
+  min-width: 0;
+}
+
+.screen {
+  padding: 8px 20px 12px;
+}
+
+/* The System card's corner dots (320 × 204 here, 9%), in the screen's lower right. */
+.screen .dots {
+  --halftone-opacity: 0.09;
+
+  inset: auto 0 0 auto;
+  width: min(320px, 60%);
+  aspect-ratio: 320 / 204;
+  border-radius: 0;
+}
+
+.list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A step: its number (40, 30 on a phone) and its text (17/25), between hairlines. */
+.step {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 0;
+}
+
+.step + .step {
+  border-top: 1px solid var(--color-border-default);
+}
+
+.number {
+  flex: none;
+  width: 36px;
+  font: 800 1.875rem / 1.2 var(--font-display);
+  color: var(--color-brand-primary-strong);
+}
+
+.body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font: 400 1rem / 1.47 var(--font-body);
+  color: var(--color-text-primary);
+}
+
+.stepText,
+.note {
+  color: var(--color-text-muted);
+}
+
+.note {
+  position: relative;
+  padding: 12px 0 4px;
+  border-top: 1px solid var(--color-border-default);
+  font: 400 0.9375rem / 1.47 var(--font-body);
+}
+
+/* The pointer over the window's lower right corner (46 × 71 at (654, 411) of 688 × 455). */
+.cursor {
+  position: absolute;
+  right: -8px;
+  bottom: -27px;
+  width: 36px;
+  height: auto;
+  aspect-ratio: 50 / 75;
+}
+
+@media (min-width: 1024px) {
+  .section {
+    grid-template-columns: minmax(0, 520fr) minmax(0, 688fr);
+    gap: clamp(40px, 5vw, 72px);
+    align-items: center;
+    padding-block: 72px 112px;
+  }
+
+  .screen {
+    padding-inline: 32px;
+  }
+
+  .step {
+    gap: 20px;
+  }
+
+  .number {
+    width: 48px;
+    font-size: 2.5rem;
+  }
+
+  .body {
+    font-size: 1.0625rem;
+  }
+
+  .cursor {
+    right: -12px;
+    width: 49px;
+  }
+}

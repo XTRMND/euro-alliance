@@ -217,3 +217,7 @@ The user left the remaining proposals of `docs/motion-audit.md` § 3 to Claude C
 - **Farmers:** as the checklist comes into view its rows arrive one after another, 60 ms apart, 10 px from the left. The boxes stay empty: they are what to bring, not what is done (the audit's «ticks draw in» would have invented ticks).
 - **News:** once the lead story has risen into place, its tape is pressed on (from 12 px above, a little larger), from 1024px, where the tape shows.
 - **Not built:** Vouchers (the steps' numbers), until the programme pages' rebuild (Trello #51, #52) has landed in the same styles; Computer courses and Teachers (being rebuilt); Home, a course page, Projects and 404, which already have theirs.
+
+## 18. «Компютърно обучение»: the windows (v0.63.0)
+
+The hero's art is two drawn windows (895:1338). On landing the front window settles into place: from 5% higher and −4° to its −1.5°, with the landing's duration, easing and stagger; the count bubble turns in as on every programme hero. The back window, the tape and the pointer are still. The voucher steps' window comes in with its section's reveal and has no motion of its own. With `prefers-reduced-motion` nothing moves.

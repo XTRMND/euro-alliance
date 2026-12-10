@@ -1,14 +1,15 @@
 import { Button } from '@/components/ui/Button'
-import { programCtaHref } from '@/lib/programs'
+import { hiddenAnchors, programCtaHref } from '@/lib/programs'
 import type { Program } from '@/payload-types'
 import type { Upcoming } from './UpcomingCourses'
 import { VoucherApplyButton } from './VoucherApplyButton'
 
 // A program hero's buttons: the first is the primary button, the second a link button. A button
-// without a destination isn't shown.
+// without a destination isn't shown, nor one to a section the page doesn't show.
 export function ProgramActions({ program, upcoming }: { program: Program; upcoming: Upcoming }) {
+  const hidden = hiddenAnchors(program)
   return (program.hero.ctas ?? []).map((cta, i) => {
-    const href = programCtaHref(cta, upcoming)
+    const href = programCtaHref(cta, upcoming, hidden)
     const variant = i === 0 ? 'primary' : 'link'
     if (!href) return null
     return cta.destination === 'voucherInquiry' ? (
