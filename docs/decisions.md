@@ -737,7 +737,6 @@ From «Компютърно обучение» v2 (v0.63.0, 10.12.2026; Trello #
 - Checked: unit tests (the notebook's split, the hidden section's button, the address), the integration seed test, `program.spec.ts` (the hero, the order of sections, the wide sheet and its stacking, the window, the button's address and new tab, no overflow at 1024, 768, 390 and 360) and the shared page checks. Screenshots beside Figma's in `docs/screenshots/computer-courses-v2/` (from a local database with nine test courses in the branch, so the row of cards is longer than the frame's two). The visual snapshots `computer-courses-1440/390` change. Lighthouse not run locally.
 - Trello #58 (the «…въвеждат в CMS…» line on a profession's page) needed no change: `ProfessionCourses` has left Figma's lead out since it was built, the sentence is in no string, seed, migration or stored row, and no visible text mentions «CMS».
 
-<<<<<<< HEAD
 From the voucher island on «Обучение с ваучери» (v0.64.0, 10.12.2026; Trello #60; branch `feat/vouchers-island`, on top of `feat/computer-courses-v2`):
 - The user wants one «Как да кандидатствате за безплатен ваучер» on both pages (10.12.2026). The vouchers page's own version (the navy callout «Преди да кандидатствате, първо се свържете с нас», three reworded steps and a note under them) is replaced by the island of «Компютърно обучение» v2 (915:6486 is 909:1519 again): the same `VoucherWindow`, a «Стъпки» section with the window layout.
 - The texts are the old site's (euro-alliance.net/Vouchers), the same as on the computer page: the lead, «Внимание!» with its sentence, the five steps, the button «Обучение с ваучери» to https://www.az.government.bg/bg/ in a new tab. Our three steps, our wording of the warning and the «Свържете се» button are gone; the phone and e-mail in the note stay links. This closes the open item about the vouchers page's shorter wording of the steps (the two programmes' cards keep ours).
@@ -748,5 +747,3 @@ From the voucher island on «Обучение с ваучери» (v0.64.0, 10.1
 - The motion audit's proposal for this page (the step numbers) referred to the old tiles and is moot.
 - No 390 frame (Trello #59): the copy stacks over the window. Checked: `program.spec.ts` (the note, the five steps in order, the button's address and new tab, the same text as on the computer page), the seed test, screenshots in `docs/screenshots/vouchers-island/`. The visual snapshots `vouchers-1440/390` change.
 
-=======
->>>>>>> origin/main
