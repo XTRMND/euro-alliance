@@ -255,3 +255,37 @@ test.describe('«Професии» with courses (dev page)', () => {
     expect(note!.x + note!.width).toBeCloseTo(grid!.x + grid!.width, 0)
   })
 })
+
+// The voucher island under the results while «С ваучер» is the view (Trello #65): the same one as
+// on «Обучение с ваучери», there only then. The seeded database has no courses, so the view is
+// its empty state, and the island still follows it.
+test.describe('«Езици» filtered to «С ваучер»', () => {
+  const island = (page: import('@playwright/test').Page) =>
+    page.locator('section', {
+      has: page.getByRole('heading', { name: 'Как да кандидатствате за безплатен ваучер' }),
+    })
+
+  test('has the voucher island under the results, and no other view has it', async ({ page }) => {
+    await page.goto(routes.courses())
+    await expect(island(page)).toHaveCount(0)
+    await page.goto(routes.courses({ tab: 'adults' }))
+    await expect(island(page)).toHaveCount(0)
+
+    await page.goto(routes.courses({ tab: 'voucher' }))
+    await expect(island(page)).toBeVisible()
+    await expect(island(page).getByRole('listitem')).toHaveCount(5)
+    await expect(island(page).getByRole('link', { name: 'Обучение с ваучери' })).toHaveAttribute(
+      'href',
+      'https://www.az.government.bg/bg/',
+    )
+    // Under the results, over the inquiry band.
+    const results = (await page.locator('#kursove').boundingBox())!
+    const box = (await island(page).boundingBox())!
+    expect(box.y).toBeGreaterThanOrEqual(results.y + results.height - 1)
+
+    // The same text as on the vouchers page: one island, read from there.
+    const here = await island(page).innerText()
+    await page.goto(routes.vouchers())
+    expect(await island(page).innerText()).toBe(here)
+  })
+})
