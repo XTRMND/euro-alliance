@@ -310,6 +310,7 @@ export default function PatternsPage() {
             { year: '2011', sticker: 'key', events: [{ title: 'Test milestone H' }] },
             { year: '2012', sticker: 'medal', events: [{ title: 'Test milestone I' }] },
             { year: '2013', sticker: null, events: [{ title: 'Test milestone J' }] },
+            { year: '2014', sticker: 'pennant', events: [{ title: 'Test milestone K' }] },
           ]}
         />
       </section>

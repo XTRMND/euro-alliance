@@ -6,6 +6,7 @@ export const historyStickerOptions = [
   { value: 'diploma', label: 'Диплома' },
   { value: 'medal', label: 'Медал' },
   { value: 'seedling', label: 'Растение' },
+  { value: 'pennant', label: 'Флагче' },
 ] as const
 
 export type HistorySticker = (typeof historyStickerOptions)[number]['value']
