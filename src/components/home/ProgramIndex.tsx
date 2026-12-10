@@ -11,9 +11,17 @@ import styles from './ProgramIndex.module.css'
 
 const tilts = [1.2, -0.9, 0.5, -1.1, -0.7, 1, -1.2, 0.6]
 
-export function ProgramIndex({ programs }: { programs: Home['programs'] }) {
+export function ProgramIndex({
+  programs,
+  hidden = [],
+}: {
+  programs: Home['programs']
+  /** Destinations whose page is hidden with «Скрий» (Trello #61): their cards aren't shown. */
+  hidden?: string[]
+}) {
   const cards = (programs?.cards ?? []).flatMap((card) => {
-    const href = hrefOf(card.destination)
+    const href =
+      card.destination && hidden.includes(card.destination) ? undefined : hrefOf(card.destination)
     return href ? [{ ...card, href }] : []
   })
   if (cards.length === 0) return null

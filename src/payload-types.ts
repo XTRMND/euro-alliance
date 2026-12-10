@@ -1040,6 +1040,7 @@ export interface News {
 export interface Program {
   id: number;
   adminEditedAt?: string | null;
+  availability?: ('running' | 'paused' | 'hidden') | null;
   title: string;
   type: 'language' | 'vocational' | 'vouchers' | 'teachers' | 'farmers' | 'computer' | 'translations';
   language?: ('english' | 'german' | 'french' | 'spanish' | 'italian' | 'bulgarian' | 'russian') | null;
@@ -2049,7 +2050,7 @@ export interface Exam {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Програмите на страницата «Педагогически специалисти», в този ред (подреждат се с влачене).
+ * Програмите на страницата «Педагогически специалисти», в този ред (подреждат се с влачене). Всяка може да се скрие от страницата със «Скрий…».
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "teacher-programmes".
@@ -2057,6 +2058,7 @@ export interface Exam {
 export interface TeacherProgramme {
   id: number;
   _order?: string | null;
+  availability?: ('running' | 'paused' | 'hidden') | null;
   /**
    * Номерът от официалния списък, както е даден (например 01).
    */
@@ -2797,6 +2799,7 @@ export interface NewsSelect<T extends boolean = true> {
  */
 export interface ProgramsSelect<T extends boolean = true> {
   adminEditedAt?: T;
+  availability?: T;
   title?: T;
   type?: T;
   language?: T;
@@ -3385,6 +3388,7 @@ export interface ExamsSelect<T extends boolean = true> {
  */
 export interface TeacherProgrammesSelect<T extends boolean = true> {
   _order?: T;
+  availability?: T;
   number?: T;
   title?: T;
   hours?: T;

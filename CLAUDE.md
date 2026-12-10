@@ -275,6 +275,7 @@ Waiting on the client:
 
 Waiting on the user:
 - Which CDN (purge API for `docs/cms-schema.md` § 9).
+- The hide switch (v0.70.0): what a hidden address answers is not decided. Today a hidden course is a 404 (a 301 to its profession when its address matches a visible profession's) and a hidden profession or programme page a 404; the card suggests a 302 from a hidden course to its profession. A course left «с бележка» counts as off for hiding its profession: right?
 - «Уведоми ме» (v0.66.0): the site e-mails nobody, the office writes to «Чакащи известие» by hand: sending from the site needs SMTP and double opt-in first. A request is deleted a year after it was left or the night after it is marked «Уведомен»: is that the wanted reading of «or until notified»? The error colour is the wizard's navy, not Figma's red [the card]. A profession's degree without courses still opens the wizard. The rate limits are in memory, per app instance.
 - SMTP provider and sender domain (PR 11).
 - How scheduled jobs run (PR 11 built both): `JOBS_AUTORUN=true` in the app (single server only), or a system cron calling `/api/payload-jobs/run` every minute and `/handle-schedules` plus `/run?queue=nightly` nightly with `CRON_SECRET` (README). Until one is set up, failed inquiry emails aren't retried and retention doesn't run.
