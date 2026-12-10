@@ -76,7 +76,11 @@ export async function UpcomingCourses({
           ))}
         </CourseGrid>
       ) : (
-        <NoUpcomingCourses notifyHref={hrefs.notify} inquiryHref={hrefs.inquiry} />
+        <NoUpcomingCourses
+          notifyHref={hrefs.notify}
+          inquiryHref={hrefs.inquiry}
+          notify={{ kind: 'program', id: program.id }}
+        />
       )}
       {upcoming.courses.length > 0 && program.upcoming?.linkLabel && upcoming.listing && (
         <Button href={upcoming.listing} variant="link" className={styles.all}>

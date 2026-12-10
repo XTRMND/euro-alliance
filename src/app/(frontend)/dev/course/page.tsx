@@ -1,3 +1,5 @@
+import { CourseNotice } from '@/components/courses/CourseNotice'
+import { NotifyMe } from '@/components/notify/NotifyMe'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CourseDetails } from '@/components/courses/CourseDetails'
@@ -111,13 +113,14 @@ const states: { name: string; course: SiteCourse }[] = [
 const action = (course: SiteCourse) => {
   const state = courseState(course, today)
   const closed = state.enrolment === 'inquiry'
+  // A full course has the «Уведоми ме» form in its stub (Trello #55); the fake course isn't in
+  // the database, so sending it here ends in the form's error state.
+  if (closed && state.status === 'upcoming' && state.seats === 0) {
+    return <NotifyMe target={{ kind: 'course', slug: base.slug! }} layout="stack" />
+  }
   return (
     <Button href={routes.enrol(base.slug!)} variant={closed ? 'secondary' : 'primary'}>
-      {!closed
-        ? 'Запиши се'
-        : state.status === 'upcoming' && state.seats === 0
-          ? 'Уведоми ме за следващия курс'
-          : 'Запитване'}
+      {closed ? 'Запитване' : 'Запиши се'}
     </Button>
   )
 }
@@ -155,6 +158,20 @@ export default function CourseStatesPage() {
             />
           </section>
         ))}
+        <section aria-label="Спрян с бележка" className={styles.section}>
+          <CourseNotice
+            id="uvedomi-me"
+            title="В момента не се провежда"
+            text="Курсът няма група тази година. Оставете имейл и ще ви уведомим, когато обявим следващата."
+            topic="english"
+            form={<NotifyMe target={{ kind: 'course', slug: base.slug! }} />}
+            inquiry={
+              <Button href={routes.enrol(base.slug!)} variant="link">
+                Запитване
+              </Button>
+            }
+          />
+        </section>
       </div>
       <EnrolBar price="100 €" note="тестов етикет" action={action(base)} />
     </>

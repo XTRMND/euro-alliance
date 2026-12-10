@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { anchors, routes, topicValues } from '@/lib/routes'
+import { anchors, routes } from '@/lib/routes'
 
 // The language program template (PR 12) with the seeded English pages. The seeded database has
 // no courses, so «Предстоящи курсове» shows its empty state (Trello #50) and the hero's first
@@ -43,9 +43,9 @@ test.describe('English for adults', () => {
     await expect(
       upcoming.getByRole('heading', { name: 'В момента няма предстоящи курсове' }),
     ).toBeVisible()
-    await expect(
-      upcoming.getByRole('link', { name: 'Уведоми ме за следващия курс' }),
-    ).toHaveAttribute('href', routes.contact('kursove'))
+    // «Уведоми ме» is the form itself, for this programme (Trello #55; notify.spec.ts).
+    await expect(upcoming.getByRole('button', { name: 'Уведоми ме' })).toBeVisible()
+    await expect(upcoming.locator('input[name="target"]')).toHaveValue(/^program:\d+$/)
     await expect(upcoming.getByRole('link', { name: 'Запитване', exact: true })).toHaveAttribute(
       'href',
       /^\/contact-us/,
@@ -168,14 +168,13 @@ test.describe('vouchers', () => {
     for (const name of ['Многоезикова компетентност', 'Цифрова компетентност']) {
       await expect(page.getByRole('heading', { name, level: 3 })).toBeVisible()
     }
-    // «Уведоми ме» on the vouchers page opens the wizard on vouchers.
     const upcoming = page.locator('#predstoyashti-kursove')
     await expect(
       upcoming.getByRole('heading', { name: 'В момента няма предстоящи курсове' }),
     ).toBeVisible()
-    await expect(
-      upcoming.getByRole('link', { name: 'Уведоми ме за следващия курс' }),
-    ).toHaveAttribute('href', routes.contact('vaucheri'))
+    // «Уведоми ме» is the form itself, for this programme (Trello #55; notify.spec.ts).
+    await expect(upcoming.getByRole('button', { name: 'Уведоми ме' })).toBeVisible()
+    await expect(upcoming.locator('input[name="target"]')).toHaveValue(/^program:\d+$/)
   })
 
   test('Translations has no courses section', async ({ page }) => {
@@ -372,9 +371,9 @@ test.describe('pedagogical specialists', () => {
     await expect(
       courses.getByRole('heading', { name: 'В момента няма предстоящи курсове' }),
     ).toBeVisible()
-    await expect(
-      courses.getByRole('link', { name: 'Уведоми ме за следващия курс' }),
-    ).toHaveAttribute('href', routes.contact(topicValues.course))
+    // «Уведоми ме» is the form itself, for this programme (Trello #55; notify.spec.ts).
+    await expect(courses.getByRole('button', { name: 'Уведоми ме' })).toBeVisible()
+    await expect(courses.locator('input[name="target"]')).toHaveValue(/^program:\d+$/)
   })
 
   test('the notebook is the wide sheet with the old page’s text, and the books on its corner', async ({
@@ -604,9 +603,9 @@ test.describe('computer courses', () => {
     await expect(
       courses.getByRole('heading', { name: 'В момента няма предстоящи курсове' }),
     ).toBeVisible()
-    await expect(
-      courses.getByRole('link', { name: 'Уведоми ме за следващия курс' }),
-    ).toHaveAttribute('href', routes.contact(topicValues.course))
+    // «Уведоми ме» is the form itself, for this programme (Trello #55; notify.spec.ts).
+    await expect(courses.getByRole('button', { name: 'Уведоми ме' })).toBeVisible()
+    await expect(courses.locator('input[name="target"]')).toHaveValue(/^program:\d+$/)
   })
 
   test('the notebook is the wide sheet: the text left, the ticks right, level with it', async ({
