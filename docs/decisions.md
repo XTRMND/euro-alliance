@@ -773,4 +773,9 @@ From «Уведоми ме» as a form (v0.66.0, 10.12.2026; Trello #55, design 
 - For the client (not written here): the privacy page lists what the site's forms collect and doesn't name this one (an address, kept on consent until notified or a year).
 - Also: «Не намирате подходящ курс?» is unchanged. `pnpm audit`: no dependency was added.
 - Checked: unit (the schema with the card's hostile inputs), integration (one row for a repeat and for two at once, the bot, drafts and unknown targets, who may read and write, what staff can change, retention), e2e (`notify.spec.ts`: both modes, each state, focus, the hostile inputs in a browser, a cross-origin POST, GET, the public REST and GraphQL API, the rate limit, axe in every state) and an admin test. Screenshots of every state in its hosts beside Figma's in `docs/screenshots/notify-me/`.
+From the History pennant (v0.67.0, 10.12.2026; Trello #64; branch `feat/history-pennant`, from `main`):
+- A fifth History sticker, «Флагче» (`pennant`; «History pennant» 936:257 in the Course sticker set), for the 2013 milestone the office added on staging, which showed the fallback dot: there were four stickers and the seed uses all four. `src/assets/stickers/history-pennant.png` is Figma's image fill (1024px) at the others' 496px.
+- It is one more option of a milestone's «Стикер» (migration `history_pennant`: one value added to the list's type). **2013 gets it in the admin on staging**, after the deploy: the year isn't in the seed, and its text isn't confirmed, so the seed and the About page's visual snapshot are unchanged. The dev gallery's second journey has a pennant stop, so the `patterns` snapshots change.
+- A milestone without a sticker is still the sand dot. One sticker, one meaning: the pennant is for one year.
+- Noted: the image's soft white halo is wider than the other four's (about 6% of its pixels are faintly transparent, against 2%). Used as Figma has it; on paper the halo is barely visible.
 
