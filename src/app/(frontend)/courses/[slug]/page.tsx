@@ -7,7 +7,9 @@ import { CourseDetails } from '@/components/courses/CourseDetails'
 import { CourseHero } from '@/components/courses/CourseHero'
 import { EnrolBar } from '@/components/courses/EnrolBar'
 import { EnrolButton } from '@/components/courses/EnrolButton'
+import { CourseNotice } from '@/components/courses/CourseNotice'
 import { EnrolSection, enrolAnchor } from '@/components/courses/EnrolSection'
+import { NotifyMe, notifyAnchor } from '@/components/notify/NotifyMe'
 import { TrackCourseView } from '@/components/courses/TrackCourseView'
 import { ProfessionLink } from '@/components/courses/ProfessionLink'
 import { SubjectsTable } from '@/components/courses/SubjectsTable'
@@ -219,15 +221,17 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
       ? `${routes.languageProgram(course.language, course.audience as 'students')}#${anchors.certificates}`
       : undefined
 
-  const enrol = (className?: string) =>
-    closed ? (
+  // «Уведоми ме» (Trello #55): a course whose enrolment has closed has the form in its ticket's
+  // stub; one switched off with a note has it in the notice under the ticket. Buttons elsewhere
+  // on the page (the phone's bar, the paused ticket) scroll to it.
+  const full = closed && !paused && state.status === 'upcoming' && state.seats === 0
+  const enrol = (className?: string, inTicket = false) =>
+    full && inTicket ? (
+      <NotifyMe target={{ kind: 'course', slug }} layout="stack" id={notifyAnchor} />
+    ) : closed ? (
       <EnrolButton
-        href={`#${enrolAnchor}`}
-        label={
-          paused || (state.status === 'upcoming' && state.seats === 0)
-            ? t('course.notify')
-            : t('course.inquire')
-        }
+        href={`#${paused || full ? notifyAnchor : enrolAnchor}`}
+        label={paused || full ? t('course.notify') : t('course.inquire')}
         event={null}
         variant="secondary"
         className={className}
@@ -303,9 +307,23 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
           participants={[audience, course.audienceNote].filter(Boolean).join(' ') || undefined}
           format={format || undefined}
           levelCheckHref={levelCheckHref}
-          action={enrol()}
+          action={enrol(undefined, true)}
           profession={professionFacts || undefined}
         />
+        {paused && (
+          <CourseNotice
+            id={notifyAnchor}
+            title={t('notify.pausedTitle')}
+            text={t('notify.pausedText')}
+            topic={topic}
+            form={<NotifyMe target={{ kind: 'course', slug }} />}
+            inquiry={
+              <Button href={`#${enrolAnchor}`} variant="link">
+                {t('noUpcoming.inquiry')}
+              </Button>
+            }
+          />
+        )}
         {profession && (course.longText || professionPage?.brochure?.url) && (
           <section
             className={[styles.about, landing.revealItems].join(' ')}

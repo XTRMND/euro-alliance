@@ -28,6 +28,7 @@ Payload runs inside the Next.js app on PostgreSQL. The client edits content in P
 | Content (Courses, Programs, News, Professions, Teacher programmes, Textbook systems, Certificates, Offices, Funded projects, Documents, Team, Legal pages) | read **published** only | create, read, update, publish; delete with confirmation | all |
 | `media` | read | create, update | all |
 | `inquiries` | none (created only by the wizard's server action, never through the public REST/GraphQL API) | read, update `status` and notes | all |
+| `notify-requests` *(v0.66.0, Trello #55)* | none (created only by the «Уведоми ме» form's server action; `create` is closed to every API, staff included) | read; update `status` only (`waiting` / `notified`) | the same, and delete. Fields: `email`, `course` or `program`, `targetKey` (hidden: with `email` the unique pair), `consentAt`, `consentVersion`. Deleted by the nightly retention a year after it was left, or once notified |
 | `inquiryFiles` | **none**; never served publicly | read (download through an authenticated route) | all |
 | `redirects` | none (used by the server) | read | all |
 | `users` | none | read self, update self | all |
@@ -348,6 +349,7 @@ Every kind also gets a 480 px WebP `thumbnail` for the admin list; it is never u
 ## 6. Retention (privacy policy)
 
 - Inquiries that don't lead to a contract are kept **1 year**. A daily Payload job deletes inquiries older than 365 days without the `contract` checkbox, together with their files.
+- «Уведоми ме» requests (`notify-requests`, v0.66.0) are kept **1 year**, or until the office marks them notified: the same nightly job deletes both kinds.
 - An administrator can delete an inquiry sooner, from the open inquiry in the admin («Изтрий запитването», after confirming; v0.57.0). Its uploaded files are deleted with it by the collection's `afterDelete` hook, as they are when retention deletes it. Editors can't delete.
 - The cookie choice is kept 6 months (`docs/motion.md` § 7). No cookie lives longer than 12 months.
 - Log the number of deleted records per run (no personal data in logs).

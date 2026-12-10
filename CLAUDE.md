@@ -264,6 +264,7 @@ Waiting on the client:
 - The farmers' EU logo strip (Strategic Plan 2023–2027) is Figma's image: is it their official file? (PR 13)
 - The farmers' course «Включено»: the old page says «Безплатно настаняване, изхранване, пътуване и транспорт», the frame «обучение, настаняване в хотел, изхранване и кафе-паузи» (v0.43.0). The 50 h course's own text; the degrees' full hours, for «X от Y ч.»; the profession's brochure as a PDF (v0.41.0, v0.43.0).
 - «Политика по качеството (EN ISO 9001)»: the policy's file. The licences' scans are low resolution: the originals (PR 16).
+- The privacy page doesn't name the «Уведоми ме» form (an e-mail address, on consent, kept until notified or a year): a line for it (v0.66.0).
 - The policies: the date each text took effect, and what they promise against what the site does (essential cookies, how long translation documents and inquiries are kept, the hosting provider, the recipients) (PR 17).
 - The EU funding notice is out of the footer at their wish: is the project's card under «За нас» enough for the grant's publicity rules? (v0.27.0)
 - Projects: Sub-measure 1.1 and BG06RDNP001-1.001-0031, one project or two? The logo strips' alt texts are drafts (v0.38.0).
@@ -274,6 +275,7 @@ Waiting on the client:
 
 Waiting on the user:
 - Which CDN (purge API for `docs/cms-schema.md` § 9).
+- «Уведоми ме» (v0.66.0): the site e-mails nobody, the office writes to «Чакащи известие» by hand: sending from the site needs SMTP and double opt-in first. A request is deleted a year after it was left or the night after it is marked «Уведомен»: is that the wanted reading of «or until notified»? The error colour is the wizard's navy, not Figma's red [the card]. A profession's degree without courses still opens the wizard. The rate limits are in memory, per app instance.
 - SMTP provider and sender domain (PR 11).
 - How scheduled jobs run (PR 11 built both): `JOBS_AUTORUN=true` in the app (single server only), or a system cron calling `/api/payload-jobs/run` every minute and `/handle-schedules` plus `/run?queue=nightly` nightly with `CRON_SECRET` (README). Until one is set up, failed inquiry emails aren't retried and retention doesn't run.
 - Backups.

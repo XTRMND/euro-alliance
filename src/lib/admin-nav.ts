@@ -206,6 +206,7 @@ function courseKey(category?: string | null): string {
 const collectionKeys: Record<string, string> = {
   inquiries: 'Запитвания',
   'inquiry-files': 'Запитвания',
+  'notify-requests': 'Запитвания',
   prices: 'Цени',
   news: 'Новини',
   'textbook-systems': 'Обучения/Езикови курсове/Учебни системи',
