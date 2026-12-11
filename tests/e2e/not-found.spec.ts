@@ -148,3 +148,14 @@ test('staging’s transliterated addresses go to their pages, until launch', asy
     expect(location.pathname + location.search, old).toBe(to)
   }
 })
+
+// A deleted or mistyped upload's address is a 404, not a server error (the admin check of
+// 11.12.2026): Payload reads a public collection's disk without looking the record up.
+test('a missing image or file is a 404', async ({ request }) => {
+  for (const address of [
+    '/api/media/file/test-no-such-image.png',
+    '/api/files/file/test-no-such-file.pdf',
+  ]) {
+    expect((await request.get(address)).status(), address).toBe(404)
+  }
+})
