@@ -70,8 +70,82 @@ test.describe('signature moments', () => {
   })
 })
 
+// The motion pass's last step (v0.80.0; docs/motion.md § 14 and § 20).
+test.describe('finishing touches', () => {
+  test('the voucher island’s pointer glides onto the window once it comes into view', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(routes.vouchers())
+    const window = page.locator('section', {
+      has: page.getByRole('heading', { name: /Как да кандидатствате/ }),
+    })
+    const pointer = window.locator('svg[aria-hidden="true"]').last()
+    await window.last().scrollIntoViewIfNeeded()
+    await expect(window.last()).toHaveAttribute('data-reveal', 'shown')
+    expect(
+      await pointer.evaluate((element) =>
+        element.getAnimations().map((animation) => (animation as CSSAnimation).animationName),
+      ),
+    ).toEqual([expect.stringContaining('pointer-arrive')])
+    // It ends where it rests, fully shown.
+    await expect
+      .poll(() => pointer.evaluate((element) => getComputedStyle(element).opacity))
+      .toBe('1')
+  })
+
+  test('a header link’s underline fades in on hover; the current page’s is there', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(routes.news())
+    const nav = page.getByRole('banner')
+    const colour = (name: string) =>
+      nav
+        .getByRole('link', { name, exact: true })
+        .evaluate((element) => getComputedStyle(element).textDecorationColor)
+    expect(await colour('Новини')).not.toBe('rgba(0, 0, 0, 0)')
+    expect(await colour('За нас')).toBe('rgba(0, 0, 0, 0)')
+    await nav.getByRole('link', { name: 'За нас', exact: true }).hover()
+    await expect.poll(() => colour('За нас')).not.toBe('rgba(0, 0, 0, 0)')
+  })
+
+  test('the About island’s polaroid straightens while its button has keyboard focus', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(routes.home())
+    const island = page.locator('section[aria-labelledby="about-island-title"]')
+    const button = island.getByRole('link').last()
+    test.skip((await button.count()) === 0, 'This database’s island has no button.')
+    const tilt = () =>
+      island.evaluate((element) => getComputedStyle(element.querySelector('figure')!).transform)
+    const resting = await tilt()
+    expect(resting).not.toBe('matrix(1, 0, 0, 1, 0, 0)')
+    await button.focus()
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Tab')
+    await expect.poll(tilt).toBe('matrix(1, 0, 0, 1, 0, 0)')
+  })
+})
+
 test.describe('with reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
+
+  test('the voucher island’s pointer simply sits on its corner', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(routes.vouchers())
+    const window = page
+      .locator('section', { has: page.getByRole('heading', { name: /Как да кандидатствате/ }) })
+      .last()
+    await window.scrollIntoViewIfNeeded()
+    expect(
+      await window
+        .locator('svg[aria-hidden="true"]')
+        .last()
+        .evaluate((element) => element.getAnimations().length),
+    ).toBe(0)
+  })
 
   test('what opens is simply there', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })

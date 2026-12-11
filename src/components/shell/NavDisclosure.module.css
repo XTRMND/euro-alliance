@@ -46,16 +46,18 @@
   border-radius: 2px;
   font: var(--nav-font, var(--type-label));
   color: var(--nav-color, var(--color-text-primary));
+  text-decoration: underline transparent;
   text-underline-offset: 6px;
   text-decoration-thickness: 2px;
+}
+
+/* The underline fades in, as the header's links' (Header.module.css). */
+.dropdown .button:focus-visible {
   text-decoration-color: var(--color-brand-accent);
 }
 
-.dropdown .button:focus-visible {
-  text-decoration-line: underline;
-}
-
 .dropdown .button[data-current] {
+  text-decoration-color: var(--color-brand-accent);
   text-decoration-line: var(--nav-current-line, underline);
   background: var(--nav-current-bg, none);
   rotate: var(--nav-current-rotate, none);
@@ -87,7 +89,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .dropdown .button:hover {
-    text-decoration-line: underline;
+    text-decoration-color: var(--color-brand-accent);
   }
 
   .dropdown .link:hover {
@@ -123,6 +125,12 @@
 
 .inline .link[aria-current='page'] {
   color: var(--color-brand-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dropdown .button {
+    transition: text-decoration-color var(--motion-button) var(--ease-out);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -171,8 +171,21 @@
 }
 
 /* On hover the polaroid straightens and the sticker tilts like a course card's: it swings 9°,
-   grows to 1.107 and lifts up and to the right, by the card's share of its box. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+   grows to 1.107 and lifts up and to the right, by the card's share of its box. The same while
+   the island's button has keyboard focus (docs/motion.md § 14: keyboard focus gets the hover's
+   state). */
+@media (prefers-reduced-motion: no-preference) {
+  .section:has(.copy a:focus-visible) .visual .polaroid {
+    --polaroid-rotate: 0deg;
+  }
+
+  .section:has(.copy a:focus-visible) .visual .sticker {
+    translate: calc(var(--sticker-box) * 0.0822 * var(--u))
+      calc(var(--sticker-box) * -0.1018 * var(--u));
+    rotate: 5deg;
+    scale: 1.107;
+  }
+
   .visual .polaroid {
     transition: transform var(--motion-card) var(--ease-out);
   }
@@ -183,7 +196,9 @@
       rotate var(--motion-card) var(--ease-out),
       scale var(--motion-card) var(--ease-out);
   }
+}
 
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .visual:hover .polaroid {
     --polaroid-rotate: 0deg;
   }

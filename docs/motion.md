@@ -196,6 +196,9 @@ Removed in v0.24.0 (the user, Trello card #15): the client publishes no prices, 
 - A licence or document scan straightens, and its tape settles, only where motion is welcome; with reduced motion its shadow still deepens. The tape moves with `translate`, not `top`.
 - An article's contents rail changes colour over `--motion-button` as the reading moves on.
 - Focus rings and the skip link never animate: a focus ring must not lag behind the keyboard.
+- *(v0.80.0)* A course's hero headline rises too, as on every other hero.
+- *(v0.80.0)* The header's links and the «Професионално обучение» button: the underline is always there, transparent, and its colour fades in over `--motion-button` on hover, on keyboard focus and for the current page (the audit's «grows in» would need a drawn line in place of the text's underline; a fade keeps the same underline). At once with reduced motion.
+- *(v0.80.0)* The homepage's About island: while its button has keyboard focus, the polaroid straightens and the sticker lifts as under the pointer (§ 8 of CLAUDE.md: keyboard focus gets the hover's state).
 
 ## 15. About: the «в цифри» pinboard
 
@@ -216,7 +219,7 @@ The user left the remaining proposals of `docs/motion-audit.md` § 3 to Claude C
 - **A profession's page and its course:** as the brochure comes into view, the two sheets behind the cover fan out from under it over `--motion-settle`.
 - **Farmers:** as the checklist comes into view its rows arrive one after another, 60 ms apart, 10 px from the left. The boxes stay empty: they are what to bring, not what is done (the audit's «ticks draw in» would have invented ticks).
 - **News:** once the lead story has risen into place, its tape is pressed on (from 12 px above, a little larger), from 1024px, where the tape shows.
-- **Not built:** Vouchers (the steps' numbers), until the programme pages' rebuild (Trello #51, #52) has landed in the same styles; Computer courses and Teachers (being rebuilt); Home, a course page, Projects and 404, which already have theirs.
+- **Not built:** Vouchers (the steps' numbers), until the programme pages' rebuild (Trello #51, #52) has landed in the same styles; Computer courses and Teachers (being rebuilt); Home, a course page, Projects and 404, which already have theirs. Settled in v0.80.0: § 20.
 
 ## 18. «Компютърно обучение»: the windows (v0.63.0)
 
@@ -225,4 +228,16 @@ The hero's art is two drawn windows (895:1338). On landing the front window sett
 ## 19. «Педагогически специалисти»: the chalkboard (v0.65.0)
 
 The hero's art is a chalkboard over a ruled sheet (911:1533). On landing the board settles into place as the computer page's front window does (§ 18): from 5% higher and −4° to its −1.5°; the bubble turns in. The sheet and the tape are still. The formats' board comes in with its section's reveal; the chalk text is never animated (it is the content). With `prefers-reduced-motion` nothing moves.
+
+## 20. The motion pass, finished (v0.80.0, 11.12.2026)
+
+The user left the rest of the pass to Claude Code («ill let u have freedom to choose with the motion pass»). What the audit had left open is settled here; `docs/motion-audit.md` § 3 and its open questions say the same.
+
+- **The voucher island** (Vouchers, Computer courses, and «Езици» under «С ваучер»): once the window has risen into place, the pointer glides in from 56 × 44 px to the lower right onto the window's corner and clicks: a short press to 0.86 about its tip, then back. `--motion-settle` plus `--motion-pop` with `--ease-out`, starting half a landing after the window. The window's steps are its content: they come with the section's reveal and nothing more. Once; nothing with reduced motion or without JavaScript, where the pointer sits on the corner. The audit's proposal (the steps' numbers turning in like the hero's bubble) no longer fits: since the rebuild the numbers are plain navy figures, not bubbles.
+- **Teachers:** none more. The chalkboard settles on landing (§ 19) and the chalk is the content; the 29 programmes are a long list, which stays still.
+- **Computer courses:** the island's pointer above; the hero's windows settle on landing (§ 18). The audit's torn index cards left the page in its rebuild.
+- **Home, a course page, Projects, 404:** none more, as the audit proposed: each already has its own (the globe, the sticker's drop, the folder, the scrap).
+- **A sticky header:** no. It would cover the torn edge's shadow on every section, and no frame has one.
+- **Phones:** the same motion as on a desktop. No hero copy or image waits for a script, so the mobile LCP doesn't move.
+- **An article's reading bar** keeps following the scroll with reduced motion: it shows where the reader is, it isn't an animation.
 

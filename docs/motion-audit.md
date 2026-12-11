@@ -25,7 +25,7 @@ What stays a number, and why:
 
 ## 2. What moves today, and what's proposed
 
-**Step 5 shipped in v0.53.0:** the page hero's headline, About's bubble, the document scans with reduced motion, the contents rail (`docs/motion.md` § 14). Left for later: the course hero's headline (it fades with its block), the About island's polaroid on keyboard focus, the header links' underline.
+**Step 5 shipped in v0.53.0:** the page hero's headline, About's bubble, the document scans with reduced motion, the contents rail (`docs/motion.md` § 14). Left for later, built in v0.80.0: the course hero's headline, the About island's polaroid on keyboard focus, the header links' underline (a fade of its colour).
 
 **Step 4 shipped in v0.52.0:** the dialogs, the dropdown, the FAQ answers and the Projects progress bar (`docs/motion.md` § 13). Left out, with the reason there: the fade of swapped cards, the wizard's steps, the Contact globe.
 
@@ -156,19 +156,19 @@ Built only when ticked. On 09.12.2026 the user ticked About, Translations and Co
 
 - [x] **About:** the History line draws itself (Trello #45, v0.49.0).
 - [x] **About:** the «в цифри» tiles drop in with their tilt. Built in v0.58.0 with the pinboard (`docs/motion.md` § 15).
-- [ ] **Home:** already has two (the hero's landing and the globe). Proposal: none more.
+- [x] **Home:** already has two (the hero's landing and the globe). None more (v0.80.0).
 - [x] **A language page:** the certificate cards' seals stamp in (scale 1.3 → 1, a 6° turn, `--motion-pop`) as the section reveals.
-- [ ] **Vouchers:** the steps' numbers turn in one after another (−40° → −8°), as the hero's bubble does.
-- [ ] **Teachers:** the figures' count up is *not* proposed (numbers that change are hard to read and are official figures); instead the figure cards' tape settles, as the Course visual's does.
+- [x] **Vouchers:** the steps' numbers turn in one after another (−40° → −8°), as the hero's bubble does. Since the rebuild the numbers are plain figures in a browser window: instead the window's pointer glides onto its corner and clicks, wherever the voucher island is (v0.80.0, `docs/motion.md` § 20).
+- [x] **Teachers:** the figures' count up is *not* proposed (numbers that change are hard to read and are official figures); instead the figure cards' tape settles, as the Course visual's does. The rebuild took the figure cards away: none more, the hero's chalkboard settling on landing (v0.80.0).
 - [x] **Farmers:** the EU logo strip stays still (publicity rules); the checklist's ticks draw in, one a stagger after another.
-- [ ] **Computer courses:** the index cards' torn top edges slide in 8px from under the card.
+- [x] **Computer courses:** the index cards' torn top edges slide in 8px from under the card. The rebuild took the index cards away: the voucher island's pointer is its moment (v0.80.0).
 - [x] **Translations:** the dropzone's paper and tape settle (a 2° turn), as a sheet put on the desk. Built in v0.59.0 (`docs/motion.md` § 16).
 - [x] **A profession's page and its course:** the brochure's sheets fan out (the back sheet turns 3° further) as the section reveals.
-- [ ] **A course page:** already has the sticker's drop. Proposal: none more.
+- [x] **A course page:** already has the sticker's drop. None more; its headline now rises as every hero's (v0.80.0).
 - [x] **News:** the feature's tape settles after the photo rises.
-- [ ] **Projects:** a carousel's first card's logo strip stays still; the count bubble in the hero already turns in. Proposal: none more.
+- [x] **Projects:** a carousel's first card's logo strip stays still; the count bubble in the hero already turns in. None more (v0.80.0).
 - [x] **Contact:** the map pins drop onto the location cards (from 12px above, `--motion-pop`). Built in v0.59.0 (`docs/motion.md` § 16).
-- [ ] **404:** already has the scrap. Proposal: none more.
+- [x] **404:** already has the scrap. None more (v0.80.0).
 
 ## 4. Found on the way (for step 5)
 
@@ -179,6 +179,8 @@ Built only when ticked. On 09.12.2026 the user ticked About, Translations and Co
 
 ## Open questions
 
-- How far to go: the default is quiet and consistent (the reveals and the polish of steps 2, 4 and 5) plus at most one signature moment per page from § 3, only those ticked. Showier, scroll-linked pieces wait for a yes.
-- A sticky header isn't proposed. Say if it should be.
-- Reveals on phones: the same as on a desktop (the card doesn't distinguish). Mobile LCP is watched on every step: no hero copy or image ever waits for a script.
+Settled in v0.80.0 (the user left them to Claude Code, 11.12.2026; `docs/motion.md` § 20):
+- How far to go: quiet and consistent, at most one signature moment per page (About keeps its two, the user's choice). Nothing scroll-linked beyond the globe and the History line.
+- No sticky header.
+- Reveals on phones: the same as on a desktop.
+- The article's reading bar follows the scroll with reduced motion too (§ 4).

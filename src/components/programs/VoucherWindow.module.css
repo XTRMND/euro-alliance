@@ -181,3 +181,40 @@
     width: 49px;
   }
 }
+
+/* The island's signature moment (docs/motion.md § 20): once the window has risen into place, the
+   pointer glides in from the lower right onto its corner and clicks (a short press about its
+   tip). Held by the section's RevealOnScroll; once; nothing with reduced motion or without
+   JavaScript, where the pointer simply sits on the corner. */
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-reveal='waiting']) .cursor {
+    opacity: 0;
+  }
+
+  :global([data-reveal='shown']) .cursor {
+    transform-origin: 8% 5%;
+    animation: pointer-arrive calc(var(--motion-settle) + var(--motion-pop)) var(--ease-out)
+      calc(var(--section-stagger) + var(--motion-landing) / 2) backwards;
+  }
+}
+
+@keyframes pointer-arrive {
+  0% {
+    opacity: 0;
+    translate: 56px 44px;
+  }
+
+  60% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+
+  78% {
+    scale: 0.86;
+  }
+
+  100% {
+    scale: 1;
+  }
+}

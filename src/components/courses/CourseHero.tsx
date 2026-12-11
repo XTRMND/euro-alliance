@@ -51,7 +51,7 @@ export function CourseHero({
         <div className={[styles.copy, landing.copy].join(' ')}>
           <Breadcrumb items={breadcrumb} />
           {tags.length > 0 && <p className={styles.kicker}>{tags.join(' • ')}</p>}
-          <h1 className={styles.title} data-long={longTitle || undefined}>
+          <h1 className={[styles.title, landing.rise].join(' ')} data-long={longTitle || undefined}>
             {withHighlight(title, highlight ?? level)}
           </h1>
           {description && <p className={styles.lead}>{description}</p>}
