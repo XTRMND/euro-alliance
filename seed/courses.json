@@ -794,7 +794,8 @@
       "audienceNote": null,
       "levelName": null,
       "format": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "hidden"
     },
     "groups": []
   },
@@ -815,7 +816,8 @@
       "audienceNote": null,
       "levelName": null,
       "format": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "hidden"
     },
     "groups": []
   },
@@ -836,7 +838,8 @@
       "audienceNote": null,
       "levelName": null,
       "format": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "hidden"
     },
     "groups": []
   },
@@ -857,7 +860,8 @@
       "audienceNote": null,
       "levelName": null,
       "format": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "hidden"
     },
     "groups": []
   },
@@ -878,7 +882,8 @@
       "audienceNote": null,
       "levelName": null,
       "format": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "hidden"
     },
     "groups": []
   },
@@ -899,7 +904,8 @@
       "audienceNote": null,
       "levelName": null,
       "format": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "hidden"
     },
     "groups": []
   },
@@ -920,7 +926,8 @@
       "audienceNote": null,
       "levelName": null,
       "format": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "hidden"
     },
     "groups": []
   },
@@ -941,7 +948,8 @@
       "audienceNote": null,
       "levelName": null,
       "format": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "hidden"
     },
     "groups": []
   }

@@ -436,6 +436,13 @@ for (const article of fixtures.news) {
   )
 }
 
+/** A fixture's fields without «Провежда се». */
+const withoutAvailability = <T extends object>(data: T): Omit<T, 'availability'> =>
+  Object.fromEntries(Object.entries(data).filter(([key]) => key !== 'availability')) as Omit<
+    T,
+    'availability'
+  >
+
 // ── 5. Courses ──────────────────────────────────────────────────────────────
 console.log(`5/8 Courses (${fixtures.courses.length})…`)
 {
@@ -471,7 +478,9 @@ console.log(`5/8 Courses (${fixtures.courses.length})…`)
       'courses',
       keep ? { id: { equals: keep.id } } : { slug: { equals: course.slug } },
       {
-        ...course.data,
+        // «Провежда се» is the office's switch: the fixture's value (the eight IT courses come
+        // hidden, Trello #62) is given to a new course only, never written over an existing one.
+        ...(keep ? withoutAvailability(course.data) : course.data),
         // The fixtures keep the approved list's categories; stored, «exams» and «vouchers» are
         // checkboxes on a programme branch (docs/admin-redesign.md, decision 4).
         ...storedCategory(course.data as Parameters<typeof storedCategory>[0]),
