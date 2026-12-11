@@ -296,7 +296,7 @@ Waiting on the user:
 - News: Figma's seven covers are 900 px wide, under the article banner's 908 px slot, so those banners show no photo: sharper originals, or a slot of 900? Are the GreenHost photos the covers of articles 212 and 211? (the staging seed, PR 16)
 - «Английски език ниво А2 В1 В2 С ВАУЧЕРИ ОТ АЗ» (/Courses/65) appeared on the old site after the approved list: a group of «Английски език A2–B2»? [not imported] (the staging seed)
 - Staging's before/after numbers for the About load time (v0.2.2); the screen-reader spot checks (PR 25).
-- «История»: the journey between 640 and 1023px is the phone's layout in a 520px column (no tablet frame). A milestone without a sticker is a sand dot (the card's default, not in Figma); there are four stickers, so a fifth year needs a new one drawn or stays a dot.
+- «История»: the journey between 640 and 1023px is the phone's layout in a 520px column (no tablet frame). A milestone without a sticker is a sand dot (the card's default, not in Figma); there are five stickers since v0.67.0 (the pennant, for 2013: set it on the milestone in the admin on staging after the deploy; 2013 isn't in the seed until its text is confirmed), so a sixth year needs a new one drawn or stays a dot.
 - The motion pass (Trello #46): which signature moments of `docs/motion-audit.md` § 3 to build (none is built until ticked), and its open questions (how far to go, a sticky header) (v0.50.0).
 - Lighthouse on `/about-us` and `/contact-us` sits on the 0.90 performance minimum in CI. About's hero photo is at quality 90 since v0.57.2 (measured 0.91 on a laptop); the lasting fix is the pages' render delay, not yet looked into. The official team photo (on staging) isn't in the seed, so CI measures Figma's: «not now» (the user, 09.12.2026). (v0.57.2)
 - Course cards about 241px wide, three in a row, in the user's Safari screenshot of 07.12.2026: on which page and at what window width? The grids give at least 280px everywhere tried; the card's footer no longer overflows at that width either way (v0.47.0).
@@ -304,6 +304,7 @@ Waiting on the user:
 
 Design questions for the user (the build follows the default in brackets until answered):
 - Page 02 Foundations is empty. Was it meant to hold the type and spacing scale? [tokens measured from the components]
+- One shape per role (v0.69.0): controls are rounded, labels that aren't controls are square (`--radius-label`). The Course card's date highlight («В ход от …»): a square label [built], or plain text as in Figma (62:229)? Screenshots of both in `docs/screenshots/label-shapes/`.
 - Card gap: Figma rows use 24 px, § 6 says 32 px. [24 px, `--gap-cards`; course card grids 32 px, `--gap-course-cards` (the user, 03.11.2026)]
 - Home's section titles are plain frames (52/0.96, 38 on mobile), not Section heading instances (52/1, 36 on mobile). [the component, PR 8]
 - Focus ring: not in Figma. [3 px brand/primary outline, 2 px offset; sand on navy]

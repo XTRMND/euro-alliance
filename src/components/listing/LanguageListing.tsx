@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 import { CourseCard } from '@/components/cards/CourseCard'
+import { VoucherIsland } from '@/components/programs/VoucherIsland'
 import { InquiryBand } from '@/components/shell/InquiryBand'
 import { Button } from '@/components/ui/Button'
 import { Flag, type FlagLanguage } from '@/components/visuals/Flag'
@@ -20,7 +21,8 @@ import { ListingHero } from './ListingHero'
 // «Езици» (80:880 / 116:557, Trello #39): the language courses' listing. Tabs (one at a time: the
 // audience, vouchers, online) and a row of languages, in the address with the old listing's
 // parameters, so its links keep their meaning. The page gives it the courses and the taught
-// languages; `path` is where its views live (the dev page shows it with fake courses).
+// languages; `path` is where its views live (the dev page shows it with fake courses). While the
+// view is «С ваучер» the voucher island of «Обучение с ваучери» follows the results.
 
 /** The hero's three flags (621:6359 …), when those languages are taught; else the first taught. */
 const heroFlags: FlagLanguage[] = ['english', 'german', 'spanish']
@@ -141,6 +143,8 @@ export async function LanguageListing({
         })}
         resetHref={href({})}
       />
+      {/* Under the results while «С ваучер» is the view, with or without courses (Trello #65). */}
+      {filters.tab === 'voucher' && <VoucherIsland id="voucher-island" />}
       <InquiryBand />
     </>
   )

@@ -43963,7 +43963,8 @@
         "key",
         "diploma",
         "medal",
-        "seedling"
+        "seedling",
+        "pennant"
       ]
     },
     "public.enum_about_licences_links_destination": {
@@ -44058,6 +44059,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "fc24b91f-a157-4608-a2bd-ea79d8a04e03",
+  "id": "b7d9c844-7c65-4005-ac40-14714b1e727b",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

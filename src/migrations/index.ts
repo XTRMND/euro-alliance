@@ -67,7 +67,8 @@ import * as migration_20261210_113815_computer_courses_v2 from './20261210_11381
 import * as migration_20261210_115228_vouchers_island from './20261210_115228_vouchers_island';
 import * as migration_20261210_115824_teachers_v2 from './20261210_115824_teachers_v2';
 import * as migration_20261210_120612_notify_requests from './20261210_120612_notify_requests';
-import * as migration_20261210_165019_hide_switch from './20261210_165019_hide_switch';
+import * as migration_20261210_164012_history_pennant from './20261210_164012_history_pennant';
+import * as migration_20261211_081556_hide_switch from './20261211_081556_hide_switch';
 
 export const migrations = [
   {
@@ -416,8 +417,13 @@ export const migrations = [
     name: '20261210_120612_notify_requests',
   },
   {
-    up: migration_20261210_165019_hide_switch.up,
-    down: migration_20261210_165019_hide_switch.down,
-    name: '20261210_165019_hide_switch'
+    up: migration_20261210_164012_history_pennant.up,
+    down: migration_20261210_164012_history_pennant.down,
+    name: '20261210_164012_history_pennant',
+  },
+  {
+    up: migration_20261211_081556_hide_switch.up,
+    down: migration_20261211_081556_hide_switch.down,
+    name: '20261211_081556_hide_switch'
   },
 ];
