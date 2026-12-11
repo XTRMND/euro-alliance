@@ -80,10 +80,12 @@
     padding-right: 100px;
   }
 
+  /* The bubble's tilt (CountBubble's rotate) turns about its centre again, as before v0.77.0. */
   .withBubble.described .bubble {
     top: -20px;
     right: -8px;
     scale: none;
+    transform-origin: 50% 50%;
   }
 }
 
