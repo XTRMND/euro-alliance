@@ -12,6 +12,7 @@ import {
   programCourseFilters,
   durationHours,
   withComputedBubble,
+  withCount,
 } from '@/lib/programs'
 import { filterCourses } from '@/lib/course-filters'
 import type { SiteCourse } from '@/lib/course-state'
@@ -138,6 +139,43 @@ describe('a hero bubble that counts the sticker shelf', () => {
     expect(withComputedBubble(empty)).toBe(empty)
     const none = { hero: {}, sections: [{ blockType: 'stickers', items: [{}] }] }
     expect(withComputedBubble(none)).toBe(none)
+  })
+})
+
+describe('«{брой}» in a programme’s texts', () => {
+  const rich = (text: string) => ({
+    root: {
+      type: 'root',
+      children: [{ type: 'heading', tag: 'h2', children: [{ type: 'text', text }] }],
+    },
+  })
+  const teachers = {
+    hero: {
+      countBubble: { value: '29', label: 'програми' },
+      ctas: [{ label: 'Всички {брой} програми', anchor: 'programi' }],
+    },
+    sections: [{ blockType: 'richText', body: rich('{брой} одобрени програми') }],
+    meta: { description: '{брой} програми за учители' },
+  }
+
+  it('is the number of programmes the page lists, wherever it is written', () => {
+    const shown = withCount(teachers, 28)
+    expect(shown.hero.ctas[0].label).toBe('Всички 28 програми')
+    expect(shown.sections[0].body.root.children[0].children[0].text).toBe('28 одобрени програми')
+    expect(shown.meta.description).toBe('28 програми за учители')
+    expect(teachers.hero.ctas[0].label).toBe('Всички {брой} програми')
+  })
+
+  it('is the bubble’s own number on a page that counts nothing', () => {
+    expect(withCount(teachers).hero.ctas[0].label).toBe('Всички 29 програми')
+  })
+
+  it('stays when there is no number at all, for the editor to see', () => {
+    const bare = {
+      hero: { countBubble: null, ctas: [{ label: 'Всички {брой} програми' }] },
+      sections: [],
+    }
+    expect(withCount(bare)).toBe(bare)
   })
 })
 

@@ -22,7 +22,7 @@ import { TeacherProgrammes } from '@/collections/TeacherProgrammes'
 import { Team } from '@/collections/Team'
 import { TextbookSystems } from '@/collections/TextbookSystems'
 import { Users } from '@/collections/Users'
-import { limitedTexts, withTextLimits } from '@/fields/text-limits'
+import { byPath, limitedTexts, withTextLimits } from '@/fields/text-limits'
 import { About } from '@/globals/About'
 import { Contact } from '@/globals/Contact'
 import { Home } from '@/globals/Home'
@@ -79,5 +79,21 @@ describe('text limits', () => {
           expect(field.maxLength, `${config.slug}:${path}`).toBeGreaterThan(0)
       }
     }
+  })
+
+  it('name only fields that exist in `byPath`', () => {
+    const paths = new Set(
+      configs.flatMap((config) =>
+        textFields(config.fields as Field[]).map(({ path }) => `${config.slug}:${path}`),
+      ),
+    )
+    expect(Object.keys(byPath).filter((path) => !paths.has(path))).toEqual([])
+  })
+
+  it('let a figure’s caption under «В цифри» run to 60 characters (the user, 11.12.2026)', () => {
+    const caption = textFields(limitedTexts(About).fields as Field[]).find(
+      ({ path }) => path === 'figures.items.label',
+    )?.field
+    expect(caption && 'maxLength' in caption && caption.maxLength).toBe(60)
   })
 })

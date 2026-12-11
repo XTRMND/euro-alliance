@@ -460,6 +460,22 @@ test.describe('pedagogical specialists', () => {
     }
   })
 
+  test('the button, the heading and the bubble count the programmes on the site (v0.78.0)', async ({
+    page,
+  }) => {
+    await page.goto(routes.teachers())
+    // The stored texts say «{брой}» (the seed, the migration): the page writes the list's count.
+    const listed = await page.locator('#programi').getByRole('listitem').count()
+    expect(listed).toBeGreaterThan(0)
+    await expect(page.getByRole('link', { name: `Всички ${listed} програми` })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 2, name: `${listed} одобрени програми` }),
+    ).toBeVisible()
+    await expect(page.getByText(String(listed), { exact: true }).first()).toBeVisible()
+    expect(await page.locator('body').innerText()).not.toContain('{брой}')
+    expect(await page.title()).not.toContain('{брой}')
+  })
+
   test('«Всички 29 програми» goes to the sheet: one list in the official order, with codes and full titles', async ({
     page,
   }) => {

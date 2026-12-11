@@ -8,6 +8,7 @@ import bg from '@/messages/bg.json'
 import { isListed } from './availability'
 import { courseAvailability, switchedOffProfessions } from './profession-availability'
 import { legalDescription } from './legal'
+import { fillCount } from './programs'
 import { type LexicalBody, nodeText } from './news'
 import { type Audience, type Language, routes } from './routes'
 
@@ -101,7 +102,16 @@ const programTargets: Record<string, { url: string; path: string }> = {
 }
 
 /** The record for a published document of an indexed collection, or null. */
-export function searchRecord(collection: string, doc: Doc): SearchRecord | null {
+export function searchRecord(collection: string, saved: Doc): SearchRecord | null {
+  // «{брой}» in a programme's texts is counted on its page (src/lib/programs.ts); the index, built
+  // when it's saved, takes the bubble's number as saved.
+  const doc =
+    collection === 'programs'
+      ? fillCount(
+          saved,
+          str((saved.hero as { countBubble?: { value?: unknown } })?.countBubble?.value),
+        )
+      : saved
   const source = `${collection}:${doc.id}`
   const sourceId = typeof doc.id === 'number' ? doc.id : Number(doc.id)
   const text = bodyText(doc)

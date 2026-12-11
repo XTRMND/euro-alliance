@@ -10,7 +10,7 @@ import { ProgramSections } from './ProgramSections'
 import { loadUpcoming, UpcomingCourses } from './UpcomingCourses'
 import { pageMetadata } from '@/lib/seo'
 import { routes } from '@/lib/routes'
-import { withComputedBubble } from '@/lib/programs'
+import { withComputedBubble, withCount } from '@/lib/programs'
 
 // The page of a program that isn't a language (Vouchers 236:3391, Professions 236:3667, Teachers
 // 237:3686, Farmers 237:3973, Computer courses 258:3937): the course-page hero, the program's
@@ -33,9 +33,17 @@ const programPaths: Record<ProgramType, string> = {
   translations: routes.translations(),
 }
 
+/** The programmes for teachers, when the page lists them: the hero's bubble counts them. */
+async function listedOn(program: Program): Promise<number> {
+  return (program.sections ?? []).some((section) => section.blockType === 'teacherProgrammes')
+    ? getTeacherProgrammes().then((programmes) => programmes.length)
+    : 0
+}
+
 export async function programMetadata(type: ProgramType): Promise<Metadata> {
-  const program = await getProgram(type)
-  if (!program) return {}
+  const stored = await getProgram(type)
+  if (!stored) return {}
+  const program = withCount(stored, await listedOn(stored))
   return pageMetadata({
     title: program.hero.heading || program.title,
     description: program.hero.lead,
@@ -52,16 +60,15 @@ export async function ProgramPage({
   /** The crumbs between «Начало» and the page. */
   breadcrumb?: { label: string; href?: string }[]
 }) {
-  const program = await getProgram(type)
-  if (!program) notFound()
+  const stored = await getProgram(type)
+  if (!stored) notFound()
   const [upcoming, t, listed] = await Promise.all([
-    loadUpcoming(program),
+    loadUpcoming(stored),
     getTranslations(),
-    // The programmes for teachers, when the page lists them: the hero's bubble counts them.
-    (program.sections ?? []).some((section) => section.blockType === 'teacherProgrammes')
-      ? getTeacherProgrammes().then((programmes) => programmes.length)
-      : 0,
+    listedOn(stored),
   ])
+  // «{брой}» in the texts is the bubble's number (src/lib/programs.ts).
+  const program = withCount(stored, listed)
 
   // The two pages rebuilt on 10.12.2026 (Trello #56, #57): the wide notebook, and the dashed card
   // after any number of course cards that doesn't fill a row.

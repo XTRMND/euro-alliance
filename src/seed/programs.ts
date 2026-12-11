@@ -458,7 +458,7 @@ export const singlePrograms = [
       lead: 'По одобрени от МОН програми за педагогически кадри с придобиване на кредити',
       ctas: [
         { label: 'Заявете обучение', destination: 'otherInquiry' },
-        { label: 'Всички 29 програми', anchor: 'programi' },
+        { label: 'Всички {брой} програми', anchor: 'programi' },
       ],
       sticker: 'teaching',
       countBubble: { value: '29', label: 'програми' },
@@ -470,7 +470,7 @@ export const singlePrograms = [
         // Books and an apple; the globe is the hero's (one sticker, one meaning).
         sticker: 'teachers',
         body: longText([
-          { h2: '29 одобрени програми' },
+          { h2: '{брой} одобрени програми' },
           {
             p: 'Програми за обучение на: учители, директори, възпитатели, психолози, логопеди, педагогически съветници.',
           },

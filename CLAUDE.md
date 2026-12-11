@@ -261,7 +261,7 @@ Waiting on the client:
 - A response time for the confirmation e-mail and the Translations page: none is promised until they give one (PR 11, v0.24.0).
 - Vouchers: the «6 курса» bubble and the «4 / 2 курса» on the cards are Figma's; the Agency's voucher page to link from step 1 (PR 13).
 - ЦПО: «Хотелиерство» twice in direction 101, against the 2026 НАПОО list; what they publish about exams (PR 13). Which page «Списъка на професиите на НАПОО» links to (v0.40.0).
-- Teachers: hours and credits per programme (PR 13). A programme's «Запитване →» fills «Друго»'s «Тема» with «<title> (<code>)»: proposed wording (v0.75.0).
+- Teachers: hours and credits per programme (PR 13). A programme's «Запитване →» fills «Друго»'s «Тема» with «<title> (<code>)»: proposed wording (v0.75.0). The paused course «Квалификация на педагогически специалисти» still says «29 програми» in its card tag, description and «Програма»: a course's fields don't take «{брой}» (v0.78.0).
 - The farmers' EU logo strip (Strategic Plan 2023–2027) is Figma's image: is it their official file? (PR 13)
 - The farmers' course «Включено»: the old page says «Безплатно настаняване, изхранване, пътуване и транспорт», the frame «обучение, настаняване в хотел, изхранване и кафе-паузи» (v0.43.0). The 50 h course's own text; the degrees' full hours, for «X от Y ч.»; the profession's brochure as a PDF (v0.41.0, v0.43.0).
 - «Политика по качеството (EN ISO 9001)»: the policy's file. The licences' scans are low resolution: the originals (PR 16).
