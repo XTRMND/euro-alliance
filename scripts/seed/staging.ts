@@ -436,6 +436,13 @@ for (const article of fixtures.news) {
   )
 }
 
+/** A fixture's fields without «Провежда се». */
+const withoutAvailability = <T extends object>(data: T): Omit<T, 'availability'> =>
+  Object.fromEntries(Object.entries(data).filter(([key]) => key !== 'availability')) as Omit<
+    T,
+    'availability'
+  >
+
 // ── 5. Courses ──────────────────────────────────────────────────────────────
 console.log(`5/8 Courses (${fixtures.courses.length})…`)
 {
@@ -471,7 +478,9 @@ console.log(`5/8 Courses (${fixtures.courses.length})…`)
       'courses',
       keep ? { id: { equals: keep.id } } : { slug: { equals: course.slug } },
       {
-        ...course.data,
+        // «Провежда се» is the office's switch: the fixture's value (what runs, by the client's
+        // word of 11.12.2026) is given to a new course only, never written over an existing one.
+        ...(keep ? withoutAvailability(course.data) : course.data),
         // The fixtures keep the approved list's categories; stored, «exams» and «vouchers» are
         // checkboxes on a programme branch (docs/admin-redesign.md, decision 4).
         ...storedCategory(course.data as Parameters<typeof storedCategory>[0]),
@@ -489,14 +498,19 @@ console.log(`5/8 Courses (${fixtures.courses.length})…`)
         continue
       }
       const { price, currency, priceLabel, ...fields } = group
-      const record = await upsert('groups', { legacyUrl: { equals: legacyUrl } }, {
+      // A group the client gave after the import has no old address: it is its course's group
+      // with that start (the farmers' two of January 2027, 11.12.2026).
+      const which: Where = legacyUrl
+        ? { legacyUrl: { equals: legacyUrl } }
+        : { and: [{ course: { equals: saved.id } }, { start: { equals: startDate } }] }
+      const record = await upsert('groups', which, {
         ...fields,
         course: saved.id,
         ...(label ? { name: label } : {}),
         start: startDate,
         ...(endDate ? { end: endDate } : {}),
         ...(office === 'courses' && coursesOffice ? { office: coursesOffice } : {}),
-        legacyUrl,
+        ...(legacyUrl ? { legacyUrl } : {}),
       })
       // The old entry's price is the group's own price (the prices collection).
       if (typeof price !== 'number') continue

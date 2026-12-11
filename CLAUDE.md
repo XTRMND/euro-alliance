@@ -249,6 +249,7 @@ The content import is the staging seed (`docs/seeding.md`). `pnpm import:covers`
 Only what is still open. What was decided, and what each PR did, deviated from and checked, is in `docs/decisions.md` (these were the «Decided» lists and the dated «From …» notes of this section until v0.46.1): search it before changing something. A PR adds its note there; what stays open after it comes here, with the note's name in brackets.
 
 Waiting on the client:
+- What runs (v0.68.1, their message of 11.12.2026): «от 25.01.2026» for the farmers' 150 h course was taken as 25.01.2027 («двата са от 2027 г.»): confirm. «Английски език A1–B1» still shows its running group of 22.10.2026 from the old site, though no dates are set for the English voucher courses: is that group real? The vouchers page still lists «Цифрова компетентност» and says «6 курса» while the two digital courses are switched off.
 - Old news: do they want all 203 old articles kept? (The covers are settled: v0.28.0.) Pictures inside the article texts aren't imported (no design).
 - The tour operator certificate: its number and exact wording (not in the `site` global until supplied).
 - Free teacher training under ОП «Наука и образование за интелигентен растеж»: their site still lists it beside «Обучения на място» and «Изнесени обучения» (checked 02.11.2026, the user: «check yourself»), so it stays (since v0.62.0 the third row of the navy band, which the office can delete). The programme period (2014–2020) has closed: worth one sentence with the client.
