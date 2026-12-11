@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { anyone, isAdmin, isStaff } from '@/access'
 import { revalidateCollection } from '@/hooks/revalidate'
 import { regenerateTints, removeTints } from '@/hooks/tints'
-import { uploadDirs } from '@/lib/media/storage'
+import { missingFileIs404, uploadDirs } from '@/lib/media/storage'
 
 // docs/cms-schema.md § 4. Photos get four duotone tints (media-tints). Logos are stored and served
 // byte for byte as uploaded (EU publicity rules); the admin thumbnail is a separate file.
@@ -20,6 +20,7 @@ export const Media: CollectionConfig = {
   access: { read: anyone, create: isStaff, update: isStaff, delete: isAdmin },
   upload: {
     staticDir: uploadDirs.media,
+    handlers: [missingFileIs404('media')],
     mimeTypes: ['image/*', 'application/pdf'],
     imageSizes: [
       {

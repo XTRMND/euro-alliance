@@ -9,7 +9,7 @@ import { isAdmin, isStaff } from '@/access'
 import { revalidateCollection } from '@/hooks/revalidate'
 import { activePdf, fileHeaders, fileTypes, maxFileBytes, storedFileName } from '@/lib/files'
 import { sniffType } from '@/lib/inquiries'
-import { uploadDirs } from '@/lib/media/storage'
+import { missingFileIs404, uploadDirs } from '@/lib/media/storage'
 import { inspectFile } from '@/lib/upload-checks'
 
 // Files to link to from a text (the client, 24.11.2026: «не мога да намеря къде се качват
@@ -87,6 +87,7 @@ export const Files: CollectionConfig = {
   disableDuplicate: true,
   upload: {
     staticDir: uploadDirs.files,
+    handlers: [missingFileIs404('files')],
     mimeTypes: Object.keys(fileTypes),
     pasteURL: false,
     modifyResponseHeaders: ({ headers }) => fileHeaders(headers),
