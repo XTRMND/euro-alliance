@@ -1,5 +1,8 @@
 import type { CollectionConfig } from 'payload'
-import { isStaff, publishedOrStaff } from '@/access'
+import { isStaff, shownOrStaff } from '@/access'
+import { availabilityField } from '@/fields/availability'
+import { isHideableProgram } from '@/lib/availability'
+import { availabilityEndpoints } from '@/lib/set-availability'
 import { anchorPattern, programBlocks } from '@/blocks'
 import { topicOptions } from '@/collections/Courses'
 import { slugField } from '@/fields/slug'
@@ -37,8 +40,11 @@ export const Programs: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'type', 'language', 'audience', '_status'],
   },
-  access: { read: publishedOrStaff, create: isStaff, update: isStaff, delete: isStaff },
+  // Published and not hidden with «Скрий» (Trello #61: a page with its own courses can be hidden
+  // once they all are).
+  access: { read: shownOrStaff, create: isStaff, update: isStaff, delete: isStaff },
   versions: { drafts: true },
+  endpoints: availabilityEndpoints('programs'),
   hooks: {
     beforeChange: [markAdminEdit],
     afterChange: [revalidateCollection, searchChanged],
@@ -82,6 +88,16 @@ export const Programs: CollectionConfig = {
   },
   fields: [
     adminEditedAtField,
+    // «Провежда се», for the pages that are a profession in the user's sense: the teachers', the
+    // computer courses' and the farmers' (src/lib/availability.ts). The others can't be hidden.
+    {
+      ...availabilityField,
+      label: 'На сайта',
+      admin: {
+        ...availabilityField.admin,
+        condition: (data) => isHideableProgram(data?.type),
+      },
+    } as typeof availabilityField,
     // The edit screen's tabs («Admin · 08 Програма», 373:1726). They only lay the form out: the
     // data keeps its shape.
     {

@@ -1,7 +1,7 @@
 import type { CollectionBeforeDeleteHook, CollectionConfig } from 'payload'
 import { isStaff, shownOrStaff } from '@/access'
 import { availabilityField } from '@/fields/availability'
-import { availabilityEndpoint } from '@/lib/set-availability'
+import { availabilityEndpoints } from '@/lib/set-availability'
 import { inForm } from '@/fields/in-form'
 import { slugField } from '@/fields/slug'
 import { revalidateCollection } from '@/hooks/revalidate'
@@ -130,7 +130,7 @@ export const Courses: CollectionConfig = {
   defaultSort: 'title',
   access: { read: shownOrStaff, create: isStaff, update: isStaff, delete: isStaff },
   versions: { drafts: true },
-  endpoints: [availabilityEndpoint('courses')],
+  endpoints: availabilityEndpoints('courses'),
   hooks: {
     beforeChange: [markAdminEdit],
     beforeDelete: [deleteGroups],
