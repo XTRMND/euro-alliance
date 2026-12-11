@@ -1,14 +1,15 @@
-/* «Как да кандидатствате за безплатен ваучер» on paper (909:1519). One column below 1024px: the
-   copy, then the window. From it the copy (520 at 1440) beside the window, 72px apart, centred on
-   each other; 72px above and 112 below. */
+/* «Как да кандидатствате за безплатен ваучер» on paper (909:1519). One column below 1024px (the
+   stacked island, 951:6354): the copy, then the window, 32px apart; 40px above and 64 below. From
+   it the copy (520 at 1440) beside the window, 72px apart, centred on each other; 72px above and
+   112 below. */
 
 .section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 40px;
+  gap: 32px;
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 48px var(--page-margin) 72px;
+  padding: 40px var(--page-margin) 64px;
   scroll-margin-top: 16px;
 }
 
@@ -33,7 +34,7 @@
 }
 
 .title {
-  font: 800 clamp(2.125rem, 1.72rem + 1.71vw, 3.25rem) / 1.2 var(--font-display); /* 34 → 52 */
+  font: 800 clamp(2.25rem, 1.85rem + 1.64vw, 3.25rem) / 1.2 var(--font-display); /* 36 → 52 */
   color: var(--color-brand-primary-strong);
   text-wrap: balance;
 }
@@ -47,7 +48,7 @@
 }
 
 .lead {
-  font: 400 clamp(1rem, 0.95rem + 0.19vw, 1.125rem) / 1.55 var(--font-body); /* 16 → 18 / 28 */
+  font: 400 1.125rem / 1.556 var(--font-body); /* 18 / 28 */
   color: var(--color-text-primary);
 }
 
@@ -83,7 +84,7 @@
 }
 
 .screen {
-  padding: 8px 20px 12px;
+  padding: 8px 18px 12px;
 }
 
 /* The System card's corner dots (320 × 204 here, 9%), in the screen's lower right. */
@@ -103,7 +104,7 @@
   list-style: none;
 }
 
-/* A step: its number (40, 30 on a phone) and its text (17/25), between hairlines. */
+/* A step: its number (40, 32 on a phone) and its text (17/25), between hairlines. */
 .step {
   display: flex;
   gap: 14px;
@@ -117,8 +118,8 @@
 
 .number {
   flex: none;
-  width: 36px;
-  font: 800 1.875rem / 1.2 var(--font-display);
+  width: 38px;
+  font: 800 2rem / 1.2 var(--font-display);
   color: var(--color-brand-primary-strong);
 }
 
@@ -126,7 +127,7 @@
   display: grid;
   gap: 2px;
   min-width: 0;
-  font: 400 1rem / 1.47 var(--font-body);
+  font: 400 1.0625rem / 1.47 var(--font-body);
   color: var(--color-text-primary);
 }
 
@@ -142,12 +143,13 @@
   font: 400 0.9375rem / 1.47 var(--font-body);
 }
 
-/* The pointer over the window's lower right corner (46 × 71 at (654, 411) of 688 × 455). */
+/* The pointer over the window's lower right corner (46 × 71 at (654, 411) of 688 × 455; on a
+   phone 37 × 57 at (312, 521) of 342 × 561). */
 .cursor {
   position: absolute;
-  right: -8px;
-  bottom: -27px;
-  width: 36px;
+  right: -7px;
+  bottom: -17px;
+  width: 37px;
   height: auto;
   aspect-ratio: 50 / 75;
 }
@@ -173,12 +175,9 @@
     font-size: 2.5rem;
   }
 
-  .body {
-    font-size: 1.0625rem;
-  }
-
   .cursor {
     right: -12px;
+    bottom: -27px;
     width: 49px;
   }
 }

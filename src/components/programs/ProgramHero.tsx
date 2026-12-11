@@ -48,7 +48,14 @@ export function ProgramHero({ program, breadcrumb, actions }: ProgramHeroProps) 
           <div className={[styles.actions, landing.copy].join(' ')}>{actions}</div>
         </div>
         {hero.sticker && (
-          <div className={styles.art}>
+          <div
+            className={[
+              styles.art,
+              (program.type === 'computer' || program.type === 'teachers') && styles.scaled,
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
             {program.type === 'computer' ? (
               <WindowsArt topic={hero.sticker} className={styles.windows} />
             ) : program.type === 'teachers' ? (

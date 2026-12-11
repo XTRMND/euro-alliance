@@ -652,11 +652,19 @@ test.describe('computer courses', () => {
     expect(ticks.x).toBeGreaterThan(paragraph.x + paragraph.width)
     expect(Math.abs(ticks.y - paragraph.y)).toBeLessThan(8)
 
-    // Below 1024px the columns stack.
+    // The handwritten note under the left text.
+    const note = (await notebook.locator('blockquote').boundingBox())!
+    expect(note.x).toBeLessThan(ticks.x)
+    expect(note.y).toBeGreaterThan(paragraph.y + paragraph.height)
+    expect(note.y - (paragraph.y + paragraph.height)).toBeLessThan(48)
+
+    // Below 1024px it is the one-column sheet (Trello #69): the parts stack, the note last, no
+    // sticker on the corner.
     await page.setViewportSize({ width: 768, height: 900 })
     const stacked = (await notebook.getByRole('list').boundingBox())!
-    const above = (await notebook.locator('blockquote').boundingBox())!
-    expect(stacked.y).toBeGreaterThan(above.y)
+    const below = (await notebook.locator('blockquote').boundingBox())!
+    expect(below.y).toBeGreaterThan(stacked.y + stacked.height)
+    await expect(notebook.locator('img')).toBeHidden()
   })
 
   test('the voucher steps are in a window on paper, and the button opens the Agency’s site', async ({
