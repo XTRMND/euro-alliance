@@ -54,11 +54,39 @@
    its description (15px at 140%), a hairline above every row. All open; the rows keep their own
    height, and a shorter card's spare height goes above its note. */
 .described {
-  padding-bottom: 24px;
+  padding: 24px 20px;
 }
 
+/* On a phone (976:10696, Trello #70) the bubble is 84px, its top right corner 18px above and 10px
+   past the card's, and the title keeps 76px clear of it, so it wraps beside the bubble. From 768px
+   the 104px bubble, 100px clear, and 28px inside the card. */
 .withBubble.described .head {
-  padding: 0 100px 14px 0;
+  padding: 0 76px 14px 0;
+}
+
+.withBubble.described .bubble {
+  top: -18px;
+  right: -10px;
+  scale: calc(84 / 104);
+  transform-origin: top right;
+}
+
+@media (min-width: 768px) {
+  .described {
+    padding: 28px 28px 24px;
+  }
+
+  .withBubble.described .head {
+    padding-right: 100px;
+  }
+
+  /* The bubble's tilt (CountBubble's rotate) turns about its centre again, as before v0.77.0. */
+  .withBubble.described .bubble {
+    top: -20px;
+    right: -8px;
+    scale: none;
+    transform-origin: 50% 50%;
+  }
 }
 
 .card.described > .rows {

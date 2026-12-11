@@ -100,9 +100,12 @@
 /* «Какво включва всяка тематика» and «Видове устни преводи» (800:584): two Index cards, as tall as
    each other from 1024px, 32px apart; one under the other below, each at its own height, far
    enough apart for the lower card's bubble and tape. */
+/* On a phone (976:10696, Trello #70): 76px above the first card (its tape and bubble stand out of
+   it), 44 between the cards, 64 below. */
 .describedCards {
-  gap: 48px;
-  padding-top: 60px;
+  gap: 44px;
+  padding-top: 76px;
+  padding-bottom: 64px;
 }
 
 .prose {
