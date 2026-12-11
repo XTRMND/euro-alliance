@@ -36,6 +36,24 @@ test('the article’s contents rail links its sections and follows the reading',
   )
 })
 
+test('an article without headings has the reading-time hairline and its whole cover', async ({
+  page,
+}) => {
+  await page.goto(`${devRoutes.news}?short`)
+  await expect(page.getByRole('navigation', { name: /Съдържание/ })).toHaveCount(0)
+  await expect(page.getByText('1 мин. четене')).toBeVisible()
+  // The cover marked as having text in it shows whole and untinted: the original file.
+  const cover = page.locator('main img').first()
+  await expect(cover).toBeVisible()
+  await expect(cover).not.toHaveAttribute('src', /tint/)
+
+  const fill = page.locator('[class*="track"] > span')
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect
+    .poll(() => fill.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).d))
+    .toBeCloseTo(1, 1)
+})
+
 test('the link card is one link to the other site, and the share link goes to Facebook', async ({
   page,
 }) => {

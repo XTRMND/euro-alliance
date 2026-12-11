@@ -51,6 +51,26 @@
   inset: 0;
 }
 
+/* A cover in its own shape (not in Figma, the user's «Medium-style», 11.12.2026): the banner's
+   corners, as wide as the page allows but no wider than its file, and at most 640px (75% of a
+   phone's screen) tall, narrowing to keep its shape. */
+.whole {
+  --cover-max-height: min(640px, 75svh);
+  position: relative;
+  width: min(100%, var(--cover-width), var(--cover-max-height) * var(--cover-ratio));
+  border-radius: clamp(14px, 13px + 0.3vw, 18px);
+  overflow: hidden;
+}
+
+.whole > img,
+.whole > span {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* Body (183:2601): rail 220 · text 680 · sidebar, 56px apart from 1280px. */
 .layout {
   display: grid;
@@ -62,6 +82,13 @@
 
 .sidebar {
   min-width: 0;
+}
+
+/* Below 1024px the contents box joins the column, and the progress bar is fixed to the screen. */
+@media (max-width: 1023px) {
+  .contents {
+    display: contents;
+  }
 }
 
 /* «Още новини» (183:2626): three cards, a swipe row on a phone. */
@@ -87,16 +114,12 @@
 
 @media (min-width: 1024px) {
   .layout {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 220px minmax(0, 680px);
     gap: 56px;
     padding-block: 40px 72px;
   }
 
-  .layout[data-outline] {
-    grid-template-columns: 220px minmax(0, 680px);
-  }
-
-  .layout[data-outline] .sidebar {
+  .sidebar {
     grid-column: 2;
   }
 
@@ -108,14 +131,10 @@
 
 @media (min-width: 1280px) {
   .layout {
-    grid-template-columns: minmax(0, 680px) minmax(0, 1fr);
-  }
-
-  .layout[data-outline] {
     grid-template-columns: 220px minmax(0, 680px) minmax(0, 1fr);
   }
 
-  .layout[data-outline] .sidebar {
+  .sidebar {
     grid-column: auto;
   }
 }
