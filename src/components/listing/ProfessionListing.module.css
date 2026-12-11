@@ -1,0 +1,137 @@
+/* «Професионално обучение» below the hero (236:3667 Body, 249:3659). Phones: the cards one per row,
+   14px apart; the sheet 16px from the edges with 14px inside, its columns stacked. From 768px the
+   cards two per row and from 1024px three, 24px apart; the sheet's two columns from 1024px, 64px
+   apart, with 40px inside. */
+
+.body {
+  display: grid;
+  gap: 32px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 18px var(--page-margin) 48px;
+}
+
+.section,
+.intro {
+  display: grid;
+  gap: 14px;
+}
+
+.heading {
+  font: 800 1.875rem / 1.2 var(--font-display);
+  color: var(--color-brand-primary-strong);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.lead {
+  max-width: 720px;
+  font: 400 1rem / 1.5 var(--font-body);
+  color: var(--color-text-muted);
+}
+
+.licensed {
+  display: grid;
+  gap: 24px;
+  margin-inline: -8px;
+}
+
+.intro {
+  gap: 8px;
+  padding-inline: 8px;
+}
+
+/* White paper, 8px corners, the sand tape across its top-left edge (973:6551: 100 × 26 at 2°). */
+.sheet {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  padding: 30px 14px 28px;
+  border-radius: 8px;
+  background: var(--color-bg-page);
+  box-shadow: var(--shadow-paper);
+}
+
+.sheet .tape {
+  left: 40px;
+  width: 100px;
+  height: 26px;
+  transform: rotate(2deg);
+}
+
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-content: start;
+  min-width: 0;
+}
+
+.directionHead {
+  padding-bottom: 8px;
+  font: 700 0.8125rem / normal var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-brand-primary);
+}
+
+.rows {
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .body {
+    gap: 48px;
+    padding-top: 48px;
+    padding-bottom: 104px;
+  }
+
+  .section {
+    gap: 24px;
+  }
+
+  .heading {
+    font-size: 2.125rem;
+    line-height: 0.96;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-cards);
+  }
+
+  .cards > li {
+    min-height: 224px;
+  }
+
+  .licensed {
+    margin-inline: 0;
+  }
+
+  .intro {
+    padding-inline: 0;
+  }
+
+  .sheet {
+    padding: 36px 40px 28px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sheet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 64px;
+  }
+}

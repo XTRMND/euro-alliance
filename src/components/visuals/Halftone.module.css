@@ -24,3 +24,8 @@
 .systemCorner {
   mask-image: url('../../assets/halftone/system-corner.svg');
 }
+
+/* Only the 52px corner the tile shows of Figma's dots (938:2207, 191 × 250 at −40, −150). */
+.stickerTile {
+  mask-image: url('../../assets/halftone/sticker-tile.svg');
+}

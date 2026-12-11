@@ -1,11 +1,10 @@
 import { expect, test } from '@playwright/test'
-import { currentYear } from '@/lib/format'
 import { devRoutes, routes } from '@/lib/routes'
 
-// The two course listings (Trello #39): «Езици» at /courses and «Професии» at the professions'
-// address. The seeded database has no courses, so the real pages show their empty states; the tabs,
-// the chips and the sort are checked on the dev pages, which render the same listings with fake
-// courses (their logic is in tests/unit/listings.test.ts).
+// «Езици» at /courses (Trello #39) and «Професионално обучение» at the professions' address (Trello
+// #67). The seeded database has no courses, so the real pages show what they show without any; the
+// tabs, the chips and the sort, and the professions' cards, are checked on the dev pages, which
+// render the same listings with fake courses (their logic is in tests/unit/listings.test.ts).
 
 test.describe('«Езици» without courses', () => {
   test('has its hero, a count of none and no filters', async ({ page }) => {
@@ -49,12 +48,10 @@ test.describe('«Езици» without courses', () => {
   })
 })
 
-test.describe('«Професии» without courses', () => {
+test.describe('«Професионално обучение» without courses', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('has its hero with the number of professions, and the note in place of the cards', async ({
-    page,
-  }) => {
+  test('has its hero with the number of professions, and no filters', async ({ page }) => {
     await page.goto(routes.professions())
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Професионално обучение')
@@ -62,16 +59,72 @@ test.describe('«Професии» without courses', () => {
     await expect(
       page.getByText(/Курсове за цяла професия или за част от професия, .* степен\./),
     ).toBeVisible()
-    await expect(page.getByRole('heading', { level: 2, name: '0 курса' })).toBeVisible()
-
-    const note = page.getByRole('listitem').filter({ hasText: 'Не намирате своята професия?' })
-    await expect(note).toContainText('по всяка от 20-те лицензирани професии')
-    await expect(note.getByRole('link', { name: 'Запитване за професия' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Запитване за професия' })).toHaveAttribute(
       'href',
       routes.contact('kursove'),
     )
-    // No free course yet: the hero doesn't offer the tab.
     await expect(page.getByRole('link', { name: 'Безплатни курсове' })).toHaveCount(0)
+    await expect(page.getByRole('navigation', { name: /Курсове по/ })).toHaveCount(0)
+  })
+
+  test('only «Педагогически специалисти» is a card: no profession has a course', async ({
+    page,
+  }) => {
+    await page.goto(routes.professions())
+    const cards = page.locator('section', {
+      has: page.getByRole('heading', { level: 2, name: 'Професии и програми с курсове' }),
+    })
+    await expect(cards.getByRole('article')).toHaveCount(1)
+    const teachers = cards.getByRole('link', { name: 'Педагогически специалисти' })
+    await expect(teachers).toHaveAttribute('href', routes.teachers())
+    await expect(cards.getByRole('article')).toContainText('29 програми')
+    await expect(cards.getByRole('article')).toContainText('Към професията →')
+  })
+
+  test('the twenty licensed professions are rows by direction, each with its inquiry', async ({
+    page,
+  }) => {
+    await page.goto(routes.professions())
+    const licensed = page.locator('section', {
+      has: page.getByRole('heading', { level: 2, name: 'Лицензирани професии' }),
+    })
+    await expect(licensed).toContainText('по всяка от 20-те лицензирани професии')
+    await expect(licensed.getByRole('heading', { level: 3 })).toHaveText([
+      /^041 · Бизнес администрация$/i,
+      /^073 · /,
+      /^081 · /,
+      /^101 · /,
+      /^103 · /,
+    ])
+    await expect(licensed.getByRole('listitem')).toHaveCount(20)
+    const row = licensed.getByRole('listitem').filter({ hasText: 'Оперативно счетоводство' })
+    await expect(row).toContainText('041101')
+    await expect(row).toContainText('II и III степен')
+    const inquire = row.getByRole('link', { name: 'Запитване за Оперативно счетоводство' })
+    await expect(inquire).toHaveAttribute('href', /\/contact-us\?tema=kursove&profesia=/)
+
+    await inquire.click()
+    await expect(page).toHaveURL(/\/contact-us\?tema=kursove&profesia=/)
+    await expect(page.getByRole('heading', { name: 'Детайли за обучението' })).toBeVisible()
+    await page.getByRole('button', { name: 'Напред' }).click()
+    await expect(page.getByRole('textbox', { name: /Съобщение/ })).toHaveValue(
+      'Интересувам се от професия „Оперативно счетоводство“ (041101).',
+    )
+  })
+
+  test('the licensed list is two columns on a desktop and one on a phone', async ({ page }) => {
+    for (const [width, columns] of [
+      [1440, 2],
+      [390, 1],
+    ] as const) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(routes.professions())
+      const lefts = await page
+        .locator('section', { has: page.getByRole('heading', { name: 'Лицензирани професии' }) })
+        .getByRole('heading', { level: 3 })
+        .evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().x)))
+      expect(new Set(lefts).size, `${width}px`).toBe(columns)
+    }
   })
 })
 
@@ -186,73 +239,45 @@ test.describe('«Езици» without scripts (dev page)', () => {
   })
 })
 
-test.describe('«Професии» with courses (dev page)', () => {
+test.describe('«Професионално обучение» with courses (dev page)', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('a profession’s course shows its degree, its hours and «по проект», and enrols', async ({
+  test('a profession with a course is a card that opens its page; one without is a row', async ({
     page,
   }) => {
     await page.goto(devRoutes.listingProfessions)
-    const card = page
-      .locator('#kursove')
-      .getByRole('article')
-      .filter({ hasText: 'Тестов курс по част от професия А' })
+    const cards = page.locator('section', {
+      has: page.getByRole('heading', { level: 2, name: 'Професии и програми с курсове' }),
+    })
+    await expect(cards.getByRole('heading', { level: 3 })).toHaveText([
+      'Тестова професия А',
+      'Тестова професия Б',
+      'Педагогически специалисти',
+    ])
+    const first = cards.getByRole('article').first()
+    await expect(first).toContainText('991001 · Тестово направление А')
+    await expect(first).toContainText('II степен')
+    await expect(first).toContainText('1 курс')
+    await expect(first.getByRole('link')).toHaveAttribute(
+      'href',
+      routes.profession('testova-profesia-a'),
+    )
 
-    await expect(card).toContainText('IIСтепен')
-    await expect(card).toContainText(`150 учебни часа · ${currentYear()} г.`)
-    await expect(card).toContainText('Безплатно')
-    await expect(card.getByText('по проект', { exact: true })).toBeVisible()
-    await expect(card).toContainText('Запиши се')
-    await expect(card.getByText('Няма насрочена дата')).toHaveCount(0)
+    const licensed = page.locator('section', {
+      has: page.getByRole('heading', { level: 2, name: 'Лицензирани професии' }),
+    })
+    await expect(licensed.getByRole('listitem')).toHaveCount(1)
+    await expect(licensed.getByRole('listitem')).toContainText('Тестова професия В')
+    await expect(licensed.getByRole('listitem')).toContainText('II и III степен')
   })
 
-  test('the tabs and the directions narrow the list; fewer than four end with the note', async ({
-    page,
-  }) => {
+  test('the whole card is its link', async ({ page }) => {
     await page.goto(devRoutes.listingProfessions)
-    const section = page.locator('#kursove')
-    const tabs = page.getByRole('navigation', { name: 'Курсове по вид' })
-    const directions = page.getByRole('navigation', { name: 'Курсове по направление' })
-
-    await expect(tabs.getByRole('link')).toHaveText([
-      'Всички',
-      'Безплатни',
-      'Цяла професия',
-      'Част от професия',
-    ])
-    await expect(directions.getByRole('link')).toHaveText([
-      'Всички направления',
-      'Тестово направление А',
-      'Тестово направление Б',
-    ])
-    await expect(section.getByRole('article')).toHaveCount(2)
-    await expect(section.getByText('Не намирате своята професия?')).toBeVisible()
-
-    await tabs.getByRole('link', { name: 'Цяла професия' }).click()
-    await expect(page).toHaveURL(/\?vid=tsyala-profesia$/)
-    await expect(section.getByRole('article')).toHaveCount(1)
-    await expect(directions.getByRole('link', { name: 'Тестово направление А' })).toHaveCount(0)
-
-    await directions.getByRole('link', { name: 'Тестово направление Б' }).click()
-    await expect(page).toHaveURL(/\?vid=tsyala-profesia&napravlenie=992$/)
-    await expect(section.getByRole('article')).toContainText('Тестов курс по цялата професия Б')
-  })
-
-  test('the note fills the rest of the row beside the cards', async ({ page }) => {
-    await page.goto(devRoutes.listingProfessions)
-    const section = page.locator('#kursove')
-    const cards = await section
-      .getByRole('article')
-      .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()))
-    const note = await section
-      .getByRole('listitem')
-      .filter({ hasText: 'Не намирате своята професия?' })
-      .boundingBox()
-    const grid = await section.getByRole('list').boundingBox()
-
-    expect(note!.y).toBeCloseTo(cards[0].y, 0)
-    expect(note!.x).toBeGreaterThan(cards[1].x + cards[1].width)
-    expect(note!.x + note!.width).toBeCloseTo(grid!.x + grid!.width, 0)
+    const card = page.getByRole('article').filter({ hasText: 'Тестова професия Б' })
+    const box = await card.boundingBox()
+    // Its foot, away from the name: the name's link covers the card.
+    await card.click({ position: { x: box!.width - 20, y: box!.height - 12 } })
+    await expect(page).toHaveURL(routes.profession('testova-profesia-b'))
   })
 })
 

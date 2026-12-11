@@ -277,6 +277,7 @@ Waiting on the client:
 Waiting on the user:
 - Which CDN (purge API for `docs/cms-schema.md` § 9).
 - The hide switch (v0.70.0): what a hidden address answers is not decided. Today a hidden course is a 404 (a 301 to its profession when its address matches a visible profession's) and a hidden profession or programme page a 404; the card suggests a 302 from a hidden course to its profession. A course left «с бележка» counts as off for hiding its profession: right?
+- «Професионално обучение» (v0.74.0): the hero's «Безплатни курсове» went with the «Безплатни» tab: link it somewhere, or leave it out? «Компютърно обучение» shows as a card only while one of its courses runs; a licensed profession's «Запитване →» names it in the wizard's message («Интересувам се от професия …», proposed wording).
 - «Обучение за земеделци» (v0.72.0) has no page: its address leads to the profession's. Its texts stay in the admin, shown nowhere: which move to the profession's page (the seven subjects, the fifth condition, the documents' checklist, the «настаняване, изхранване…» strip, the hero's lead)? Then the programme's editor can go from the admin.
 - «Уведоми ме» (v0.66.0): the site e-mails nobody, the office writes to «Чакащи известие» by hand: sending from the site needs SMTP and double opt-in first. A request is deleted a year after it was left or the night after it is marked «Уведомен»: is that the wanted reading of «or until notified»? The error colour is the wizard's navy, not Figma's red [the card]. A profession's degree without courses still opens the wizard. The rate limits are in memory, per app instance.
 - SMTP provider and sender domain (PR 11).
@@ -292,7 +293,6 @@ Waiting on the user:
 - The same page says «Компютърно обучение» (the old site's); the navigation, the search and the admin still say «Компютърни курсове». The vouchers page keeps our wording of the two programmes' cards (its steps are the old site's since v0.64.0), and the two DigComp courses' descriptions are ours: bring them to the old site's wording too? (v0.61.0)
 - The voucher island (v0.64.0) is one text in the seed but a section of its own on each of the two pages: an edit on one doesn't change the other. A single shared record (a global)? Its kicker «Обучение с ваучери» repeats the title on the vouchers page [kept, the frame's].
 - The About subnav and «Виж всички проекти»: the user saw the page scroll back up on staging (07.12.2026); not reproduced locally in Chromium or WebKit, where each lands on its section. Which click, in which browser?
-- A profession's page is reached from its courses, the search and the sitemap only, since the index of the twenty professions went with the old page (v0.45.0).
 - A profession's course without a group has «Запиши се» (the frame); the 02.11 decision gave a free course «Запитване» (v0.43.0).
 - A virus scan (ClamAV on the VPS) for the wizard's uploads and «Файлове»; whether to lower the wizard's limit of 10 files of 20 MB (v0.24.1, v0.29.1). `TRUSTED_PROXY_HOPS=2` once a CDN is in front (v0.24.1).
 - The About hero's team photo is 900 px wide: cap it at half its file's width, or upscale the file? (v0.27.2)

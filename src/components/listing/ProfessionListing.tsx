@@ -1,183 +1,170 @@
+import type { ReactElement } from 'react'
 import { getTranslations } from 'next-intl/server'
-import { CourseCard } from '@/components/cards/CourseCard'
+import { ProfessionCard } from '@/components/cards/ProfessionCard'
+import { ProfessionRow } from '@/components/professions/ProfessionRow'
 import { InquiryBand } from '@/components/shell/InquiryBand'
 import { Button } from '@/components/ui/Button'
-import { Sticker } from '@/components/visuals/Sticker'
+import { Tape } from '@/components/visuals/Tape'
 import type { SiteCourse } from '@/lib/course-state'
-import { startOfTodayInSofia } from '@/lib/format'
-import {
-  type ProfessionTab,
-  listingPageSize,
-  parseProfessionFilters,
-  professionListing,
-  professionQuery,
-} from '@/lib/listings'
-import { degrees } from '@/lib/professions'
-import { courseFilterValues, queryParams, routes, topicValues } from '@/lib/routes'
+import { professionsOverview } from '@/lib/listings'
+import { degrees, professionDegrees } from '@/lib/professions'
+import { routes, topicValues } from '@/lib/routes'
 import type { Profession } from '@/payload-types'
-import styles from './Listing.module.css'
-import { ListingBody, resultsId } from './ListingBody'
 import { ListingHero } from './ListingHero'
+import styles from './ProfessionListing.module.css'
 
-// «Професии» (236:3667 / 249:3659, Trello #39): the listing of the professions' courses. The same
-// template as «Езици»: tabs (free, a whole profession, a part of one) and a row of the directions
-// that have courses, in the address. The degree is chosen on a profession's own page, which a
-// course's page links. With fewer than four results the row ends with «Не намирате своята
-// професия?». The page gives it the courses and the professions; `path` is where its views live.
+// «Професионално обучение» (236:3667 / 249:3659, Trello #67), where the old «Професии и
+// специалности» page was: the professions, not their courses. A profession with a course on the
+// site is a Profession card, as are «Компютърно обучение» (while it has a course) and
+// «Педагогически специалисти» (always: its page holds the programmes), unless their page is
+// hidden. Every other licensed profession is a row of «Лицензирани професии», grouped by direction
+// in two columns, its «Запитване →» opening the wizard with the profession named. A profession
+// hidden with «Скрий напълно» is in neither. Nothing here is in the address.
 
 type ProfessionListingProps = {
   courses: SiteCourse[]
-  /** The published professions, in their list's order. */
+  /** The published professions a visitor may see. */
   professions: Profession[]
-  params: Record<string, string | string[] | undefined>
-  /** The listing's address, without a query. */
-  path?: string
+  /** How many programmes for teachers are on the site. */
+  teacherProgrammes: number
+  /** The programme pages switched off («teachers», «computerCourses»). */
+  hiddenPrograms: string[]
 }
 
 export async function ProfessionListing({
   courses,
   professions,
-  params,
-  path = routes.professions(),
+  teacherProgrammes,
+  hiddenPrograms,
 }: ProfessionListingProps) {
-  const filters = parseProfessionFilters(params)
-  const [t, tAll] = await Promise.all([getTranslations('listing'), getTranslations()])
-  const today = startOfTodayInSofia()
-  const listing = professionListing(courses, professions, filters, today)
-  const everything = professionListing(
-    courses,
-    professions,
-    { ...filters, tab: 'all', chip: undefined },
-    today,
-  )
-  const href = (view: Partial<typeof filters>) =>
-    `${path}${professionQuery({ sort: filters.sort, ...view })}`
+  const [t, tDegrees] = await Promise.all([
+    getTranslations('listing.professions'),
+    getTranslations('program.professions'),
+  ])
+  const overview = professionsOverview(professions, courses)
+  const list = (items: string[]) => new Intl.ListFormat('bg', { type: 'conjunction' }).format(items)
+  const degreesOf = (profession: Profession) => {
+    const have = professionDegrees(profession.degrees)
+    return have.length ? tDegrees('degrees', { degrees: list(have) }) : undefined
+  }
   // The degrees the licence covers, across the professions: «I, II и III степен».
   const licensed = degrees.filter((degree) =>
     professions.some((profession) => profession.degrees?.some((row) => row.degree === degree)),
   )
-  const inquiry = routes.contact(topicValues.course)
-  // A direction's chip shows the sticker of one of its professions with courses.
-  const listedProfession = (code: string) => {
-    const withCourses = new Set(
-      courses.map((course) =>
-        course.profession && typeof course.profession === 'object'
-          ? course.profession.id
-          : course.profession,
-      ),
-    )
-    const inDirection = professions.filter((profession) => profession.directionCode === code)
-    return inDirection.find((profession) => withCourses.has(profession.id)) ?? inDirection[0]
-  }
+  const cards = [
+    ...overview.withCourses.map(({ profession, courses: count }) => (
+      <ProfessionCard
+        key={profession.id}
+        href={routes.profession(profession.slug ?? '')}
+        sticker={profession.topic}
+        kicker={`${profession.code} · ${profession.directionName}`}
+        degrees={degreesOf(profession)}
+        title={profession.name}
+        count={t('courses', { count })}
+        open={t('open')}
+      />
+    )),
+    !hiddenPrograms.includes('computerCourses') && overview.computerCourses > 0 && (
+      <ProfessionCard
+        key="computer"
+        href={routes.computerCourses()}
+        sticker="computer"
+        kicker={t('program')}
+        title={t('programs.computer')}
+        count={t('courses', { count: overview.computerCourses })}
+        open={t('open')}
+      />
+    ),
+    !hiddenPrograms.includes('teachers') && (
+      <ProfessionCard
+        key="teachers"
+        href={routes.teachers()}
+        sticker="teaching"
+        kicker={t('program')}
+        title={t('programs.teachers')}
+        count={teacherProgrammes ? t('programmes', { count: teacherProgrammes }) : undefined}
+        open={t('open')}
+      />
+    ),
+  ].filter((card): card is ReactElement => Boolean(card))
+  const rowLabels = (profession: Profession) => ({
+    code: t('code'),
+    inquire: t('inquire'),
+    inquireAbout: t('inquireAbout', { name: profession.name }),
+  })
 
   return (
     <>
       <ListingHero
-        breadcrumb={[{ label: t('professions.breadcrumb') }]}
-        heading={t('professions.heading')}
-        highlight={t('professions.highlight')}
-        lead={
-          licensed.length
-            ? t('professions.lead', {
-                degrees: new Intl.ListFormat('bg', { type: 'conjunction' }).format(licensed),
-              })
-            : t('professions.leadPlain')
-        }
+        breadcrumb={[{ label: t('breadcrumb') }]}
+        heading={t('heading')}
+        highlight={t('highlight')}
+        lead={licensed.length ? t('lead', { degrees: list(licensed) }) : t('leadPlain')}
         art={{ sticker: 'professional' }}
         bubble={
           professions.length
             ? {
                 number: String(professions.length),
-                label: t('professions.bubble', { count: professions.length }),
+                label: t('bubble', { count: professions.length }),
               }
             : null
         }
-        actions={
-          <>
-            <Button href={inquiry}>{t('professions.inquiry')}</Button>
-            {everything.tabs.includes('free') && (
-              <Button href={`${href({ tab: 'free' })}#${resultsId}`} variant="link">
-                {t('professions.secondary')}
-              </Button>
-            )}
-          </>
-        }
+        actions={<Button href={routes.contact(topicValues.course)}>{t('inquiry')}</Button>}
       />
-      <ListingBody
-        tabs={listing.tabs.map((tab: ProfessionTab) => ({
-          key: tab,
-          label: t(`professions.tabs.${tab}`),
-          href: href({ tab, chip: filters.chip }),
-          current: tab === filters.tab,
-        }))}
-        chips={[
-          {
-            key: 'all',
-            label: t('professions.allChips'),
-            href: href({ tab: filters.tab }),
-            current: !filters.chip,
-          },
-          ...listing.chips.map((code) => {
-            const profession = listedProfession(code)
-            return {
-              key: code,
-              label: profession?.directionName ?? code,
-              href: href({ tab: filters.tab, chip: code }),
-              current: code === filters.chip,
-              icon: profession?.topic ? (
-                <Sticker topic={profession.topic} sizes="22px" />
-              ) : undefined,
-            }
-          }),
-        ]}
-        labels={{
-          tabs: t('professions.tabsLabel'),
-          chips: t('professions.chipsLabel'),
-          count: tAll('courses.count', { count: listing.total }),
-          showMore: t('showMore'),
-          shown: t('shown', { shown: listing.docs.length, total: listing.total }),
-          empty: t('empty'),
-          reset: t('reset'),
-        }}
-        sort={{
-          label: t('sort.label'),
-          submit: t('sort.submit'),
-          name: queryParams.sort,
-          value: filters.sort === 'price' ? courseFilterValues.sortPrice : '',
-          options: [
-            { value: '', label: t('sort.soonest') },
-            { value: courseFilterValues.sortPrice, label: t('sort.price') },
-          ],
-          params: [
-            ...new URLSearchParams(professionQuery({ tab: filters.tab, chip: filters.chip })),
-          ],
-          action: path,
-        }}
-        cards={listing.docs.map((course) => (
-          <CourseCard key={course.id} course={course} headingLevel="h3" professions={professions} />
-        ))}
-        total={listing.total}
-        moreHref={href({
-          tab: filters.tab,
-          chip: filters.chip,
-          shown: filters.shown + listingPageSize,
-        })}
-        resetHref={href({})}
-        note={
-          listing.total < 4 ? (
-            <div className={styles.note}>
-              <p className={styles.noteKicker}>{t('professions.note.kicker')}</p>
-              <h3 className={styles.noteTitle}>{t('professions.note.title')}</h3>
-              <p className={styles.noteText}>
-                {t('professions.note.text', { count: professions.length })}
-              </p>
-              <Button href={inquiry} variant="secondary">
-                {t('professions.note.cta')}
-              </Button>
+      <div className={styles.body}>
+        {cards.length > 0 && (
+          <section className={styles.section} aria-labelledby="with-courses">
+            <h2 id="with-courses" className={styles.heading}>
+              {t('withCourses')}
+            </h2>
+            <ul className={styles.cards}>
+              {cards.map((card) => (
+                <li key={card.key}>{card}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {overview.licensed[0].length > 0 && (
+          <section className={styles.licensed} aria-labelledby="licensed">
+            <div className={styles.intro}>
+              <h2 id="licensed" className={styles.heading}>
+                {t('licensed.heading')}
+              </h2>
+              <p className={styles.lead}>{t('licensed.lead', { count: professions.length })}</p>
             </div>
-          ) : undefined
-        }
-      />
+            <div className={styles.sheet}>
+              <Tape className={styles.tape} />
+              {overview.licensed.map(
+                (column, index) =>
+                  column.length > 0 && (
+                    <div key={index} className={styles.column}>
+                      {column.map((direction) => (
+                        <div key={direction.code} className={styles.direction}>
+                          <h3 className={styles.directionHead}>
+                            {direction.code} · {direction.name}
+                          </h3>
+                          <ul className={styles.rows}>
+                            {direction.professions.map((profession) => (
+                              <ProfessionRow
+                                key={profession.id}
+                                sticker={profession.topic}
+                                code={profession.code}
+                                name={profession.name}
+                                degrees={degreesOf(profession)}
+                                href={routes.inquireProfession(profession.slug ?? '')}
+                                labels={rowLabels(profession)}
+                              />
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  ),
+              )}
+            </div>
+          </section>
+        )}
+      </div>
       <InquiryBand />
     </>
   )

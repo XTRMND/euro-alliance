@@ -30,6 +30,8 @@ type WizardProps = {
   /** A course to preselect, even if it isn't listed any more (its own page). */
   initialCourse?: SiteCourse
   initialPair?: { from?: string; to?: string }
+  /** The message's opening text, which the visitor may change («Интересувам се от професия …»). */
+  initialMessage?: string
   sourcePage: string
   headingLevel?: 'h2' | 'h3'
   className?: string
@@ -39,6 +41,7 @@ export async function Wizard({
   initialTopic,
   initialCourse,
   initialPair,
+  initialMessage,
   sourcePage,
   headingLevel,
   className,
@@ -108,6 +111,7 @@ export async function Wizard({
         initialTopic={initialTopic}
         initialCourse={initialCourse?.slug ?? undefined}
         initialPair={initialPair}
+        initialMessage={initialMessage}
         courses={courses}
         translationLanguages={translationLanguages}
         officeHours={officeHours}

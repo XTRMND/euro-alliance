@@ -1,0 +1,125 @@
+/* Profession card (938:2227, State=Linked): 16px padding, white, border, card radius and shadow;
+   the name at 26/1.04, the foot at the bottom of the row's tallest card. */
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  justify-content: space-between;
+  height: 100%;
+  padding: 16px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-page);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--motion-card) var(--ease-out);
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* 52px, warm, 10px radius, the dots at 42%; the sticker 46px, 3px in. */
+.tile {
+  --halftone-opacity: 0.42;
+
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--color-bg-warm);
+}
+
+.sticker {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 46px;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.kicker {
+  font: 700 0.75rem / normal var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-brand-primary);
+}
+
+.degrees {
+  font: 400 0.9375rem / normal var(--font-body);
+  color: var(--color-text-muted);
+}
+
+.title {
+  font: 800 1.625rem / 1.04 var(--font-display);
+  color: var(--color-brand-primary-strong);
+  overflow-wrap: break-word;
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The name's link covers the card. */
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius-card);
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.card:has(.link:focus-visible) {
+  outline: var(--focus-ring);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.count {
+  font: 700 1.25rem / normal var(--font-display);
+  color: var(--color-brand-primary-strong);
+}
+
+.open {
+  margin-left: auto;
+  font: 600 0.9375rem / normal var(--font-body);
+  color: var(--color-brand-primary);
+}
+
+.card:focus-within {
+  box-shadow: var(--shadow-card-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+}
