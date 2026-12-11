@@ -1057,3 +1057,96 @@ test('the notify list opens from the inquiries and keeps its place in the menu',
   // Nobody adds a row by hand: only the form's server action does.
   await expect(page.getByRole('link', { name: /Създай|Добави|Create/ })).toHaveCount(0)
 })
+
+// Trello #61: every course can be hidden; its profession only once all its courses are. The
+// control says why it is disabled, and the server refuses it too.
+test('a profession can be hidden only once all its courses are', async ({ page, browser }) => {
+  await logIn(page)
+  const name = 'Тестова професия E2E'
+  const slug = 'testova-profesia-e2e'
+  const made = await page.request.post('/api/professions?locale=bg', {
+    data: {
+      _status: 'published',
+      directionCode: '999',
+      directionName: 'Тестово направление',
+      name,
+      code: '999996',
+      slug,
+      degrees: [{ degree: 'II' }],
+    },
+  })
+  expect(made.ok()).toBe(true)
+  const profession = ((await made.json()) as { doc: { id: number } }).doc.id
+  const courses: number[] = []
+  for (const title of ['Тестов курс E2E А', 'Тестов курс E2E Б']) {
+    const created = await page.request.post('/api/courses?locale=bg', {
+      data: {
+        title,
+        category: 'vocational',
+        topic: 'professional',
+        profession,
+        degree: 'II',
+        scope: 'part',
+        _status: 'published',
+      },
+    })
+    expect(created.ok(), await created.text()).toBe(true)
+    courses.push(((await created.json()) as { doc: { id: number } }).doc.id)
+  }
+  const hide = (collection: string, id: number, availability: string) =>
+    page.request.post(`/api/${collection}/${id}/availability`, { data: { availability } })
+  const visitor = await browser.newContext()
+  const site = await visitor.newPage()
+  const address = `/professional-education/professions-and-specialty/${slug}`
+  try {
+    await site.goto(address)
+    await expect(site.getByText('Тестов курс E2E А').first()).toBeVisible()
+    await expect(site.getByText('Тестов курс E2E Б').first()).toBeVisible()
+
+    // Two courses on the site: the profession can't be hidden, in the form or through the API.
+    await page.goto(`/admin/collections/professions/${profession}`)
+    const hideButton = page.getByRole('button', { name: 'Скрий…' })
+    await expect(hideButton).toBeDisabled()
+    await expect(
+      page.getByText(/Не може да се скрие, докато на сайта се показват 2 курса/),
+    ).toBeVisible()
+    expect((await hide('professions', profession, 'hidden')).status()).toBe(409)
+
+    // One hidden: one card left, and still not allowed.
+    expect((await hide('courses', courses[0], 'hidden')).ok()).toBe(true)
+    await site.goto(address)
+    await expect(site.getByText('Тестов курс E2E А')).toHaveCount(0)
+    await expect(site.getByText('Тестов курс E2E Б').first()).toBeVisible()
+    expect((await hide('professions', profession, 'hidden')).status()).toBe(409)
+
+    // Both hidden: the page stays with the empty state, and the option is there.
+    expect((await hide('courses', courses[1], 'hidden')).ok()).toBe(true)
+    await site.goto(address)
+    await expect(site.getByText('Тестов курс E2E Б')).toHaveCount(0)
+    await expect(site.getByRole('heading', { level: 1 })).toContainText(name)
+    await page.reload()
+    await expect(hideButton).toBeEnabled()
+    await hideButton.click()
+    const dialog = page.getByRole('dialog', { name: 'Скриване на професията' })
+    await dialog.getByRole('radio', { name: /Скрий напълно/ }).check()
+    await dialog.getByRole('button', { name: 'Скрий', exact: true }).click()
+    await expect(dialog).toBeHidden()
+
+    // Hidden: no page, not in the sitemap or the search.
+    expect((await site.goto(address))?.status()).toBe(404)
+    expect(await (await site.request.get('/sitemap.xml')).text()).not.toContain(slug)
+    await site.goto(routes.search(name))
+    await expect(site.getByRole('link', { name })).toHaveCount(0)
+
+    // A course shown again doesn't bring the profession back; «Покажи отново» does.
+    expect((await hide('courses', courses[1], 'running')).ok()).toBe(true)
+    expect((await site.goto(address))?.status()).toBe(404)
+    await page.getByRole('button', { name: 'Покажи отново' }).click()
+    await expect(page.getByRole('button', { name: 'Скрий…' })).toBeVisible()
+    expect((await site.goto(address))?.status()).toBe(200)
+  } finally {
+    await visitor.close()
+    for (const id of courses) await page.request.delete(`/api/courses/${id}`)
+    await page.request.delete(`/api/professions/${profession}`)
+  }
+})

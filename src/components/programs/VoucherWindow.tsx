@@ -29,6 +29,8 @@ type VoucherWindowProps = {
   address?: string
   /** The primary button, already linked. */
   action?: ReactNode
+  /** Inside a section that already has the page's margins: no margins of its own. */
+  inset?: boolean
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -44,12 +46,15 @@ export async function VoucherWindow({
   note,
   address,
   action,
+  inset = false,
 }: VoucherWindowProps) {
   const t = await getTranslations('voucherBand')
   return (
     <section
       id={anchor ?? undefined}
-      className={[styles.section, landing.revealItems].join(' ')}
+      className={[styles.section, inset && styles.inset, landing.revealItems]
+        .filter(Boolean)
+        .join(' ')}
       aria-labelledby={heading ? id : undefined}
     >
       <RevealOnScroll />

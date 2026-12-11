@@ -12868,6 +12868,14 @@
           "primaryKey": false,
           "notNull": false
         },
+        "availability": {
+          "name": "availability",
+          "type": "enum_programs_availability",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'running'"
+        },
         "type": {
           "name": "type",
           "type": "enum_programs_type",
@@ -12965,6 +12973,21 @@
         }
       },
       "indexes": {
+        "programs_availability_idx": {
+          "name": "programs_availability_idx",
+          "columns": [
+            {
+              "expression": "availability",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "programs_meta_meta_image_idx": {
           "name": "programs_meta_meta_image_idx",
           "columns": [
@@ -21224,6 +21247,14 @@
           "primaryKey": false,
           "notNull": false
         },
+        "version_availability": {
+          "name": "version_availability",
+          "type": "enum__programs_v_version_availability",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'running'"
+        },
         "version_type": {
           "name": "version_type",
           "type": "enum__programs_v_version_type",
@@ -21357,6 +21388,21 @@
           "columns": [
             {
               "expression": "parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_programs_v_version_version_availability_idx": {
+          "name": "_programs_v_version_version_availability_idx",
+          "columns": [
+            {
+              "expression": "version_availability",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -27036,6 +27082,14 @@
           "primaryKey": false,
           "notNull": false
         },
+        "availability": {
+          "name": "availability",
+          "type": "enum_teacher_programmes_availability",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'running'"
+        },
         "number": {
           "name": "number",
           "type": "varchar",
@@ -27083,6 +27137,21 @@
           "columns": [
             {
               "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "teacher_programmes_availability_idx": {
+          "name": "teacher_programmes_availability_idx",
+          "columns": [
+            {
+              "expression": "availability",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -27257,6 +27326,14 @@
           "primaryKey": false,
           "notNull": false
         },
+        "version_availability": {
+          "name": "version_availability",
+          "type": "enum__teacher_programmes_v_version_availability",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'running'"
+        },
         "version_number": {
           "name": "version_number",
           "type": "varchar",
@@ -27350,6 +27427,21 @@
           "columns": [
             {
               "expression": "version__order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_teacher_programmes_v_version_version_availability_idx": {
+          "name": "_teacher_programmes_v_version_version_availability_idx",
+          "columns": [
+            {
+              "expression": "version_availability",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -42162,6 +42254,15 @@
         "mobile"
       ]
     },
+    "public.enum_programs_availability": {
+      "name": "enum_programs_availability",
+      "schema": "public",
+      "values": [
+        "running",
+        "paused",
+        "hidden"
+      ]
+    },
     "public.enum_programs_type": {
       "name": "enum_programs_type",
       "schema": "public",
@@ -42590,6 +42691,15 @@
         "mobile"
       ]
     },
+    "public.enum__programs_v_version_availability": {
+      "name": "enum__programs_v_version_availability",
+      "schema": "public",
+      "values": [
+        "running",
+        "paused",
+        "hidden"
+      ]
+    },
     "public.enum__programs_v_version_type": {
       "name": "enum__programs_v_version_type",
       "schema": "public",
@@ -42966,12 +43076,30 @@
         "en"
       ]
     },
+    "public.enum_teacher_programmes_availability": {
+      "name": "enum_teacher_programmes_availability",
+      "schema": "public",
+      "values": [
+        "running",
+        "paused",
+        "hidden"
+      ]
+    },
     "public.enum_teacher_programmes_status": {
       "name": "enum_teacher_programmes_status",
       "schema": "public",
       "values": [
         "draft",
         "published"
+      ]
+    },
+    "public.enum__teacher_programmes_v_version_availability": {
+      "name": "enum__teacher_programmes_v_version_availability",
+      "schema": "public",
+      "values": [
+        "running",
+        "paused",
+        "hidden"
       ]
     },
     "public.enum__teacher_programmes_v_version_status": {
@@ -43931,6 +44059,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "4b223a7d-cc0d-4bdd-9389-62df92b79c3d",
+  "id": "b7d9c844-7c65-4005-ac40-14714b1e727b",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

@@ -1,11 +1,13 @@
-/* Chip (135:328). The hover border on ChipButton is proposed; Figma has no hover state. */
+/* Chip (135:328). The hover border on ChipButton is proposed; Figma has no hover state. A static
+   Chip is a label, so it is square; ChipButton is a control and keeps the 8px corners (Trello
+   #66: one shape per role). */
 
 .chip {
   display: inline-flex;
   align-items: center;
   padding: 6px 12px 7px;
   border: 1px solid var(--color-border-default);
-  border-radius: 8px;
+  border-radius: var(--radius-label);
   background: var(--color-bg-page);
   color: var(--color-brand-primary-strong);
   font: 600 0.875rem / 1.5 var(--font-body);
@@ -19,6 +21,7 @@
 }
 
 .button {
+  border-radius: 8px;
   cursor: pointer;
   transition:
     background-color var(--motion-button) var(--ease-out),
