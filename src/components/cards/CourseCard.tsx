@@ -22,8 +22,10 @@ import styles from './CourseCard.module.css'
 // card is one link (the title's, stretched); the button is part of it, not a control of its own.
 // Hover and keyboard focus deepen the shadow and lift the sticker as in State=Hover (62:202).
 //
-// A profession's course (Trello #39, the cards in 236:3667): its profession's sticker, the degree
-// in the bubble («II СТЕПЕН»), «150 учебни часа · 2026 г.» while it has no group, «по проект»
+// A profession's course (Trello #39, the cards in 236:3667): its own sticker (its «Стикер»: the
+// farmers' courses have the wheat, their profession the leaf, so a profession's page doesn't
+// repeat its hero's sticker on every card; the user, 11.12.2026), the degree in the bubble
+// («II СТЕПЕН»), «150 учебни часа · 2026 г.» while it has no group, «по проект»
 // under «Безплатно» when a project funds it, and «Запиши се» (it takes enrolments before its
 // group is announced, as its page says).
 
@@ -32,7 +34,7 @@ type CourseCardProps = {
   headingLevel?: 'h2' | 'h3'
   className?: string
   /** The professions, where the page has them or the CMS isn't read (the dev pages). */
-  professions?: Pick<Profession, 'id' | 'topic'>[]
+  professions?: Pick<Profession, 'id'>[]
 }
 
 export async function CourseCard({
@@ -77,11 +79,7 @@ export async function CourseCard({
     <article className={[styles.card, className].filter(Boolean).join(' ')}>
       <div className={styles.art}>
         <Halftone pattern="course-card" />
-        <Sticker
-          topic={profession?.topic ?? course.topic}
-          sizes="242px"
-          className={styles.sticker}
-        />
+        <Sticker topic={course.topic} sizes="242px" className={styles.sticker} />
         {bubble && (
           <CountBubble
             size="small"
