@@ -165,9 +165,11 @@ test.describe('vouchers', () => {
   test('shows the approved programmes, and the empty state without courses', async ({ page }) => {
     await page.goto(routes.vouchers())
 
-    for (const name of ['Многоезикова компетентност', 'Цифрова компетентност']) {
-      await expect(page.getByRole('heading', { name, level: 3 })).toBeVisible()
-    }
+    // English only while no computer course is planned (the client, 11.12.2026; v0.80.1).
+    await expect(
+      page.getByRole('heading', { name: 'Многоезикова компетентност', level: 3 }),
+    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Цифрова компетентност' })).toHaveCount(0)
     const upcoming = page.locator('#predstoyashti-kursove')
     await expect(
       upcoming.getByRole('heading', { name: 'В момента няма предстоящи курсове' }),

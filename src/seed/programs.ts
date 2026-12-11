@@ -378,7 +378,8 @@ export const singlePrograms = [
         { label: 'Как да кандидатствате', anchor: 'kak-da-kandidatstvate' },
       ],
       sticker: 'corporate',
-      countBubble: { value: '6', label: 'курса' },
+      // The English courses only, while no computer course is planned (the client, 11.12.2026).
+      countBubble: { value: '4', label: 'курса' },
     },
     upcoming: { heading: 'Курсове с ваучер' },
     sections: [
@@ -400,18 +401,6 @@ export const singlePrograms = [
               'Нива B1, B2, C1 · дистанционно синхронно',
             ],
             strip: { label: 'Учебник', note: 'Roadmap (Pearson)' },
-          }),
-          voucherCard({
-            kicker: 'Ключова компетентност 4',
-            name: 'Цифрова компетентност',
-            count: '2',
-            description:
-              'Общи дигитални умения по европейската рамка DigComp, дистанционно синхронно обучение.',
-            levels: [
-              'Базово ниво (DigComp 1 и 2) · 55 учебни часа',
-              'Средно ниво (DigComp 3 и 4) · 45 учебни часа',
-            ],
-            strip: { label: 'Форма', note: 'дистанционно синхронно' },
           }),
         ],
       },
