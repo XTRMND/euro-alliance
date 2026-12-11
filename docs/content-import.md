@@ -44,7 +44,7 @@ One extractor per page type, using `cheerio` on the fetched HTML (Playwright onl
 ### 3.3 Transform
 
 - HTML → Payload Lexical rich text. Strip inline styles, fonts, empty paragraphs and layout tables.
-- News bodies: keep the heading structure and make section headings H2 (they feed the contents rail). Never more than one H1; the title is the H1.
+- News bodies: keep the heading structure and make section headings H2 (they feed the contents rail). Never more than one H1; the title is the H1. The old site set nearly every line in `<h3>`, so a short one becomes an H2 only when it reads as a heading: alone, with text after it, not ending like a sentence, without a link. Lines typed with a list mark, and two or more short lines after a line ending in «:», become a bullet list; the rest are paragraphs (`settleHeadings` in `scripts/import/html-to-lexical.ts`, v0.81.0).
 - Normalise typography: Bulgarian quotation marks „…“, non-breaking spaces in numbers («175 958») and before «г.» / «лв».
 - Dates → ISO. Phone numbers → `+359 …` format as in `CLAUDE.md`.
 - **Prices:** course prices in лв become euro at 1.95583, rounded to the nearest 5 €; prices already in euro stay as written (the user, 02.11.2026). The report lists every converted price. Funded projects' amounts stay as written.

@@ -2,9 +2,10 @@ import * as cheerio from 'cheerio'
 
 // The old site's HTML → Payload's Lexical rich text (docs/content-import.md § 3.3). Inline styles,
 // fonts, empty paragraphs and layout go; headings, paragraphs, lists, bold, italics, links and
-// line breaks stay. A short heading becomes an H2 (it feeds the news contents rail); the old site
-// also set whole paragraphs in <h3>, and those become paragraphs. Tables become a paragraph per
-// row. Images inside the text are left out (the report lists them).
+// line breaks stay. The old site set nearly every line in <h3>: whole paragraphs, greetings, list
+// items. One becomes an H2 (it feeds the news contents rail) only when it reads as a heading
+// (settleHeadings); the rest become paragraphs and lists. Tables become a paragraph per row.
+// Images inside the text are left out (the report lists them).
 
 type Node = Record<string, unknown>
 
@@ -207,8 +208,99 @@ export function htmlToLexical(html: string, mapLink: LinkMapper = (href) => href
     return out
   }
 
-  const children = blocks($('body').contents().toArray() as unknown as AnyNode[])
+  const children = settleHeadings(blocks($('body').contents().toArray() as unknown as AnyNode[]))
   return { root: { type: 'root', ...element, children }, skippedImages, tables }
+}
+
+/** A list mark at the start of a line: a bullet, or a dash followed by a space. */
+const listMark = /^\s*(?:[•▪◦►➢✓✔]|[-–—](?=\s))\s*/
+/** A line that ends like a sentence, or starts like a signature («-Име»), isn't a heading. */
+const sentenceLike = /[.!?…,;]["“»)]*\s*$|^\s*[-–—]/
+
+const bulletList = (items: Node[][]): Node => ({
+  type: 'list',
+  ...element,
+  listType: 'bullet',
+  tag: 'ul',
+  start: 1,
+  children: items.map((children, i) => ({ type: 'listitem', ...element, value: i + 1, children })),
+})
+
+/** The node's children without the list mark the old site typed at the start of its text. */
+function unmarked(node: Node): Node[] {
+  const [first, ...rest] = node.children as Node[]
+  if (first?.type !== 'text') return node.children as Node[]
+  const text = String(first.text).replace(listMark, '')
+  return text ? [{ ...first, text }, ...rest] : rest
+}
+
+const textOf = (node: Node | undefined) => (node ? plainText(node).trim() : '')
+
+/** Lines the old site typed with a list mark («•», «- »), headings or paragraphs: a bullet list. */
+function markedLists(nodes: Node[]): Node[] {
+  const out: Node[] = []
+  const marked = (node: Node | undefined) =>
+    (node?.type === 'heading' || node?.type === 'paragraph') && listMark.test(textOf(node))
+  for (let i = 0; i < nodes.length;) {
+    if (!marked(nodes[i])) {
+      out.push(nodes[i++])
+      continue
+    }
+    const items: Node[][] = []
+    for (; marked(nodes[i]); i++) items.push(unmarked(nodes[i]))
+    out.push(bulletList(items))
+  }
+  return out
+}
+
+/**
+ * The short lines blocks() kept as headings, settled by what's around them:
+ * 1. lines with a list mark («•», «- ») in a row are a bullet list, paragraphs included;
+ * 2. after a line that ends in «:», two or more short lines in a row are a bullet list (the
+ *    partners of a project, the dates of a holiday);
+ * 3. a line stays an H2 only alone (the blocks either side aren't short lines), with something
+ *    after it, not ending like a sentence, not starting with a dash and without a link;
+ * 4. everything else is a paragraph.
+ */
+export function settleHeadings(blocks: Node[]): Node[] {
+  const nodes = markedLists(blocks)
+  const out: Node[] = []
+  const text = textOf
+  const hasLink = (node: Node): boolean =>
+    node.type === 'link' || ((node.children as Node[] | undefined) ?? []).some(hasLink)
+  const asParagraph = (node: Node) => paragraph(node.children as Node[])
+
+  for (let i = 0; i < nodes.length;) {
+    if (nodes[i].type !== 'heading') {
+      out.push(nodes[i++])
+      continue
+    }
+    let end = i
+    while (nodes[end]?.type === 'heading') end++
+    const run = nodes.slice(i, end)
+    const alone = run.length === 1
+    let afterColon = text(out.at(-1)).endsWith(':')
+
+    for (let k = 0; k < run.length;) {
+      const line = run[k]
+      // Rule 2 needs two or more short lines from here.
+      let stop = k
+      while (afterColon && stop < run.length && !sentenceLike.test(text(run[stop]))) stop++
+      if (stop - k >= 2) {
+        out.push(bulletList(run.slice(k, stop).map((node) => node.children as Node[])))
+        afterColon = false
+        k = stop
+        continue
+      }
+      const heading =
+        alone && end < nodes.length && !sentenceLike.test(text(line)) && !hasLink(line)
+      out.push(heading ? line : asParagraph(line))
+      afterColon = text(line).endsWith(':')
+      k++
+    }
+    i = end
+  }
+  return out
 }
 
 /** The plain text of converted rich text, for excerpts and the search index. */

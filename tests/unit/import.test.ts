@@ -15,6 +15,46 @@ describe('htmlToLexical', () => {
     ])
   })
 
+  it('keeps a short line a heading only when it reads as one', () => {
+    // Ends like a sentence, last in the text, carries a link, two in a row: paragraphs.
+    expect(types('<h3>Test greeting !</h3><p>Test</p>')).toEqual(['paragraph', 'paragraph'])
+    expect(types('<p>Test</p><h3>Test heading</h3>')).toEqual(['paragraph', 'paragraph'])
+    expect(types('<h3><a href="/a">Test link</a></h3><p>Test</p>')).toEqual([
+      'paragraph',
+      'paragraph',
+    ])
+    expect(types('<h3>Test line A</h3><h3>Test line B</h3><p>Test</p>')).toEqual([
+      'paragraph',
+      'paragraph',
+      'paragraph',
+    ])
+    expect(types('<h3>-Test Name</h3><p>Test</p>')).toEqual(['paragraph', 'paragraph'])
+  })
+
+  it('turns short lines after a colon, and lines with list marks, into bullet lists', () => {
+    const { root } = htmlToLexical(
+      '<h3>Test partners:</h3><h3>Test A (X)</h3><h3>Test B (Y)</h3><h3>Test end.</h3>' +
+        '<h3>• Test C</h3><h3>- Test D</h3><p>• Test E</p><p>Test</p>',
+    )
+    const nodes = root.children as { type: string; children: object[] }[]
+    expect(nodes.map((node) => node.type)).toEqual([
+      'paragraph',
+      'list',
+      'paragraph',
+      'list',
+      'paragraph',
+    ])
+    expect(nodes[1].children.map((item) => plainText(item as never))).toEqual([
+      'Test A (X)',
+      'Test B (Y)',
+    ])
+    expect(nodes[3].children.map((item) => plainText(item as never))).toEqual([
+      'Test C',
+      'Test D',
+      'Test E',
+    ])
+  })
+
   it('drops empty paragraphs and keeps lists, bold and line breaks', () => {
     const { root } = htmlToLexical(
       '<p>&nbsp;</p><ul><li><strong>Test</strong> A</li><li>B</li></ul><p>A<br>B</p>',
