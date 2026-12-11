@@ -334,6 +334,45 @@ test.describe('mobile menu', () => {
 
 // The footer's text under the logo is the client's (v0.27.0, «Навигация» → «Долна част»); the EU
 // funding notice is out of the footer and shows only if the client fills it in again.
+// The header stays at the top (v0.82.0): what a link leads to, and every Tab stop, clear of it.
+test.describe('the sticky header', () => {
+  // Without smooth scrolling, so each position is measured where the browser leaves it.
+  test.use({ reducedMotion: 'reduce' })
+
+  for (const width of [1440, 834, 390]) {
+    test(`stays on screen and covers no target or Tab stop at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('/about-us#istoria', { waitUntil: 'networkidle' })
+      const header = page.getByRole('banner')
+      const bottom = () => header.evaluate((el) => el.getBoundingClientRect().bottom)
+
+      await expect.poll(() => header.evaluate((el) => el.getBoundingClientRect().top)).toBe(0)
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+      const target = await page.locator('#istoria').evaluate((el) => el.getBoundingClientRect().top)
+      expect(target).toBeGreaterThanOrEqual(await bottom())
+
+      // Backwards from the footer, as the browser scrolls each stop into view itself.
+      await page.getByRole('contentinfo').getByRole('link').last().focus()
+      const covered: string[] = []
+      for (let stop = 0; stop < 40; stop++) {
+        await page.keyboard.press('Shift+Tab')
+        const focused = await page.evaluate(() => {
+          const el = document.activeElement as HTMLElement | null
+          if (!el || el === document.body || el.closest('header')) return null
+          const box = el.getBoundingClientRect()
+          if (box.width === 0 || box.height === 0) return null
+          return {
+            top: box.top,
+            label: (el.innerText || el.getAttribute('aria-label') || '').slice(0, 40),
+          }
+        })
+        if (focused && focused.top < (await bottom()) - 1) covered.push(focused.label)
+      }
+      expect(covered).toEqual([])
+    })
+  }
+})
+
 test('the footer has the licence line under the logo and no funding notice', async ({ page }) => {
   await page.goto('/')
   const footer = page.getByRole('contentinfo')
