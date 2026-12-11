@@ -68,7 +68,10 @@ import * as migration_20261210_115228_vouchers_island from './20261210_115228_vo
 import * as migration_20261210_115824_teachers_v2 from './20261210_115824_teachers_v2';
 import * as migration_20261210_120612_notify_requests from './20261210_120612_notify_requests';
 import * as migration_20261210_164012_history_pennant from './20261210_164012_history_pennant';
-import * as migration_20261211_080607_courses_running_2027 from './20261211_080607_courses_running_2027';
+import * as migration_20261211_081556_hide_switch from './20261211_081556_hide_switch';
+import * as migration_20261211_081646_header_vocational_label from './20261211_081646_header_vocational_label';
+import * as migration_20261211_081818_it_courses_hidden from './20261211_081818_it_courses_hidden';
+import * as migration_20261211_082419_courses_running_2027 from './20261211_082419_courses_running_2027';
 
 export const migrations = [
   {
@@ -422,8 +425,23 @@ export const migrations = [
     name: '20261210_164012_history_pennant',
   },
   {
-    up: migration_20261211_080607_courses_running_2027.up,
-    down: migration_20261211_080607_courses_running_2027.down,
-    name: '20261211_080607_courses_running_2027'
+    up: migration_20261211_081556_hide_switch.up,
+    down: migration_20261211_081556_hide_switch.down,
+    name: '20261211_081556_hide_switch',
+  },
+  {
+    up: migration_20261211_081646_header_vocational_label.up,
+    down: migration_20261211_081646_header_vocational_label.down,
+    name: '20261211_081646_header_vocational_label',
+  },
+  {
+    up: migration_20261211_081818_it_courses_hidden.up,
+    down: migration_20261211_081818_it_courses_hidden.down,
+    name: '20261211_081818_it_courses_hidden',
+  },
+  {
+    up: migration_20261211_082419_courses_running_2027.up,
+    down: migration_20261211_082419_courses_running_2027.down,
+    name: '20261211_082419_courses_running_2027'
   },
 ];

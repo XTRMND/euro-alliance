@@ -95,7 +95,6 @@ const str = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
 
 const programTargets: Record<string, { url: string; path: string }> = {
   teachers: { url: routes.teachers(), path: paths.vocational },
-  farmers: { url: routes.farmers(), path: paths.vocational },
   vouchers: { url: routes.vouchers(), path: paths.vouchers },
   computer: { url: routes.computerCourses(), path: paths.computer },
   translations: { url: routes.translations(), path: paths.translations },
@@ -156,7 +155,8 @@ export function searchRecord(collection: string, doc: Doc): SearchRecord | null 
       }
       // «Професии и специалности» is the professions' courses' listing now (Trello #39): its
       // programme's old sections aren't on a page, so they aren't searched.
-      if (doc.type === 'vocational') return null
+      // Nor is «Обучение за земеделци», whose overview is its profession's page (Trello #62).
+      if (doc.type === 'vocational' || doc.type === 'farmers') return null
       const target = programTargets[String(doc.type)]
       if (!target) return null
       return { type: 'page', title, excerpt: str(hero.lead), text, source, sourceId, ...target }

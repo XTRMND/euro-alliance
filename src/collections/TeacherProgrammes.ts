@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
-import { isStaff, publishedOrStaff } from '@/access'
+import { isStaff, shownOrStaff } from '@/access'
+import { availabilityField } from '@/fields/availability'
+import { availabilityEndpoints } from '@/lib/set-availability'
 import { revalidateCollection } from '@/hooks/revalidate'
 
 // Programmes for pedagogical specialists under Наредба 12 (docs/cms-schema.md § 3), listed on one
@@ -15,14 +17,17 @@ export const TeacherProgrammes: CollectionConfig = {
   admin: {
     hideAPIURL: true,
     useAsTitle: 'title',
-    defaultColumns: ['number', 'title'],
+    defaultColumns: ['number', 'title', 'availability'],
     description:
-      'Програмите на страницата «Педагогически специалисти», в този ред (подреждат се с влачене).',
+      'Програмите на страницата «Педагогически специалисти», в този ред (подреждат се с влачене). Всяка може да се скрие от страницата със «Скрий…».',
   },
-  access: { read: publishedOrStaff, create: isStaff, update: isStaff, delete: isStaff },
+  // A programme hidden with «Скрий» (Trello #61) leaves the list; the bubble counts what's left.
+  access: { read: shownOrStaff, create: isStaff, update: isStaff, delete: isStaff },
   versions: { drafts: true },
+  endpoints: availabilityEndpoints('teacher-programmes'),
   hooks: { afterChange: [revalidateCollection], afterDelete: [revalidateCollection] },
   fields: [
+    { ...availabilityField, label: 'На сайта' } as typeof availabilityField,
     {
       name: 'number',
       type: 'text',

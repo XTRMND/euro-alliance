@@ -236,7 +236,7 @@ test.describe('a profession’s page', () => {
       page.getByText('081 Селско стопанство · Код 081105 · II и III степен'),
     ).toBeVisible()
     const crumbs = page.getByRole('navigation', { name: 'Навигационен път' })
-    await expect(crumbs.getByRole('link', { name: 'Професии' })).toHaveAttribute(
+    await expect(crumbs.getByRole('link', { name: 'Професионално обучение' })).toHaveAttribute(
       'href',
       routes.professions(),
     )
@@ -511,37 +511,36 @@ test.describe('pedagogical specialists', () => {
   })
 })
 
+// «Обучение за земеделци» has no page of its own (Trello #62): its address, and the old site's,
+// lead to the farmers' profession, where their courses are.
 test.describe('farmers', () => {
-  test.use({ viewport: { width: 1440, height: 900 } })
+  test('the programme’s address leads to the profession’s page for good', async ({
+    page,
+    request,
+  }) => {
+    const target = routes.farmersProfession()
+    const first = await request.get(routes.farmers(), { maxRedirects: 0 })
+    expect(first.status()).toBe(308)
+    expect(first.headers().location).toBe(target)
 
-  test('who can take part: the curriculum, the conditions and the documents', async ({ page }) => {
-    await page.goto(routes.farmers())
-
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Обучение за земеделци')
-    await page.getByRole('link', { name: 'Кой може да участва' }).click()
-    const part = page.locator('#uchastie')
-    await expect(part).toBeInViewport()
-    const card = (name: string) =>
-      part.locator('article', { has: page.getByRole('heading', { name }) })
-    await expect(card('Учебна програма').getByRole('listitem')).toHaveCount(7)
-    await expect(card('Кой може да участва').getByRole('listitem')).toHaveCount(5)
-    await expect(
-      part.getByRole('heading', { name: 'Документи преди старта на обучението' }),
-    ).toBeVisible()
+    // The old site's address: its case is fixed first, then the same way.
+    await page.goto('/Professional-Education/Training-for-farmers')
+    await expect(page).toHaveURL(target)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Агроекология и растителна защита',
+    )
   })
 
-  test('the funding shows the project with its EU logos', async ({ page }) => {
-    await page.goto(routes.farmers())
-
-    const project = page.locator('article', {
-      has: page.getByRole('heading', {
-        name: 'Повишаване знанията на земеделски стопани чрез професионални обучения',
-      }),
-    })
-    await expect(project).toContainText('808 140,00 лв (413 195,42 €)')
-    await expect(
-      project.getByRole('img', { name: /Съфинансирано от Европейския съюз/ }),
-    ).toBeVisible()
+  test('the homepage’s card and the header’s link go to the profession’s page', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(routes.home())
+    const hrefs = await page
+      .getByRole('link', { name: /земеделци|Земеделски производители/ })
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+    expect(hrefs.length).toBeGreaterThan(0)
+    for (const href of hrefs) expect(href).toBe(routes.farmersProfession())
   })
 })
 
@@ -678,6 +677,26 @@ test.describe('computer courses', () => {
       ).toBeLessThanOrEqual(0)
     }
   })
+})
+
+// Trello #62: «Професионално обучение» is the one name of the parent, and a link, on every page
+// under it.
+test('the programme pages name their parent «Професионално обучение» and link to it', async ({
+  page,
+}) => {
+  for (const path of [routes.teachers(), routes.computerCourses(), routes.vouchers()]) {
+    await page.goto(path)
+    const crumbs = page.getByRole('navigation', { name: 'Навигационен път' })
+    await expect(
+      crumbs.getByRole('link', { name: 'Професионално обучение' }),
+      path,
+    ).toHaveAttribute('href', routes.professions())
+  }
+  await page.goto(routes.professions())
+  await expect(page.getByRole('navigation', { name: 'Навигационен път' })).toContainText(
+    'Професионално обучение',
+  )
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Професионално обучение')
 })
 
 test('Bulgarian is one page with two tabs: БЕЛ and За чужденци', async ({ page }) => {

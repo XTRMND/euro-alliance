@@ -17,7 +17,6 @@ export const pages = [
     path: routes.profession('agroekologia-i-rastitelna-zashtita', 'III'),
   },
   { name: 'Teachers', path: routes.teachers() },
-  { name: 'Farmers', path: routes.farmers() },
   { name: 'Computer courses', path: routes.computerCourses() },
   { name: 'Translations', path: routes.translations() },
   { name: 'News', path: routes.news() },

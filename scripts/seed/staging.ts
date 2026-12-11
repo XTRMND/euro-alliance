@@ -478,8 +478,9 @@ console.log(`5/8 Courses (${fixtures.courses.length})…`)
       'courses',
       keep ? { id: { equals: keep.id } } : { slug: { equals: course.slug } },
       {
-        // «Провежда се» is the office's switch: the fixture's value (what runs, by the client's
-        // word of 11.12.2026) is given to a new course only, never written over an existing one.
+        // «Провежда се» is the office's switch: the fixture's value (what runs by the client's
+        // word of 11.12.2026; the eight IT courses hidden, Trello #62) is given to a new course
+        // only, never written over an existing one.
         ...(keep ? withoutAvailability(course.data) : course.data),
         // The fixtures keep the approved list's categories; stored, «exams» and «vouchers» are
         // checkboxes on a programme branch (docs/admin-redesign.md, decision 4).

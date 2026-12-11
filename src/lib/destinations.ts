@@ -23,7 +23,8 @@ export const destinations = {
   /** Reports `voucher_apply_click` (docs/measurement.md). */
   voucherInquiry: { label: 'Запитване за ваучер', href: routes.contact('vaucheri') },
   teachers: { label: 'Педагогически специалисти', href: routes.teachers() },
-  farmers: { label: 'Земеделски производители', href: routes.farmers() },
+  // The farmers' one overview is their profession's page (Trello #62).
+  farmers: { label: 'Земеделски производители', href: routes.farmersProfession() },
   computerCourses: { label: 'Компютърни курсове', href: routes.computerCourses() },
   translations: { label: 'Преводи', href: routes.translations() },
   sendDocument: { label: 'Изпрати документ за превод', href: routes.contact('prevodi') },
