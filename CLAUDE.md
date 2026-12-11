@@ -303,6 +303,7 @@ Waiting on the user:
 
 Design questions for the user (the build follows the default in brackets until answered):
 - Page 02 Foundations is empty. Was it meant to hold the type and spacing scale? [tokens measured from the components]
+- One shape per role (v0.69.0): controls are rounded, labels that aren't controls are square (`--radius-label`). The Course card's date highlight («В ход от …»): a square label [built], or plain text as in Figma (62:229)? Screenshots of both in `docs/screenshots/label-shapes/`.
 - Card gap: Figma rows use 24 px, § 6 says 32 px. [24 px, `--gap-cards`; course card grids 32 px, `--gap-course-cards` (the user, 03.11.2026)]
 - Home's section titles are plain frames (52/0.96, 38 on mobile), not Section heading instances (52/1, 36 on mobile). [the component, PR 8]
 - Focus ring: not in Figma. [3 px brand/primary outline, 2 px offset; sand on navy]
