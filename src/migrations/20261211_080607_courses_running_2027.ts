@@ -9,6 +9,11 @@ import { type MigrateDownArgs, type MigrateUpArgs, sql } from '@payloadcms/db-po
 // No schema change. On an existing database:
 // - each of the farmers' two courses gets a group starting on its day (25.01.2027 and 14.01.2027),
 //   unless it already has one starting that day;
+// - «Английски език A2–B2» gets its running group of 10.11.2026, by the client's second message
+//   the same day: «Имаме два текущи курса с ваучери, в които можем да включваме и хора с плащане:
+//   Английски език ниво А1 А2 В1 с ваучери от АЗ, начало 22.10.26 г., и Английски език ниво А2 В1
+//   В2 с ваучери от АЗ, начало 10.11.26 г.» (A1–B1's group of 22.10.2026 is already there, from
+//   the old site);
 // - those two and the three English voucher courses (A1–B1, A2–B2, B1–C1) are running;
 // - every other course is left with its notice («Остави страницата с бележка»: the page stays
 //   with «В момента не се провежда» and «Уведоми ме», out of every list), unless it is already
@@ -20,7 +25,8 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
    SELECT c."id", d."start"::timestamptz
      FROM (VALUES
        ('inovatsii-i-ekologichni-praktiki-v-rastitelnata-zashtita', '2027-01-25T00:00:00.000Z'),
-       ('ustoychivo-upravlenie-ekologia-i-inovatsii-v-zemedelskite-stopanstva', '2027-01-14T00:00:00.000Z')
+       ('ustoychivo-upravlenie-ekologia-i-inovatsii-v-zemedelskite-stopanstva', '2027-01-14T00:00:00.000Z'),
+       ('angliyski-ezik-a2-b2', '2026-11-10T00:00:00.000Z')
      ) AS d("slug", "start")
      JOIN "courses_locales" l ON l."slug" = d."slug" AND l."_locale" = 'bg'
      JOIN "courses" c ON c."id" = l."_parent_id"

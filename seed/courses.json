@@ -647,7 +647,11 @@
       "audienceNote": null,
       "levelName": "A2, B1 и B2"
     },
-    "groups": []
+    "groups": [
+      {
+        "startDate": "2026-11-10T00:00:00.000Z"
+      }
+    ]
   },
   {
     "slug": "angliyski-ezik-b1-c1",
