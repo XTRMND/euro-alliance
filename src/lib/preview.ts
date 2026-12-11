@@ -81,7 +81,8 @@ function pageOf(kind: PreviewKind, doc: PreviewedDoc): string | undefined {
         case 'teachers':
           return routes.teachers()
         case 'farmers':
-          return routes.farmers()
+          // No page of its own (Trello #62): the profession's page stands for it.
+          return routes.farmersProfession()
         case 'computer':
           return routes.computerCourses()
         case 'translations':

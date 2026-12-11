@@ -60,7 +60,8 @@ type CourseRef = { id: number; slug?: string | null }
 const programRoutes: Record<string, () => string> = {
   vocational: routes.professions,
   teachers: routes.teachers,
-  farmers: routes.farmers,
+  // A link to the farmers' programme goes to their profession's page (Trello #62).
+  farmers: routes.farmersProfession,
   vouchers: routes.vouchers,
   computer: routes.computerCourses,
   translations: routes.translations,
