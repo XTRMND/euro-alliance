@@ -76,5 +76,24 @@ test('the two lists are open cards of equal height, each with its count', async 
   await expect(kinds.locator('img')).toBeHidden()
   const [c, d] = await Promise.all([topics.boundingBox(), kinds.boundingBox()])
   expect(d!.y).toBeGreaterThan(c!.y + c!.height)
+  // 44px apart; the bubbles 84px (976:10696, Trello #70), clear of the title.
+  expect(Math.round(d!.y - (c!.y + c!.height))).toBe(44)
+  for (const [card, count] of [
+    [topics, '7'],
+    [kinds, '4'],
+  ] as const) {
+    // Turned −8°, an 84px bubble takes about 95px (a 104px one 117).
+    const bubble = (await card.getByText(count, { exact: true }).locator('..').boundingBox())!
+    expect(bubble.width).toBeLessThan(100)
+    const title = (await card.getByRole('heading', { level: 2 }).boundingBox())!
+    expect(title.x + title.width).toBeLessThanOrEqual(bubble.x)
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
+
+  // At 360 the price's last line stays one line.
+  await page.setViewportSize({ width: 360, height: 800 })
+  const price = page.locator('#tsena')
+  const label = (await price.getByText('Цена', { exact: true }).boundingBox())!
+  const value = (await price.getByText('по оферта', { exact: true }).boundingBox())!
+  expect(Math.abs(label.y + label.height / 2 - (value.y + value.height / 2))).toBeLessThan(12)
 })

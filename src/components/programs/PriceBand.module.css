@@ -21,9 +21,16 @@
   max-width: 560px;
 }
 
+/* 38px on a phone (976:10665, Trello #70); from 768px 36 → 52 with the width, as before. */
 .title {
-  font: 800 clamp(2.25rem, 1.89rem + 1.52vw, 3.25rem) / 1.25 var(--font-display); /* 36 → 52 */
+  font: 800 2.375rem / 1.25 var(--font-display);
   color: var(--color-text-on-brand);
+}
+
+@media (min-width: 768px) {
+  .title {
+    font-size: clamp(2.25rem, 1.89rem + 1.52vw, 3.25rem);
+  }
 }
 
 .title > span {
