@@ -25,7 +25,8 @@
       "included": null,
       "audienceNote": "2.–12. клас",
       "format": "in-person",
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": [
       {
@@ -88,7 +89,8 @@
       "audienceNote": null,
       "levelName": "A1–C1",
       "format": "in-person",
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": []
   },
@@ -111,7 +113,8 @@
       "audienceNote": null,
       "levelName": null,
       "format": "in-person",
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": []
   },
@@ -134,7 +137,8 @@
       "audienceNote": null,
       "levelName": null,
       "format": "in-person",
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": []
   },
@@ -157,7 +161,8 @@
       "audienceNote": null,
       "levelName": "A1–C1",
       "format": "in-person",
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": []
   },
@@ -180,7 +185,8 @@
       "audienceNote": null,
       "levelName": "Начинаещи",
       "format": "in-person",
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": []
   },
@@ -208,7 +214,8 @@
       "document": "Удостоверение",
       "levelName": "6.–7. клас",
       "included": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": [
       {
@@ -248,7 +255,8 @@
       "document": "Удостоверение",
       "levelName": "11.–12. клас",
       "included": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": [
       {
@@ -288,7 +296,8 @@
       "levelName": "B1",
       "included": "Учебни пособия",
       "audienceNote": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": [
       {
@@ -327,7 +336,8 @@
       "levelName": "B2 Upper-Intermediate",
       "included": "Оригинални учебни пособия",
       "audienceNote": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": [
       {
@@ -363,7 +373,8 @@
       "audienceNote": null,
       "levelName": "Beginner–Advanced",
       "format": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": []
   },
@@ -386,7 +397,8 @@
       "audienceNote": null,
       "levelName": "Starter–Advanced",
       "format": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": []
   },
@@ -409,7 +421,8 @@
       "audienceNote": null,
       "levelName": "A1–C1",
       "format": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": []
   },
@@ -432,7 +445,8 @@
       "audienceNote": null,
       "levelName": "A1–B2",
       "format": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": []
   },
@@ -455,7 +469,8 @@
       "audienceNote": null,
       "levelName": null,
       "format": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": []
   },
@@ -478,7 +493,8 @@
       "audienceNote": null,
       "levelName": "A1–C1",
       "format": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": []
   },
@@ -502,7 +518,8 @@
       "audienceNote": null,
       "levelName": "A2 и B2",
       "format": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": []
   },
@@ -525,7 +542,8 @@
       "audienceNote": null,
       "levelName": null,
       "format": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": []
   },
@@ -548,7 +566,8 @@
       "audienceNote": null,
       "levelName": null,
       "format": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": []
   },
@@ -628,7 +647,11 @@
       "audienceNote": null,
       "levelName": "A2, B1 и B2"
     },
-    "groups": []
+    "groups": [
+      {
+        "startDate": "2026-11-10T00:00:00.000Z"
+      }
+    ]
   },
   {
     "slug": "angliyski-ezik-b1-c1",
@@ -673,7 +696,8 @@
       "included": null,
       "audienceNote": null,
       "levelName": "Базово ниво (ниво 1 и 2 съгласно DigComp)",
-      "format": "online"
+      "format": "online",
+      "availability": "paused"
     },
     "groups": []
   },
@@ -696,7 +720,8 @@
       "included": null,
       "audienceNote": null,
       "levelName": "Средно ниво (ниво 3 и 4 съгласно DigComp)",
-      "format": "online"
+      "format": "online",
+      "availability": "paused"
     },
     "groups": []
   },
@@ -721,7 +746,8 @@
       "audienceNote": null,
       "levelName": null,
       "format": null,
-      "voucherEligible": false
+      "voucherEligible": false,
+      "availability": "paused"
     },
     "groups": [
       {
@@ -753,7 +779,11 @@
       "format": "in-person",
       "voucherEligible": false
     },
-    "groups": []
+    "groups": [
+      {
+        "startDate": "2027-01-25T00:00:00.000Z"
+      }
+    ]
   },
   {
     "slug": "ustoychivo-upravlenie-ekologia-i-inovatsii-v-zemedelskite-stopanstva",
@@ -775,7 +805,11 @@
       "format": "in-person",
       "voucherEligible": false
     },
-    "groups": []
+    "groups": [
+      {
+        "startDate": "2027-01-14T00:00:00.000Z"
+      }
+    ]
   },
   {
     "slug": "kompyutri-periferia-i-mrezhi",

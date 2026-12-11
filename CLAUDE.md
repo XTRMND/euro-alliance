@@ -249,6 +249,7 @@ The content import is the staging seed (`docs/seeding.md`). `pnpm import:covers`
 Only what is still open. What was decided, and what each PR did, deviated from and checked, is in `docs/decisions.md` (these were the «Decided» lists and the dated «From …» notes of this section until v0.46.1): search it before changing something. A PR adds its note there; what stays open after it comes here, with the note's name in brackets.
 
 Waiting on the client:
+- What runs (v0.73.1, their message of 11.12.2026): «от 25.01.2026» for the farmers' 150 h course was taken as 25.01.2027 («двата са от 2027 г.»): confirm. The two running English voucher courses (A1–B1 from 22.10.2026, A2–B2 from 10.11.2026) also take paying participants: where to say it, and at what price? The vouchers page still lists «Цифрова компетентност» and says «6 курса» while the two digital courses are switched off.
 - Old news: do they want all 203 old articles kept? (The covers are settled: v0.28.0.) Pictures inside the article texts aren't imported (no design).
 - The tour operator certificate: its number and exact wording (not in the `site` global until supplied).
 - Free teacher training under ОП «Наука и образование за интелигентен растеж»: their site still lists it beside «Обучения на място» and «Изнесени обучения» (checked 02.11.2026, the user: «check yourself»), so it stays (since v0.62.0 the third row of the navy band, which the office can delete). The programme period (2014–2020) has closed: worth one sentence with the client.
@@ -296,7 +297,6 @@ Waiting on the user:
 - A virus scan (ClamAV on the VPS) for the wizard's uploads and «Файлове»; whether to lower the wizard's limit of 10 files of 20 MB (v0.24.1, v0.29.1). `TRUSTED_PROXY_HOPS=2` once a CDN is in front (v0.24.1).
 - The About hero's team photo is 900 px wide: cap it at half its file's width, or upscale the file? (v0.27.2)
 - News: Figma's seven covers are 900 px wide, under the article banner's 908 px slot, so those banners show no photo: sharper originals, or a slot of 900? Are the GreenHost photos the covers of articles 212 and 211? (the staging seed, PR 16)
-- «Английски език ниво А2 В1 В2 С ВАУЧЕРИ ОТ АЗ» (/Courses/65) appeared on the old site after the approved list: a group of «Английски език A2–B2»? [not imported] (the staging seed)
 - Staging's before/after numbers for the About load time (v0.2.2); the screen-reader spot checks (PR 25).
 - «История»: the journey between 640 and 1023px is the phone's layout in a 520px column (no tablet frame). A milestone without a sticker is a sand dot (the card's default, not in Figma); there are five stickers since v0.67.0 (the pennant, for 2013: set it on the milestone in the admin on staging after the deploy; 2013 isn't in the seed until its text is confirmed), so a sixth year needs a new one drawn or stays a dot.
 - The motion pass (Trello #46): which signature moments of `docs/motion-audit.md` § 3 to build (none is built until ticked), and its open questions (how far to go, a sticky header) (v0.50.0).

@@ -29,11 +29,12 @@ describe('the eight IT courses in the seed', () => {
     }
   })
 
-  it('leave every other course as it was: running', () => {
+  it('are the only courses hidden altogether', () => {
+    // The others are running or left with their notice (the client's word of 11.12.2026).
     const others = (courses as { data: Record<string, unknown> }[]).filter(
       (course) => course.data.category !== 'computer',
     )
     expect(others.length).toBeGreaterThan(0)
-    expect(others.every((course) => course.data.availability === undefined)).toBe(true)
+    expect(others.some((course) => course.data.availability === 'hidden')).toBe(false)
   })
 })
