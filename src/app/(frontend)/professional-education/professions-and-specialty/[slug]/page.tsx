@@ -229,7 +229,8 @@ export default async function ProfessionPage({ params, searchParams }: Params) {
           id={coursesAnchor}
           title={t('courses.title', { degree, year })}
           courses={courses}
-          fullHours={row?.fullHours}
+          profession={profession}
+          inquiryHref={routes.contact(topicValues.course)}
         />
       )}
 

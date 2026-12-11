@@ -1102,6 +1102,15 @@ test('a profession can be hidden only once all its courses are', async ({ page, 
     await site.goto(address)
     await expect(site.getByText('Тестов курс E2E А').first()).toBeVisible()
     await expect(site.getByText('Тестов курс E2E Б').first()).toBeVisible()
+    // The degree's courses are Course cards (575:5591, v0.79.0): the degree in the bubble,
+    // «Запиши се», and the dashed card after the two.
+    const courseCards = site.locator('#kursove').getByRole('article')
+    await expect(courseCards).toHaveCount(2)
+    await expect(courseCards.first()).toContainText(/степен/i)
+    await expect(courseCards.first()).toContainText('Запиши се')
+    await expect(
+      site.locator('#kursove').getByRole('heading', { name: 'Не намирате подходящ курс?' }),
+    ).toBeVisible()
 
     // Two courses on the site: the profession can't be hidden, in the form or through the API.
     await page.goto(`/admin/collections/professions/${profession}`)

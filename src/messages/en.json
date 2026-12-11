@@ -553,18 +553,7 @@
     "bubble": "{count, plural, one {course} other {courses}}",
     "paused": "Not running at the moment",
     "courses": {
-      "title": "Degree {degree} courses in {year}",
-      "hours": "{count, plural, one {hour} other {hours}}",
-      "chip": "{document} · {scope, select, part {part of the profession} other {whole profession}}",
-      "days": "{days, plural, one {# day} other {# days}}",
-      "inPerson": "in-person training",
-      "online": "online training",
-      "theoryPractice": "Theory {theory} hours, practice {practice} hours",
-      "document": "Document: {document}, degree {degree}{form, select, none {} other { (form {form})}}",
-      "free": "Free",
-      "link": "See the course: subjects, groups and enrolment →",
-      "linkShort": "See the course →",
-      "ofFull": "{hours} of {full} h"
+      "title": "Degree {degree} courses in {year}"
     },
     "brochure": {
       "kicker": "Brochure",
