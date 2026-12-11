@@ -1,0 +1,90 @@
+/* Profession row (972:4266). Phones (249:3659): 10px gaps, the name 16/21, the code on the second
+   line, the link 14px. From 768px (236:3667): 14px gaps, the code in its own 52px column, the name
+   17/23, the degrees under it, the link 15px. A 1px rule above each row. */
+
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border-default);
+}
+
+.sticker {
+  flex: none;
+  width: 40px;
+}
+
+.code {
+  display: none;
+  flex: none;
+  width: 52px;
+  font: 500 0.875rem / normal var(--font-body);
+  color: var(--color-text-muted);
+}
+
+.text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  font: 600 1rem / 1.3125 var(--font-body);
+  color: var(--color-brand-primary-strong);
+  overflow-wrap: break-word;
+}
+
+.degrees,
+.second {
+  font: 400 0.875rem / normal var(--font-body);
+  color: var(--color-text-muted);
+}
+
+.degrees {
+  display: none;
+}
+
+.inquire {
+  flex: none;
+  font: 600 0.875rem / normal var(--font-body);
+  color: var(--color-brand-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .inquire:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (min-width: 768px) {
+  .row {
+    gap: 14px;
+  }
+
+  .code {
+    display: block;
+  }
+
+  .name {
+    font-size: 1.0625rem;
+    line-height: 1.353;
+  }
+
+  .degrees {
+    display: block;
+  }
+
+  .second {
+    display: none;
+  }
+
+  .inquire {
+    font-size: 0.9375rem;
+  }
+}

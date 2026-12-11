@@ -6,7 +6,14 @@ import { OfficeCard } from '@/components/contact/OfficeCard'
 import { PageHero } from '@/components/patterns/PageHero'
 import { Sticker } from '@/components/visuals/Sticker'
 import { Wizard } from '@/components/wizard/Wizard'
-import { getContact, getCourse, getOffices, getSite, getTranslationLanguages } from '@/lib/cms'
+import {
+  getContact,
+  getCourse,
+  getProfessions,
+  getOffices,
+  getSite,
+  getTranslationLanguages,
+} from '@/lib/cms'
 import { topicFromQuery } from '@/lib/inquiries'
 import { groupOffices, locationAnchorOf } from '@/lib/office-groups'
 import { queryParams, routes } from '@/lib/routes'
@@ -46,6 +53,11 @@ export default async function ContactPage({ searchParams }: PageProps<'/contact-
   const topic = topicFromQuery(params[queryParams.topic])
   const courseSlug = first(params[queryParams.course])
   const course = courseSlug ? await getCourse(courseSlug) : null
+  // «Запитване →» on a licensed profession (Trello #67): the message names it.
+  const professionSlug = first(params[queryParams.profession])
+  const profession = professionSlug
+    ? (await getProfessions()).find((item) => item.slug === professionSlug)
+    : undefined
   const languageOf = (slug?: string) => languages.find((name) => slug && slugify(name) === slug)
   const bank =
     site.bank?.iban && site.bank.bic && site.bank.name
@@ -82,6 +94,11 @@ export default async function ContactPage({ searchParams }: PageProps<'/contact-
           <Wizard
             initialTopic={topic ?? (course ? 'course' : undefined)}
             initialCourse={course ?? undefined}
+            initialMessage={
+              profession
+                ? t('wizard.professionMessage', { name: profession.name, code: profession.code })
+                : undefined
+            }
             initialPair={{
               from: languageOf(first(params[queryParams.from])),
               to: languageOf(first(params[queryParams.to])),

@@ -357,7 +357,8 @@
       "fileCount": "At most {count} files.",
       "send": "Your inquiry wasn’t sent. Try again or call us.",
       "tooMany": "You’ve sent many inquiries. Try again in a while, or call us."
-    }
+    },
+    "professionMessage": "I’m interested in the profession “{name}” ({code})."
   },
   "enrol": {
     "title": "Enrol",
@@ -741,23 +742,23 @@
       "leadPlain": "Courses for a whole profession or a part of one. A licensed vocational training centre — the courses change every year.",
       "and": "and",
       "inquiry": "Ask about a profession",
-      "secondary": "Free courses",
       "bubble": "{count, plural, one {profession} other {professions}}",
-      "tabsLabel": "Courses by kind",
-      "tabs": {
-        "all": "All",
-        "free": "Free",
-        "whole": "Whole profession",
-        "part": "Part of a profession"
+      "withCourses": "Professions and programmes with courses",
+      "program": "Programme",
+      "programs": {
+        "computer": "Computer training",
+        "teachers": "Teaching professionals"
       },
-      "chipsLabel": "Courses by field",
-      "allChips": "All fields",
-      "note": {
-        "kicker": "New groups",
-        "title": "Can’t find your profession?",
-        "text": "Courses open when a group forms, in any of the {count} licensed professions. Send an inquiry and we’ll get back to you.",
-        "cta": "Ask about a profession"
-      }
+      "open": "To the profession",
+      "courses": "{count, plural, one {# course} other {# courses}}",
+      "programmes": "{count, plural, one {# programme} other {# programmes}}",
+      "licensed": {
+        "heading": "Licensed professions",
+        "lead": "Courses open when a group forms, in any of the {count} licensed professions. Send an inquiry and we’ll get back to you."
+      },
+      "code": "Code",
+      "inquire": "Inquiry",
+      "inquireAbout": "about {name}"
     }
   }
 }

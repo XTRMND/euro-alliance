@@ -16,17 +16,14 @@ import {
   languageValues,
   languageViewQuery,
   languages,
-  professionTabValues,
-  professionViewQuery,
   queryParams,
   routes,
 } from './routes'
 
-// The two course listings (Trello #39): «Езици» (80:880 / 116:557, at /courses) and «Професии»
-// (236:3667 / 249:3659, at the professions' address), one template with two configurations. Each
-// has tabs (one at a time) and a row of chips (a language, or a direction), a sort and «Покажи
-// още», all in the address, so the server renders any view and the page works without scripts.
-// A tab or a chip that would show nothing isn't offered.
+// «Езици» (80:880 / 116:557, at /courses, Trello #39): tabs (one at a time) and a row of language
+// chips, a sort and «Покажи още», all in the address, so the server renders any view and the page
+// works without scripts. A tab or a chip that would show nothing isn't offered. «Професионално
+// обучение» (236:3667 / 249:3659, Trello #67) lists professions instead: professionsOverview.
 
 export const listingPageSize = 12
 
@@ -46,9 +43,6 @@ export const chipLanguages: Language[] = [
   'russian',
   'bulgarian',
 ]
-
-export const professionTabs = ['all', 'free', 'whole', 'part'] as const
-export type ProfessionTab = (typeof professionTabs)[number]
 
 export type ListingFilters<Tab extends string> = {
   tab: Tab
@@ -101,19 +95,6 @@ export function parseLanguageFilters(params: SearchParams): ListingFilters<Langu
   }
 }
 
-/** «Професии» from the address: ?vid=bezplatni&napravlenie=081. */
-export function parseProfessionFilters(params: SearchParams): ListingFilters<ProfessionTab> {
-  const wanted = all(params, queryParams.listingTab)[0]
-  const direction = all(params, queryParams.direction)[0]
-  return {
-    tab:
-      (['free', 'whole', 'part'] as const).find((tab) => professionTabValues[tab] === wanted) ??
-      'all',
-    chip: direction && /^\d{1,4}$/.test(direction) ? direction : undefined,
-    ...shared(params),
-  }
-}
-
 /** The query of a listing's view, defaults left out. */
 export function languageQuery(filters: Partial<ListingFilters<LanguageTab>>): string {
   return withShared(
@@ -125,10 +106,6 @@ export function languageQuery(filters: Partial<ListingFilters<LanguageTab>>): st
   )
 }
 
-export function professionQuery(filters: Partial<ListingFilters<ProfessionTab>>): string {
-  return withShared(professionViewQuery({ tab: filters.tab, direction: filters.chip }), filters)
-}
-
 function withShared(query: URLSearchParams, filters: Partial<ListingFilters<string>>): string {
   if (filters.sort === 'price') query.set(queryParams.sort, courseFilterValues.sortPrice)
   if (filters.shown && filters.shown > listingPageSize)
@@ -136,8 +113,6 @@ function withShared(query: URLSearchParams, filters: Partial<ListingFilters<stri
   const text = query.toString()
   return text ? `?${text}` : ''
 }
-
-type ListedProfession = { id: number; directionCode: string; directionName: string }
 
 const professionId = (course: Pick<SiteCourse, 'profession'>) =>
   course.profession && typeof course.profession === 'object'
@@ -147,10 +122,6 @@ const professionId = (course: Pick<SiteCourse, 'profession'>) =>
 /** The courses of «Езици»: everything under the languages branch (exam preparation included). */
 export const isLanguageCourse = (course: Pick<SiteCourse, 'category'>) =>
   course.category === 'languages'
-
-/** The courses of «Професии»: the ЦПО's and the farmers', each under its profession. */
-export const isProfessionCourse = (course: Pick<SiteCourse, 'category' | 'profession'>) =>
-  hasProfession(course.category) && professionId(course) !== null
 
 const languageTabMatches = (course: SiteCourse, tab: LanguageTab, today: string): boolean => {
   switch (tab) {
@@ -171,9 +142,6 @@ const languageTabMatches = (course: SiteCourse, tab: LanguageTab, today: string)
       return true
   }
 }
-
-const professionTabMatches = (course: SiteCourse, tab: ProfessionTab): boolean =>
-  tab === 'free' ? Boolean(course.free) : tab === 'all' ? true : course.scope === tab
 
 type Stated<C> = { course: C; state: CourseState }
 
@@ -226,31 +194,82 @@ export function languageListing<C extends SiteCourse>(
   }
 }
 
-/** «Професии»: the tab and the direction narrow each other; chips in the directions' order. */
-export function professionListing<C extends SiteCourse>(
-  courses: C[],
-  professions: ListedProfession[],
-  filters: ListingFilters<ProfessionTab>,
-  today: string,
-): Listing<C, ProfessionTab> {
-  const direction = (course: C) =>
-    professions.find((profession) => profession.id === professionId(course))?.directionCode
-  const base = courses.filter((course) => isProfessionCourse(course) && direction(course))
-  const inTab = base.filter((course) => professionTabMatches(course, filters.tab))
-  const inChip = filters.chip ? base.filter((course) => direction(course) === filters.chip) : base
-  const matching = inTab.filter((course) => !filters.chip || direction(course) === filters.chip)
-  const docs = sorted(matching, filters.sort, today)
-  const codes = [...new Set(professions.map((profession) => profession.directionCode))]
-  return {
-    docs: docs.slice(0, filters.shown),
-    total: docs.length,
-    tabs: professionTabs.filter(
-      (tab) => tab === filters.tab || inChip.some((course) => professionTabMatches(course, tab)),
-    ),
-    chips: codes.filter(
-      (code) => code === filters.chip || inTab.some((course) => direction(course) === code),
-    ),
+type OverviewProfession = {
+  id: number
+  code: string
+  directionCode: string
+  directionName: string
+}
+
+/** A direction of «Лицензирани професии», with its professions in the order of their codes. */
+export type LicensedDirection<P> = { code: string; name: string; professions: P[] }
+
+export type ProfessionsOverview<P> = {
+  /** The professions with a course on the site, by code, each with its number of courses. */
+  withCourses: { profession: P; courses: number }[]
+  /** The computer courses on the site. */
+  computerCourses: number
+  /** The rest, by direction, split into two columns of about the same height. */
+  licensed: [LicensedDirection<P>[], LicensedDirection<P>[]]
+}
+
+const byCode = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true })
+
+/**
+ * «Професионално обучение» (Trello #67): a profession with a course on the site (published and
+ * running, its own switch on) gets a card; one without is a row of «Лицензирани професии». A
+ * profession switched off with «Скрий напълно» isn't among `professions` at all. A course counts
+ * under its profession whatever its programme (the farmers' are the ЦПО's too).
+ */
+export function professionsOverview<P extends OverviewProfession>(
+  professions: P[],
+  courses: Pick<SiteCourse, 'category' | 'profession'>[],
+): ProfessionsOverview<P> {
+  const counts = new Map<number, number>()
+  for (const course of courses) {
+    const id = hasProfession(course.category) ? professionId(course) : null
+    if (id !== null) counts.set(id, (counts.get(id) ?? 0) + 1)
   }
+  const ordered = [...professions].sort((a, b) => byCode(a.code, b.code))
+  const directions: LicensedDirection<P>[] = []
+  for (const profession of ordered) {
+    if (counts.get(profession.id)) continue
+    const last = directions.at(-1)
+    if (last?.code === profession.directionCode) last.professions.push(profession)
+    else
+      directions.push({
+        code: profession.directionCode,
+        name: profession.directionName,
+        professions: [profession],
+      })
+  }
+  return {
+    withCourses: ordered.flatMap((profession) => {
+      const count = counts.get(profession.id) ?? 0
+      return count ? [{ profession, courses: count }] : []
+    }),
+    computerCourses: courses.filter((course) => course.category === 'computer').length,
+    licensed: twoColumns(directions),
+  }
+}
+
+/**
+ * The directions in their order, split where the two columns come closest in height (a row per
+ * profession and one per heading), as the frame's 041 + 073 | 081 + 101 + 103. A direction is
+ * never split.
+ */
+export function twoColumns<D extends { professions: unknown[] }>(directions: D[]): [D[], D[]] {
+  const height = (part: D[]) => part.reduce((sum, d) => sum + d.professions.length + 1, 0)
+  let best = directions.length
+  let bestHeight = height(directions)
+  for (let split = 1; split < directions.length; split++) {
+    const tallest = Math.max(height(directions.slice(0, split)), height(directions.slice(split)))
+    if (tallest < bestHeight) {
+      best = split
+      bestHeight = tallest
+    }
+  }
+  return [directions.slice(0, best), directions.slice(best)]
 }
 
 /**

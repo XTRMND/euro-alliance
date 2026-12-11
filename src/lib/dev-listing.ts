@@ -90,6 +90,7 @@ export const devProfessions = [
   {
     id: 1,
     name: 'Тестова професия А',
+    slug: 'testova-profesia-a',
     code: '991001',
     directionCode: '991',
     directionName: 'Тестово направление А',
@@ -100,11 +101,23 @@ export const devProfessions = [
   {
     id: 2,
     name: 'Тестова професия Б',
+    slug: 'testova-profesia-b',
     code: '992001',
     directionCode: '992',
     directionName: 'Тестово направление Б',
     topic: 'farming',
     degrees: [{ degree: 'III' }],
+    ...stamp,
+  },
+  {
+    id: 3,
+    name: 'Тестова професия В',
+    slug: 'testova-profesia-v',
+    code: '991002',
+    directionCode: '991',
+    directionName: 'Тестово направление А',
+    topic: 'accounting',
+    degrees: [{ degree: 'II' }, { degree: 'III' }],
     ...stamp,
   },
 ] as Profession[]

@@ -7,12 +7,14 @@ import styles from './Halftone.module.css'
 //   course-card     Course card image (62:229), 274 × 172, 42%
 //   notebook-shadow Program hero art (131:311), 380 × 400, 32%
 //   system-corner   System card's corner (135:389), 300 × 190, 7%
+//   sticker-tile    Profession card's sticker tile (938:2206), 52 × 52, 42%
 
 const patterns = {
   panel: styles.panel,
   'course-card': styles.courseCard,
   'notebook-shadow': styles.notebookShadow,
   'system-corner': styles.systemCorner,
+  'sticker-tile': styles.stickerTile,
 }
 
 export type HalftonePattern = keyof typeof patterns

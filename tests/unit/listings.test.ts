@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { devLanguageCourses, devProfessionCourses, devProfessions } from '@/lib/dev-listing'
+import { devLanguageCourses, devProfessionCourses } from '@/lib/dev-listing'
 import {
   languageListing,
   languageQuery,
   legacyCategoryTarget,
   listingPageSize,
   parseLanguageFilters,
-  parseProfessionFilters,
-  professionListing,
-  professionQuery,
+  twoColumns,
+  professionsOverview,
 } from '@/lib/listings'
 import { routes } from '@/lib/routes'
 
-// The two course listings (Trello #39), on the dev pages' fake courses (year 2099).
+// «Езици» (Trello #39) on the dev pages' fake courses (year 2099), and «Професионално обучение»
+// (Trello #67) on obviously fake professions.
 
 const today = '2099-01-01T00:00:00.000Z'
 const titles = (docs: { title: string }[]) => docs.map((doc) => doc.title)
@@ -148,59 +148,59 @@ describe('«Езици»', () => {
   })
 })
 
-describe('«Професии»', () => {
-  const list = (params: Record<string, string>) =>
-    professionListing(devProfessionCourses, devProfessions, parseProfessionFilters(params), today)
-
-  it('reads and writes its tab and direction', () => {
-    expect(parseProfessionFilters({ vid: 'bezplatni', napravlenie: '991' })).toMatchObject({
-      tab: 'free',
-      chip: '991',
-    })
-    expect(parseProfessionFilters({ vid: 'nyama', napravlenie: 'x' })).toMatchObject({
-      tab: 'all',
-      chip: undefined,
-    })
-    expect(professionQuery({ tab: 'whole', chip: '992' })).toBe(
-      '?vid=tsyala-profesia&napravlenie=992',
-    )
-    expect(routes.professions({ tab: 'part' })).toBe(
-      '/professional-education/professions-and-specialty?vid=chast-ot-profesia',
-    )
+describe('«Професионално обучение»', () => {
+  const profession = (id: number, code: string, directionCode = code.slice(0, 3)) => ({
+    id,
+    code,
+    directionCode,
+    directionName: `Тестово направление ${directionCode}`,
   })
+  const course = (category: string, professionId: number | null) =>
+    ({ category, profession: professionId }) as Parameters<typeof professionsOverview>[1][number]
 
-  it('lists the professions’ courses with the tabs and directions that show something', () => {
-    const all = list({})
-    expect(titles(all.docs)).toEqual([
-      'Тестов курс по цялата професия Б',
-      'Тестов курс по част от професия А',
+  it('gives a card to each profession with a course, by code, and lists the rest by direction', () => {
+    const professions = [profession(1, '992001'), profession(2, '991002'), profession(3, '991001')]
+    const overview = professionsOverview(professions, [
+      course('vocational', 1),
+      course('farmers', 1),
+      course('vocational', 2),
+      course('languages', null),
+      course('computer', null),
     ])
-    expect(all.tabs).toEqual(['all', 'free', 'whole', 'part'])
-    expect(all.chips).toEqual(['991', '992'])
+    expect(
+      overview.withCourses.map(({ profession, courses }) => [profession.code, courses]),
+    ).toEqual([
+      ['991002', 1],
+      ['992001', 2],
+    ])
+    expect(overview.computerCourses).toBe(1)
+    expect(overview.licensed.flat().map((direction) => direction.code)).toEqual(['991'])
+    expect(overview.licensed[0][0].professions.map((item) => item.code)).toEqual(['991001'])
   })
 
-  it('narrows by the tab and the direction', () => {
-    const free = list({ vid: 'bezplatni' })
-    expect(titles(free.docs)).toEqual(['Тестов курс по част от професия А'])
-    expect(free.chips).toEqual(['991'])
-
-    const direction = list({ napravlenie: '992' })
-    expect(titles(direction.docs)).toEqual(['Тестов курс по цялата професия Б'])
-    expect(direction.tabs).toEqual(['all', 'whole'])
+  it('leaves out a course whose profession isn’t listed (one hidden altogether)', () => {
+    const overview = professionsOverview([profession(1, '991001')], [course('vocational', 9)])
+    expect(overview.withCourses).toEqual([])
+    expect(overview.licensed.flat()).toHaveLength(1)
   })
 
-  it('leaves out a course whose profession isn’t listed, and the language courses', () => {
-    expect(
-      professionListing(
-        devProfessionCourses,
-        [devProfessions[0]],
-        parseProfessionFilters({}),
-        today,
-      ).total,
-    ).toBe(1)
-    expect(
-      professionListing(devLanguageCourses, devProfessions, parseProfessionFilters({}), today)
-        .total,
-    ).toBe(0)
+  it('splits the directions into two columns of about the same height, never one in two', () => {
+    // The frame (236:3667): 041 (9) + 073 (1) | 081 (1) + 101 (7) + 103 (1).
+    const directions = [9, 1, 1, 7, 1].map((size, index) => ({
+      code: String(index),
+      professions: Array.from({ length: size }, () => ({})),
+    }))
+    const [left, right] = twoColumns(directions)
+    expect(left.map(({ code }) => code)).toEqual(['0', '1'])
+    expect(right.map(({ code }) => code)).toEqual(['2', '3', '4'])
+    expect(twoColumns([directions[0]])).toEqual([[directions[0]], []])
+    expect(twoColumns([])).toEqual([[], []])
+  })
+
+  it('has one address, without the old tabs', () => {
+    expect(routes.professions()).toBe('/professional-education/professions-and-specialty')
+    expect(routes.inquireProfession('test-profesia')).toBe(
+      '/contact-us?tema=kursove&profesia=test-profesia',
+    )
   })
 })

@@ -108,18 +108,10 @@ export const queryParams = {
   to: 'na',
   /** The project open in the Projects page's dialog (Trello #37). */
   project: 'proekt',
+  /** A profession the contact wizard's message names (its slug; Trello #67). */
+  profession: 'profesia',
   /** A profession page's degree tab, in lower case (?stepen=ii; Trello #27). */
   degree: 'stepen',
-  /** The «Професии» listing's tab and its direction chip (Trello #39). */
-  listingTab: 'vid',
-  direction: 'napravlenie',
-} as const
-
-/** The «Професии» listing's tabs in the address (?vid=bezplatni). */
-export const professionTabValues = {
-  free: 'bezplatni',
-  whole: 'tsyala-profesia',
-  part: 'chast-ot-profesia',
 } as const
 
 /** Course listing filters (/courses?kategoria=ezitsi&ezik=nemski …): URL values per option. */
@@ -215,12 +207,6 @@ export type LanguageListingView = {
   language?: Language
 }
 
-/** A view of the «Професии» listing: one tab and one direction (its code). */
-export type ProfessionListingView = {
-  tab?: 'all' | keyof typeof professionTabValues
-  direction?: string
-}
-
 export function languageViewQuery(view: LanguageListingView = {}): URLSearchParams {
   const query = new URLSearchParams()
   if (view.tab === 'exams') query.set(queryParams.category, courseCategories.exams)
@@ -229,14 +215,6 @@ export function languageViewQuery(view: LanguageListingView = {}): URLSearchPara
   if (view.tab === 'voucher') query.set(queryParams.funding, courseFilterValues.voucher)
   if (view.tab === 'online') query.set(queryParams.format, courseFormatSegments.online)
   if (view.language) query.set(queryParams.language, languageValues[view.language])
-  return query
-}
-
-export function professionViewQuery(view: ProfessionListingView = {}): URLSearchParams {
-  const query = new URLSearchParams()
-  if (view.tab && view.tab !== 'all')
-    query.set(queryParams.listingTab, professionTabValues[view.tab])
-  if (view.direction) query.set(queryParams.direction, view.direction)
   return query
 }
 
@@ -259,9 +237,11 @@ export const routes = {
   languageProgram: <L extends Language>(language: L, audience: AudienceFor<L>) =>
     `/${segments.languages}/${audienceSegments[audience]}/${languageSegments[language]}`,
   vouchers: () => `/${segments.vouchers}`,
-  /** «Професии», the professions' courses listing (Trello #39), on a tab or a direction. */
-  professions: (view?: ProfessionListingView) =>
-    withParams(`/${segments.vocational}/${segments.professions}`, professionViewQuery(view)),
+  /**
+   * «Професионално обучение», the listing of the professions (Trello #67): cards for those with
+   * courses, the licensed list for the rest.
+   */
+  professions: () => `/${segments.vocational}/${segments.professions}`,
   /** A profession's page, on one of its degrees' tabs (the first degree's without one). */
   profession: (slug: string, degree?: string) =>
     withQuery(
@@ -296,6 +276,12 @@ export const routes = {
     const query = new URLSearchParams({ [queryParams.from]: pair.from, [queryParams.to]: pair.to })
     return `${path}${path.includes('?') ? '&' : '?'}${query}`
   },
+  /** An inquiry about a profession without a course: the wizard, its message naming it. */
+  inquireProfession: (slug: string) =>
+    `/${segments.contact}?${new URLSearchParams({
+      [queryParams.topic]: topicValues.course,
+      [queryParams.profession]: slug,
+    })}`,
   /** Enrolment in a course: the wizard on the courses topic, or the voucher topic. */
   enrol: (course: string, voucher = false) =>
     `/${segments.contact}?${new URLSearchParams({
