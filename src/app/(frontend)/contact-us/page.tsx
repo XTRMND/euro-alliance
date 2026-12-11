@@ -10,6 +10,7 @@ import {
   getContact,
   getCourse,
   getProfessions,
+  getTeacherProgrammes,
   getOffices,
   getSite,
   getTranslationLanguages,
@@ -58,6 +59,11 @@ export default async function ContactPage({ searchParams }: PageProps<'/contact-
   const profession = professionSlug
     ? (await getProfessions()).find((item) => item.slug === professionSlug)
     : undefined
+  // «Запитване →» on a programme for teachers (Trello #68), by its code.
+  const programmeCode = first(params[queryParams.programme])
+  const programme = programmeCode
+    ? (await getTeacherProgrammes()).find((item) => item.code === programmeCode)
+    : undefined
   const languageOf = (slug?: string) => languages.find((name) => slug && slugify(name) === slug)
   const bank =
     site.bank?.iban && site.bank.bic && site.bank.name
@@ -97,6 +103,11 @@ export default async function ContactPage({ searchParams }: PageProps<'/contact-
             initialMessage={
               profession
                 ? t('wizard.professionMessage', { name: profession.name, code: profession.code })
+                : undefined
+            }
+            initialSubject={
+              programme?.code
+                ? t('wizard.programmeSubject', { title: programme.title, code: programme.code })
                 : undefined
             }
             initialPair={{

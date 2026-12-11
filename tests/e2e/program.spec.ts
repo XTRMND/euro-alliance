@@ -460,7 +460,7 @@ test.describe('pedagogical specialists', () => {
     }
   })
 
-  test('«Всички 29 програми» goes to the sheet: one list in the official order, with the full titles', async ({
+  test('«Всички 29 програми» goes to the sheet: one list in the official order, with codes and full titles', async ({
     page,
   }) => {
     await page.goto(routes.teachers())
@@ -472,10 +472,12 @@ test.describe('pedagogical specialists', () => {
     await expect(sheet.locator('ol')).toHaveCount(1)
     const items = sheet.getByRole('listitem')
     await expect(items).toHaveCount(29)
-    const numbers = await items.evaluateAll((nodes) =>
-      nodes.map((node) => node.firstElementChild?.textContent),
+    // Each row is the programme's code, its title and «Запитване →» (Trello #68).
+    const codes = await items.evaluateAll((nodes) =>
+      nodes.map((node) => node.firstElementChild?.textContent?.replace(/^Код\s*/, '')),
     )
-    expect(numbers).toEqual(Array.from({ length: 29 }, (_, i) => String(i + 1).padStart(2, '0')))
+    expect(codes).toEqual(Array.from({ length: 29 }, (_, i) => String(38010001 + i)))
+    await expect(items.getByRole('link', { name: /^Запитване за / })).toHaveCount(29)
     await expect(items.nth(6)).toContainText(
       'Усъвършенстване на умения за комуникация на английски език при участия в международни проекти',
     )
@@ -492,6 +494,22 @@ test.describe('pedagogical specialists', () => {
     expect(lefts.slice(0, 15).every((left) => left === lefts[0])).toBe(true)
   })
 
+  test('a programme’s «Запитване →» opens «Друго» with the programme as the subject', async ({
+    page,
+  }) => {
+    await page.goto(routes.teachers())
+
+    const inquire = page
+      .locator('#programi')
+      .getByRole('link', { name: 'Запитване за Работа в екип и екипна ефективност' })
+    await expect(inquire).toHaveAttribute('href', routes.inquireProgramme('38010003'))
+    await inquire.click()
+    await expect(page).toHaveURL(routes.inquireProgramme('38010003'))
+    await expect(page.getByRole('textbox', { name: /Тема/ })).toHaveValue(
+      'Работа в екип и екипна ефективност (38010003)',
+    )
+  })
+
   test('on a phone the list is one column and nothing overflows', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(routes.teachers())
@@ -501,6 +519,13 @@ test.describe('pedagogical specialists', () => {
       .getByRole('listitem')
       .evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().left)))
     expect(new Set(lefts).size).toBe(1)
+    // The code goes under the title.
+    const first = page.locator('#programi').getByRole('listitem').first()
+    const title = (await first
+      .getByText('Техники при работа с интерактивна бяла дъска', { exact: true })
+      .boundingBox())!
+    const code = (await first.getByText('Код 38010001').filter({ visible: true }).boundingBox())!
+    expect(code.y).toBeGreaterThan(title.y + title.height - 1)
     for (const width of [1024, 768, 390, 360]) {
       await page.setViewportSize({ width, height: 900 })
       expect(

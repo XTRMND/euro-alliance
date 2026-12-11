@@ -110,6 +110,8 @@ export const queryParams = {
   project: 'proekt',
   /** A profession the contact wizard's message names (its slug; Trello #67). */
   profession: 'profesia',
+  /** A programme for teachers the contact wizard's message names (its code; Trello #68). */
+  programme: 'programa',
   /** A profession page's degree tab, in lower case (?stepen=ii; Trello #27). */
   degree: 'stepen',
 } as const
@@ -182,6 +184,7 @@ export const topicValues = {
   course: 'kursove',
   voucher: 'vaucheri',
   translation: 'prevodi',
+  other: 'drugo',
 } as const
 
 /** Reference pages for development, served only with DEV_PAGES=true. */
@@ -281,6 +284,13 @@ export const routes = {
     `/${segments.contact}?${new URLSearchParams({
       [queryParams.topic]: topicValues.course,
       [queryParams.profession]: slug,
+    })}`,
+  /** An inquiry about a programme for teachers: the wizard on «Друго» (the teachers' page's
+   *  topic), its subject naming the programme. */
+  inquireProgramme: (code: string) =>
+    `/${segments.contact}?${new URLSearchParams({
+      [queryParams.topic]: topicValues.other,
+      [queryParams.programme]: code,
     })}`,
   /** Enrolment in a course: the wizard on the courses topic, or the voucher topic. */
   enrol: (course: string, voucher = false) =>

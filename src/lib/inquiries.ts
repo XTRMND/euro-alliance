@@ -20,7 +20,7 @@ export const topicSegments: Record<InquiryTopic, string> = {
   translation: topicValues.translation,
   levelTest: 'test-za-nivo',
   corporate: 'firmeno-obuchenie',
-  other: 'drugo',
+  other: topicValues.other,
 }
 
 export function topicFromQuery(value: string | string[] | undefined): InquiryTopic | undefined {

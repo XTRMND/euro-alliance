@@ -32,6 +32,8 @@ type WizardProps = {
   initialPair?: { from?: string; to?: string }
   /** The message's opening text, which the visitor may change («Интересувам се от професия …»). */
   initialMessage?: string
+  /** «Друго»'s subject, which the visitor may change (a teachers' programme, Trello #68). */
+  initialSubject?: string
   sourcePage: string
   headingLevel?: 'h2' | 'h3'
   className?: string
@@ -42,6 +44,7 @@ export async function Wizard({
   initialCourse,
   initialPair,
   initialMessage,
+  initialSubject,
   sourcePage,
   headingLevel,
   className,
@@ -112,6 +115,7 @@ export async function Wizard({
         initialCourse={initialCourse?.slug ?? undefined}
         initialPair={initialPair}
         initialMessage={initialMessage}
+        initialSubject={initialSubject}
         courses={courses}
         translationLanguages={translationLanguages}
         officeHours={officeHours}
