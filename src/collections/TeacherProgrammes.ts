@@ -6,7 +6,8 @@ import { revalidateCollection } from '@/hooks/revalidate'
 
 // Programmes for pedagogical specialists under Наредба 12 (docs/cms-schema.md § 3), listed on one
 // sheet on «Педагогически специалисти» (836:6572, Trello #52) in the official order 01–29, with
-// the old site's full titles. The order here is the page's order: drag the rows in the admin.
+// the old site's full titles and codes (38010001–38010029, shown before each title since Trello
+// #68). The order here is the page's order: drag the rows in the admin.
 // There is no theme: the five themes of the first build were ours, not the old site's. Hours and
 // credits per programme aren't on the page (Figma doesn't show them) and stay empty until the
 // client gives them.
@@ -17,7 +18,7 @@ export const TeacherProgrammes: CollectionConfig = {
   admin: {
     hideAPIURL: true,
     useAsTitle: 'title',
-    defaultColumns: ['number', 'title', 'availability'],
+    defaultColumns: ['number', 'code', 'title', 'availability'],
     description:
       'Програмите на страницата «Педагогически специалисти», в този ред (подреждат се с влачене). Всяка може да се скрие от страницата със «Скрий…».',
   },
@@ -34,6 +35,15 @@ export const TeacherProgrammes: CollectionConfig = {
       label: 'Номер',
       required: true,
       admin: { description: 'Номерът от официалния списък, както е даден (например 01).' },
+    },
+    {
+      name: 'code',
+      type: 'text',
+      label: 'Код',
+      admin: {
+        description:
+          'Кодът на програмата, както е на стария сайт (например 38010001). Показва се пред името.',
+      },
     },
     { name: 'title', type: 'text', label: 'Програма', required: true, localized: true },
     {

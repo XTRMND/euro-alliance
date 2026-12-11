@@ -358,7 +358,8 @@
       "send": "Your inquiry wasn’t sent. Try again or call us.",
       "tooMany": "You’ve sent many inquiries. Try again in a while, or call us."
     },
-    "professionMessage": "I’m interested in the profession “{name}” ({code})."
+    "professionMessage": "I’m interested in the profession “{name}” ({code}).",
+    "programmeSubject": "{title} ({code})"
   },
   "enrol": {
     "title": "Enrol",

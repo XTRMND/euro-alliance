@@ -1,5 +1,6 @@
-/* The programme sheet (836:6572 / 836:12617): the Index card's paper (white, radius 8, the paper
-   shadow) with its tape; 32px above the rows and 20px beside them on a phone, 36px from 1024px. */
+/* The programme sheet (939:6950 / 249:3908): white, radius 8, the paper shadow, its tape; 32px
+   above the rows and 20px beside them on a phone, 36px from 1024px. The two columns are 56px
+   apart, the second starting at the row the component marks; a row is never cut. */
 .sheet {
   position: relative;
   padding: 32px 20px 16px;
@@ -12,6 +13,12 @@
   left: 20px;
 }
 
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 @media (min-width: 1024px) {
   .sheet {
     padding: 36px 36px 24px;
@@ -19,5 +26,18 @@
 
   .tape {
     left: 36px;
+  }
+
+  .columns {
+    column-count: 2;
+    column-gap: 56px;
+  }
+
+  .columns > li {
+    break-inside: avoid;
+  }
+
+  .columns > .columnStart {
+    break-before: column;
   }
 }

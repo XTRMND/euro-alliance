@@ -1,6 +1,7 @@
 /* Profession row (972:4266). Phones (249:3659): 10px gaps, the name 16/21, the code on the second
    line, the link 14px. From 768px (236:3667): 14px gaps, the code in its own 52px column, the name
-   17/23, the degrees under it, the link 15px. A 1px rule above each row. */
+   17/23, the degrees under it, the link 15px. A 1px rule above each row. A teachers' programme
+   (Trello #68) has no sticker and no degrees, and keeps the larger sizes on phones. */
 
 .row {
   display: flex;
@@ -18,7 +19,8 @@
 .code {
   display: none;
   flex: none;
-  width: 52px;
+  min-width: 52px;
+  white-space: nowrap;
   font: 500 0.875rem / normal var(--font-body);
   color: var(--color-text-muted);
 }
@@ -53,6 +55,16 @@
   color: var(--color-brand-primary);
   text-decoration: none;
   white-space: nowrap;
+}
+
+/* A teachers' programme: the desktop's sizes on phones too (249:3908). */
+.programme .name {
+  font-size: 1.0625rem;
+  line-height: 1.353;
+}
+
+.programme .inquire {
+  font-size: 0.9375rem;
 }
 
 @media (hover: hover) and (pointer: fine) {

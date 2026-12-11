@@ -2063,6 +2063,10 @@ export interface TeacherProgramme {
    * Номерът от официалния списък, както е даден (например 01).
    */
   number: string;
+  /**
+   * Кодът на програмата, както е на стария сайт (например 38010001). Показва се пред името.
+   */
+  code?: string | null;
   title: string;
   hours?: number | null;
   credits?: number | null;
@@ -3390,6 +3394,7 @@ export interface TeacherProgrammesSelect<T extends boolean = true> {
   _order?: T;
   availability?: T;
   number?: T;
+  code?: T;
   title?: T;
   hours?: T;
   credits?: T;

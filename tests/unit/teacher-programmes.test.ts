@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { checkText, textKinds } from '@/lib/text-rules'
+import { routes } from '@/lib/routes'
 import { singlePrograms, teacherProgrammes } from '@/seed/programs'
 
 // «Педагогически специалисти» in the old site's words (Trello #52): the 29 programmes are the
@@ -24,6 +25,16 @@ describe("the teachers' programmes of the seed", () => {
     )
   })
 
+  it('have the old site’s codes, 38010001–38010029 (Trello #68)', () => {
+    expect(teacherProgrammes.map((programme) => [programme.number, programme.code])).toEqual(
+      fixture.map((programme) => [programme.number, programme.code]),
+    )
+  })
+
+  it('each open the wizard on «Друго», by code', () => {
+    expect(routes.inquireProgramme('38010001')).toBe('/contact-us?tema=drugo&programa=38010001')
+  })
+
   it('have the old site’s full titles, only the dashes changed', () => {
     expect(teacherProgrammes.map((programme) => [programme.number, programme.title])).toEqual(
       fixture.map((programme) => [programme.number, dashes(programme.title)]),
@@ -34,6 +45,7 @@ describe("the teachers' programmes of the seed", () => {
     ).toEqual([
       {
         number: '28',
+        code: '38010028',
         title:
           'GDPR – РЕГЛАМЕНТ (ЕС) 2016/679. Необходими мерки в учебните заведения по изискванията за защита на личните данни.',
       },
@@ -42,7 +54,7 @@ describe("the teachers' programmes of the seed", () => {
 
   it('have no theme, and fit the field’s limit', () => {
     for (const programme of teacherProgrammes) {
-      expect(Object.keys(programme)).toEqual(['number', 'title'])
+      expect(Object.keys(programme)).toEqual(['number', 'code', 'title'])
       expect(checkText(programme.title, textKinds.line)).toBe(true)
     }
   })

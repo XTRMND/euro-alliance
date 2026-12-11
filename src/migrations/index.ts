@@ -72,6 +72,7 @@ import * as migration_20261211_081556_hide_switch from './20261211_081556_hide_s
 import * as migration_20261211_081646_header_vocational_label from './20261211_081646_header_vocational_label';
 import * as migration_20261211_081818_it_courses_hidden from './20261211_081818_it_courses_hidden';
 import * as migration_20261211_082419_courses_running_2027 from './20261211_082419_courses_running_2027';
+import * as migration_20261211_090318_teacher_programme_codes from './20261211_090318_teacher_programme_codes';
 
 export const migrations = [
   {
@@ -442,6 +443,11 @@ export const migrations = [
   {
     up: migration_20261211_082419_courses_running_2027.up,
     down: migration_20261211_082419_courses_running_2027.down,
-    name: '20261211_082419_courses_running_2027'
+    name: '20261211_082419_courses_running_2027',
+  },
+  {
+    up: migration_20261211_090318_teacher_programme_codes.up,
+    down: migration_20261211_090318_teacher_programme_codes.down,
+    name: '20261211_090318_teacher_programme_codes'
   },
 ];

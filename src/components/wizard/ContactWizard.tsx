@@ -44,6 +44,8 @@ type WizardProps = {
   initialPair?: { from?: string; to?: string }
   /** The message's opening text (a licensed profession's «Запитване →», Trello #67). */
   initialMessage?: string
+  /** «Друго»'s subject (a teachers' programme's «Запитване →», Trello #68). */
+  initialSubject?: string
   courses: WizardCourse[]
   translationLanguages: string[]
   /** Each translation office's working hours in one line; empty when the CMS has none. */
@@ -89,6 +91,7 @@ export function ContactWizard({
   initialCourse,
   initialPair,
   initialMessage,
+  initialSubject,
   courses,
   translationLanguages,
   officeHours,
@@ -115,6 +118,7 @@ export function ContactWizard({
     course: courses.some((course) => course.slug === initialCourse) ? initialCourse! : '',
     kind: 'translation',
     message: initialMessage ?? '',
+    subject: initialSubject ?? '',
     ...openingPair(translationLanguages, initialPair),
     testLanguage: testLanguages[0] ?? '',
     corporateSubject: 'language',
