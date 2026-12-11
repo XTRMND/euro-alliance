@@ -50,7 +50,7 @@ const typeStyles: { token: string; sample: string; caps?: boolean }[] = [
   { token: 'kicker', sample: 'Курсове и обучения', caps: true },
 ]
 
-const radii = ['button', 'image', 'card']
+const radii = ['button', 'image', 'card', 'label']
 const shadows = ['card', 'card-hover', 'paper', 'photo', 'bubble']
 const motion = [
   'motion-button',

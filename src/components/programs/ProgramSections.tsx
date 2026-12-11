@@ -39,8 +39,7 @@ import { PriceBand } from './PriceBand'
 import { AboutSection } from '@/components/professions/AboutSection'
 import { Notebook } from '@/components/professions/Notebook'
 import { FormatsBoard } from './FormatsBoard'
-import { VoucherWindow } from './VoucherWindow'
-import { externalUrl } from '@/lib/destinations'
+import { StepsWindow } from './VoucherIsland'
 
 // A program page's sections, from its blocks (docs/cms-schema.md, Programs). Each is a paper
 // section with its heading; a section with nothing to show isn't rendered. A section with an
@@ -448,36 +447,9 @@ function SectionContent({
       const items = section.items ?? []
       if (items.length === 0) return null
       const callout = section.blockType === 'steps' ? section.callout : null
-      // «Стъпки» in a browser window on paper (909:1519, Trello #56): the callout is its warning
-      // and its button, which may lead to another site, in a new tab.
+      // «Стъпки» in a browser window on paper (909:1519, Trello #56): the voucher island.
       if (section.blockType === 'steps' && section.layout === 'window') {
-        const button = calloutButton(callout?.cta)
-        const url = externalUrl(callout?.cta?.url)
-        return (
-          <VoucherWindow
-            id={id}
-            anchor={section.anchor}
-            heading={section.heading}
-            highlight={section.highlight}
-            lead={section.lead}
-            warning={{ title: callout?.heading, text: callout?.text }}
-            steps={items.map((item) => ({ title: item.title ?? '', text: item.text }))}
-            note={section.note}
-            address={url ? url.hostname.replace(/^www\./, '') : undefined}
-            action={
-              url && callout?.cta?.label ? (
-                <VoucherApplyButton
-                  href={url.href}
-                  label={callout.cta.label}
-                  destination="agency"
-                />
-              ) : (
-                (button.action ??
-                (button.cta && <Button href={button.cta.href}>{button.cta.label}</Button>))
-              )
-            }
-          />
-        )
+        return <StepsWindow section={section} id={id} />
       }
       // «Стъпки» as rows on a chalkboard, on paper (912:1690, Trello #57): the callout's button is
       // its primary button.

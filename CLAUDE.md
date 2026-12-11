@@ -275,6 +275,7 @@ Waiting on the client:
 
 Waiting on the user:
 - Which CDN (purge API for `docs/cms-schema.md` § 9).
+- The hide switch (v0.70.0): what a hidden address answers is not decided. Today a hidden course is a 404 (a 301 to its profession when its address matches a visible profession's) and a hidden profession or programme page a 404; the card suggests a 302 from a hidden course to its profession. A course left «с бележка» counts as off for hiding its profession: right?
 - «Обучение за земеделци» (v0.72.0) has no page: its address leads to the profession's. Its texts stay in the admin, shown nowhere: which move to the profession's page (the seven subjects, the fifth condition, the documents' checklist, the «настаняване, изхранване…» strip, the hero's lead)? Then the programme's editor can go from the admin.
 - «Уведоми ме» (v0.66.0): the site e-mails nobody, the office writes to «Чакащи известие» by hand: sending from the site needs SMTP and double opt-in first. A request is deleted a year after it was left or the night after it is marked «Уведомен»: is that the wanted reading of «or until notified»? The error colour is the wizard's navy, not Figma's red [the card]. A profession's degree without courses still opens the wizard. The rate limits are in memory, per app instance.
 - SMTP provider and sender domain (PR 11).
@@ -304,6 +305,7 @@ Waiting on the user:
 
 Design questions for the user (the build follows the default in brackets until answered):
 - Page 02 Foundations is empty. Was it meant to hold the type and spacing scale? [tokens measured from the components]
+- One shape per role (v0.69.0): controls are rounded, labels that aren't controls are square (`--radius-label`). The Course card's date highlight («В ход от …»): a square label [built], or plain text as in Figma (62:229)? Screenshots of both in `docs/screenshots/label-shapes/`.
 - Card gap: Figma rows use 24 px, § 6 says 32 px. [24 px, `--gap-cards`; course card grids 32 px, `--gap-course-cards` (the user, 03.11.2026)]
 - Home's section titles are plain frames (52/0.96, 38 on mobile), not Section heading instances (52/1, 36 on mobile). [the component, PR 8]
 - Focus ring: not in Figma. [3 px brand/primary outline, 2 px offset; sand on navy]

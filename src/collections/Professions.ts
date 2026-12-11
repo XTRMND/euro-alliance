@@ -1,7 +1,7 @@
 import type { CollectionConfig, Field } from 'payload'
 import { isStaff, shownOrStaff } from '@/access'
 import { availabilityField } from '@/fields/availability'
-import { availabilityEndpoint } from '@/lib/set-availability'
+import { availabilityEndpoints } from '@/lib/set-availability'
 import { revalidateCollection } from '@/hooks/revalidate'
 import { searchChanged, searchRemoved } from '@/lib/search-records'
 import { inForm } from '@/fields/in-form'
@@ -50,7 +50,7 @@ export const Professions: CollectionConfig = {
   },
   access: { read: shownOrStaff, create: isStaff, update: isStaff, delete: isStaff },
   versions: { drafts: true },
-  endpoints: [availabilityEndpoint('professions')],
+  endpoints: availabilityEndpoints('professions'),
   hooks: {
     afterChange: [revalidateCollection, searchChanged],
     afterDelete: [revalidateCollection, searchRemoved],

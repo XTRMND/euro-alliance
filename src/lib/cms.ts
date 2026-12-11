@@ -261,6 +261,36 @@ export const getProgramLanguages = unstable_cache(
   { tags: [tags.collection('programs')] },
 )
 
+/**
+ * The fixed destinations (src/lib/destinations.ts) whose programme page is hidden with «Скрий»
+ * (Trello #61): a homepage card to one isn't shown, so it never leads to a missing page. Read as
+ * staff: a hidden page isn't a visitor's to read.
+ */
+export const getHiddenProgramDestinations = unstable_cache(
+  async (): Promise<string[]> => {
+    const { docs } = await (
+      await payload()
+    ).find({
+      collection: 'programs',
+      depth: 0,
+      pagination: false,
+      overrideAccess: true,
+      where: { availability: { equals: 'hidden' } },
+      select: { type: true },
+    })
+    const destinationOf: Record<string, string> = {
+      teachers: 'teachers',
+      farmers: 'farmers',
+      computer: 'computerCourses',
+    }
+    return docs.flatMap((doc) =>
+      doc.type && destinationOf[doc.type] ? [destinationOf[doc.type]] : [],
+    )
+  },
+  ['hidden-program-destinations'],
+  { tags: [tags.collection('programs')] },
+)
+
 /** The published program of a type that has one page (vouchers, professions, teachers …). */
 const getProgramCached = unstable_cache(
   async (type: Exclude<Program['type'], 'language'>) =>
