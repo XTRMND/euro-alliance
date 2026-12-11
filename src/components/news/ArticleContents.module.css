@@ -64,6 +64,22 @@
   }
 }
 
+/* Fewer than two headings (not in Figma): one long hairline, the reading fills it from the top. */
+.track {
+  width: 3px;
+  height: 240px;
+  border-radius: 2px;
+  background: var(--color-border-default);
+  overflow: hidden;
+}
+
+.track > span {
+  display: block;
+  height: 100%;
+  background: var(--color-brand-primary-strong);
+  transform-origin: top;
+}
+
 /* «Съдържание · 2 мин. четене» (188:2423): a white box that opens the items. */
 .box {
   border: 1px solid var(--color-border-default);

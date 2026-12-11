@@ -1007,6 +1007,16 @@
       "textInImage": false
     },
     {
+      "legacyId": 105,
+      "source": "unsplash",
+      "file": "seed/media/covers/business-1--Lzdk59aldE.jpg",
+      "theme": "business",
+      "credit": "Vitaly Gariev / Unsplash",
+      "page": "https://unsplash.com/photos/woman-presenting-to-audience-in-a-modern-office-meeting-room--Lzdk59aldE",
+      "alt": "Обучител пред флипчарт и възрастни курсисти на маси",
+      "textInImage": false
+    },
+    {
       "legacyId": 106,
       "source": "unsplash",
       "file": "seed/media/covers/enrol-2-w7KukacxiRg.jpg",
@@ -1564,6 +1574,16 @@
       "textInImage": false
     },
     {
+      "legacyId": 162,
+      "source": "unsplash",
+      "file": "seed/media/covers/business-1--Lzdk59aldE.jpg",
+      "theme": "business",
+      "credit": "Vitaly Gariev / Unsplash",
+      "page": "https://unsplash.com/photos/woman-presenting-to-audience-in-a-modern-office-meeting-room--Lzdk59aldE",
+      "alt": "Обучител пред флипчарт и възрастни курсисти на маси",
+      "textInImage": false
+    },
+    {
       "legacyId": 163,
       "source": "unsplash",
       "file": "seed/media/covers/hospitality-1-wOkEwfChQqM.jpg",
@@ -1764,6 +1784,26 @@
       "height": 1350,
       "alt": "Изображение към новината «Препоръки на GreenHost за по-силен европейски туристически сектор»",
       "textInImage": true
+    },
+    {
+      "legacyId": 182,
+      "source": "unsplash",
+      "file": "seed/media/covers/hospitality-2-i4BPnD5nrPc.jpg",
+      "theme": "hospitality",
+      "credit": "Vitaly Gariev / Unsplash",
+      "page": "https://unsplash.com/photos/four-people-collaborating-around-a-table-with-documents-i4BPnD5nrPc",
+      "alt": "Четирима души обсъждат графики около маса",
+      "textInImage": false
+    },
+    {
+      "legacyId": 183,
+      "source": "unsplash",
+      "file": "seed/media/covers/hospitality-1-wOkEwfChQqM.jpg",
+      "theme": "hospitality",
+      "credit": "Zoshua Colah / Unsplash",
+      "page": "https://unsplash.com/photos/a-woman-is-standing-at-the-front-desk-of-a-restaurant-wOkEwfChQqM",
+      "alt": "Рецепционист зад рецепцията във фоайе на хотел",
+      "textInImage": false
     },
     {
       "legacyId": 184,
@@ -1994,26 +2034,5 @@
       "textInImage": true
     }
   ],
-  "without": [
-    {
-      "legacyId": 105,
-      "title": "ОБЯВА ЗА ПРОВЕЖДАНЕ НА ПРОЦЕДУРА С ПУБЛИЧНА ПОКАНА, съгл. ПМС №160/01.07.2016 г.",
-      "reason": "an official logo strip, not a picture for a cover"
-    },
-    {
-      "legacyId": 162,
-      "title": "Проект „Подобряване на производствения капацитет на „ЕВРО-АЛИАНС“ ООД“",
-      "reason": "an official logo strip, not a picture for a cover"
-    },
-    {
-      "legacyId": 182,
-      "title": "Как GreenHost улеснява съчетаването между студенти и индустрия",
-      "reason": "the old cover is 369 × 369, too small for a card"
-    },
-    {
-      "legacyId": 183,
-      "title": "Повишаване на професионалните постижения и устойчивост",
-      "reason": "the old cover is 386 × 360, too small for a card"
-    }
-  ]
+  "without": []
 }

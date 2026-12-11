@@ -306,7 +306,7 @@ The contact wizard doesn't refuse an inquiry for a stray character: `cleanVisito
 | `altReviewed` | checkbox *(proposed)*; false when alt text was drafted during import |
 | `kind` | `photo` / `art` / `scan` / `logo` (required) |
 | `credit` | optional; the photographer of an Unsplash photo |
-| `textInImage` | checkbox, photos only: a poster or a photo with text in it stays out of the wide article banner (`src/lib/media/slots.ts`) |
+| `textInImage` | checkbox, photos only: a poster or a photo with text in it stays out of the wide article banner (`src/lib/media/slots.ts`) and shows whole and untinted at the top of its article instead (v0.81.0) |
 
 **What each kind gets on upload:**
 

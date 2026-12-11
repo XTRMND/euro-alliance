@@ -171,14 +171,16 @@
       "articles": 1
     },
     "a91e91e604660c0a751829853adb96457b2a419fc632a1aa6152062b83bc511f": {
-      "use": "own",
-      "kind": "project",
+      "use": "replace",
+      "theme": "hospitality",
+      "why": "the old cover is too small for a card: a free photo instead (the user, 11.12.2026)",
       "src": "https://euro-alliance.net/application/site/_assets/47baeb51025bcd0708589642355b9311.png",
       "articles": 1
     },
     "95f1c22dcfdd1cf2db0cb01c80a17bee237549ea183e195efe42db81e8c53df5": {
-      "use": "own",
-      "kind": "project",
+      "use": "replace",
+      "theme": "hospitality",
+      "why": "the old cover is too small for a card: a free photo instead (the user, 11.12.2026)",
       "src": "https://euro-alliance.net/application/site/_assets/ab90ede858536f7190bda7a0ee494eab.png",
       "articles": 1
     },
@@ -321,8 +323,9 @@
       "articles": 2
     },
     "b1767a2f13f38058071cd8d45a3a9fb3f8cbfe3a78e3e72a42de3467aa06a557": {
-      "use": "none",
-      "why": "an official logo strip, not a picture for a cover",
+      "use": "replace",
+      "theme": "business",
+      "why": "an official logo strip, not a picture for a cover: a free photo instead (the user, 11.12.2026)",
       "src": "https://euro-alliance.net/application/site/_assets/8c19aab9af363b352ae41dcf593aad8c.png",
       "articles": 1
     },
@@ -571,8 +574,9 @@
       "articles": 3
     },
     "55304ad39d6aa2b0106b2b2fd9e40d276ffaa261f5fb81be14f3f02f3ebf62d3": {
-      "use": "none",
-      "why": "an official logo strip, not a picture for a cover",
+      "use": "replace",
+      "theme": "business",
+      "why": "an official logo strip, not a picture for a cover: a free photo instead (the user, 11.12.2026)",
       "src": "https://euro-alliance.net/application/site/_assets/c8b683799ef08257c83e30f1dcc08d90.jpg",
       "articles": 1
     },
