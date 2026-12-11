@@ -110,13 +110,15 @@
   padding: 0 18px 10px;
 }
 
-/* The reading progress (188:2398): 4px at the top of the screen, navy over the border colour. */
+/* The reading progress (188:2398): 4px, navy over the border colour, along the bottom of the
+   header now that it stays (v0.82.0): on its white, just above the torn edge (the edge starts 2px
+   into the header). Under the edge, the bar showed through the tear's gaps as navy scraps. */
 .progress {
   position: fixed;
-  top: 0;
+  top: calc(var(--header-height) - 7px);
   right: 0;
   left: 0;
-  z-index: 20;
+  z-index: 26;
   height: 4px;
   background: var(--color-border-default);
 }
@@ -131,7 +133,7 @@
 @media (min-width: 1024px) {
   .rail {
     position: sticky;
-    top: 32px;
+    top: calc(var(--header-height) + 32px);
     display: block;
   }
 

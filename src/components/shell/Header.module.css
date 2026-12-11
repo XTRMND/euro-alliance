@@ -20,9 +20,13 @@
  * the links' own 32px gap is only kept from 1132px. So the tablet header runs up to 1139px.
  */
 
+/* Sticky at every width (the user, 11.12.2026; no frame has it): the page passes under the torn
+   edge and its shadow. Above the page's own layers (the enrol bar, cards' links: 10 and below),
+   under the cookie banner (30) and the dialogs. Its heights are --header-height (globals.css). */
 .header {
-  position: relative;
-  z-index: 10;
+  position: sticky;
+  top: 0;
+  z-index: 25;
   background: var(--color-bg-page);
 }
 
