@@ -166,9 +166,10 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
         isFirstDegree(profession, course.degree) ? undefined : (course.degree ?? undefined),
       )
     : null
-  // The profession's sticker on its course's page, as in the frames (one sticker, one meaning: the
-  // hero's, the notebook's and the card's are the profession's).
-  const topic = profession?.topic ?? course.topic
+  // The course's own sticker on its hero, its notice and its notebook, as on its card; the
+  // profession's link and its brochure keep the profession's (one sticker, one meaning; the user,
+  // 11.12.2026: the farmers' courses are the wheat, their profession the leaf).
+  const topic = course.topic
   const professionRoot = profession?.slug ? routes.profession(profession.slug) : null
   const conditions = degreeConditions(profession, course.degree)
   const conditionsHref = professionHref && `${professionHref}#${anchors.professionJoin}`

@@ -10,7 +10,7 @@ import styles from './ProfessionCourses.module.css'
 // (62:229), as on every programme page. The frame had System cards when the page was built
 // (v0.41.0); its update of 10.12.2026 (Trello #59, 575:5591) has Course cards and the dashed
 // «Не намирате подходящ курс?» card, which takes what the cards leave of a row of four. A card
-// shows the profession's sticker, the degree in the bubble, its hours and the year until a group
+// shows the course's own sticker (not the hero's: the user, 11.12.2026), the degree in the bubble, its hours and the year until a group
 // is announced, «по проект» under «Безплатно» and «Запиши се» (src/components/cards/CourseCard).
 // What a System card listed besides (the description, the days, theory and practice, the
 // document, what's included) is on the course's own page. Without courses in the degree, the
@@ -26,7 +26,7 @@ export function ProfessionCourses({
   id: string
   title: string
   courses: SiteCourse[]
-  profession: Pick<Profession, 'id' | 'topic'>
+  profession: Pick<Profession, 'id'>
   /** The profession's «Запитване»: the empty state and the dashed card. */
   inquiryHref: string
 }) {
