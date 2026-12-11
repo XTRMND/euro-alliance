@@ -1,14 +1,14 @@
-/* «Обучения за педагогически специалисти» on paper (912:1690). One column below 1024px: the copy,
-   then the board. From it the copy (520 at 1440) beside the board, 72px apart, centred on each
-   other; 72px above and 96 below. */
+/* «Обучения за педагогически специалисти» on paper (912:1690). One column below 1024px (951:6240,
+   Trello #69): the copy, then the board, 28px apart; 40px above and 56 below. From it the copy (520
+   at 1440) beside the board, 72px apart, centred on each other; 72px above and 96 below. */
 
 .section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 36px;
+  gap: 28px;
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 48px var(--page-margin) 64px;
+  padding: 40px var(--page-margin) 56px;
   scroll-margin-top: 16px;
 }
 
@@ -20,10 +20,11 @@
 }
 
 /* No larger than lets a two-word highlight («педагогически специалисти», 502px at 52) stay on one
-   line: on a 360px phone, and in the narrower left column between 1024 and 1440px. It isn't
-   `nowrap`: with a reader's wider text spacing it must wrap, not push the page wide. */
+   line: 34px on a 390px phone (the frame's), less on a 360px one, and in the narrower left column
+   between 1024 and 1440px. It isn't `nowrap`: with a reader's wider text spacing it must wrap, not
+   push the page wide. */
 .title {
-  font: 800 min(8.4vw, clamp(2.125rem, 1.72rem + 1.71vw, 3.25rem)) / 1.2 var(--font-display);
+  font: 800 min(8.72vw, clamp(2.125rem, 1.72rem + 1.71vw, 3.25rem)) / 1.2 var(--font-display);
   color: var(--color-brand-primary-strong);
 }
 
@@ -55,7 +56,7 @@
 }
 
 .slate {
-  padding: 14px 20px 18px;
+  padding: 18px 20px 22px;
 }
 
 /* The Course visual's dots in white at 10%, in the slate's lower right (300 × 260). */
@@ -85,13 +86,13 @@
   list-style: none;
 }
 
-/* A row: its number (40, 30 on a phone) in sand and its text in chalk, between dashed white
+/* A row: its number (40, 32 on a phone) in sand and its text in chalk, between dashed white
    lines at 28%. */
 .row {
   display: flex;
   gap: 14px;
   align-items: center;
-  padding: 14px 0;
+  padding: 16px 0;
 }
 
 .row + .row {
@@ -100,8 +101,8 @@
 
 .number {
   flex: none;
-  width: 36px;
-  font: 800 1.875rem / 1.2 var(--font-display);
+  width: 38px;
+  font: 800 2rem / 1.2 var(--font-display);
   color: var(--color-brand-accent);
 }
 
@@ -110,7 +111,7 @@
   display: grid;
   gap: 2px;
   min-width: 0;
-  font: 700 1.625rem / 1.15 var(--font-hand);
+  font: 700 1.625rem / 30px var(--font-hand);
   color: var(--color-text-on-brand);
 }
 
@@ -148,7 +149,6 @@
 
   .row {
     gap: 22px;
-    padding: 16px 0;
   }
 
   .number {

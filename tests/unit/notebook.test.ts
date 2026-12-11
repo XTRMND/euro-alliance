@@ -10,25 +10,27 @@ describe('the wide notebook’s columns', () => {
   const quote = { type: 'quote' }
   const h3 = { type: 'heading', tag: 'h3' }
 
-  it('puts the heading over the first paragraph and the note, the rest on the right', () => {
+  it('puts the heading over the first paragraph, the rest on the right, the note last', () => {
     const columns = notebookColumns([h2, first, list, second, quote])
     expect(columns.heading).toEqual([h2])
-    expect(columns.left).toEqual([first, quote])
+    expect(columns.left).toEqual([first])
     expect(columns.left[0]).toBe(first)
     expect(columns.right).toEqual([list, second])
     expect(columns.right[1]).toBe(second)
+    expect(columns.note).toEqual([quote])
   })
 
   it('keeps every block exactly once, whatever the text holds', () => {
     const blocks = [first, h3, list, h2, quote, second, quote]
-    const { heading, left, right } = notebookColumns(blocks)
-    expect([...heading, ...left, ...right]).toHaveLength(blocks.length)
+    const { heading, left, right, note } = notebookColumns(blocks)
+    expect([...heading, ...left, ...right, ...note]).toHaveLength(blocks.length)
     expect(right).toEqual([h3, list, second])
+    expect(note).toEqual([quote, quote])
   })
 
-  it('has no heading and no left text when there is none', () => {
-    expect(notebookColumns([list])).toEqual({ heading: [], left: [], right: [list] })
-    expect(notebookColumns([])).toEqual({ heading: [], left: [], right: [] })
+  it('has no heading, no left text and no note when there is none', () => {
+    expect(notebookColumns([list])).toEqual({ heading: [], left: [], right: [list], note: [] })
+    expect(notebookColumns([])).toEqual({ heading: [], left: [], right: [], note: [] })
   })
 })
 

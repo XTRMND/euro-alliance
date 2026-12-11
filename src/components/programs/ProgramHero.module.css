@@ -86,6 +86,14 @@
   transform-origin: top left;
 }
 
+/* The windows and the chalkboard on a phone (951:5992, 951:6213; Trello #69): the desktop art at
+   74% (311 × 370), right under the copy (the box's own top is the space) at its left edge. */
+.art.scaled {
+  justify-self: start;
+  width: min(100%, 311px);
+  margin-top: -24px;
+}
+
 /* The windows (895:1338) fill the box; their bubble sits lower, over the front window's corner
    (104 at (−24, 387) of 420 × 500). */
 .art .windows {
@@ -123,8 +131,10 @@
     padding-block: 56px 64px;
   }
 
-  .art {
+  .art,
+  .art.scaled {
     width: 420px;
+    margin-top: 0;
   }
 
   .art .bubble {

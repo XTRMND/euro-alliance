@@ -173,12 +173,17 @@
   }
 }
 
-/* Wide (902:1803): the sheet across the page, in three parts: the heading, the left text and the
-   right. Stacked below 1024px; from it the heading over the left column (470) and the right one
-   (the rest, 72px away) level with the left text. The sticker and the right tape sit inside the
-   sheet's corner. */
+/* Wide (902:1803): the sheet across the page, in four parts: the heading, the left text, the right
+   and the notes. Below 1024px they stack, the notes last, without the sticker, as on the phone
+   frames (951:6024, 951:6239; Trello #69). From it the heading over the left column (470), the
+   notes under the left text, and the right one (the rest, 72px away) level with the left text;
+   the sticker and the right tape sit inside the sheet's corner. */
 .wide {
   max-width: none;
+}
+
+.wide .sticker {
+  display: none;
 }
 
 .columns {
@@ -193,8 +198,8 @@
   padding: 0;
 }
 
-/* Only the heading clears the sticker. */
-.columns > .body:not([data-part='heading']) > :first-child {
+/* No part clears the sticker while there is none. */
+.columns > .body > :first-child {
   padding-right: 0;
 }
 
@@ -215,34 +220,37 @@
   }
 
   .wide .sticker {
+    display: block;
     top: 31px;
     right: 51px;
   }
 
+  /* The last row takes what the right column has over the left one, so the notes stay right
+     under the left text. */
   .columns {
     grid-template-columns: minmax(0, 470fr) minmax(0, 592fr);
+    grid-template-rows: auto auto 1fr;
     column-gap: 72px;
     align-items: start;
   }
 
-  .columns > [data-part='heading'] {
+  .columns:not(:has(> [data-part='heading'])) {
+    grid-template-rows: auto 1fr;
+  }
+
+  .columns > [data-part='heading'],
+  .columns > [data-part='left'],
+  .columns > [data-part='note'] {
     grid-column: 1;
   }
 
-  .columns > [data-part='left'] {
-    grid-column: 1;
-  }
-
+  /* Beside the left text and the notes, under the heading's row; without a heading, from the top. */
   .columns > [data-part='right'] {
     grid-column: 2;
+    grid-row: 1 / -1;
   }
 
-  /* Beside the left text, under the heading's row; without a heading, from the top. */
   .columns > [data-part='heading'] ~ [data-part='right'] {
-    grid-row: 2;
-  }
-
-  .columns > .body > :first-child {
-    padding-right: 0;
+    grid-row: 2 / -1;
   }
 }

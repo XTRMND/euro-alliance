@@ -18,7 +18,8 @@ import styles from './Notebook.module.css'
 // `wide` (902:1803, Trello #56) is the sheet across the page where there's no brochure beside it,
 // on a programme's page: two columns from 1024px, the heading, the first paragraph and the note on
 // the left, the ticks and the rest on the right, level with the first paragraph
-// (src/lib/notebook.ts). Below 1024px the columns stack.
+// (src/lib/notebook.ts). Below 1024px it is the one-column sheet of the phone frames (Trello #69):
+// the parts stack with the note last, and there is no sticker on the corner.
 
 type LongText = NonNullable<Profession['longText']>
 
@@ -88,7 +89,7 @@ export function Notebook({
   })
 
   const columns = wide ? notebookColumns(text.root.children) : null
-  const parts = ['heading', 'left', 'right']
+  const parts = ['heading', 'left', 'right', 'note']
 
   return (
     <article className={[styles.sheet, wide && styles.wide].filter(Boolean).join(' ')}>
@@ -102,7 +103,7 @@ export function Notebook({
       )}
       {columns ? (
         <div className={styles.columns}>
-          {[columns.heading, columns.left, columns.right].map(
+          {[columns.heading, columns.left, columns.right, columns.note].map(
             (children, i) =>
               children.length > 0 && (
                 <div key={i} className={styles.body} data-part={parts[i]}>
