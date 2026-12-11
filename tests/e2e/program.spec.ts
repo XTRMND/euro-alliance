@@ -236,7 +236,7 @@ test.describe('a profession’s page', () => {
       page.getByText('081 Селско стопанство · Код 081105 · II и III степен'),
     ).toBeVisible()
     const crumbs = page.getByRole('navigation', { name: 'Навигационен път' })
-    await expect(crumbs.getByRole('link', { name: 'Професии' })).toHaveAttribute(
+    await expect(crumbs.getByRole('link', { name: 'Професионално обучение' })).toHaveAttribute(
       'href',
       routes.professions(),
     )
@@ -678,6 +678,26 @@ test.describe('computer courses', () => {
       ).toBeLessThanOrEqual(0)
     }
   })
+})
+
+// Trello #62: «Професионално обучение» is the one name of the parent, and a link, on every page
+// under it.
+test('the programme pages name their parent «Професионално обучение» and link to it', async ({
+  page,
+}) => {
+  for (const path of [routes.teachers(), routes.computerCourses(), routes.vouchers()]) {
+    await page.goto(path)
+    const crumbs = page.getByRole('navigation', { name: 'Навигационен път' })
+    await expect(
+      crumbs.getByRole('link', { name: 'Професионално обучение' }),
+      path,
+    ).toHaveAttribute('href', routes.professions())
+  }
+  await page.goto(routes.professions())
+  await expect(page.getByRole('navigation', { name: 'Навигационен път' })).toContainText(
+    'Професионално обучение',
+  )
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Професионално обучение')
 })
 
 test('Bulgarian is one page with two tabs: БЕЛ and За чужденци', async ({ page }) => {
