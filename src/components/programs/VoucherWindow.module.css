@@ -12,6 +12,13 @@
   scroll-margin-top: 16px;
 }
 
+/* Under a listing's results, inside its section (Trello #65): the section's own margins. */
+.inset {
+  max-width: none;
+  padding-inline: 0;
+  padding-bottom: 24px;
+}
+
 .copy {
   display: grid;
   gap: 20px;

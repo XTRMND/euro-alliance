@@ -32,6 +32,33 @@ export const switchOffOptions: {
   },
 ]
 
+/**
+ * What «Провежда се» can switch (Trello #28, #61): a course and a ЦПО profession in both ways; a
+ * programme's page and a programme for teachers only altogether, since neither has a page of its
+ * own to leave with a notice.
+ */
+export const switchables = ['courses', 'professions', 'programs', 'teacher-programmes'] as const
+export type Switchable = (typeof switchables)[number]
+
+export const isSwitchable = (value: unknown): value is Switchable =>
+  typeof value === 'string' && (switchables as readonly string[]).includes(value)
+
+const hideOnly: Switchable[] = ['programs', 'teacher-programmes']
+
+/** The ways of switching off a kind of record offers. */
+export const switchOffOptionsFor = (collection: Switchable) =>
+  switchOffOptions.filter((option) => option.value === 'hidden' || !hideOnly.includes(collection))
+
+/**
+ * The programme pages that are a «profession» in the user's sense (10.12.2026): a page with its
+ * own courses, which can be hidden once they all are. The other pages can't be hidden.
+ */
+export const hideablePrograms = ['teachers', 'computer', 'farmers'] as const
+export type HideableProgram = (typeof hideablePrograms)[number]
+
+export const isHideableProgram = (type: unknown): type is HideableProgram =>
+  typeof type === 'string' && (hideablePrograms as readonly string[]).includes(type)
+
 export const isAvailability = (value: unknown): value is Availability =>
   typeof value === 'string' && (availabilities as readonly string[]).includes(value)
 

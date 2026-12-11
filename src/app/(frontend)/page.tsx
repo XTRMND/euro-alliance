@@ -10,12 +10,13 @@ import { InquiryBand } from '@/components/shell/InquiryBand'
 import { LanguageStrip } from '@/components/visuals/LanguageStrip'
 import { hrefOf } from '@/lib/destinations'
 import {
+  getAllCourses,
+  getHiddenProgramDestinations,
   getHome,
   getLatestNews,
   getOffices,
   getSite,
   getTranslationLanguages,
-  getAllCourses,
 } from '@/lib/cms'
 import styles from './page.module.css'
 import { routes } from '@/lib/routes'
@@ -41,7 +42,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const home = await getHome()
-  const [courses, news, languages, site, offices] = await Promise.all([
+  const [hiddenPages, courses, news, languages, site, offices] = await Promise.all([
+    getHiddenProgramDestinations(),
     getAllCourses(),
     getLatestNews(home.news?.count ?? 3),
     getTranslationLanguages(),
@@ -63,7 +65,7 @@ export default async function HomePage() {
       )}
       <InquiryBand />
       <div className={styles.deferred}>
-        <ProgramIndex programs={home.programs} />
+        <ProgramIndex programs={home.programs} hidden={hiddenPages} />
         <AboutIsland about={home.about} />
         {translations?.title && (
           <SendDocument
