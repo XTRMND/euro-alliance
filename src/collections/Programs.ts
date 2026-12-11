@@ -233,6 +233,10 @@ export const Programs: CollectionConfig = {
                   name: 'countBubble',
                   type: 'group',
                   label: 'Балонче с число',
+                  admin: {
+                    description:
+                      'Където страницата брои (програмите в списъка си, стикерите), числото се брои само. {брой} в текст на страницата (бутон, заглавие, абзац) показва същото число.',
+                  },
                   fields: [
                     {
                       type: 'row',

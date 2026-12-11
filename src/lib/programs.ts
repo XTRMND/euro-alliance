@@ -198,17 +198,50 @@ type BubbleProgram = {
 
 /**
  * A programme whose hero bubble counts its sticker shelf («8 програми» on «Компютърно обучение»,
- * Trello #51; the shelf is kept in the CMS though the page no longer shows it, Trello #56), or the list of a collection its page shows (`listed`: «29 програми» on
- * «Педагогически специалисти», Trello #52): the number is the list's, so adding a programme there
+ * Trello #51; the shelf is kept in the CMS though the page no longer shows it, Trello #56), or the
+ * list of a collection its page shows (`listed`: «29 програми» on «Педагогически специалисти»,
+ * Trello #52): the number is the list's, so adding a programme there
  * moves it; the label stays the editor's. A programme without either, or without a bubble, is
  * returned as it is.
  */
 export function withComputedBubble<P extends BubbleProgram>(program: P, listed = 0): P {
-  const shelf = (program.sections ?? []).find((section) => section.blockType === 'stickers')
-  const count = shelf?.items?.length || listed
+  const count = countedBy(program, listed)
   if (!count || !program.hero.countBubble?.value) return program
   return {
     ...program,
     hero: { ...program.hero, countBubble: { ...program.hero.countBubble, value: String(count) } },
   }
+}
+
+/** What a programme's page counts: its sticker shelf, or the list it shows; 0 when neither. */
+function countedBy(program: BubbleProgram, listed: number): number {
+  const shelf = (program.sections ?? []).find((section) => section.blockType === 'stickers')
+  return shelf?.items?.length || listed
+}
+
+/**
+ * Written in a programme's texts, the number its bubble shows: «Всички {брой} програми» on
+ * «Педагогически специалисти» follows the programmes on the site, as the bubble does (the user,
+ * 11.12.2026: a hidden programme left «29» in the texts).
+ */
+export const countToken = '{брой}'
+
+/** Every `{брой}` in a value, however deep (plain strings and rich text's text nodes), as `count`. */
+export function fillCount<T>(value: T, count: string): T {
+  if (typeof value === 'string') return value.replaceAll(countToken, count) as T
+  if (Array.isArray(value)) return value.map((item) => fillCount(item, count)) as T
+  if (value === null || typeof value !== 'object') return value
+  return Object.fromEntries(
+    Object.entries(value).map(([key, inner]) => [key, fillCount(inner, count)]),
+  ) as T
+}
+
+/**
+ * A programme with `{брой}` in its texts (the hero, the sections, the SEO fields) replaced by what
+ * its page counts, or by its bubble's own number when the page counts nothing. Without either, the
+ * token stays, for the editor to see in the preview.
+ */
+export function withCount<P extends BubbleProgram>(program: P, listed = 0): P {
+  const count = String(countedBy(program, listed) || program.hero.countBubble?.value || '')
+  return count ? fillCount(program, count) : program
 }

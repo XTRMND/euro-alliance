@@ -91,6 +91,23 @@ describe('the search index', () => {
     })
   })
 
+  it('indexes «{брой}» in a programme’s texts as its bubble’s number', () => {
+    const record = searchRecord('programs', {
+      id: 8,
+      title: 'Test programme',
+      type: 'teachers',
+      hero: {
+        heading: 'Test',
+        lead: '{брой} test programmes',
+        countBubble: { value: '29', label: 'програми' },
+        ctas: [{ label: 'All {брой} programmes' }],
+      },
+    })
+    expect(record?.excerpt).toBe('29 test programmes')
+    expect(record?.text).toContain('All 29 programmes')
+    expect(record?.text).not.toContain('{брой}')
+  })
+
   it('gives a funded project the Projects page, its dialog open', () => {
     const record = searchRecord('funded-projects', {
       id: 4,

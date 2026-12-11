@@ -124,6 +124,9 @@ export const byPath: Record<string, TextKind> = {
   // за преодоляване на икономическите последствия от пандемията COVID-19» is 123 characters.
   'funded-projects:title': 'line',
   'users:name': 'name',
+  // A figure's caption under «За нас › В цифри»: «Над 40 000 преведени страници от документи» is
+  // 42 characters, over a label's 40 (the user, 11.12.2026: raise the limit).
+  'about:figures.items.label': 'fact',
 }
 
 /** The kind of a field, or undefined when neither its path nor its name says. */
