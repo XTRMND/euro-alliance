@@ -284,7 +284,7 @@ Waiting on the user:
 - Backups.
 - Staging's news show a picture on 18 of 203 articles until the staging seed runs there (`docs/seeding.md`): it brings the other covers (73 the client's, 123 free photos) and the bodies with v0.81.0's headings and lists.
 - On staging, after the merges of 07.12.2026: `pnpm text-limits:report` (a value it lists blocks its record's next save, v0.34.0), and a look at «За нас › Стандарти» (v0.39.0's migration dropped the old ticket's texts).
-- The header's labels are the CMS's: the frames show «Езици · Професии · Преводи», the navigation still says «Курсове · Професионално обучение ▾ · Преводи» («Навигация» in the admin). The «Професии и специалности» programme in the admin is no longer rendered: delete it, or keep it for its texts? (v0.45.0)
+- The header's labels are the CMS's, and the phone's menu shows the same links (v0.83.0): the frames show «Езици · Професии · Преводи», the navigation says «Езикови курсове · Професионално обучение ▾ · Преводи» («Навигация» in the admin). The «Професии и специалности» programme in the admin is no longer rendered: delete it, or keep it for its texts? (v0.45.0)
 - The listings' addresses: «Езици» at `/courses` and «Професии» at `/professional-education/professions-and-specialty` are the default that moves no address; the card had left the choice open (v0.45.0).
 - «Педагогически специалисти» (v0.62.0) follows the profession page too. On staging after the merge: a look at the page (the migration swaps the sections, the titles and the order only while they read as seeded). Its «Предстоящи курсове» is the empty state until a teachers' course has a group; such a course then shows as a Course card (v0.65.0).
 - The eight IT courses (v0.73.0) are hidden until announced: the office shows one with «Покажи отново». Until v0.73.0 staging's computer page listed ten cards, not two. The sticker shelf kept in the admin now repeats them: delete it?
@@ -301,6 +301,8 @@ Waiting on the user:
 - «История»: the journey between 640 and 1023px is the phone's layout in a 520px column (no tablet frame). A milestone without a sticker is a sand dot (the card's default, not in Figma); there are five stickers since v0.67.0 (the pennant, set on staging's 2013 by v0.80.1's migration; 2013 isn't in the seed until its text is confirmed), so a sixth year needs a new one drawn or stays a dot.
 - Lighthouse on `/about-us` and `/contact-us` sits on the 0.90 performance minimum in CI. About's hero photo is at quality 90 since v0.57.2 (measured 0.91 on a laptop); the lasting fix is the pages' render delay, not yet looked into. The official team photo (on staging) isn't in the seed, so CI measures Figma's: «not now» (the user, 09.12.2026). (v0.57.2)
 - Course cards about 241px wide, three in a row, in the user's Safari screenshot of 07.12.2026: on which page and at what window width? The grids give at least 280px everywhere tried; the card's footer no longer overflows at that width either way (v0.47.0).
+- The phone menu's office phone and e-mail (121:1399) aren't in the desktop header: keep them there? [kept] (v0.83.0)
+- Stale links: the footer's «Курсове» still goes to `/courses`, the «Езици» listing: rename it «Езикови курсове»? The phone menu's part is done (v0.83.0). [reported in v0.71.0's note]
 - A search control in the header and the mobile menu needs a design (PR 18). A dedicated 1200 × 630 sharing image (PR 22). Collect unknown old addresses after launch? (PR 19)
 
 Design questions for the user (the build follows the default in brackets until answered):
@@ -324,7 +326,7 @@ Design questions for the user (the build follows the default in brackets until a
 - The sticky header (v0.82.0, the user's request): not in Figma; the tablet header stays whole, 135px of the screen [built]. Shrink it, or let the tablet's top row scroll away?
 - News articles (v0.81.0): a cover too small for Figma's banner, or with text in it, shows whole at the top in its own shape, a poster untinted [built, not in Figma]; with fewer than two headings the rail is the reading time over one 240px hairline the reading fills [built, not in Figma].
 - A profession's course page: the enrol section stays between the subjects and «Още по професията»; the hero's lead and «Документ» stay the old site's text (v0.43.0).
-- To mirror in Figma: the logo (18:21) and the hero photo (48:184); the header's torn edge as a tile; the footer without the funding notice (79:887); the deviations listed in the notes of v0.36.0, v0.37.0, v0.39.0, v0.41.0, v0.43.0, v0.45.0, v0.48.0 and v0.49.0 (the History frame's lead still says «над 20 години»).
+- To mirror in Figma: the logo (18:21) and the hero photo (48:184); the header's torn edge as a tile; the footer without the funding notice (79:887); Mobile menu 121:1399 lists the header's links (v0.83.0); the deviations listed in the notes of v0.36.0, v0.37.0, v0.39.0, v0.41.0, v0.43.0, v0.45.0, v0.48.0 and v0.49.0 (the History frame's lead still says «над 20 години»).
 
 Content questions from the shell (PR 5; the build uses the default in brackets):
 - «EN» in the header and menu: [hidden until English exists]
