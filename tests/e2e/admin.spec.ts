@@ -551,6 +551,14 @@ test('exams and certificates have a kind and a «Кога», and empty cells are
     'Международен сертификат',
   )
   await expect(table).not.toContainText('<Няма')
+  // The three kinds an exam can have, in this order. Nothing is saved.
+  await page.goto('/admin/collections/certificates/create')
+  await page.locator('#field-kind .rs__control').click()
+  await expect(page.locator('.rs__option')).toHaveText([
+    'Международен сертификат',
+    'Държавен изпит',
+    'Изпит за валидиране',
+  ])
 
   // The ЦПО's exams are «Изпитни сесии».
   await page.goto('/admin/collections/exams')

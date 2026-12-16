@@ -2003,7 +2003,7 @@ export interface Certificate {
   id: number;
   adminEditedAt?: string | null;
   name: string;
-  kind: 'international' | 'state';
+  kind: 'international' | 'state' | 'validation';
   /**
    * Кога се държи изпитът, например «12. клас». На картата стои на първия ред, ако «Издава» е празно.
    */
