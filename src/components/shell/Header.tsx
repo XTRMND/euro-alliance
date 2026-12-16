@@ -12,7 +12,7 @@ import { NavLink } from './NavLink'
 // Header (79:784) from 1140px up (set tighter to 1269px); Header Tablet (589:317, Trello #24) from 744px: the right side's
 // links, the logo and «Свържете се» on top, a perforation, then the left side's links centred;
 // Header Mobile (114:295) with the menu below 744px. The same links serve all three, placed by
-// Header.module.css. White with a torn bottom edge and a soft navy shadow. «EN» stays hidden
+// Header.module.css; the phone's menu lists them in one column, the left side's first (v0.83.0). White with a torn bottom edge and a soft navy shadow. «EN» stays hidden
 // until English exists.
 
 type HeaderProps = {
@@ -29,7 +29,7 @@ export async function Header({ navigation, office }: HeaderProps) {
       <div className={styles.inner}>
         <nav aria-label={t('navLabel')} className={styles.primary}>
           <ul className={styles.links}>
-            {left?.map((link) => (
+            {left.map((link) => (
               <HeaderItem key={link.id} link={link} />
             ))}
           </ul>
@@ -37,7 +37,7 @@ export async function Header({ navigation, office }: HeaderProps) {
 
         <MobileMenu
           className={styles.menu}
-          links={navigation.menu}
+          links={[...left, ...right]}
           labels={{
             open: t('menuOpen'),
             close: t('menuClose'),
@@ -53,7 +53,7 @@ export async function Header({ navigation, office }: HeaderProps) {
 
         <div className={styles.end}>
           <ul className={`${styles.links} ${styles.secondary}`}>
-            {right?.map((link) => (
+            {right.map((link) => (
               <HeaderItem key={link.id} link={link} />
             ))}
           </ul>
