@@ -8,8 +8,8 @@ import styles from './ArticleContents.module.css'
 // rest Default. A section reached through its link stays Active until the reader scrolls
 // themselves: after a short section, the next heading is near the top too. Below 1024px, a
 // «Съдържание · 2 мин. четене» disclosure (its open state isn't in Figma: the same items) and a
-// 4px reading progress bar at the top of the screen. The header isn't sticky, so the bar sits at
-// the very top, not under it. The legal pages (218:2871) use the same contents without the
+// 4px reading progress bar fixed under the header, as in Figma (since v0.82.0 the header stays
+// at the top). The legal pages (218:2871) use the same contents without the
 // reading time and the progress bar.
 // An article with fewer than two headings has no contents to list, but every article shows how
 // far the reader is (the user, 11.12.2026; not in Figma): from 1024px the rail holds the reading

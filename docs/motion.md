@@ -237,7 +237,16 @@ The user left the rest of the pass to Claude Code («ill let u have freedom to c
 - **Teachers:** none more. The chalkboard settles on landing (§ 19) and the chalk is the content; the 29 programmes are a long list, which stays still.
 - **Computer courses:** the island's pointer above; the hero's windows settle on landing (§ 18). The audit's torn index cards left the page in its rebuild.
 - **Home, a course page, Projects, 404:** none more, as the audit proposed: each already has its own (the globe, the sticker's drop, the folder, the scrap).
-- **A sticky header:** no. It would cover the torn edge's shadow on every section, and no frame has one.
+- **A sticky header:** no. It would cover the torn edge's shadow on every section, and no frame has one. *Since v0.82.0 the header stays at the top, at the user's request (11.12.2026): § 21.*
 - **Phones:** the same motion as on a desktop. No hero copy or image waits for a script, so the mobile LCP doesn't move.
 - **An article's reading bar** keeps following the scroll with reduced motion: it shows where the reader is, it isn't an animation.
+
+## 21. The sticky header (v0.82.0, 11.12.2026)
+
+The user: «sticky header». No frame has one; the motion pass had said no (§ 20).
+
+- The header stays at the top of the screen at every width, all of it: 64px on a phone, 135px for the tablet's two rows (744–1139px), 82px on a desktop (`--header-height` in `globals.css`). The page passes under its torn edge and shadow. No motion: it doesn't shrink, hide on the way down or come back on the way up.
+- Links within a page land below it: `scroll-padding-top` on the page adds its height to every target's own `scroll-margin-top`. The browser scrolls a Tab stop clear of it in the same way.
+- An article's contents rail sticks under it, 32px below. The phone's reading bar runs along its bottom, on its white just above the torn edge (Figma's «fixed under the header»; under the edge it showed through the tear's gaps).
+- Above the page's own layers, under the cookie banner and the dialogs (the mobile menu is a dialog, in the top layer).
 

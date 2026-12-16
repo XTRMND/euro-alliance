@@ -15,9 +15,29 @@
   box-sizing: border-box;
 }
 
+/* The header stays at the top of the screen (the user, 11.12.2026). Its height in each of its
+   three layouts (src/components/shell/Header.module.css), measured with the seeded links, keeps
+   what a link leads to clear of it: scroll-padding adds it to every target's own scroll-margin. */
+:root {
+  --header-height: 64px;
+}
+
+@media (min-width: 744px) and (max-width: 1139.98px) {
+  :root {
+    --header-height: 135px;
+  }
+}
+
+@media (min-width: 1140px) {
+  :root {
+    --header-height: 82px;
+  }
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  scroll-padding-top: var(--header-height);
 }
 
 body {
