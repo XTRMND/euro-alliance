@@ -75,6 +75,7 @@ import * as migration_20261211_082419_courses_running_2027 from './20261211_0824
 import * as migration_20261211_090318_teacher_programme_codes from './20261211_090318_teacher_programme_codes';
 import * as migration_20261211_120500_live_counts from './20261211_120500_live_counts';
 import * as migration_20261211_160000_vouchers_english_notify_privacy from './20261211_160000_vouchers_english_notify_privacy';
+import * as migration_20261216_124441_drop_navigation_menu from './20261216_124441_drop_navigation_menu';
 
 export const migrations = [
   {
@@ -455,11 +456,16 @@ export const migrations = [
   {
     up: migration_20261211_120500_live_counts.up,
     down: migration_20261211_120500_live_counts.down,
-    name: '20261211_120500_live_counts'
+    name: '20261211_120500_live_counts',
   },
   {
     up: migration_20261211_160000_vouchers_english_notify_privacy.up,
     down: migration_20261211_160000_vouchers_english_notify_privacy.down,
-    name: '20261211_160000_vouchers_english_notify_privacy'
+    name: '20261211_160000_vouchers_english_notify_privacy',
+  },
+  {
+    up: migration_20261216_124441_drop_navigation_menu.up,
+    down: migration_20261216_124441_drop_navigation_menu.down,
+    name: '20261216_124441_drop_navigation_menu'
   },
 ];

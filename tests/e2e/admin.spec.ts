@@ -478,7 +478,6 @@ test('«За нас» is edited by section, and Навигация shows where i
   await page.goto('/admin/globals/navigation')
   await expect(page.locator('.tabs-field__tabs').first().getByRole('button')).toHaveText([
     'Горна лента',
-    'Мобилно меню',
     'Долна част',
   ])
   // The preview lays the header out from the form: a link's text shows in it.

@@ -1,8 +1,8 @@
 import { routes } from '@/lib/routes'
 
 // Verified client facts (CLAUDE.md § 3) and copy from the approved Figma file: offices from the
-// Contact page (119:1875), navigation from the Header (79:784), Mobile menu (121:1399) and Footer
-// (79:887). Nothing here may be invented: leave a value out rather than guess it.
+// Contact page (119:1875), navigation from the Header (79:784) and Footer (79:887).
+// Nothing here may be invented: leave a value out rather than guess it.
 
 export const company = {
   name: 'Евро Алианс',
@@ -74,8 +74,8 @@ export const offices = [
   },
 ] as const
 
-// Targets as decided by the user (docs/decisions.md): «Езици» opens the course listing filtered to
-// language courses; «Професионално обучение» opens its three programmes. Left out: «Ценоразпис»
+// Targets as decided by the user (docs/decisions.md): «Езикови курсове» opens the course listing;
+// «Професионално обучение» opens its four programmes. Left out: «Ценоразпис»
 // (no official price list) and «Екип» (until the client sends team photos).
 const vocational = {
   label: 'Професионално обучение',
@@ -93,6 +93,7 @@ export const navigation = {
   // Under the footer's logo (79:887): Figma's line, with the licence as in the verified facts.
   footerNote:
     'Лицензиран център за професионално обучение, лиценз № 200312088 от 15.11.2003',
+  // The phone's menu shows these too, left then right (v0.83.0).
   header: {
     left: [
       { label: 'Езикови курсове', href: routes.courses() },
@@ -105,15 +106,6 @@ export const navigation = {
       { label: 'За нас', href: routes.about() },
     ],
   },
-  menu: [
-    { label: 'Курсове', href: routes.courses() },
-    { label: 'Езици', href: routes.courses() },
-    { label: 'Изпити и сертификати', href: routes.courses({ tab: 'exams' }) },
-    vocational,
-    { label: 'Преводи', href: routes.translations() },
-    { label: 'Новини', href: routes.news() },
-    { label: 'За нас', href: routes.about() },
-  ],
   footer: [
     {
       heading: 'Обучение',
