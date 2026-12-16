@@ -138,9 +138,9 @@ export function linkFromHref(
   return { type: 'custom', url: href }
 }
 
-/** A link as the site's header, menu and footer take it. */
+/** A link as the site's header and footer take it. */
 export type SiteLink = { id?: string | null; label: string; href: string }
-/** A header or menu item: a link, or a group of sub-links behind a disclosure button. */
+/** A header item (the phone's menu lists the same ones): a link, or a group of sub-links behind a disclosure button. */
 export type SiteMenuItem = {
   id?: string | null
   label: string
@@ -149,7 +149,6 @@ export type SiteMenuItem = {
 }
 export type SiteNavigation = {
   header: { left: SiteMenuItem[]; right: SiteMenuItem[] }
-  menu: SiteMenuItem[]
   footer: {
     id?: string | null
     heading: string
@@ -167,7 +166,6 @@ type StoredMenuItem = StoredItem & { children?: StoredItem[] | null }
 /** The stored navigation with every link's address; a link with nowhere to go is left out. */
 export function resolveNavigation(navigation: {
   header?: { left?: StoredMenuItem[] | null; right?: StoredMenuItem[] | null } | null
-  menu?: StoredMenuItem[] | null
   footer?:
     | {
         id?: string | null
@@ -190,7 +188,6 @@ export function resolveNavigation(navigation: {
     })
   return {
     header: { left: items(navigation.header?.left), right: items(navigation.header?.right) },
-    menu: items(navigation.menu),
     footer: (navigation.footer ?? []).map((column) => ({
       id: column.id,
       heading: column.heading,

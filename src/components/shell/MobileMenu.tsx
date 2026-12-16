@@ -13,7 +13,7 @@ import styles from './MobileMenu.module.css'
 import { NavDisclosure } from './NavDisclosure'
 import { NavLink } from './NavLink'
 
-// Mobile menu (121:1399): a modal <dialog>, so focus stays inside, Esc closes it and the page
+// Mobile menu (121:1399), with the header's own links (Header.tsx): a modal <dialog>, so focus stays inside, Esc closes it and the page
 // behind is inert. Closing returns focus to the menu button. Widened past the header's breakpoint
 // while open, it closes (`useModalGuard`). Labels come from the server, so no
 // translation runtime ships to the browser.

@@ -85,19 +85,22 @@ describe('a picked link on the site', () => {
 
   it('leaves out links with nowhere to go, and keeps a group with its sub-links', () => {
     const site = resolveNavigation({
-      menu: [
-        { label: 'Test A', type: 'page', page: 'courses' },
-        { label: 'Test B', type: 'program', program: 9 },
-        {
-          label: 'Test group',
-          children: [
-            { label: 'Test C', type: 'program', program: programs[1] },
-            { label: 'Test D', type: 'course', course: 3 },
-          ],
-        },
-      ],
+      header: {
+        left: [
+          { label: 'Test A', type: 'page', page: 'courses' },
+          { label: 'Test B', type: 'program', program: 9 },
+          {
+            label: 'Test group',
+            children: [
+              { label: 'Test C', type: 'program', program: programs[1] },
+              { label: 'Test D', type: 'course', course: 3 },
+            ],
+          },
+        ],
+      },
     })
-    expect(site.menu).toEqual([
+    expect(site.header.right).toEqual([])
+    expect(site.header.left).toEqual([
       { id: undefined, label: 'Test A', href: '/courses', children: [] },
       {
         id: undefined,

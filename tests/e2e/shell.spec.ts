@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Locator, test } from '@playwright/test'
 import { expectUsable } from './usable'
 
 // Header, mobile menu and footer (PR 5): landmarks, the skip link, the menu dialog and the logo.
@@ -241,6 +241,53 @@ test.describe('on a touch screen at 1180px', () => {
   })
 })
 
+/**
+ * The navigation items a visitor sees in `scope`, in order: each link's name and address, each
+ * group's button, and whether the item is one of a group's. The logo and «Свържете се» aren't in
+ * a list, so they don't count.
+ */
+const navItems = (scope: Locator) =>
+  scope
+    .locator('li a, li button')
+    .filter({ visible: true })
+    .evaluateAll((elements) =>
+      elements.map((element) => {
+        const text = element.cloneNode(true) as Element
+        for (const hidden of text.querySelectorAll('[aria-hidden="true"]')) hidden.remove()
+        return {
+          name: text.textContent?.trim(),
+          href: element.getAttribute('href'),
+          inGroup: Boolean(element.closest('li')?.parentElement?.closest('li')),
+        }
+      }),
+    )
+
+// The phone's menu is the desktop header's links, one to one (v0.83.0). Both are read from the
+// page, so the test holds whatever the CMS says.
+test('the phone menu has the header’s links: same names, addresses and order', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const banner = page.getByRole('banner')
+  const headerGroup = banner.getByRole('button', { name: 'Професионално обучение' })
+  await headerGroup.click()
+  await expect(headerGroup).toHaveAttribute('aria-expanded', 'true')
+  const header = await navItems(banner)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Меню', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Меню' })
+  const menuGroup = dialog.getByRole('button', { name: 'Професионално обучение' })
+  await menuGroup.click()
+  await expect(menuGroup).toHaveAttribute('aria-expanded', 'true')
+  const menu = await navItems(dialog)
+
+  // Not empty on both sides: links on each side of the logo, and the open group's own.
+  expect(header.filter((item) => !item.inGroup).length).toBeGreaterThan(1)
+  expect(header.filter((item) => item.inGroup).length).toBeGreaterThan(0)
+  expect(menu).toEqual(header)
+})
+
 test.describe('mobile menu', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
@@ -255,7 +302,7 @@ test.describe('mobile menu', () => {
     const dialog = page.getByRole('dialog', { name: 'Меню' })
     await expect(dialog).toBeVisible()
     await expect(button).toHaveAttribute('aria-expanded', 'true')
-    await expect(dialog.getByRole('link', { name: 'Курсове' })).toBeVisible()
+    await expect(dialog.getByRole('link', { name: 'Езикови курсове' })).toBeVisible()
 
     // The page behind is inert: Tab never reaches it. Past the last item, focus goes to the
     // browser's own controls (body here) and then back into the menu, as with any modal <dialog>.
@@ -291,7 +338,10 @@ test.describe('mobile menu', () => {
     await page.keyboard.press('Escape')
     await expect(group).toHaveAttribute('aria-expanded', 'false')
     await expect(dialog).toBeVisible()
-    await expect(dialog.getByRole('link', { name: 'Езици' })).toHaveAttribute('href', '/courses')
+    await expect(dialog.getByRole('link', { name: 'Езикови курсове' })).toHaveAttribute(
+      'href',
+      '/courses',
+    )
   })
 
   // Trello #25: left open while the window grew past the breakpoint, the menu stayed modal but

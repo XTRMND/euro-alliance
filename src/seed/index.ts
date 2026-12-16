@@ -76,7 +76,7 @@ export async function seed(payload: Payload) {
   } else noteSkipped(payload, 'global:inquiry-routing')
 
   const nav = await payload.findGlobal({ slug: 'navigation', locale: 'bg', depth: 0 })
-  if (isEmpty(nav.header) && isEmpty(nav.menu) && isEmpty(nav.footer)) {
+  if (isEmpty(nav.header) && isEmpty(nav.footer)) {
     await payload.updateGlobal({
       slug: 'navigation',
       locale: 'bg',

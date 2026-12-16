@@ -4,9 +4,9 @@ import { revalidateGlobal } from '@/hooks/revalidate'
 import { type LinkType, sitePageOptions } from '@/lib/nav-links'
 import messages from '@/messages/bg.json'
 
-// Header, mobile menu and footer links (docs/cms-schema.md § 7). Labels are content, so they live
-// here, not in messages/*.json. A header or menu link with sub-links is a disclosure button that
-// opens them (e.g. «Професионално обучение»); it has no address of its own.
+// Header and footer links (docs/cms-schema.md § 7); the phone's menu shows the header's (v0.83.0).
+// Labels are content, so they live here, not in messages/*.json. A header link with sub-links is a
+// disclosure button that opens them (e.g. «Професионално обучение»); it has no address of its own.
 // Links are picked, not typed (docs/admin-redesign.md, decision 10; src/lib/nav-links.ts): a
 // fixed page of the site, a programme, a course, or (the fallback) an address typed by hand.
 
@@ -159,6 +159,10 @@ export const Navigation: GlobalConfig = {
       tabs: [
         {
           label: 'Горна лента',
+          admin: {
+            description:
+              'Същите връзки са и менюто на телефона: първо тези вляво от логото, после тези вдясно.',
+          },
           fields: [
             {
               name: 'headerPreview',
@@ -187,10 +191,6 @@ export const Navigation: GlobalConfig = {
               ],
             },
           ],
-        },
-        {
-          label: 'Мобилно меню',
-          fields: [linksWithGroups('menu', 'Мобилно меню')],
         },
         {
           label: 'Долна част',
