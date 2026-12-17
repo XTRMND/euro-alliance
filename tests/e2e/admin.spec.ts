@@ -993,6 +993,62 @@ test('a published project shows on the Projects page, a draft doesn’t', async 
   }
 })
 
+// v0.88.0, the client: «като сложа лого на единия проект излиза и на съседния същото лого». A file
+// used in two places says so where it opens, from the logo field, and keeps its file.
+test('a file used by two projects says where it is, and keeps its file', async ({ page }) => {
+  await logIn(page)
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+    'base64',
+  )
+  const file = (name: string) => ({ name, mimeType: 'image/png', buffer: png })
+  const uploaded = await page.request.post('/api/media?locale=bg', {
+    multipart: {
+      _payload: JSON.stringify({ alt: 'Тестова лента E2E', kind: 'logo' }),
+      file: file('e2e-strip.png'),
+    },
+  })
+  expect(uploaded.ok()).toBe(true)
+  const { doc: logo } = (await uploaded.json()) as { doc: { id: number; filename: string } }
+  const projects: number[] = []
+  try {
+    for (const title of ['Тестов проект E2E А', 'Тестов проект E2E Б']) {
+      const created = await page.request.post('/api/funded-projects?locale=bg', {
+        data: { title, logoStrip: logo.id, _status: 'draft' },
+      })
+      expect(created.ok()).toBe(true)
+      projects.push(((await created.json()) as { doc: { id: number } }).doc.id)
+    }
+
+    await page.goto(`/admin/collections/funded-projects/${projects[0]}`)
+    // Payload's pencil beside the chosen file, which has no name of its own.
+    await page.locator('.upload-relationship-details__edit').first().click()
+    const note = page.getByRole('note').filter({ hasText: 'Този файл се използва на 2 места' })
+    await expect(note).toBeVisible()
+    await expect(note.getByRole('link')).toHaveText([
+      'Проект «Тестов проект E2E А»',
+      'Проект «Тестов проект E2E Б»',
+    ])
+    await expect(note).toContainText('Файлът не може да се смени оттук')
+    await axe(page, ['[role="note"]'])
+
+    // A new file, as the drawer sends it, is refused, and the old one stays.
+    const replaced = await page.request.patch(`/api/media/${logo.id}`, {
+      multipart: { _payload: '{}', file: file('e2e-other.png') },
+    })
+    expect(replaced.status()).toBe(400)
+    const { errors } = (await replaced.json()) as { errors: { message: string }[] }
+    expect(errors[0]?.message).toContain('Нов файл тук ще смени картинката навсякъде')
+    const kept = (await (await page.request.get(`/api/media/${logo.id}`)).json()) as {
+      filename: string
+    }
+    expect(kept.filename).toBe(logo.filename)
+  } finally {
+    for (const id of projects) await page.request.delete(`/api/funded-projects/${id}`)
+    await page.request.delete(`/api/media/${logo.id}`)
+  }
+})
+
 // Trello #28: «Скрий…» offers both ways of switching a course off; either applies at once.
 test('a course is switched off from its row: with its notice, or altogether', async ({
   page,

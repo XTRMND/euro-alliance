@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { anyone, isAdmin, isStaff } from '@/access'
 import { revalidateCollection } from '@/hooks/revalidate'
+import { keepSharedFile, mediaUsageEndpoint } from '@/hooks/shared-media'
 import { regenerateTints, removeTints } from '@/hooks/tints'
 import { missingFileIs404, uploadDirs } from '@/lib/media/storage'
 
@@ -31,13 +32,22 @@ export const Media: CollectionConfig = {
     ],
     adminThumbnail: 'thumbnail',
   },
+  endpoints: [mediaUsageEndpoint],
   hooks: {
+    // A file used in more than one place keeps its file (src/hooks/shared-media.ts).
+    beforeOperation: [keepSharedFile],
     // Pages that show a photo or logo read it with its tints, tagged with this collection.
     afterChange: [regenerateTints, revalidateCollection],
     afterDelete: [revalidateCollection],
     beforeDelete: [removeTints],
   },
   fields: [
+    {
+      // Where else the file is, and why it can't change here when it's shared.
+      name: 'usage',
+      type: 'ui',
+      admin: { components: { Field: '@/components/admin/edit/MediaUsage#MediaUsage' } },
+    },
     {
       name: 'alt',
       type: 'text',

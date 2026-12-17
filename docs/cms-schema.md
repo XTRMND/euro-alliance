@@ -300,6 +300,8 @@ The contact wizard doesn't refuse an inquiry for a stray character: `cleanVisito
 
 `media` is an upload collection with sharp. It has no menu item or library *(v0.6.0, decision 8: `admin.hidden`)*: a file is uploaded, and its alternative text filled in, from the photo field that uses it.
 
+**A file in more than one place keeps its file** *(v0.88.0)*: a duplicated record, or a file picked from the existing ones, shares the media record, and a new file put into it would change every place at once. The form of a file (the drawer behind the field's pencil) lists where it is used (`/api/media/:id/usage`, from the foreign keys to `media`, so arrays and blocks count; versions, tints and Payload's bookkeeping don't), and in more than one place a new file is refused before Payload touches the old one (`beforeOperation`, `src/hooks/shared-media.ts`), with what to do instead: remove it from the field there with «×» and upload the new one. Its alt text and kind still change everywhere: they describe the same picture.
+
 | Field | Notes |
 |---|---|
 | `alt` | **required** (localized). Decorative images aren't uploaded here; they live in the code. |
