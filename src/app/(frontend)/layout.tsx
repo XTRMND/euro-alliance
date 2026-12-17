@@ -16,6 +16,10 @@ import { handFontScript } from '@/styles/font-hand'
 import { fontVariables } from '@/styles/fonts'
 import '@/styles/tokens.css'
 import '@/styles/globals.css'
+// The 404's styles ride with the layout's: Next preloads a not-found boundary's stylesheet on
+// every page, and a preload no page applies is a console warning («preloaded … but not used»,
+// the user, 17.12.2026). 2 KB, and a 404 needs no request of its own.
+import './not-found.module.css'
 
 // Rendered on request: pages read the CMS through cached reads (src/lib/cms.ts) that Payload
 // hooks invalidate, so a build needs no database. CDN caching of whole pages comes with the CDN.
