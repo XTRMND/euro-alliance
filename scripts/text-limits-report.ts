@@ -2,6 +2,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 import { kindOf } from '@/fields/text-limits'
 import { richTextNodes, textValues } from '@/lib/text-fields'
+import { type CourseFields, courseRules } from '@/lib/course-rules'
 import { checkText, textKinds } from '@/lib/text-rules'
 
 // `pnpm text-limits:report` (Trello #29): every stored value that a text field's limits would
@@ -38,7 +39,11 @@ function check(
         : typeof value === 'string'
           ? value
           : ''
-    const verdict = checkText(text, rule)
+    // A course's own rules too (v0.89.0, src/lib/course-rules.ts): «Възрастни, …» under «Възрастни».
+    const courseRule = slug === 'courses' ? courseRules[path] : undefined
+    const checked = checkText(text, rule)
+    const verdict =
+      checked === true && courseRule && text ? courseRule(text, doc as CourseFields) : checked
     // A field's own `maxLength` can be below its kind's (the SEO title's 70).
     const own = 'maxLength' in field ? (field.maxLength as number | undefined) : undefined
     const tooLong = own !== undefined && [...text].length > own
