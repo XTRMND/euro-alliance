@@ -1,5 +1,5 @@
 import { createTranslator } from 'next-intl'
-import type { PayloadRequest, TaskConfig } from 'payload'
+import type { Payload, PayloadRequest, TaskConfig } from 'payload'
 import bg from '@/messages/bg.json'
 import type { Course, Profession, Inquiry } from '@/payload-types'
 
@@ -76,6 +76,32 @@ export const sendInquiryNotification: TaskConfig<{
   },
 }
 
+/**
+ * At most this many confirmations to one address a day (security audit M3): anyone can type
+ * someone else's address, so the form must not be a way to fill a stranger's inbox. The office
+ * still gets every inquiry.
+ */
+export const confirmationsPerDay = 3
+
+/** Whether an address has had its day's confirmations, counting this inquiry. */
+export async function confirmationsUsed(
+  payload: Payload,
+  email: string,
+  now = new Date(),
+): Promise<boolean> {
+  const { totalDocs } = await payload.count({
+    collection: 'inquiries',
+    where: {
+      and: [
+        { email: { equals: email } },
+        { createdAt: { greater_than: new Date(now.getTime() - 86_400_000).toISOString() } },
+      ],
+    },
+    overrideAccess: true,
+  })
+  return totalDocs > confirmationsPerDay
+}
+
 export const sendInquiryConfirmation: TaskConfig<{
   input: { inquiry: number }
   output: object
@@ -85,11 +111,11 @@ export const sendInquiryConfirmation: TaskConfig<{
   inputSchema: [{ name: 'inquiry', type: 'number', required: true }],
   handler: async ({ input, req }) => {
     const inquiry = await load(req, input.inquiry)
-    if (inquiry.email) {
+    if (inquiry.email && !(await confirmationsUsed(req.payload, inquiry.email))) {
       await req.payload.sendEmail({
         to: inquiry.email,
         subject: t('confirmationSubject'),
-        text: t('confirmationText', { name: inquiry.name ?? '' }),
+        text: t('confirmationText'),
       })
     }
     return { output: {} }

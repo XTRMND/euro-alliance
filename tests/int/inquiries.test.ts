@@ -2,6 +2,7 @@ import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { submitInquiry } from '@/lib/inquiry-submit'
+import { confirmationsPerDay, confirmationsUsed } from '@/jobs/inquiry-emails'
 import { deleteExpiredInquiries, retentionCutoff } from '@/jobs/retention'
 import { seed } from '@/seed'
 import { docx, docxType } from '../zip'
@@ -144,6 +145,31 @@ describe('submitting an inquiry', () => {
       overrideAccess: true,
     })
     expect(without.profession ?? null).toBeNull()
+  })
+
+  it('sends one address at most three confirmations a day (M3)', async () => {
+    const email = 'test-confirmations@example.bg'
+    for (let i = 0; i < confirmationsPerDay; i++) {
+      expect((await submitInquiry(payload, { ...visitor, topic: 'course', email }, [])).ok).toBe(
+        true,
+      )
+      expect(await confirmationsUsed(payload, email)).toBe(false)
+    }
+    await submitInquiry(payload, { ...visitor, topic: 'course', email }, [])
+    expect(await confirmationsUsed(payload, email)).toBe(true)
+    // A day later the count starts again.
+    expect(await confirmationsUsed(payload, email, new Date(Date.now() + 86_400_000 + 1000))).toBe(
+      false,
+    )
+  })
+
+  it('refuses an address that would add recipients to a mailto: link', async () => {
+    const result = await submitInquiry(
+      payload,
+      { ...visitor, topic: 'course', email: 'a?bcc=x@example.com' },
+      [],
+    )
+    expect(result).toEqual({ ok: false, errors: { email: 'email' } })
   })
 
   it('names the missing and invalid fields', async () => {

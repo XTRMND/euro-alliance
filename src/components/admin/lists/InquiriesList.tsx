@@ -14,6 +14,7 @@ import {
 import type { Inquiry } from '@/payload-types'
 import { retentionDays } from '@/jobs/retention'
 import { downloadName } from '@/lib/download-name'
+import { mailtoHref } from '@/lib/email-address'
 import { ContractToggle, DeleteInquiry, Notes, StatusSelect } from './InquiryControls'
 import { InquiryFiles } from './InquiryFiles'
 import { NavSelect } from './NavSelect'
@@ -267,7 +268,7 @@ function Detail({
         </>
       ),
     ],
-    ['Имейл', inquiry.email && <a href={`mailto:${inquiry.email}`}>{inquiry.email}</a>],
+    ['Имейл', inquiry.email && <a href={mailtoHref(inquiry.email)}>{inquiry.email}</a>],
     ['Телефон', inquiry.phone && <a href={telHref(inquiry.phone)}>{inquiry.phone}</a>],
   ]
 
@@ -300,7 +301,7 @@ function Detail({
         </div>
         <StatusSelect key={`status-${inquiry.id}`} id={inquiry.id} status={inquiry.status} />
         {inquiry.email && (
-          <a href={`mailto:${inquiry.email}`} className={list.primary}>
+          <a href={mailtoHref(inquiry.email)} className={list.primary}>
             Отговори по имейл
           </a>
         )}

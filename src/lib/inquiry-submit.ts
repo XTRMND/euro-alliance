@@ -3,7 +3,6 @@ import { type Payload, ValidationError } from 'payload'
 import sharp from 'sharp'
 import {
   acceptedFile,
-  emailPattern,
   type InquiryOffice,
   type InquiryTopic,
   inquiryOffices,
@@ -18,6 +17,7 @@ import {
 } from './inquiries'
 import { cleanVisitorText, textKinds } from './text-rules'
 import { inspectFile, storedExtension } from './upload-checks'
+import { plainEmail } from './email-address'
 
 // Stores an inquiry from the contact wizard (docs/cms-schema.md § 3, § 5): checks it, stores the
 // files and the inquiry, and queues its two emails. The server action calls it; integration tests
@@ -93,7 +93,8 @@ export function validateInquiry(input: InquiryInput, files: InquiryFileInput[], 
   const errors: Partial<Record<string, FieldError>> = {}
   const topic = inquiryTopics.find((value) => value === input.topic) as InquiryTopic | undefined
   const office = inquiryOffices.find((value) => value === input.office) as InquiryOffice | undefined
-  const email = text(input.email, 200)
+  const typed = text(input.email, 300)
+  const email = typed ? (plainEmail(typed) ?? typed) : ''
   const phone = cleanPhone(input.phone)
   // Only a translation has a day it's needed by; any other topic's is dropped.
   const neededBy = topic === 'translation' ? text(input.neededBy, 10) : ''
@@ -102,7 +103,7 @@ export function validateInquiry(input: InquiryInput, files: InquiryFileInput[], 
   if (topic === 'translation' && !office) errors.office = 'required'
   if (!visitorName(input.name)) errors.name = 'required'
   if (!email) errors.email = 'required'
-  else if (!emailPattern.test(email)) errors.email = 'email'
+  else if (!plainEmail(email)) errors.email = 'email'
   if (phone && (!validPhone(phone) || phone.length > textKinds.phone.max)) errors.phone = 'phone'
   if (!input.privacyAck) errors.privacyAck = 'privacy'
   if (neededBy && !validNeededBy(neededBy, now)) errors.neededBy = 'date'

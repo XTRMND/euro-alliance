@@ -1,3 +1,4 @@
+import { maxEmailLength, plainEmail } from './email-address'
 // «Уведоми ме» (Trello #55): a visitor leaves an e-mail to hear when a course's or a programme's
 // next group is announced. This file is the one schema for what the public form may send, used by
 // the server action; the browser's own check is only for the visitor's convenience. Nothing here
@@ -35,25 +36,9 @@ export type NotifyParsed =
   /** Not something the form sends: answered with the generic error, nothing stored. */
   | { ok: false; reason: 'malformed' }
 
-export const maxEmailLength = 254
-const maxLocalLength = 64
-
-// One address in the plain form people type: a local part of letters, digits and the usual
-// punctuation, an @, and a domain of labels with at least one dot. No spaces, quotes, brackets,
-// commas or control characters, so no second address, no display name and no header can ride in.
-const emailPattern =
-  /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/
-
-/** The address as stored (trimmed, lower case), or null when it isn't one plain address. */
-export function normalEmail(value: string): string | null {
-  const email = value.trim().toLowerCase()
-  if (email.length === 0 || email.length > maxEmailLength) return null
-  if (!emailPattern.test(email)) return null
-  const [local, domain] = email.split('@')
-  if (local.length > maxLocalLength || local.startsWith('.') || local.endsWith('.')) return null
-  if (local.includes('..') || !/[a-z]/.test(domain.split('.').at(-1) ?? '')) return null
-  return email
-}
+// The address check is shared with the contact wizard (src/lib/email.ts).
+export { maxEmailLength }
+export const normalEmail = plainEmail
 
 /** «course:angliyski-a2» or «program:12»: what the page put in the hidden field. */
 export function parseTarget(value: string): NotifyTarget | null {
