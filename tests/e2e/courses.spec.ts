@@ -106,10 +106,24 @@ test.describe('«Професионално обучение» without courses',
     await inquire.click()
     await expect(page).toHaveURL(/\/contact-us\?tema=kursove&profesia=/)
     await expect(page.getByRole('heading', { name: 'Детайли за обучението' })).toBeVisible()
-    await page.getByRole('button', { name: 'Напред' }).click()
-    await expect(page.getByRole('textbox', { name: /Съобщение/ })).toHaveValue(
-      'Интересувам се от професия „Оперативно счетоводство“ (041101).',
+    // «Курс» offers this profession, chosen, and no other (the user, 17.12.2026).
+    const course = page.getByRole('combobox', { name: 'Курс' })
+    await expect(course.locator('option:checked')).toHaveText(
+      '041101 Оперативно счетоводство (професия)',
     )
+    await expect(course.locator('option', { hasText: '(професия)' })).toHaveCount(1)
+    // Two degrees: «Степен» asks which.
+    const degree = page.getByRole('group', { name: 'Степен' })
+    await expect(degree.getByRole('radio')).toHaveCount(2)
+    await degree.getByText('III степен').click()
+    await page.getByRole('button', { name: 'Напред' }).click()
+    await expect(page.getByRole('textbox', { name: /Съобщение/ })).toHaveValue('')
+
+    // Without the profession's link, «Курс» has no profession at all.
+    await page.goto(`${routes.contact()}?tema=kursove`)
+    await expect(
+      page.getByRole('combobox', { name: 'Курс' }).locator('option', { hasText: '(професия)' }),
+    ).toHaveCount(0)
   })
 
   test('the licensed list is two columns on a desktop and one on a phone', async ({ page }) => {

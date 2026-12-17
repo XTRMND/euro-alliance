@@ -40,12 +40,20 @@ export type WizardCourse = {
   voucher: boolean
 }
 
+export type WizardProfession = { slug: string; label: string; degrees: string[] }
+
+/** «Курс»'s value for the profession, apart from the courses' slugs. */
+const professionValue = (slug: string) => `profession:${slug}`
+
 type WizardProps = {
   initialTopic?: InquiryTopic
   initialCourse?: string
   initialPair?: { from?: string; to?: string }
-  /** The message's opening text (a licensed profession's «Запитване →», Trello #67). */
-  initialMessage?: string
+  /**
+   * A licensed profession's «Запитване →» (Trello #67; the user, 17.12.2026): the profession is
+   * «Курс»'s first option, chosen, and only then; with more than one degree, «Степен» asks which.
+   */
+  initialProfession?: WizardProfession
   /** «Друго»'s subject (a teachers' programme's «Запитване →», Trello #68). */
   initialSubject?: string
   courses: WizardCourse[]
@@ -76,6 +84,7 @@ type Errors = Partial<Record<string, string>>
 const step2Fields: Record<WizardTopic, string[]> = {
   training: [
     'course',
+    'degree',
     'schedule',
     'levelKnown',
     'hasVoucher',
@@ -92,7 +101,7 @@ export function ContactWizard({
   initialTopic,
   initialCourse,
   initialPair,
-  initialMessage,
+  initialProfession,
   initialSubject,
   courses,
   translationLanguages,
@@ -119,9 +128,13 @@ export function ContactWizard({
   const [step, setStep] = useState<Step>(initialTopic ? 2 : 1)
   const [topic, setTopic] = useState<WizardTopic | undefined>(wizardTopicOf(initialTopic))
   const [values, setValues] = useState<Values>(() => ({
-    course: courses.some((course) => course.slug === initialCourse) ? initialCourse! : '',
+    course: initialProfession
+      ? professionValue(initialProfession.slug)
+      : courses.some((course) => course.slug === initialCourse)
+        ? initialCourse!
+        : '',
     kind: 'translation',
-    message: initialMessage ?? '',
+    message: '',
     subject: initialSubject ?? '',
     ...openingPair(translationLanguages, initialPair),
     testLanguage: testLanguages[0] ?? '',
@@ -170,6 +183,10 @@ export function ContactWizard({
   }
 
   const course = courses.find((item) => item.slug === values.course)
+  const profession =
+    initialProfession && values.course === professionValue(initialProfession.slug)
+      ? initialProfession
+      : undefined
   const forCompany = values.forCompany === 'yes'
 
   /**
@@ -266,6 +283,12 @@ export function ContactWizard({
         ? [
             [t('course.schedule'), course && values.schedule],
             [
+              t('profession.degree'),
+              profession && values.degree
+                ? t('profession.degreeOption', { degree: values.degree })
+                : undefined,
+            ],
+            [
               t('course.levelKnown'),
               course?.askLevel
                 ? values.levelKnown === 'yes'
@@ -332,7 +355,8 @@ export function ContactWizard({
         office: topic === 'translation' ? values.office : undefined,
         neededBy:
           topic === 'translation' ? typedDay(values.neededBy ?? '') || undefined : undefined,
-        course: topic === 'training' ? values.course || undefined : undefined,
+        course: topic === 'training' && !profession ? values.course || undefined : undefined,
+        profession: topic === 'training' && profession ? profession.slug : undefined,
         name: values.name,
         email,
         phone,
@@ -557,9 +581,29 @@ export function ContactWizard({
               {select(
                 'course',
                 t('course.course'),
-                courses.map((item) => ({ value: item.slug, label: item.label })),
+                [
+                  ...(initialProfession
+                    ? [
+                        {
+                          value: professionValue(initialProfession.slug),
+                          label: initialProfession.label,
+                        },
+                      ]
+                    : []),
+                  ...courses.map((item) => ({ value: item.slug, label: item.label })),
+                ],
                 t('training.anyCourse'),
               )}
+              {profession &&
+                profession.degrees.length > 1 &&
+                radios(
+                  'degree',
+                  t('profession.degree'),
+                  profession.degrees.map((degree) => ({
+                    value: degree,
+                    label: t('profession.degreeOption', { degree }),
+                  })),
+                )}
               {course &&
                 course.schedules.length > 1 &&
                 radios(

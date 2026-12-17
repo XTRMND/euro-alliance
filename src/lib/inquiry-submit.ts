@@ -27,6 +27,8 @@ export type InquiryInput = {
   topic?: string
   office?: string
   course?: string
+  /** A licensed profession's slug, from its «Запитване →» (the wizard's «Курс»). */
+  profession?: string
   /** The day a translation is needed by, «2026-11-21». Optional. */
   neededBy?: string
   name?: string
@@ -168,6 +170,19 @@ export async function submitInquiry(
       ).docs[0]
     : undefined
 
+  const profession =
+    input.profession && !course
+      ? (
+          await payload.find({
+            collection: 'professions',
+            where: { slug: { equals: input.profession } },
+            depth: 0,
+            limit: 1,
+            overrideAccess: false,
+          })
+        ).docs[0]
+      : undefined
+
   // Every image is checked before anything is stored, so a refused file leaves nothing behind.
   const cleaned: InquiryFileInput[] = []
   for (const file of topic === 'translation' ? files : []) {
@@ -211,6 +226,7 @@ export async function submitInquiry(
       topic,
       office: topic === 'translation' ? office : undefined,
       course: course?.id,
+      profession: profession?.id,
       neededBy: neededBy ? neededByDate(neededBy) : undefined,
       name: visitorName(input.name),
       email,

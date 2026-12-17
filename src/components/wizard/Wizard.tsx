@@ -11,7 +11,7 @@ import { startOfTodayInSofia } from '@/lib/format'
 import type { InquiryTopic } from '@/lib/inquiries'
 import { languages, routes } from '@/lib/routes'
 import type { SiteCourse } from '@/lib/course-state'
-import { ContactWizard, type WizardCourse } from './ContactWizard'
+import { ContactWizard, type WizardCourse, type WizardProfession } from './ContactWizard'
 import { scheduleText } from '@/lib/group-schedule'
 import { scheduleWords } from '@/lib/schedule-words'
 
@@ -33,8 +33,8 @@ type WizardProps = {
   /** A course to preselect, even if it isn't listed any more (its own page). */
   initialCourse?: SiteCourse
   initialPair?: { from?: string; to?: string }
-  /** The message's opening text, which the visitor may change («Интересувам се от професия …»). */
-  initialMessage?: string
+  /** A licensed profession's «Запитване →»: «Курс» offers it, chosen (ContactWizard). */
+  initialProfession?: WizardProfession
   /** «Друго»'s subject, which the visitor may change (a teachers' programme, Trello #68). */
   initialSubject?: string
   sourcePage: string
@@ -46,7 +46,7 @@ export async function Wizard({
   initialTopic,
   initialCourse,
   initialPair,
-  initialMessage,
+  initialProfession,
   initialSubject,
   sourcePage,
   headingLevel,
@@ -118,7 +118,7 @@ export async function Wizard({
         initialTopic={initialTopic}
         initialCourse={initialCourse?.slug ?? undefined}
         initialPair={initialPair}
-        initialMessage={initialMessage}
+        initialProfession={initialProfession}
         initialSubject={initialSubject}
         courses={courses}
         translationLanguages={translationLanguages}

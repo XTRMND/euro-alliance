@@ -23,6 +23,7 @@ import styles from './page.module.css'
 import { pageMetadata } from '@/lib/seo'
 import landing from '@/styles/landing.module.css'
 import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
+import { professionDegrees } from '@/lib/professions'
 
 // Contact (119:1795 / 121:1145; the body is Option A, 513:2 / 515:63, docs/contact-offices.md):
 // the hero, the wizard beside the offices, and «Как да ни намерите». The wizard keeps its own
@@ -54,7 +55,7 @@ export default async function ContactPage({ searchParams }: PageProps<'/contact-
   const topic = topicFromQuery(params[queryParams.topic])
   const courseSlug = first(params[queryParams.course])
   const course = courseSlug ? await getCourse(courseSlug) : null
-  // «Запитване →» on a licensed profession (Trello #67): the message names it.
+  // «Запитване →» on a licensed profession (Trello #67): «Курс» offers it, chosen.
   const professionSlug = first(params[queryParams.profession])
   const profession = professionSlug
     ? (await getProfessions()).find((item) => item.slug === professionSlug)
@@ -100,9 +101,16 @@ export default async function ContactPage({ searchParams }: PageProps<'/contact-
           <Wizard
             initialTopic={topic ?? (course ? 'course' : undefined)}
             initialCourse={course ?? undefined}
-            initialMessage={
+            initialProfession={
               profession
-                ? t('wizard.professionMessage', { name: profession.name, code: profession.code })
+                ? {
+                    slug: profession.slug ?? '',
+                    label: t('wizard.profession.option', {
+                      name: profession.name,
+                      code: profession.code,
+                    }),
+                    degrees: professionDegrees(profession.degrees),
+                  }
                 : undefined
             }
             initialSubject={
