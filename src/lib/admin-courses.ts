@@ -1,3 +1,4 @@
+import { priceLabelNames } from '@/lib/price-labels'
 import { type Availability, availabilityOf } from './availability'
 import { type CourseState, type SiteCourse, courseState } from './course-state'
 import { type CardTag, levelText } from './course-levels'
@@ -108,7 +109,7 @@ export function courseRow(
       : state.price
         ? formatPrice(state.price.price, state.price.currency)
         : undefined,
-    priceLabel: course.free ? undefined : state.price?.label || undefined,
+    priceLabel: course.free || !state.price?.label ? undefined : priceLabelNames[state.price.label],
   }
 }
 

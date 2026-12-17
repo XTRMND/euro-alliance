@@ -1028,9 +1028,9 @@ export interface Price {
    */
   regularPrice?: number | null;
   /**
-   * Например «Промоция», «Базова цена», «Стойност на ваучера».
+   * Какво е цената. Показва се под нея.
    */
-  label?: string | null;
+  label?: ('base' | 'promotion' | 'voucherValue' | 'wholeCourse') | null;
   /**
    * Например «или 495 € на ниво при самостоятелно плащане».
    */

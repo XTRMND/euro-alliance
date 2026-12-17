@@ -38,7 +38,7 @@ const price: Price = {
   group: 1,
   price: 100,
   currency: 'EUR',
-  label: 'тестов етикет',
+  label: 'promotion',
   updatedAt: '',
   createdAt: '',
 }

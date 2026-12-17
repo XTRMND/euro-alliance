@@ -344,7 +344,7 @@ test('prices are typed in place and stored only on «Запази промени
     await base.fill('1234,5')
     await ofGroup.fill('999')
     await page.getByLabel('Редовна цена: Тестов курс Цени, Група · 03.11.2099').fill('1234,5')
-    await page.getByLabel('Етикет: Тестов курс Цени, Група · 03.11.2099').fill('тестов етикет')
+    await page.getByLabel('Етикет: Тестов курс Цени, Група · 03.11.2099').selectOption('Промоция')
     await expect(page.locator('[data-admin="list"]').getByRole('status')).toHaveText(
       '2 незаписани промени',
     )
@@ -363,7 +363,7 @@ test('prices are typed in place and stored only on «Запази промени
     await expect.poll(async () => (await stored()).length).toBe(2)
     const prices = await stored()
     expect(prices.map((price) => price.price).sort((a, b) => a - b)).toEqual([999, 1234.5])
-    expect(prices.find((price) => price.group)?.label).toBe('тестов етикет')
+    expect(prices.find((price) => price.group)?.label).toBe('promotion')
 
     // «Промоции» keeps the group's row (it has a regular price), not the base price.
     await page.getByRole('button', { name: 'Промоции' }).click()
@@ -374,7 +374,7 @@ test('prices are typed in place and stored only on «Запази промени
     // An emptied row deletes its price.
     await ofGroup.fill('')
     await page.getByLabel('Редовна цена: Тестов курс Цени, Група · 03.11.2099').fill('')
-    await page.getByLabel('Етикет: Тестов курс Цени, Група · 03.11.2099').fill('')
+    await page.getByLabel('Етикет: Тестов курс Цени, Група · 03.11.2099').selectOption('')
     await save.click()
     await expect(save).toBeDisabled()
     await expect.poll(async () => (await stored()).length).toBe(1)

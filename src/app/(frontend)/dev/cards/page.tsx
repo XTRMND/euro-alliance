@@ -54,7 +54,7 @@ const courses = [
         start: '2099-01-15T12:00:00.000Z',
       },
     ],
-    prices: [{ ...priceBase, id: 1, group: 1, price: 100, label: 'тестов етикет' }],
+    prices: [{ ...priceBase, id: 1, group: 1, price: 100, label: 'promotion' }],
   }),
   course(2, {
     title: 'Тестов курс с дълго заглавие, което не се побира на два реда в картата',

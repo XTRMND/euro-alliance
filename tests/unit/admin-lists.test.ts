@@ -22,7 +22,7 @@ const course = (fields: Partial<SiteCourse> & { _status?: string }): SiteCourse 
   }) as SiteCourse
 const group = (id: number, start: string, fields: Partial<CourseGroup> = {}) =>
   ({ id, course: 1, start, ...fields }) as CourseGroup
-const price = (amount: number, groupId: number | null, label?: string) =>
+const price = (amount: number, groupId: number | null, label?: Price['label']) =>
   ({ id: 1, course: 1, group: groupId, price: amount, currency: 'EUR', label }) as Price
 
 describe('a course as a row', () => {
@@ -33,7 +33,7 @@ describe('a course as a row', () => {
         format: 'online',
         levelFrom: 'B2',
         groups: [group(7, '2026-11-03T00:00:00.000Z', { seats: 5 })],
-        prices: [price(495, 7, 'промоция')],
+        prices: [price(495, 7, 'promotion')],
       }),
       today,
     )
@@ -44,7 +44,7 @@ describe('a course as a row', () => {
       running: false,
       seats: 5,
       price: formatPrice(495),
-      priceLabel: 'промоция',
+      priceLabel: 'Промоция',
       draft: false,
     })
   })

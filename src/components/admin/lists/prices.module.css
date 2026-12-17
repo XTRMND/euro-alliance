@@ -86,7 +86,8 @@
   border-style: dashed;
 }
 
-.input input {
+.input input,
+.input select {
   flex: 1 1 0;
   width: 100%;
   min-width: 0;

@@ -17,6 +17,7 @@ import {
   unsavedLabel,
 } from '@/lib/admin-prices'
 import list from './list.module.css'
+import { priceLabelOptions } from '@/lib/price-labels'
 import styles from './prices.module.css'
 
 // The «Цени» screen's table (370:1398): each row's price, regular price, label and note are typed
@@ -266,23 +267,42 @@ export function PricesEditor({ rows, locale, courseBase }: PricesEditorProps) {
                               const invalid = error?.field === column.field
                               return (
                                 <td key={column.field}>
-                                  <span className={styles.input} data-money={column.money}>
-                                    <input
-                                      type="text"
-                                      inputMode={column.money ? 'decimal' : undefined}
-                                      value={values[column.field]}
-                                      placeholder="—"
-                                      aria-label={`${column.label}: ${name}`}
-                                      aria-invalid={invalid || undefined}
-                                      aria-describedby={invalid ? `error-${row.key}` : undefined}
-                                      onChange={(e) => change(row, column.field, e.target.value)}
-                                    />
-                                    {column.money && (
-                                      <span aria-hidden="true">
-                                        {row.currency === 'BGN' ? 'лв.' : '€'}
-                                      </span>
-                                    )}
-                                  </span>
+                                  {column.field === 'label' ? (
+                                    <span className={styles.input}>
+                                      <select
+                                        value={values.label}
+                                        aria-label={`${column.label}: ${name}`}
+                                        aria-invalid={invalid || undefined}
+                                        aria-describedby={invalid ? `error-${row.key}` : undefined}
+                                        onChange={(e) => change(row, 'label', e.target.value)}
+                                      >
+                                        <option value="">—</option>
+                                        {priceLabelOptions.map((option) => (
+                                          <option key={option.value} value={option.value}>
+                                            {option.label}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </span>
+                                  ) : (
+                                    <span className={styles.input} data-money={column.money}>
+                                      <input
+                                        type="text"
+                                        inputMode={column.money ? 'decimal' : undefined}
+                                        value={values[column.field]}
+                                        placeholder="—"
+                                        aria-label={`${column.label}: ${name}`}
+                                        aria-invalid={invalid || undefined}
+                                        aria-describedby={invalid ? `error-${row.key}` : undefined}
+                                        onChange={(e) => change(row, column.field, e.target.value)}
+                                      />
+                                      {column.money && (
+                                        <span aria-hidden="true">
+                                          {row.currency === 'BGN' ? 'лв.' : '€'}
+                                        </span>
+                                      )}
+                                    </span>
+                                  )}
                                   {invalid && (
                                     <span id={`error-${row.key}`} className={styles.error}>
                                       {error.message}

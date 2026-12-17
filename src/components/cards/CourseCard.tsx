@@ -131,7 +131,9 @@ export async function CourseCard({
           {state.price && state.pricing !== 'free' && (
             <p className={styles.price}>
               {formatPrice(state.price.price, state.price.currency)}
-              {state.price.label && <span className={styles.note}>{state.price.label}</span>}
+              {state.price.label && (
+                <span className={styles.note}>{t(`course.priceLabel.${state.price.label}`)}</span>
+              )}
             </p>
           )}
           {state.status === 'none' && state.pricing === 'none' && (

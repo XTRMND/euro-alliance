@@ -88,6 +88,12 @@
     },
     "checkLevel": "Check your level",
     "regularPrice": "Regular price <old>{price}</old>",
+    "priceLabel": {
+      "base": "base price",
+      "promotion": "promotion",
+      "voucherValue": "voucher value",
+      "wholeCourse": "for the whole course"
+    },
     "voucherValue": "voucher value",
     "voucherNote": "Can be paid in full with an Employment Agency voucher.",
     "enrolVoucher": "Enrol with a voucher",
