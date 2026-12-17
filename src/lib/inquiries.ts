@@ -115,24 +115,31 @@ export function looksLikeSpam(honeypot: string, startedAt: number, now = Date.no
 
 /** At most `limit` submissions per key in `windowMs` (per server instance). */
 export function rateLimiter(limit = 5, windowMs = 10 * 60 * 1000, maxKeys = 10_000) {
-  // The map's order is the order its keys were last seen (each is taken out and put back): past
-  // `maxKeys`, the one quiet the longest is forgotten, one step a call, whatever the count (M6;
-  // until v0.97.5 every call past 10 000 keys went through all of them).
-  const hits = new Map<string, number[]>()
-  const keep = (key: string, times: number[]) => {
-    hits.delete(key)
-    hits.set(key, times)
-    while (hits.size > maxKeys) hits.delete(hits.keys().next().value!)
-  }
+  // Two generations of keys (M6): those seen since the last turn, and those of the turn before.
+  // A key seen again moves to the new one; once the new one holds `maxKeys`, the old one is
+  // forgotten whole, so a key quiet for two turns goes and the busy ones stay, and the last
+  // `maxKeys` keys (at most twice that) are always held. Each call is a lookup or two, whatever
+  // the count: until v0.97.5 every call past 10 000 keys went through all of them, and taking the
+  // oldest key out of one Map (delete, then `keys().next()`) slowed V8 to seconds a call under a
+  // flood of new keys.
+  const generation = Math.max(1, maxKeys)
+  let current = new Map<string, number[]>()
+  let previous = new Map<string, number[]>()
   return (key: string, now = Date.now()): boolean => {
-    const recent = (hits.get(key) ?? []).filter((time) => now - time < windowMs)
-    if (recent.length >= limit) {
-      keep(key, recent)
-      return false
+    const recent = (current.get(key) ?? previous.get(key) ?? []).filter(
+      (time) => now - time < windowMs,
+    )
+    const allowed = recent.length < limit
+    if (allowed) recent.push(now)
+    if (!current.has(key)) {
+      previous.delete(key)
+      if (current.size >= generation) {
+        previous = current
+        current = new Map()
+      }
     }
-    recent.push(now)
-    keep(key, recent)
-    return true
+    current.set(key, recent)
+    return allowed
   }
 }
 
