@@ -265,7 +265,7 @@ Waiting on the client:
 - The farmers' EU logo strip (Strategic Plan 2023–2027) is Figma's image: is it their official file? (PR 13)
 - The farmers' course «Включено»: the old page says «Безплатно настаняване, изхранване, пътуване и транспорт», the frame «обучение, настаняване в хотел, изхранване и кафе-паузи» (v0.43.0). The 50 h course's own text; the degrees' full hours, for «X от Y ч.»; the profession's brochure as a PDF (v0.41.0, v0.43.0).
 - «Политика по качеството (EN ISO 9001)»: the policy's file. The licences' scans are low resolution: the originals (PR 16).
-- The policies: the date each text took effect, and what they promise against what the site does (essential cookies, how long translation documents and inquiries are kept, the hosting provider, the recipients) (PR 17).
+- The policies: the date each text took effect (since v0.96.1 «Последна актуализация» shows the day the text last changed here, 11.12.2026 and 01.11.2026, and follows every change of the text), and what they promise against what the site does (essential cookies, how long translation documents and inquiries are kept, the hosting provider, the recipients) (PR 17).
 - The EU funding notice is out of the footer at their wish: is the project's card under «За нас» enough for the grant's publicity rules? (v0.27.0)
 - Projects: Sub-measure 1.1 and BG06RDNP001-1.001-0031, one project or two? The logo strips' alt texts are drafts (v0.38.0).
 - The logo: a mark for the favicon, the map pins and the admin (they sent none), and whether the site's navy and sand should follow the logo's (v0.23.0).

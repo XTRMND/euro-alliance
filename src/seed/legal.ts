@@ -169,9 +169,17 @@ const cookies: Section[] = [
   },
 ]
 
+/**
+ * «Последна актуализация»: the day each text last changed here (git: v0.80.1 for the privacy
+ * policy, 11.12.2026; the cookie policy as written in PR 17, 01.11.2026). Change it with the text.
+ * In the admin the date follows a text change on its own (src/collections/LegalPages.ts).
+ */
+const sofiaDay = (day: string) => new Date(`${day}T00:00:00+02:00`).toISOString()
+
 export const legalPages = [
   {
     page: 'privacy' as const,
+    updatedOn: sofiaDay('2026-12-11'),
     title: 'Защита на личните данни',
     highlight: 'личните данни',
     kicker,
@@ -179,6 +187,7 @@ export const legalPages = [
   },
   {
     page: 'cookies' as const,
+    updatedOn: sofiaDay('2026-11-01'),
     title: 'Политика за бисквитките',
     highlight: 'бисквитките',
     kicker,

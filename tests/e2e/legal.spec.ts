@@ -46,3 +46,12 @@ test('on a phone the contents open in a box', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Лични данни' })).toBeInViewport()
   await expect(toggle).toHaveAttribute('aria-expanded', 'false')
 })
+
+// The policies promise «дата на последната промяна» (v0.96.1): the day each seeded text last
+// changed.
+test('each policy shows the date of its last change', async ({ page }) => {
+  await page.goto(routes.privacy())
+  await expect(page.getByText('Последна актуализация: 11.12.2026')).toBeVisible()
+  await page.goto(routes.cookies())
+  await expect(page.getByText('Последна актуализация: 01.11.2026')).toBeVisible()
+})
