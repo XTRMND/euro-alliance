@@ -1,5 +1,6 @@
 'use client'
 
+import { priceLabelNames } from '@/lib/price-labels'
 import { Link, useDocumentInfo, useLocale } from '@payloadcms/ui'
 import { useEffect, useState } from 'react'
 import { formatDateLong, formatPrice } from '@/lib/format'
@@ -56,7 +57,7 @@ export function PricesSummary() {
                       ? formatPrice(price.regularPrice, price.currency)
                       : '—'}
                   </td>
-                  <td>{price.label || '—'}</td>
+                  <td>{price.label ? priceLabelNames[price.label] : '—'}</td>
                   <td>{price.note || '—'}</td>
                 </tr>
               )

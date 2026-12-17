@@ -1,6 +1,7 @@
 import type { Access, CollectionBeforeValidateHook, CollectionConfig, Where } from 'payload'
 import { ValidationError } from 'payload'
 import { isStaff } from '@/access'
+import { priceLabelOptions } from '@/lib/price-labels'
 import { adminEditedAtField, markAdminEdit } from '@/hooks/admin-edits'
 import { revalidateCollection, revalidateCourses } from '@/hooks/revalidate'
 
@@ -155,10 +156,10 @@ export const Prices: CollectionConfig = {
       fields: [
         {
           name: 'label',
-          type: 'text',
+          type: 'select',
           label: 'Етикет',
-          localized: true,
-          admin: { description: 'Например «Промоция», «Базова цена», «Стойност на ваучера».' },
+          options: priceLabelOptions,
+          admin: { description: 'Какво е цената. Показва се под нея.' },
         },
         {
           name: 'note',

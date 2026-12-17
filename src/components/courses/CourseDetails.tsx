@@ -150,7 +150,11 @@ export async function CourseDetails({
     .map((group) => ({ ...group, fields: group.fields.filter((field) => field.value) }))
     .filter((group) => group.fields.length > 0)
 
-  const label = price?.label || (state.pricing === 'voucher' ? t('voucherValue') : undefined)
+  const label = price?.label
+    ? t(`priceLabel.${price.label}`)
+    : state.pricing === 'voucher'
+      ? t('voucherValue')
+      : undefined
   const note = state.status === 'upcoming' && state.seats === 0 ? t('closedNote') : label
 
   return (

@@ -13,6 +13,7 @@
 // Prints the counts per collection and the missing-fields report at the end.
 //   SEED_TARGET=staging pnpm seed:staging --dry-run   what it would write; writes nothing
 //   SEED_TARGET=staging pnpm seed:staging             writes
+import { priceLabelOf } from '@/lib/price-labels'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import sharp from 'sharp'
@@ -514,6 +515,8 @@ console.log(`5/8 Courses (${fixtures.courses.length})…`)
         days?: string
         hours?: string
       }
+      // The old site's words («базова цена» …) as the choice they name (v0.95.1).
+      const label = priceLabelOf(typeof priceLabel === 'string' ? priceLabel : undefined)
       // A group the client gave after the import has no old address: it is its course's group
       // with that start (the farmers' two of January 2027, 11.12.2026).
       const which: Where = legacyUrl
@@ -542,7 +545,7 @@ console.log(`5/8 Courses (${fixtures.courses.length})…`)
         group: record.id,
         price,
         currency: currency ?? 'EUR',
-        ...(priceLabel ? { label: priceLabel } : {}),
+        ...(label ? { label } : {}),
       })
     }
   }

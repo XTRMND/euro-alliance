@@ -88,6 +88,12 @@
     },
     "checkLevel": "Провери нивото си",
     "regularPrice": "Редовна цена <old>{price}</old>",
+    "priceLabel": {
+      "base": "базова цена",
+      "promotion": "промоция",
+      "voucherValue": "стойност на ваучера",
+      "wholeCourse": "за целия курс"
+    },
     "voucherValue": "стойност на ваучера",
     "voucherNote": "Може да се плати изцяло с ваучер от Агенцията по заетостта.",
     "enrolVoucher": "Запиши се с ваучер",

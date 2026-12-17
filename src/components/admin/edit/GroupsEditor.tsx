@@ -1,5 +1,6 @@
 'use client'
 
+import { priceLabelNames } from '@/lib/price-labels'
 import { Link, useDocumentInfo, useLocale } from '@payloadcms/ui'
 import { useEffect, useState } from 'react'
 import { formatDateLong, formatPrice } from '@/lib/format'
@@ -450,7 +451,10 @@ export function GroupsEditor() {
                       </span>
                       {price && (
                         <strong>
-                          {[formatPrice(price.price, price.currency), price.label]
+                          {[
+                            formatPrice(price.price, price.currency),
+                            price.label && priceLabelNames[price.label],
+                          ]
                             .filter(Boolean)
                             .join(' · ')}
                         </strong>
