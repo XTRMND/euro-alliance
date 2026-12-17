@@ -80,7 +80,7 @@ import * as migration_20261216_141312_certificate_kind_validation from './202612
 import * as migration_20261217_120000_no_dashes from './20261217_120000_no_dashes';
 import * as migration_20261217_130410_course_choices from './20261217_130410_course_choices';
 import * as migration_20261217_132324_group_schedule from './20261217_132324_group_schedule';
-import * as migration_20261217_140000_footer_sitemap from './20261217_140000_footer_sitemap';
+import * as migration_20261217_135000_footer_sitemap from './20261217_135000_footer_sitemap';
 
 export const migrations = [
   {
@@ -494,8 +494,8 @@ export const migrations = [
     name: '20261217_132324_group_schedule',
   },
   {
-    up: migration_20261217_140000_footer_sitemap.up,
-    down: migration_20261217_140000_footer_sitemap.down,
-    name: '20261217_140000_footer_sitemap',
+    up: migration_20261217_135000_footer_sitemap.up,
+    down: migration_20261217_135000_footer_sitemap.down,
+    name: '20261217_135000_footer_sitemap',
   },
 ];
