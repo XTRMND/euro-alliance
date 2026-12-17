@@ -238,7 +238,7 @@ Built in PR 16 (`src/collections/Team.ts`): `name`, `role`, `photo` (upload → 
   - The visitor's address for the rate limits is the one our own proxy wrote into `X-Forwarded-For`, counted from the right by `TRUSTED_PROXY_HOPS` (`src/lib/client-ip.ts`).
 - **Proposed:** scan uploads with ClamAV if the user's servers can run it. Not built: PDFs aren't searched for scripts (fillable forms carry them legitimately).
 
-*(v0.46.0, Trello #18)* On an open translation inquiry the admin has «Преброй страниците»: the staff member's browser downloads each file and counts its standard pages there (1800 characters with spaces; DOCX, ODT, text and PDFs with a text layer; `src/lib/page-count.ts`, `src/lib/pdf-text.ts`). The server parses nothing and stores no count.
+*(v0.46.0, Trello #18; removed in v0.90.0)* «Преброй страниците», which counted a translation inquiry's standard pages in the staff member's browser, is gone: «too much that can break for a currently unnecessary feature» (the user, 17.12.2026). An inquiry's files are downloads only.
 
 ### Files (upload collection, public files, staff's list)
 
