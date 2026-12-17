@@ -102,6 +102,25 @@ test.describe('on a phone', () => {
   })
 })
 
+// A goal longer than the card's line on a phone wrapped nowhere and ran past the card (the user,
+// 17.12.2026, staging's «55 или 45 уч.часа в компютърен курс»): it wraps inside it.
+test('a long goal stays inside its card at 360px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto(devRoutes.patterns)
+  const card = page.getByRole('article').filter({ hasText: 'Тестов проект А' })
+  const box = (await card.boundingBox())!
+  const goals = card.getByRole('listitem')
+  await expect(goals).toHaveCount(2)
+  for (const goal of await goals.all()) {
+    const chip = (await goal.boundingBox())!
+    expect(chip.x).toBeGreaterThanOrEqual(box.x)
+    expect(chip.x + chip.width).toBeLessThanOrEqual(box.x + box.width)
+  }
+  // The short one stays on one line.
+  const short = (await goals.first().boundingBox())!
+  expect(short.height).toBeLessThan(40)
+})
+
 test.describe('without scripts', () => {
   test.use({ javaScriptEnabled: false })
 
