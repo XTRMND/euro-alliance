@@ -5,7 +5,7 @@ import { submitInquiry } from '@/lib/inquiry-submit'
 import { confirmationsPerDay, confirmationsUsed } from '@/jobs/inquiry-emails'
 import { deleteExpiredInquiries, orphanFiles, retentionCutoff } from '@/jobs/retention'
 import { seed } from '@/seed'
-import { docx, docxType } from '../zip'
+import { docx, docxType, oldOffice } from '../zip'
 
 // The contact wizard's server side against a real database: routing, private files, spam and
 // retention (PR 11's done-when). Visitors here are obviously fake.
@@ -329,6 +329,37 @@ describe('submitting an inquiry', () => {
     expect(
       (await payload.count({ collection: 'inquiry-files', overrideAccess: true })).totalDocs,
     ).toBe(before)
+  })
+
+  // Payload reads an old Word file's type as `application/x-cfb` (any Compound File); our own
+  // check is what tells a Word file from the rest (security audit, side note).
+  it('stores an old Word file, in an inquiry and in «Файлове»', async () => {
+    const doc = { name: 'molba.doc', type: 'application/msword', data: oldOffice('WordDocument') }
+    const result = await submitInquiry(
+      payload,
+      { ...visitor, topic: 'translation', office: 'plovdiv' },
+      [doc],
+    )
+    expect(result).toMatchObject({ ok: true })
+    const file = await payload.create({
+      collection: 'files',
+      data: { title: 'Test file A' },
+      file: {
+        name: 'molba.doc',
+        mimetype: 'application/msword',
+        data: doc.data,
+        size: doc.data.length,
+      },
+      overrideAccess: true,
+    })
+    expect(file.mimeType).toBe('application/msword')
+    expect(file.filename).toMatch(/\.doc$/)
+    await payload.delete({ collection: 'files', id: file.id, overrideAccess: true })
+    // An Excel file is a Compound File too, and still not a Word file.
+    const xls = { ...doc, data: oldOffice('Workbook') }
+    expect(
+      await submitInquiry(payload, { ...visitor, topic: 'translation', office: 'plovdiv' }, [xls]),
+    ).toEqual({ ok: false, errors: { files: 'fileType' } })
   })
 
   it('stores a file under a random name and keeps the visitor’s name as text', async () => {

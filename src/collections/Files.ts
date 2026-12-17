@@ -10,7 +10,7 @@ import { revalidateCollection } from '@/hooks/revalidate'
 import { fileHeaders, fileTypes, maxFileBytes, storedFileName } from '@/lib/files'
 import { sniffType } from '@/lib/inquiries'
 import { missingFileIs404, uploadDirs } from '@/lib/media/storage'
-import { inspectFile } from '@/lib/upload-checks'
+import { inspectFile, payloadTypes } from '@/lib/upload-checks'
 
 // Files to link to from a text (the client, 24.11.2026: «не мога да намеря къде се качват
 // файлове, за да направя линк към тях от текста»): a PDF or a Word document is uploaded here, and
@@ -88,7 +88,7 @@ export const Files: CollectionConfig = {
   upload: {
     staticDir: uploadDirs.files,
     handlers: [missingFileIs404('files')],
-    mimeTypes: Object.keys(fileTypes),
+    mimeTypes: payloadTypes(Object.keys(fileTypes)),
     pasteURL: false,
     modifyResponseHeaders: ({ headers }) => fileHeaders(headers),
   },
