@@ -10,6 +10,14 @@ export async function register() {
   // `next build` loads this file too, and a build needs no database.
   if (process.env.NEXT_PHASE === 'phase-production-build') return
 
+  // A server with a weak key doesn't start (security audit, Lows): its logs say why.
+  const { weakSecrets } = await import('./lib/secrets')
+  const weak = weakSecrets()
+  if (weak.length) {
+    console.error(`The server won't start: ${weak.join(' ')}`)
+    process.exit(1)
+  }
+
   const [{ getPayload }, { default: config }] = await Promise.all([
     import('payload'),
     import('@payload-config'),

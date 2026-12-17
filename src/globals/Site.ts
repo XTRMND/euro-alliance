@@ -16,7 +16,14 @@ export const Site: GlobalConfig = {
     { name: 'name', type: 'text', label: 'Име', localized: true },
     { name: 'legalName', type: 'text', label: 'Юридическо име', localized: true },
     { name: 'companyId', type: 'text', label: 'ЕИК' },
-    { name: 'facebook', type: 'text', label: 'Facebook (адрес)' },
+    {
+      name: 'facebook',
+      type: 'text',
+      label: 'Facebook (адрес)',
+      // An https address, nothing a click would run (security audit, Lows).
+      validate: (value: string | null | undefined) =>
+        !value || /^https:\/\/[^/\\\s]+\//.test(value) || 'Адрес, започващ с https://.',
+    },
     {
       type: 'row',
       fields: [

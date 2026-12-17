@@ -17,7 +17,8 @@ env:
   NEXT_TELEMETRY_DISABLED: 1
   DATABASE_URL: postgres://euro_alliance:euro_alliance@localhost:5432/euro_alliance
   # Only for CI's throwaway databases.
-  PAYLOAD_SECRET: ci-only-not-a-secret
+  # 32 characters or more, or the built server won't start (src/lib/secrets.ts).
+  PAYLOAD_SECRET: ci-only-key-that-signs-nothing-real-0123456789
 
 jobs:
   # One PR per version (docs/git-workflow.md § 6): the PR raises package.json's version above the

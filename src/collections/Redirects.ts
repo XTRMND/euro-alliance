@@ -1,10 +1,12 @@
 import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 import { isAdmin, isStaff } from '@/access'
+import { sitePathOrHttps } from '@/lib/link-schemes'
 import { fromTransliterated, isSitePath, normalizePath, staticRedirects } from '@/lib/redirects'
 
 /** A path or an https address, and never an address that redirects again. */
 const validateTarget: TextFieldSingleValidation = async (value, { req }) => {
-  if (!value || !/^(\/|https:\/\/)/.test(value)) return 'Път, започващ с /, или https:// адрес.'
+  // Not «//host» or «/\\host», which a browser reads as another site (security audit, Lows).
+  if (!value || !sitePathOrHttps(value)) return 'Път, започващ с /, или https:// адрес.'
   if (!value.startsWith('/')) return true
   const path = normalizePath(value.split(/[?#]/)[0])
   if (staticRedirects[path] || fromTransliterated(path)) {

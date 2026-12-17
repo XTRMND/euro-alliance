@@ -1,5 +1,6 @@
 import type { SerializedListItemNode } from '@payloadcms/richtext-lexical'
-import { type JSXConvertersFunction, RichText } from '@payloadcms/richtext-lexical/react'
+import type { JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
+import { RichText } from '@/components/richtext/RichText'
 import { withHighlight } from '@/components/patterns/Highlight'
 import { List } from '@/components/patterns/List'
 import { Sticker, type StickerTopic } from '@/components/visuals/Sticker'

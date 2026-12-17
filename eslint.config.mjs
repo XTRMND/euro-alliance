@@ -8,6 +8,25 @@ export default defineConfig([
   ...nextTs,
   prettier,
   {
+    // Rich text is drawn through src/components/richtext/RichText.tsx, which checks its links.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/components/richtext/RichText.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@payloadcms/richtext-lexical/react',
+              importNames: ['RichText'],
+              message: 'Use RichText from @/components/richtext/RichText (it checks links).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // CommonJS config files (Lighthouse CI loads them with require).
     files: ['**/*.cjs'],
     rules: { '@typescript-eslint/no-require-imports': 'off' },

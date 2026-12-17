@@ -52,14 +52,15 @@ const latin: Record<string, string> = {
 
 /**
  * The name a file is stored under: a readable part from the name it came with (Latin letters,
- * digits and dashes only), eight random characters, so an address can't be guessed from another,
+ * digits and dashes only), 32 random hex characters (128 bits, security audit, Lows; 8 until
+ * v0.97.12), so an address can't be guessed from another,
  * and the extension of its checked type, never the one it came with («faktura.html» sent as a PDF
  * is stored as «faktura-….pdf»).
  */
 export function storedFileName(
   original: string,
   type: string,
-  random = randomBytes(4).toString('hex'),
+  random = randomBytes(16).toString('hex'),
 ): string {
   const base = original
     .replace(/^.*[/\\]/, '')
