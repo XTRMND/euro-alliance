@@ -755,7 +755,7 @@ test('a visitor’s file reaches staff under a random name, as a download only',
     .locator('input[type="file"]')
     .first()
     .setInputFiles([
-      { name: '../dogovor.html.pdf', mimeType: 'application/pdf', buffer: minimalPdf },
+      { name: '../dogovor.pdf.html', mimeType: 'application/pdf', buffer: minimalPdf },
     ])
   await page.getByRole('button', { name: 'Напред' }).click()
   await page.getByLabel('Име', { exact: true }).fill('Тестов посетител')
@@ -771,11 +771,11 @@ test('a visitor’s file reaches staff under a random name, as a download only',
 
   await logIn(page)
   const list = await page.request.get(
-    '/api/inquiry-files?limit=1&sort=-createdAt&where[originalName][equals]=dogovor.html.pdf',
+    '/api/inquiry-files?limit=1&sort=-createdAt&where[originalName][equals]=dogovor.pdf.html',
   )
   const [file] = ((await list.json()) as { docs: Record<string, string>[] }).docs
   expect(file!.filename).toMatch(/^[0-9a-f-]{36}\.pdf$/)
-  expect(file!.originalName).toBe('dogovor.html.pdf')
+  expect(file!.originalName).toBe('dogovor.pdf.html')
 
   const download = await page.request.get(file!.url!)
   expect(download.status()).toBe(200)
@@ -792,9 +792,10 @@ test('a visitor’s file reaches staff under a random name, as a download only',
   const [inquiry] = ((await inquiries.json()) as { docs: { id: number }[] }).docs
   await page.goto(`/admin/collections/inquiries?status=all&id=${inquiry!.id}`)
   const files = page.locator('section', { has: page.getByRole('heading', { name: 'Файлове' }) })
-  await expect(files.getByRole('link', { name: 'dogovor.html.pdf' })).toHaveAttribute(
+  // Saved with the extension of its checked type, never the one the visitor typed (H2).
+  await expect(files.getByRole('link', { name: 'dogovor.pdf.html' })).toHaveAttribute(
     'download',
-    'dogovor.html.pdf',
+    'dogovor.pdf.pdf',
   )
   await expect(files.getByRole('button')).toHaveCount(0)
 

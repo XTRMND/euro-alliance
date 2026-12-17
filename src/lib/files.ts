@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { downloadOnly } from './security-headers'
 
 export { fileAddress } from './file-address'
+export { activePdf } from './upload-checks'
 
 // «Файлове» (src/collections/Files.ts): the documents a text may link to.
 
@@ -71,19 +72,6 @@ export function storedFileName(
     .slice(0, 60)
     .replace(/-+$/, '')
   return `${base || 'fayl'}-${random}.${fileTypes[type] ?? 'bin'}`
-}
-
-/**
- * Whether a PDF can do something when it's opened: run a script, start a program, or carry
- * another file inside it. A search of the file's bytes for the names PDF gives these, also when
- * written with «#» codes. It doesn't open compressed parts of the file, so it catches the plain
- * cases, not a file built to hide them: that's a virus scanner's work (ClamAV, not installed).
- */
-export function activePdf(bytes: Uint8Array): boolean {
-  const text = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    .toString('latin1')
-    .replace(/#([0-9a-f]{2})/gi, (_, code: string) => String.fromCharCode(parseInt(code, 16)))
-  return /\/(JavaScript|JS|Launch|EmbeddedFile|RichMedia)(?![A-Za-z])/.test(text)
 }
 
 /**

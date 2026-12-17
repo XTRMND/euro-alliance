@@ -53,10 +53,56 @@ export const docx = (extra: Entry[] = []) =>
 export const odt = (extra: Entry[] = []) =>
   zip([{ name: 'mimetype', data: odtType }, { name: 'content.xml', data: '<office/>' }, ...extra])
 
-/** An old Office file: the container's signature, then the names of its streams as it writes them. */
-export const oldOffice = (...streams: string[]) =>
-  Buffer.concat([
-    Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]),
-    Buffer.alloc(504),
-    ...streams.map((name) => Buffer.from(name, 'utf16le')),
-  ])
+/** Old Office files' root classes, as their bytes are stored. */
+export const cfbClasses = {
+  word: '0609020000000000c000000000000046',
+  excel: '2008020000000000c000000000000046',
+  none: '00000000000000000000000000000000',
+}
+
+/**
+ * An old Office file («Compound File», 512-byte sectors): the header, one sector of its
+ * allocation table, then its directory, four entries a sector, chained. `loop` points the
+ * directory's last sector back at itself.
+ */
+export function cfb(
+  entries: { name: string; type?: number }[],
+  { root = cfbClasses.none, loop = false } = {},
+): Buffer {
+  const all = [{ name: 'Root Entry', type: 5 }, ...entries.map((entry) => ({ type: 2, ...entry }))]
+  const dirSectors = Math.ceil(all.length / 4)
+  const header = Buffer.alloc(512)
+  Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]).copy(header)
+  header.writeUInt16LE(0x3e, 24)
+  header.writeUInt16LE(3, 26)
+  header.writeUInt16LE(0xfffe, 28)
+  header.writeUInt16LE(9, 30)
+  header.writeUInt16LE(6, 32)
+  header.writeUInt32LE(1, 44)
+  header.writeUInt32LE(1, 48)
+  header.writeUInt32LE(4096, 56)
+  header.writeUInt32LE(0xfffffffe, 60)
+  header.writeUInt32LE(0xfffffffe, 68)
+  for (let i = 0; i < 109; i++) header.writeUInt32LE(i === 0 ? 0 : 0xffffffff, 76 + 4 * i)
+  const fat = Buffer.alloc(512, 0xff)
+  fat.writeUInt32LE(0xfffffffd, 0)
+  for (let i = 1; i <= dirSectors; i++)
+    fat.writeUInt32LE(i < dirSectors ? i + 1 : loop ? i : 0xfffffffe, 4 * i)
+  const directory = Buffer.alloc(dirSectors * 512)
+  all.forEach((entry, i) => {
+    const at = i * 128
+    const name = Buffer.from(`${entry.name}\u0000`, 'utf16le')
+    name.copy(directory, at, 0, Math.min(name.length, 64))
+    directory.writeUInt16LE(Math.min(name.length, 64), at + 64)
+    directory.writeUInt8(entry.type, at + 66)
+    directory.writeUInt32LE(0xffffffff, at + 68)
+    directory.writeUInt32LE(0xffffffff, at + 72)
+    directory.writeUInt32LE(0xffffffff, at + 76)
+    if (i === 0) Buffer.from(root, 'hex').copy(directory, at + 80)
+    directory.writeUInt32LE(0xfffffffe, at + 116)
+  })
+  return Buffer.concat([header, fat, directory])
+}
+
+/** An old Office file with these streams and no class (as some programs write a .doc). */
+export const oldOffice = (...streams: string[]) => cfb(streams.map((name) => ({ name })))

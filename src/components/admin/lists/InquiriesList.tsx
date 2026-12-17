@@ -13,6 +13,7 @@ import {
 } from '@/lib/inquiries'
 import type { Inquiry } from '@/payload-types'
 import { retentionDays } from '@/jobs/retention'
+import { downloadName } from '@/lib/download-name'
 import { ContractToggle, DeleteInquiry, Notes, StatusSelect } from './InquiryControls'
 import { InquiryFiles } from './InquiryFiles'
 import { NavSelect } from './NavSelect'
@@ -367,6 +368,7 @@ function Detail({
                       id: file.id,
                       url: file.url,
                       name: file.originalName ?? file.filename ?? String(file.id),
+                      download: downloadName(file.originalName ?? '', file.filename ?? ''),
                     },
                   ]
                 : [],
