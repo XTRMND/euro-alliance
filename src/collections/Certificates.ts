@@ -4,12 +4,14 @@ import { revalidateCollection } from '@/hooks/revalidate'
 import { adminEditedAtField, markAdminEdit } from '@/hooks/admin-edits'
 
 // Exams and certificates (Certificate card 145:364) in the `#sertifikati` section of the language
-// pages: an international certificate with its issuer («Cambridge ESOL»), or a state exam with
-// when it's taken («12. клас»); then the exam's name, the code on the seal and the book we prepare
-// with. The card's first line is the issuer, or else «Кога».
+// pages: an international certificate with its issuer («Cambridge ESOL»), a state exam with when
+// it's taken («12. клас»), or an exam that validates what someone already knows (the client,
+// 16.12.2026); then the exam's name, the code on the seal and the book we prepare with. The card's
+// first line is the issuer, or else «Кога». The kind is for the admin: the site doesn't show it.
 export const certificateKinds = {
   international: 'Международен сертификат',
   state: 'Държавен изпит',
+  validation: 'Изпит за валидиране',
 } as const
 export const Certificates: CollectionConfig = {
   slug: 'certificates',
