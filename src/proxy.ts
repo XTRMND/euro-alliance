@@ -15,6 +15,7 @@ import { contentSecurityPolicy, createNonce, nonceHeader } from '@/lib/security-
 import { signedSession } from '@/lib/session-token'
 import { apiFormStatus, isApiForm, isUpload, uploadGuard, uploadStatus } from '@/lib/upload-guard'
 import { fromElsewhere } from '@/lib/origins'
+import { signInGuard, signInWindowMs } from '@/lib/sign-in-guard'
 
 // Old addresses (docs/content-import.md § 5): a single 301 to the new page (302 for the English
 // copies under /en until the English site exists), whatever the case and
@@ -32,6 +33,7 @@ import { fromElsewhere } from '@/lib/origins'
 // and unsigned, or larger than a file may be (v0.29.1). Nothing else about an API request changes.
 
 const guard = uploadGuard()
+const signIn = signInGuard()
 
 const pool = process.env.DATABASE_URL
   ? new Pool({ connectionString: process.env.DATABASE_URL, max: 2 })
@@ -115,6 +117,12 @@ function withPolicy(request: NextRequest) {
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl
   if (pathname.startsWith('/api/')) {
+    if (!signIn(request.method, pathname, clientIp(request.headers.get('x-forwarded-for')))) {
+      return NextResponse.json(
+        { errors: [{ message: 'Твърде много опити за вход. Опитайте пак след 15 минути.' }] },
+        { status: 429, headers: { 'Retry-After': String(signInWindowMs / 1000) } },
+      )
+    }
     // A request another origin's page sent goes on without the session (src/lib/origins.ts).
     const elsewhere = request.headers.has('cookie') && fromElsewhere(request.headers)
     if (isApiForm(request.method, request.headers.get('content-type'))) {

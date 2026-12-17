@@ -46,6 +46,9 @@ import { seed } from './seed'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 export default buildConfig({
+  // No API read goes deeper than the site's own (security audit M7): `?depth=10` on a list was
+  // ten levels of joins for anyone.
+  maxDepth: 2,
   admin: {
     user: Users.slug,
     // Payload's own avatar, not Gravatar: no editor's email hash goes to a third party, and the
