@@ -77,6 +77,7 @@ import * as migration_20261211_120500_live_counts from './20261211_120500_live_c
 import * as migration_20261211_160000_vouchers_english_notify_privacy from './20261211_160000_vouchers_english_notify_privacy';
 import * as migration_20261216_124441_drop_navigation_menu from './20261216_124441_drop_navigation_menu';
 import * as migration_20261216_141312_certificate_kind_validation from './20261216_141312_certificate_kind_validation';
+import * as migration_20261217_120000_no_dashes from './20261217_120000_no_dashes';
 
 export const migrations = [
   {
@@ -472,6 +473,11 @@ export const migrations = [
   {
     up: migration_20261216_141312_certificate_kind_validation.up,
     down: migration_20261216_141312_certificate_kind_validation.down,
-    name: '20261216_141312_certificate_kind_validation'
+    name: '20261216_141312_certificate_kind_validation',
+  },
+  {
+    up: migration_20261217_120000_no_dashes.up,
+    down: migration_20261217_120000_no_dashes.down,
+    name: '20261217_120000_no_dashes',
   },
 ];

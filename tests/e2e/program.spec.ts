@@ -390,8 +390,8 @@ test.describe('pedagogical specialists', () => {
       'Програми за обучение на: учители, директори, възпитатели, психолози, логопеди, педагогически съветници.',
     )
     await expect(notebook.getByRole('listitem')).toHaveText([
-      'Групово обучение – от 10 до 25 лица (според вида на програмата).',
-      'Хорариум на програмите – 16, 18, 32 или 48 учебни часа.',
+      'Групово обучение: от 10 до 25 лица (според вида на програмата).',
+      'Хорариум на програмите: 16, 18, 32 или 48 учебни часа.',
     ])
     // Non-breaking spaces keep «Наредба 12» and «2016 г.» together.
     await expect(
@@ -502,7 +502,7 @@ test.describe('pedagogical specialists', () => {
     await expect(items.nth(21)).toContainText(
       'Дигитално гражданство. Защита на личните данни и киберсигурност. Опасности за децата в мрежата. Детска престъпност, наказателна и административна отговорност на деца и родители.',
     )
-    await expect(items.nth(27)).toContainText('GDPR – РЕГЛАМЕНТ (ЕС) 2016/679.')
+    await expect(items.nth(27)).toContainText('GDPR: РЕГЛАМЕНТ (ЕС) 2016/679.')
     // Two columns: 01–15 and 16–29.
     const lefts = await items.evaluateAll((nodes) =>
       nodes.map((node) => Math.round(node.getBoundingClientRect().left)),

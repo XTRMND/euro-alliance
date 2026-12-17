@@ -17,7 +17,7 @@ export function BeforeLogin() {
             Управление на <span className={styles.highlight}>съдържанието</span>
           </p>
           <p className={styles.lead}>
-            Курсове, програми, новини и страници на euro-alliance.net — на едно място.
+            Курсове, програми, новини и страници на euro-alliance.net на едно място.
           </p>
         </div>
         <p className={styles.company}>ЕВРО-АЛИАНС ООД · от 1999 г.</p>

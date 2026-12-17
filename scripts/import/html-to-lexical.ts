@@ -1,4 +1,5 @@
 import * as cheerio from 'cheerio'
+import { treeWithoutDashes, withoutDashes } from './dashes'
 
 // The old site's HTML → Payload's Lexical rich text (docs/content-import.md § 3.3). Inline styles,
 // fonts, empty paragraphs and layout go; headings, paragraphs, lists, bold, italics, links and
@@ -19,9 +20,12 @@ export type Converted = { root: Node; skippedImages: string[]; tables: number }
 
 const element = { format: '', indent: 0, version: 1, direction: 'ltr' as const }
 
-/** Bulgarian typography: „…“ quotes, no-break spaces inside numbers and before г. and лв. */
+/**
+ * Bulgarian typography: „…“ quotes, no-break spaces inside numbers and before г. and лв., and no
+ * dash as punctuation (./dashes).
+ */
 export function typeset(text: string): string {
-  return text
+  return withoutDashes(text)
     .replace(/ /g, ' ')
     .replace(/"([^"\n]+)"/g, '„$1“')
     .replace(/(\d) (\d{3})(?!\d)/g, '$1 $2')
@@ -209,7 +213,8 @@ export function htmlToLexical(html: string, mapLink: LinkMapper = (href) => href
   }
 
   const children = settleHeadings(blocks($('body').contents().toArray() as unknown as AnyNode[]))
-  return { root: { type: 'root', ...element, children }, skippedImages, tables }
+  const root = treeWithoutDashes({ type: 'root', ...element, children })
+  return { root, skippedImages, tables }
 }
 
 /** A list mark at the start of a line: a bullet, or a dash followed by a space. */

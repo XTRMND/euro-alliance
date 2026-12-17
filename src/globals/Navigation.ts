@@ -146,7 +146,7 @@ export const Navigation: GlobalConfig = {
   slug: 'navigation',
   admin: {
     hideAPIURL: true,
-    description: 'Менюто на сайта. Връзките се избират от страниците — без ръчно писане на адреси.',
+    description: 'Менюто на сайта. Връзките се избират от страниците, без ръчно писане на адреси.',
   },
   label: 'Навигация',
   access: { read: anyone, update: isStaff },
