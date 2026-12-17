@@ -1115,3 +1115,8 @@ From «sign-ins and the API, bounded» (v0.97.7, 17.12.2026; the security audit'
 - `maxDepth: 2`: an API read went as deep as it was asked (`?depth=10` on a list); now no deeper than the site's own reads.
 - Not done: refusing anonymous API reads altogether. The admin's login page reads the API before anyone is signed in, and what anonymous reads return is already only what the site shows; an allowlist of Payload's own routes would break with its next version.
 - Checked: unit tests (the routes counted, per address, the window; everything else untouched; the default); an admin e2e test (a locked account with its right password gets the same status and message as a wrong one, and as an address with no account); admin, security, home and courses e2e: 68 passed.
+
+From «the first account, only where the server allows it» (v0.97.8, 17.12.2026; the security audit's M8; branch `fix/first-admin`, from `fix/sign-in-limits`):
+- On an empty database Payload opens /admin/create-first-user to anyone, and the first account is the admin: on a new server, a race with whoever finds its address first. The page now answers 404 and its API route 403 unless `ALLOW_FIRST_USER=true` (`src/lib/first-user.ts`, in the proxy): set it for the first start, make the account, remove it. `.env.example` has it on for local work; the staging example has it commented out; the e2e server sets it.
+- Staging and production already have their accounts, so nothing changes there. A new database needs the switch for its first account (README, CLAUDE.md § 11).
+- Checked: unit tests (the two routes, the switch); the admin e2e makes its first account with the switch (29 passed); the built server without it answers 404 for the page and 403 for the route.

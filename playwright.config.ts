@@ -35,6 +35,8 @@ export default defineConfig({
           ...process.env,
           PORT: String(port),
           DEV_PAGES: 'true',
+          // The admin tests make the first account (src/lib/first-user.ts).
+          ALLOW_FIRST_USER: 'true',
           // The admin tests sign in once each (src/lib/sign-in-guard.ts).
           SIGN_IN_ATTEMPTS: '1000',
           GA4_MEASUREMENT_ID: 'G-TEST123456',
