@@ -36,11 +36,12 @@ const refusal = async (title: string) => {
 
 describe('a text field', () => {
   it('takes a title within its length and characters', async () => {
-    expect(await refusal('Тестов курс – „ниво“ B2')).toEqual([])
+    expect(await refusal('Тестов курс „ниво“ B2–C1')).toEqual([])
   })
 
   it('refuses a title that is too long, or has an invisible character', async () => {
-    expect(await refusal('а'.repeat(121))).toEqual(['title: До 120 знака (сега 121).'])
+    // A course's title is two lines on its card: 60 characters since v0.89.0.
+    expect(await refusal('а'.repeat(61))).toEqual(['title: До 60 знака (сега 61).'])
     expect(await refusal('Тестов​ курс')).toEqual(['title: Знакът U+200B не е позволен тук.'])
   })
 })
