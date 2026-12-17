@@ -57,6 +57,19 @@ const axe = async (page: Page, include?: string[], withoutRules: string[] = []) 
   return violations.map((v) => `${v.id} (${v.nodes.length}): ${v.help}`)
 }
 
+// Security audit M2 (17.12.2026): the session cookie counts only from the site's own origins.
+test('a signed-in cookie counts only from the site’s own origins', async ({ page }) => {
+  await logIn(page)
+  const me = async (headers: Record<string, string>) =>
+    ((await (await page.request.get('/api/users/me', { headers })).json()) as { user: unknown })
+      .user
+  expect(await me({})).not.toBeNull()
+  expect(await me({ Origin: new URL(page.url()).origin })).not.toBeNull()
+  expect(await me({ Origin: 'https://crm.example.test' })).toBeNull()
+  expect(await me({ Origin: 'null' })).toBeNull()
+  expect(await me({ 'Sec-Fetch-Site': 'cross-site' })).toBeNull()
+})
+
 test('the login has the brand panel and the card, light whatever the system says', async ({
   page,
 }) => {
