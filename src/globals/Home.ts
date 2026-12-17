@@ -4,6 +4,7 @@ import { topicOptions } from '@/collections/Courses'
 import { revalidateGlobal } from '@/hooks/revalidate'
 import { destinationOptions } from '@/lib/destinations'
 import { metaField } from '@/fields/meta'
+import { inHeading } from '@/fields/highlight'
 
 // The homepage (48:184 / 115:233; docs/cms-schema.md § 7). Courses and news come from their
 // collections; this global holds the hero, the section titles, the program cards and the partner
@@ -63,10 +64,7 @@ export const Home: GlobalConfig = {
           label: 'Подчертана фраза',
           localized: true,
           admin: { description: 'Част от заглавието, на нов ред с пясъчен маркер.' },
-          validate: (value: unknown, { siblingData }: { siblingData: { heading?: string } }) =>
-            !value || (typeof value === 'string' && siblingData.heading?.includes(value))
-              ? true
-              : 'Фразата трябва да е част от заглавието.',
+          validate: inHeading('heading'),
         },
         { name: 'lead', type: 'textarea', label: 'Текст', localized: true },
         action('primary', 'Основен бутон'),
@@ -155,6 +153,7 @@ export const Home: GlobalConfig = {
               type: 'text',
               label: 'Подчертана фраза',
               localized: true,
+              validate: inHeading('heading'),
               admin: { description: 'Част от заглавието; стои на свой ред.' },
             },
           ],

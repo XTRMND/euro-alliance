@@ -13,6 +13,7 @@ import { languages } from '@/lib/routes'
 import { inForm } from '@/fields/in-form'
 import { metaField } from '@/fields/meta'
 import { adminEditedAtField, markAdminEdit } from '@/hooks/admin-edits'
+import { inHeading, phraseNumber } from '@/fields/highlight'
 
 // Program pages (docs/cms-schema.md § 3). A language program (one per language and audience,
 // /language-education/{audience}/{language}) gets the notebook hero with its flag; every other
@@ -169,6 +170,7 @@ export const Programs: CollectionConfig = {
                   type: 'text',
                   label: 'Подчертана фраза',
                   localized: true,
+                  validate: inHeading('heading'),
                   admin: { description: 'Част от заглавието, с пясъчен маркер.' },
                 },
                 {
@@ -313,6 +315,7 @@ export const Programs: CollectionConfig = {
                   label: 'Подчертана фраза (номер)',
                   min: 1,
                   max: 4,
+                  validate: phraseNumber,
                   admin: { description: 'Коя фраза е с маркер; празно: без маркер.' },
                 },
                 {

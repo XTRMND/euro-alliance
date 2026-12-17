@@ -8,6 +8,7 @@ import {
   sectionKinds,
   sectionThumbnail,
 } from '@/lib/admin-sections'
+import { inHeading } from '@/fields/highlight'
 
 // Program page sections (docs/cms-schema.md § 3, Programs): each block is one component of
 // page 03. Every block has its section heading; empty optional fields hide their element. A
@@ -38,6 +39,7 @@ const heading: Field[] = [
         type: 'text',
         label: 'Подчертана фраза',
         localized: true,
+        validate: inHeading('heading'),
         admin: { description: 'Част от заглавието.' },
       },
     ],

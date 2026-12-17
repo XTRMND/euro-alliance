@@ -6,6 +6,7 @@ import { destinationOptions } from '@/lib/destinations'
 import { historyStickerOptions } from '@/lib/history-stickers'
 import { inForm } from '@/fields/in-form'
 import { metaField } from '@/fields/meta'
+import { inHeading } from '@/fields/highlight'
 
 // The About page (190:2677 / 210:2395): a fixed set of sections in the subnav's order, each a
 // group. An empty field hides its element; a section without content hides itself and its
@@ -110,6 +111,7 @@ export const About: GlobalConfig = {
               fields: [
                 text('title', 'Заглавие'),
                 text('highlight', 'Подчертана фраза', {
+                  validate: inHeading('title'),
                   admin: { description: 'Част от заглавието.' },
                 }),
               ],
@@ -362,6 +364,7 @@ export const About: GlobalConfig = {
                   fields: [
                     text('heading', 'Заглавие'),
                     text('highlight', 'Подчертана фраза', {
+                      validate: inHeading('heading'),
                       admin: { description: 'Част от заглавието, на пясъчен маркер.' },
                     }),
                   ],
