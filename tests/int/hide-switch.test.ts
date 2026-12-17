@@ -55,7 +55,7 @@ beforeAll(async () => {
       directionCode: '999',
       directionName: 'Тестово направление',
       name: 'Тестова професия за скриване',
-      code: '999997',
+      code: '011303',
       slug: 'testova-profesia-za-skrivane',
       degrees: [{ degree: 'II' }],
     },

@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Course } from '@/payload-types'
 
 // A profession's courses (Trello #27) against a real database, with an obviously fake profession
-// (code 999998) and courses that this file removes again.
+// (code 021101, a real one no seed uses: the code is picked from НАПОО's list since v0.93.0) and courses that this file removes again.
 
 let payload: Payload
 let profession: number
@@ -46,7 +46,7 @@ beforeAll(async () => {
       directionCode: '999',
       directionName: 'Тестово направление',
       name: 'Тестова професия',
-      code: '999998',
+      code: '021101',
       degrees: [{ degree: 'II', fullHours: 100 }, { degree: 'III' }],
     },
   })
@@ -57,6 +57,29 @@ afterAll(async () => {
   for (const id of created) await payload.delete({ collection: 'courses', id })
   await payload.delete({ collection: 'professions', id: profession })
   await payload.destroy()
+})
+
+describe('a profession’s code', () => {
+  it('is picked from НАПОО’s list, and the direction follows from it', async () => {
+    const doc = await payload.findByID({ collection: 'professions', id: profession, locale: 'bg' })
+    // Created with «999» and «Тестово направление»: the list's own.
+    expect(doc.directionCode).toBe('021')
+    expect(doc.directionName).toBe('Изкуства')
+    await expect(
+      payload.create({
+        collection: 'professions',
+        locale: 'bg',
+        data: {
+          _status: 'published',
+          directionCode: '999',
+          directionName: 'Тестово направление',
+          name: 'Тестова професия без код',
+          code: '999999',
+          degrees: [{ degree: 'I' }],
+        },
+      }),
+    ).rejects.toThrow()
+  })
 })
 
 describe('a profession’s course', () => {

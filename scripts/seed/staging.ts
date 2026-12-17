@@ -19,6 +19,7 @@ import sharp from 'sharp'
 import config from '@payload-config'
 import { getPayload, type Payload, type Where } from 'payload'
 import { storedCategory } from '@/lib/courses'
+import { isProfessionCode } from '@/lib/napoo'
 import { professionDegrees } from '@/lib/professions'
 import { type Destination, destinations } from '@/lib/destinations'
 import { migrations } from '@/migrations'
@@ -208,6 +209,13 @@ console.log("2/8 The ЦПО and teachers' lists against the old site…")
   const direction = new Map(current.map((p) => [p.directionCode, p.directionName]))
   for (const live of fixtures.professions) {
     const have = current.find((p) => p.code === live.code)
+    // The code is picked from НАПОО's list since v0.93.0: one that isn't there can't be stored.
+    if (!have && !isProfessionCode(live.code)) {
+      report.live.push(
+        `ЦПО: «${live.name}» (${live.code}) is on the old site with a code that isn't in НАПОО's list; not added.`,
+      )
+      continue
+    }
     if (!have) {
       if (!direction.has(live.directionCode)) {
         report.live.push(

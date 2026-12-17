@@ -653,10 +653,19 @@ export interface Profession {
   id: number;
   _order?: string | null;
   availability?: ('running' | 'paused' | 'hidden') | null;
-  directionCode: string;
-  directionName: string;
-  name: string;
   code: string;
+  /**
+   * Името на сайта.
+   */
+  name: string;
+  /**
+   * По кода на професията.
+   */
+  directionCode: string;
+  /**
+   * По кода на професията.
+   */
+  directionName: string;
   /**
    * Стикерът на професията: в началото на страницата ѝ и на бележника. Един стикер, едно значение.
    */
@@ -3380,10 +3389,10 @@ export interface CertificatesSelect<T extends boolean = true> {
 export interface ProfessionsSelect<T extends boolean = true> {
   _order?: T;
   availability?: T;
+  code?: T;
+  name?: T;
   directionCode?: T;
   directionName?: T;
-  name?: T;
-  code?: T;
   topic?: T;
   degrees?:
     | T
