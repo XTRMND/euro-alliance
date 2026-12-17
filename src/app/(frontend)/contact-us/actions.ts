@@ -8,7 +8,6 @@ import { clientIp } from '@/lib/client-ip'
 import { rateLimiter } from '@/lib/inquiries'
 import {
   type InquiryFileInput,
-  type InquiryInput,
   queueInquiryEmails,
   type SubmitResult,
   submitInquiry,
@@ -26,9 +25,10 @@ export async function sendInquiry(formData: FormData): Promise<SendInquiryResult
   const ip = clientIp((await headers()).get('x-forwarded-for'))
   if (!allow(ip)) return { ok: false, errors: { form: 'tooMany' } }
 
-  let input: InquiryInput = {}
+  // Read as JSON of any shape: submitInquiry keeps only what the wizard sends (parseInquiryInput).
+  let input: unknown = {}
   try {
-    input = JSON.parse(String(formData.get('inquiry') ?? '{}')) as InquiryInput
+    input = JSON.parse(String(formData.get('inquiry') ?? '{}'))
   } catch {
     return { ok: false, errors: { form: 'required' } } as SubmitResult
   }
