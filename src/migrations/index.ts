@@ -82,7 +82,7 @@ import * as migration_20261217_130410_course_choices from './20261217_130410_cou
 import * as migration_20261217_132324_group_schedule from './20261217_132324_group_schedule';
 import * as migration_20261217_135000_footer_sitemap from './20261217_135000_footer_sitemap';
 import * as migration_20261217_135327_napoo_list from './20261217_135327_napoo_list';
-import * as migration_20261217_163000_exam_phrases from './20261217_163000_exam_phrases';
+import * as migration_20261217_141000_exam_phrases from './20261217_141000_exam_phrases';
 
 export const migrations = [
   {
@@ -506,8 +506,8 @@ export const migrations = [
     name: '20261217_135327_napoo_list',
   },
   {
-    up: migration_20261217_163000_exam_phrases.up,
-    down: migration_20261217_163000_exam_phrases.down,
-    name: '20261217_163000_exam_phrases'
+    up: migration_20261217_141000_exam_phrases.up,
+    down: migration_20261217_141000_exam_phrases.down,
+    name: '20261217_141000_exam_phrases'
   },
 ];
