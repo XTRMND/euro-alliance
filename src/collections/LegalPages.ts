@@ -1,13 +1,14 @@
 import { BlocksFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { namedBlock } from '@/fields/row-labels'
 import { withEditorLink } from '@/fields/editor-link'
-import type { Block, CollectionConfig } from 'payload'
+import type { Block, CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 import { isStaff, publishedOrStaff } from '@/access'
 import { destinationOptions } from '@/lib/destinations'
 import { revalidateCollection } from '@/hooks/revalidate'
 import { searchChanged, searchRemoved } from '@/lib/search-records'
 import { metaField } from '@/fields/meta'
 import { inHeading } from '@/fields/highlight'
+import { startOfTodayInSofia } from '@/lib/format'
 
 // Legal pages (docs/cms-schema.md § 3): the privacy policy (218:2842) and the cookie policy
 // (224:3208), one document each, at fixed addresses (routes.privacy(), routes.cookies()). The text
@@ -68,6 +69,56 @@ const LegalLink: Block = {
   ],
 }
 
+/** What a visitor reads of a policy, as one string: the title, the line under it, the sections. */
+export function policyText(doc: Record<string, unknown> | undefined): string {
+  const out: string[] = []
+  const walk = (value: unknown) => {
+    if (typeof value === 'string') return
+    if (Array.isArray(value)) return value.forEach(walk)
+    if (value && typeof value === 'object') {
+      const node = value as Record<string, unknown>
+      if (typeof node.text === 'string') out.push(node.text)
+      if (node.fields && typeof node.fields === 'object') {
+        const { url, destination } = node.fields as Record<string, unknown>
+        if (typeof url === 'string') out.push(url)
+        if (typeof destination === 'string') out.push(destination)
+      }
+      for (const [key, child] of Object.entries(node)) if (key !== 'fields') walk(child)
+    }
+  }
+  for (const key of ['title', 'kicker'] as const)
+    if (typeof doc?.[key] === 'string') out.push(doc[key] as string)
+  for (const section of (doc?.sections as Record<string, unknown>[] | undefined) ?? []) {
+    out.push(String(section.heading ?? ''), String(section.tocLabel ?? ''))
+    walk(section.body)
+  }
+  return out.join('\u0000')
+}
+
+const sameDay = (a: unknown, b: unknown) =>
+  (typeof a === 'string' && a ? a.slice(0, 10) : '') ===
+  (typeof b === 'string' && b ? b.slice(0, 10) : '')
+
+/**
+ * «Последна актуализация» follows the text (the user, 17.12.2026: the policies promise «дата на
+ * последната промяна», and it showed only when someone remembered to set it): a save that changes
+ * what a visitor reads sets it to today, unless the same save set the date by hand. A new policy
+ * without a date gets today's.
+ */
+const dateFollowsText: CollectionBeforeChangeHook = ({ data, originalDoc, operation }) => {
+  if (operation === 'create') {
+    if (!data.updatedOn) data.updatedOn = startOfTodayInSofia()
+    return data
+  }
+  const merged = { ...originalDoc, ...data }
+  if (
+    policyText(merged) !== policyText(originalDoc) &&
+    sameDay(data.updatedOn ?? originalDoc?.updatedOn, originalDoc?.updatedOn)
+  )
+    data.updatedOn = startOfTodayInSofia()
+  return data
+}
+
 export const LegalPages: CollectionConfig = {
   slug: 'legal-pages',
   labels: { singular: 'Правна страница', plural: 'Правни страници' },
@@ -79,6 +130,7 @@ export const LegalPages: CollectionConfig = {
   access: { read: publishedOrStaff, create: isStaff, update: isStaff, delete: isStaff },
   versions: { drafts: true, maxPerDoc: 50 },
   hooks: {
+    beforeChange: [dateFollowsText],
     afterChange: [revalidateCollection, searchChanged],
     afterDelete: [revalidateCollection, searchRemoved],
   },
@@ -104,7 +156,7 @@ export const LegalPages: CollectionConfig = {
         position: 'sidebar',
         date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy' },
         description:
-          'Датата на последната промяна на политиката; показва се под текста. Празно: не се показва.',
+          'Показва се под текста. Сменя се сама, когато при запис текстът е променен; може да се смени и на ръка.',
       },
     },
     {
