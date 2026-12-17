@@ -27,8 +27,7 @@ const group: CourseGroup = {
   updatedAt: '',
   createdAt: '',
   start: '2099-03-01T12:00:00.000Z',
-  days: 'тестови дни',
-  hours: '10:00–12:00',
+  schedule: [{ days: ['tue', 'thu'], from: '10:00', to: '12:00' }],
   format: 'online',
   seats: 5,
 }
@@ -100,8 +99,7 @@ const states: { name: string; course: SiteCourse }[] = [
         {
           ...group,
           id: 2,
-          days: null,
-          hours: null,
+          schedule: null,
           format: null,
           seats: null,
         },

@@ -756,5 +756,19 @@
       "inquire": "Inquiry",
       "inquireAbout": "about {name}"
     }
+  },
+  "schedule": {
+    "weekday": {
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
+    },
+    "or": "or",
+    "range": "{from} to {to}",
+    "academicHours": "{count, plural, one {# class hour} other {# class hours}} a day"
   }
 }

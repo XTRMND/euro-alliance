@@ -258,15 +258,40 @@ test('a course is edited in tabs, and its groups are rows with real names', asyn
     await expect(page.getByText('Курсът няма групи')).toBeVisible()
     await page.getByRole('button', { name: 'Добави група' }).click()
     await page.getByLabel('Начало').fill('2099-11-03')
-    await page.getByLabel(/^Учебни дни/).fill('тестови дни')
+    // The timetable is days to tick and times to pick (v0.91.0).
+    const days = page.getByRole('group', { name: 'Учебни дни' })
+    await days.getByRole('checkbox', { name: 'вторник' }).check()
+    await days.getByRole('checkbox', { name: 'четвъртък' }).check()
+    await page.getByLabel('От', { exact: true }).fill('18:00')
+    await page.getByLabel('До', { exact: true }).fill('20:50')
     await page.getByLabel('Свободни места').fill('5')
     await page.getByRole('button', { name: 'Запази групата' }).click()
-    // The row is named by its start date and days, never «Item 01».
-    const row = page.getByRole('button', { name: /3 ноември 2099 · тестови дни/ })
+    // The row is named by its start date and timetable, never «Item 01».
+    const row = page.getByRole('button', { name: /3 ноември 2099 · вт и чт, 18:00–20:50/ })
     await expect(row).toBeVisible()
     await expect(row).toContainText('5 свободни места')
     await expect(row).not.toContainText('Незаписано')
     await expect(page.locator('body')).not.toContainText('Item 01')
+    // A second timetable is an alternative («или»); an end before the start is refused.
+    await row.click()
+    await page.getByRole('button', { name: 'Друго разписание («или»)' }).click()
+    await page
+      .getByRole('group', { name: 'Учебни дни, разписание 2' })
+      .getByRole('checkbox', { name: 'събота' })
+      .check()
+    await page.getByLabel('От', { exact: true }).last().fill('12:00')
+    await page.getByLabel('До', { exact: true }).last().fill('09:00')
+    await page.getByRole('button', { name: 'Запази групата' }).click()
+    await expect(page.getByRole('alert').filter({ hasText: 'Разписание' })).toHaveText(
+      'Разписание: Краят е след началото.',
+    )
+    await page.getByLabel('До', { exact: true }).last().fill('13:00')
+    await page.getByRole('button', { name: 'Запази групата' }).click()
+    await expect(
+      page.getByRole('button', {
+        name: /3 ноември 2099 · вт и чт, 18:00–20:50 или сб, 12:00–13:00/,
+      }),
+    ).toBeVisible()
 
     await tabs.nth(2).click()
     await expect(page.getByText('Курсът няма цена: на сайта е «Попитайте».')).toBeVisible()

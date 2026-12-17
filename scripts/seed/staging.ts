@@ -45,6 +45,7 @@ import { coverFilename, type NewsCover, readNewsCovers } from './news-covers'
 import { pendingMigrations } from './migrations'
 import { farmersSubjects, professionCourses } from './profession-courses'
 import { storedLevels } from '../../src/lib/course-levels'
+import { readSchedule } from '../../src/lib/group-schedule'
 
 // ── Guards ──────────────────────────────────────────────────────────────────
 const args = process.argv.slice(2)
@@ -501,7 +502,10 @@ console.log(`5/8 Courses (${fixtures.courses.length})…`)
         tally.add('groups', 'created')
         continue
       }
-      const { price, currency, priceLabel, ...fields } = group
+      const { price, currency, priceLabel, days, hours, ...fields } = group as typeof group & {
+        days?: string
+        hours?: string
+      }
       // A group the client gave after the import has no old address: it is its course's group
       // with that start (the farmers' two of January 2027, 11.12.2026).
       const which: Where = legacyUrl
@@ -509,6 +513,8 @@ console.log(`5/8 Courses (${fixtures.courses.length})…`)
         : { and: [{ course: { equals: saved.id } }, { start: { equals: startDate } }] }
       const record = await upsert('groups', which, {
         ...fields,
+        // The old texts as a timetable since v0.91.0; a group without them keeps its own.
+        ...(days || hours ? { schedule: readSchedule(days, hours) } : {}),
         course: saved.id,
         ...(label ? { name: label } : {}),
         start: startDate,
