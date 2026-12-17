@@ -1194,7 +1194,7 @@ test('a profession’s code is picked from НАПОО’s list, and its directio
     await page.goto(`/admin/collections/professions/${doc.id}`)
     await expect(page.locator('#field-code')).toContainText('021103 Рекламна графика')
     await expect(page.locator('#field-directionCode')).toHaveValue('021')
-    await expect(page.locator('#field-directionCode')).toHaveAttribute('readonly')
+    await expect(page.locator('#field-directionCode')).toBeDisabled()
     await expect(page.locator('#field-directionName')).toHaveValue('Изкуства')
 
     // Searched by a part of the name: one choice, with its code.

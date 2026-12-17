@@ -178,8 +178,14 @@ export function courseTags(course: TaggedCourse, labels: CourseTagLabels): strin
       : course.audience && labels.audience[course.audience]
   // The farmers' courses name none of the three audiences: their programme's («Земеделски
   // стопани», the card in 236:3667) stands in.
+  // A note that already starts with the audience («Възрастни, студенти или ученици…», staging's
+  // validation course) stands alone, not after it again («Възрастни Възрастни, …»; the user,
+  // 17.12.2026). New notes can't (`notTheAudience`); this keeps the stored ones readable.
+  const note = course.audienceNote?.trim()
   const audience = audienceLabel
-    ? [audienceLabel, course.audienceNote].filter(Boolean).join(' ')
+    ? note && note.toLocaleLowerCase('bg').startsWith(audienceLabel.toLocaleLowerCase('bg'))
+      ? note
+      : [audienceLabel, note].filter(Boolean).join(' ')
     : course.category === 'farmers'
       ? labels.farmers
       : undefined
