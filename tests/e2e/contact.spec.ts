@@ -344,3 +344,16 @@ test('«Маршрут» leads to the office’s address, not to a point beside 
   expect(destinations[1]).toContain('София')
   for (const destination of destinations) expect(destination).not.toMatch(/^\d+\.\d+,\d+\.\d+$/)
 })
+
+test('a map’s credit sits on its map in both cards of a row', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(routes.contact())
+  const credits = page.getByText('OpenMapTiles').locator('xpath=..')
+  await expect(credits).toHaveCount(2)
+  for (const credit of await credits.all()) {
+    const map = credit.locator('xpath=preceding-sibling::a[1]')
+    const [c, m] = await Promise.all([credit.boundingBox(), map.boundingBox()])
+    expect(c!.y + c!.height).toBeLessThanOrEqual(m!.y + m!.height)
+    expect(c!.y).toBeGreaterThan(m!.y)
+  }
+})

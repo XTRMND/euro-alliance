@@ -1039,3 +1039,7 @@ From «a highlighted phrase is in its heading» (v0.94.0, 17.12.2026; the admin 
 - Not checked: About's «Кого обучаваме», whose heading is made of «Заглавие, начало», the phrase and «Край», so the phrase is always in it.
 - Nothing stored breaks the rule: every highlight column on a copy of staging is in its heading, and the four notebooks highlight their third of three phrases. A unit test walks the seed's data for the same.
 - Checked: unit tests (the rule; every seeded phrase in its heading); an integration test (Contact's hero with a phrase outside its title is refused and nothing changes).
+
+From «a map's credit on its map» (v0.94.1, 17.12.2026; the user, with a screenshot of the Contact page: «why does one of them show the copyright higher than the other»; branch `fix/map-credit`, from `feat/highlight-in-heading`):
+- Two Location cards in a row are as tall as the taller one. The card is a grid whose rows stretched to fill that height, so the shorter card's map frame grew past its map, and the credit, placed at the frame's bottom, fell under the map. The card now keeps its rows at their content (`align-content: start`); the spare height goes under the text.
+- Checked: an e2e test at 1440px puts each card's credit inside its map's box.

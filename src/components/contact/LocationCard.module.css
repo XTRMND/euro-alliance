@@ -1,4 +1,7 @@
-/* Location card (125:302): white, 18px corners, the map 290px tall with 12px corners. */
+/* Location card (125:302): white, 18px corners, the map 290px tall with 12px corners. Two cards
+   in a row are as tall as the taller one, and the spare height goes under the text: the rows
+   stretched before, the shorter card's map frame with them, and its credit fell under the map
+   (the user's screenshot, 17.12.2026). */
 .card {
   position: relative;
   display: grid;
@@ -8,6 +11,7 @@
   border-radius: 18px;
   box-shadow: 0 10px 14px rgb(var(--shadow-rgb) / 0.1);
   scroll-margin-top: 96px;
+  align-content: start;
 }
 
 .map {
