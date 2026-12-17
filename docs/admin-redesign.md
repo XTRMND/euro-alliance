@@ -210,7 +210,7 @@ Rework the Payload admin to match the Figma mockups and the decisions below. Wor
 - Screens not yet in Figma: «Преводи», the other programmes' lists, Начална страница, Контакти, the smaller collections.
   - Build them from the same patterns only when you reach them.
   - Note anything unclear as an open question.
-- The admin at mobile width.
+- The admin at mobile width. (Since v0.85.0 a repair without frames keeps it usable: below 1024px the sidebar is a drawer behind «Меню», and no screen is wider than a phone. The frames are Trello #71–#74.)
 
 ## After the brief
 

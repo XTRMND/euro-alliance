@@ -112,7 +112,7 @@ body {
 /* ── The shell's layout ─────────────────────────────────────────────────────
    The sidebar is the first column at the full height; the top bar (with the sub-nav) and the
    screen share the second. Payload's own header and nav toggle are hidden: the shell replaces
-   them, and the sidebar is always open (the admin at phone width isn't designed). */
+   them. At 1024px and wider the sidebar is always open; narrower, it's a drawer (below). */
 
 .template-default,
 .template-default.template-default--nav-open {
@@ -139,6 +139,84 @@ body {
 .template-default__nav-overlay,
 .app-header {
   display: none !important;
+}
+
+/* Below 1024px the screen takes the whole width and the sidebar is a drawer from the left, opened
+   by the top bar's «Меню» (src/components/admin/shell/NavDrawer.tsx, v0.85.0). Not designed:
+   Trello #71. Hidden, it's out of the tab order; open, the rest of the admin is inert. */
+@media (max-width: 1023px) {
+  .template-default,
+  .template-default.template-default--nav-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .template-default > .template-default__wrap {
+    grid-column: 1;
+  }
+
+  .template-default > .nav {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    width: min(var(--admin-nav-width), calc(100vw - 48px));
+    height: 100dvh;
+    box-shadow: 0 0 32px rgb(20 32 46 / 25%);
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition:
+      transform 0.25s ease-out,
+      visibility 0s linear 0.25s;
+  }
+
+  .template-default > .nav[data-open] {
+    visibility: visible;
+    transform: none;
+    transition: transform 0.25s ease-out;
+  }
+}
+
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+  .template-default > .nav,
+  .template-default > .nav[data-open] {
+    transition: none;
+  }
+}
+
+/* A phone: 16px around a screen instead of 32. */
+@media (max-width: 599px) {
+  :root,
+  html[data-theme='light'] {
+    --admin-margin: 16px;
+  }
+}
+
+/* «Профил»'s settings: Payload draws their line 2.5 rows past the text on each side, wider than
+   the screen when the margin is smaller. It reaches the margins. */
+.payload-settings::before,
+.payload-settings::after {
+  width: calc(100% + var(--gutter-h) * 2);
+}
+
+/* A document's buttons on a phone: they wrap onto a second row rather than scroll out of sight
+   (Payload's way), so «Публикувай» is always in view. */
+@media (max-width: 599px) {
+  .doc-controls__controls-wrapper {
+    height: auto;
+    min-height: var(--doc-controls-height);
+    padding-block: 8px;
+  }
+
+  .doc-controls__controls {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    overflow: visible;
+  }
+
+  .doc-controls__controls::after {
+    display: none;
+  }
 }
 
 /* ── Type ───────────────────────────────────────────────────────────────────

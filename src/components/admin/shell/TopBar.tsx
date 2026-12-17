@@ -4,10 +4,13 @@ import { Link, useLocale, useStepNav } from '@payloadcms/ui'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { lostFrom } from '@/lib/admin-nav'
+import { useNavDrawer } from './NavDrawer'
 import styles from './shell.module.css'
 
 // «Admin / Top bar» (354:83) and the hairline sub-nav under it («Admin / Sub-nav tab», 354:58):
-// where you are in the menu, a link to the site and the account. No БГ / EN switch (the user,
+// where you are in the menu, a link to the site and the account. Below 1024px it starts with
+// «Меню», which opens the sidebar as a drawer, with the count of new inquiries the sidebar shows.
+// On a phone the path keeps its last two steps and «Виж сайта» its icon. No БГ / EN switch (the user,
 // 12.11.2026): the content is edited in Bulgarian until the English site is built.
 
 type Crumb = { label: string; href?: string }
@@ -22,6 +25,7 @@ type TopBarProps = {
   logoutUrl: string
   userName: string
   adminRoute: string
+  newInquiries: number
 }
 
 const localeLabels: Record<string, string> = { bg: 'БГ', en: 'EN' }
@@ -46,7 +50,9 @@ export function TopBar({
   logoutUrl,
   userName,
   adminRoute,
+  newInquiries,
 }: TopBarProps) {
+  const { open: menuOpen, setOpen: setMenuOpen, button: menuButton } = useNavDrawer()
   const { stepNav } = useStepNav()
   const locale = useLocale()
   // Right after signing in the content language isn't set yet: Bulgarian, the default.
@@ -76,13 +82,38 @@ export function TopBar({
       }"}`}</style>
       {/* Not a <header>: a list's own header is the screen's banner. */}
       <div className={styles.bar}>
+        <button
+          ref={menuButton}
+          type="button"
+          className={styles.menuButton}
+          aria-expanded={menuOpen}
+          aria-controls="admin-nav"
+          onClick={() => setMenuOpen(true)}
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <path
+              d="M3 5.5h14M3 10h14M3 14.5h14"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+            />
+          </svg>
+          Меню
+          {newInquiries > 0 && (
+            <span className={styles.badge}>
+              {newInquiries}
+              <span className={styles.srOnly}> нови запитвания</span>
+            </span>
+          )}
+        </button>
         <nav className={styles.crumbs} aria-label="Път">
           {crumbs.slice(0, -1).map((crumb, index) => (
             <span key={`${crumb.label}-${index}`} className={styles.crumb}>
               {crumb.href && title && index === crumbs.length - 2 ? (
                 <Link href={crumb.href}>{crumb.label}</Link>
               ) : (
-                crumb.label
+                <span>{crumb.label}</span>
               )}
               <span aria-hidden="true">/</span>
             </span>
@@ -95,7 +126,7 @@ export function TopBar({
         </nav>
 
         <a href={siteUrl} target="_blank" rel="noopener" className={styles.site}>
-          Виж сайта
+          <span className={styles.siteLabel}>Виж сайта</span>
           <span className={styles.srOnly}> (в нов прозорец)</span>
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
             <path

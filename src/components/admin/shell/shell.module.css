@@ -340,3 +340,148 @@
     color: var(--color-text-primary);
   }
 }
+
+/* Below 1024px: «Меню» in the top bar, the sidebar as a drawer (NavDrawer; its place on the
+   screen is in src/app/(payload)/custom.css). Not designed (Trello #71): the top bar's own
+   type and colours, the sidebar as it is. */
+
+.menuButton,
+.close {
+  display: none;
+}
+
+.menuButton {
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  min-height: 40px;
+  margin-left: -8px;
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--color-text-primary);
+  font: 600 15px / 1.2 var(--font-body);
+  cursor: pointer;
+}
+
+.close {
+  position: absolute;
+  top: 20px;
+  right: 12px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--color-text-on-brand);
+  cursor: pointer;
+}
+
+.menuButton:focus-visible {
+  outline: 3px solid var(--color-brand-primary);
+  outline-offset: 0;
+}
+
+.close:focus-visible {
+  outline: 3px solid var(--color-brand-accent);
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .menuButton:hover {
+    background: var(--color-bg-subtle);
+  }
+
+  .close:hover {
+    background: rgb(255 255 255 / 10%);
+  }
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: rgb(20 32 46 / 45%);
+}
+
+@media (max-width: 1023px) {
+  .menuButton {
+    display: inline-flex;
+  }
+
+  .close {
+    display: grid;
+  }
+
+  /* The name moves aside for the close button. */
+  .brand {
+    padding-right: 60px;
+  }
+
+  .bar {
+    gap: 12px;
+    padding: 0 20px;
+  }
+
+  /* The sub-nav scrolls sideways when its tabs don't fit. */
+  .subnav {
+    gap: 20px;
+    padding: 0 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tab {
+    flex: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .bar {
+    padding: 0 12px 0 16px;
+  }
+
+  .subnav {
+    padding: 0 16px;
+  }
+
+  /* The path keeps the screen, and on a document the link back to its list («Новини /
+     Ден на …»). */
+  .crumb:not(:has(a)) {
+    display: none;
+  }
+
+  /* The link back keeps its width (up to 45%); the document's title takes the rest. */
+  .crumb {
+    flex: none;
+    max-width: 45%;
+  }
+
+  .crumb > :first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .current {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  /* «Виж сайта» keeps its name for screen readers and shows its icon. */
+  .siteLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .site {
+    padding: 9px;
+  }
+}

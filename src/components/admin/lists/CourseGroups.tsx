@@ -44,7 +44,9 @@ export function CourseGroups({ groups, editBase, empty }: CourseGroupsProps) {
 
   return (
     <div className={styles.scroll}>
-      <table className={styles.table}>
+      {/* At least the fixed columns and 200px for the title: narrower, the table scrolls sideways
+          inside the card. */}
+      <table className={styles.table} style={{ minWidth: 1130 }}>
         <colgroup>
           <col />
           <col style={{ width: 246 }} />

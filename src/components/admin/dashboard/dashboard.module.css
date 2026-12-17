@@ -376,3 +376,70 @@
 .more:focus-visible {
   outline-offset: 2px;
 }
+
+/* A phone (v0.85.0; not designed, Trello #72): one column, and the page scrolls, not the card. */
+@media (max-width: 599px) {
+  .screen {
+    gap: 16px;
+    height: auto;
+    min-height: 0;
+    padding-top: 20px;
+  }
+
+  .header {
+    flex-wrap: wrap;
+  }
+
+  .titles {
+    flex-basis: 100%;
+  }
+
+  .primary,
+  .secondary {
+    flex: 1 1 auto;
+    padding: 11px 14px;
+    text-align: center;
+  }
+
+  .card {
+    flex: none;
+  }
+
+  .overview,
+  .lists,
+  .shortcuts {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .figure,
+  .lists,
+  .listCell,
+  .rows,
+  .shortcuts li {
+    flex: none;
+  }
+
+  .figure {
+    padding: 14px 16px;
+  }
+
+  .figure + .figure,
+  .listCell + .listCell,
+  .shortcuts li + li {
+    border-top: 1px solid var(--color-border-default);
+    border-left: 0;
+  }
+
+  .listHeader,
+  .sectionHeader,
+  .row,
+  .empty {
+    padding-inline: 16px;
+  }
+
+  .shortcut {
+    min-height: 56px;
+    padding: 0 16px;
+  }
+}

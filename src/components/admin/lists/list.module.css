@@ -199,6 +199,9 @@
 }
 
 .scroll {
+  /* The containing block of what's positioned inside the table (the screen readers' labels):
+     otherwise they reach past the card when the table scrolls sideways. */
+  position: relative;
   flex: 1 1 0;
   min-height: 0;
   overflow: auto;
@@ -352,4 +355,47 @@
 .groupButton:focus-visible {
   outline: 3px solid var(--color-brand-primary);
   outline-offset: -3px;
+}
+
+/* Narrower screens (v0.85.0; not designed, Trello #73). The header wraps: its controls go under
+   the title when they'd leave it less than 220px. */
+
+.header {
+  flex-wrap: wrap;
+}
+
+.titles {
+  min-width: min(100%, 220px);
+}
+
+/* A phone: the page scrolls, not the card; the table still scrolls sideways inside it. */
+@media (max-width: 599px) {
+  .screen {
+    gap: 16px;
+    height: auto;
+    min-height: 0;
+    padding-top: 20px;
+  }
+
+  .card {
+    flex: none;
+  }
+
+  .scroll {
+    flex: none;
+  }
+
+  .titles {
+    flex-basis: 100%;
+  }
+
+  .search {
+    flex: 1 1 160px;
+    width: auto;
+  }
+
+  .primary,
+  .secondary {
+    padding: 11px 16px;
+  }
 }

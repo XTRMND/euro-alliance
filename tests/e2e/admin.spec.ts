@@ -624,6 +624,61 @@ test('the shell has no axe violations, with a branch open', async ({ page }) => 
   expect(await axe(page, ['aside[aria-label="Меню"]', '[data-admin="top"]'])).toEqual([])
 })
 
+// The admin at phone width isn't designed (Trello #71–#74). Until it is (v0.85.0): below 1024px
+// the sidebar is a drawer behind «Меню», and no screen scrolls sideways.
+test('below 1024px the menu is a drawer, and no screen is wider than a phone', async ({ page }) => {
+  await logIn(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/admin')
+  const sidebar = page.getByRole('complementary', { name: 'Меню' })
+  const menu = page.getByRole('button', { name: /^Меню/ })
+  await expect(sidebar).toBeHidden()
+
+  await menu.click()
+  await expect(menu).toHaveAttribute('aria-expanded', 'true')
+  await expect(sidebar).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Затвори менюто' })).toBeFocused()
+  // The rest of the admin is out of reach while it's open.
+  await expect(page.locator('.template-default__wrap')).toHaveAttribute('inert', '')
+  expect(await axe(page, ['aside[aria-label="Меню"]'])).toEqual([])
+  await page.keyboard.press('Escape')
+  await expect(sidebar).toBeHidden()
+  await expect(menu).toBeFocused()
+  await expect(page.locator('.template-default__wrap')).not.toHaveAttribute('inert')
+
+  // A link in it opens its screen and closes it.
+  await menu.click()
+  await sidebar.getByRole('link', { name: 'Новини', exact: true }).click()
+  await expect(page).toHaveURL(/\/admin\/collections\/news/)
+  await expect(sidebar).toBeHidden()
+  expect(await axe(page, ['[data-admin="top"]'])).toEqual([])
+
+  const screens = [
+    '/admin',
+    '/admin/collections/inquiries?status=all',
+    '/admin/collections/courses',
+    '/admin/collections/news',
+    '/admin/collections/prices',
+    '/admin/collections/certificates',
+    '/admin/globals/home',
+    '/admin/account',
+  ]
+  for (const width of [390, 768]) {
+    await page.setViewportSize({ width, height: 844 })
+    for (const path of screens) {
+      await page.goto(path)
+      await expect(page.locator('[data-admin="top"]')).toBeVisible()
+      const wider = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+      expect(wider, `${path} at ${width}px`).toBeLessThanOrEqual(0)
+    }
+  }
+
+  // Wider, the sidebar is back beside the screen and «Меню» is gone.
+  await page.setViewportSize({ width: 1024, height: 844 })
+  await expect(sidebar).toBeVisible()
+  await expect(menu).toBeHidden()
+})
+
 // A Word file Payload takes for one: its list of parts names the main document.
 const docx = (extra: { name: string; data: string }[] = [], document = '<w:document/>') =>
   zip([
@@ -750,6 +805,25 @@ test('a visitor’s file reaches staff under a random name, as a download only',
   )
   // Nothing went to the server but the two downloads (and pdf.js, a script of the site's own).
   expect(parsed.filter((line) => line.includes('/api/'))).toEqual([])
+
+  // The list and the open inquiry side by side (a production build once stacked them, v0.85.0).
+  const inquiryList = page.getByRole('navigation', { name: 'Запитвания' })
+  const listBox = await inquiryList.boundingBox()
+  const detailBox = await page.locator('article[aria-labelledby="inquiry-name"]').boundingBox()
+  expect(detailBox!.x).toBeGreaterThanOrEqual(listBox!.x + listBox!.width - 1)
+  expect(detailBox!.y).toBeLessThan(listBox!.y + 1)
+
+  // Below 1024px the card shows the open inquiry or the list, not both.
+  await page.setViewportSize({ width: 390, height: 844 })
+  const back = page.getByRole('link', { name: 'Към списъка' })
+  await expect(inquiryList).toBeHidden()
+  await expect(files).toBeVisible()
+  await back.click()
+  await expect(page).not.toHaveURL(/[?&]id=/)
+  await expect(inquiryList).toBeVisible()
+  await expect(back).toBeHidden()
+  await page.setViewportSize({ width: 1440, height: 960 })
+  await page.goto(`/admin/collections/inquiries?status=all&id=${inquiry!.id}`)
 
   // «Изтрий запитването» (the user, 09.12.2026): an administrator deletes it after confirming,
   // and its files go with it. «Отказ» first: nothing happens.

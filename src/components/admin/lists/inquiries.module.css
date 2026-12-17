@@ -1,6 +1,8 @@
-/* «Admin · 06 Запитвания» (371:1332): the list and the open inquiry in one card. */
+/* «Admin · 06 Запитвания» (371:1332): the list and the open inquiry in one card, side by side.
+   The attribute makes the rule win over list.module.css's column whatever order the build puts
+   the two files in (production builds put list.module.css last and stacked them, up to v0.84.0). */
 
-.card {
+.card[data-admin='card'] {
   flex-direction: row;
 }
 
@@ -120,6 +122,7 @@
 .detailHeader {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
   gap: 12px;
   align-items: center;
   padding: 22px 28px;
@@ -128,7 +131,8 @@
 
 .who {
   flex: 1 1 0;
-  min-width: 0;
+  /* The status and «Отговори по имейл» go under the name when they'd leave it less than this. */
+  min-width: min(100%, 200px);
 }
 
 .detailName {
@@ -465,4 +469,98 @@
 .danger:focus-visible {
   outline: 3px solid var(--color-brand-primary);
   outline-offset: 2px;
+}
+
+/* Below 1024px (v0.85.0; not designed, Trello #74): the list, or the inquiry the address opens,
+   with «Към списъка» back to the list. */
+
+.back {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .card[data-open] .list,
+  .card:not([data-open]) .detail {
+    display: none;
+  }
+
+  .list {
+    flex: 1 1 0;
+    width: auto;
+    border-right: 0;
+  }
+
+  /* Without an open inquiry, none is marked. */
+  .card:not([data-open]) .row[aria-current='true'] {
+    border-left-color: transparent;
+    background: none;
+  }
+
+  .card:not([data-open]) .row[aria-current='true'] .name {
+    color: var(--color-text-primary);
+  }
+
+  .back {
+    display: inline-flex;
+    flex: 1 0 100%;
+    gap: 4px;
+    align-items: center;
+    margin: -6px 0 4px -2px;
+    color: var(--color-brand-primary);
+    font: 600 14px / 1.2 var(--font-body);
+    text-decoration: none;
+  }
+
+  .back:hover {
+    text-decoration: underline;
+  }
+
+  .back:focus-visible {
+    outline: 3px solid var(--color-brand-primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 599px) {
+  .list,
+  .body {
+    overflow: visible;
+  }
+
+  .list {
+    min-width: 0;
+  }
+
+  /* The inquiry's sections at their height: the page scrolls. */
+  .detail {
+    min-height: auto;
+  }
+
+  .body {
+    flex: none;
+  }
+
+  .detailHeader {
+    padding: 18px 16px;
+  }
+
+  .who {
+    flex-basis: 100%;
+  }
+
+  .body {
+    padding: 18px 16px 20px;
+  }
+
+  .row {
+    padding: 0 12px 0 9px;
+  }
+
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .facts > div:nth-child(2) {
+    border-top: 1px solid var(--color-border-default);
+  }
 }
