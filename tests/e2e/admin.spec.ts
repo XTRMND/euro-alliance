@@ -374,7 +374,7 @@ test('prices are typed in place and stored only on «Запази промени
     // An emptied row deletes its price.
     await ofGroup.fill('')
     await page.getByLabel('Редовна цена: Тестов курс Цени, Група · 03.11.2099').fill('')
-    await page.getByLabel('Етикет: Тестов курс Цени, Група · 03.11.2099').fill('')
+    await page.getByLabel('Етикет: Тестов курс Цени, Група · 03.11.2099').selectOption('')
     await save.click()
     await expect(save).toBeDisabled()
     await expect.poll(async () => (await stored()).length).toBe(1)
