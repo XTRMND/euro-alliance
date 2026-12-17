@@ -49,6 +49,10 @@ export async function NewsArticle({ article, latest, more, url }: NewsArticlePro
     article.body ? nodeText((article.body as NonNullable<LexicalBody>).root) : null,
   )
   const textId = 'article-text'
+  // With fewer than two headings there's no rail: the reading time sits beside the date, and the
+  // text starts under the title (v0.92.2).
+  const contents = outline.length > 1
+  const readingTime = t('readingTime', { minutes })
 
   return (
     <>
@@ -61,9 +65,12 @@ export async function NewsArticle({ article, latest, more, url }: NewsArticlePro
             ]}
             className={styles.breadcrumb}
           />
-          <time dateTime={article.date} className={styles.date}>
-            {formatDateLong(article.date)}
-          </time>
+          <p className={styles.meta}>
+            <time dateTime={article.date} className={styles.date}>
+              {formatDateLong(article.date)}
+            </time>
+            {!contents && <span className={styles.readingTime}>{readingTime}</span>}
+          </p>
         </div>
         <h1 className={[styles.title, landing.rise].join(' ')}>{article.title}</h1>
         {banner && (
@@ -78,17 +85,18 @@ export async function NewsArticle({ article, latest, more, url }: NewsArticlePro
         )}
         {whole && <WholeCover media={whole} />}
       </div>
-      <div className={styles.layout}>
-        <div className={styles.contents}>
-          <ArticleContents
-            items={outline.length > 1 ? outline : []}
-            articleId={textId}
-            labels={{
-              contents: t('contents'),
-              readingTime: t('readingTime', { minutes }),
-            }}
-          />
-        </div>
+      <div className={styles.layout} data-contents={contents ? undefined : 'none'}>
+        {contents ? (
+          <div className={styles.contents}>
+            <ArticleContents
+              items={outline}
+              articleId={textId}
+              labels={{ contents: t('contents'), readingTime }}
+            />
+          </div>
+        ) : (
+          <ArticleContents items={[]} articleId={textId} labels={{ contents: t('contents') }} />
+        )}
         <ArticleBody
           id={textId}
           lead={article.lead}

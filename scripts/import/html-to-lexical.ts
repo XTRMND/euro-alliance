@@ -265,7 +265,10 @@ function markedLists(nodes: Node[]): Node[] {
  *    partners of a project, the dates of a holiday);
  * 3. a line stays an H2 only alone (the blocks either side aren't short lines), with something
  *    after it, not ending like a sentence, not starting with a dash and without a link;
- * 4. everything else is a paragraph.
+ * 4. such a line that ends in «:» introduces what follows («Изисквания за длъжността:», «Пет
+ *    умения са важни за…:»): a bold paragraph, not a heading (the user, 17.12.2026: 20 of the
+ *    seed's 34 headings were these);
+ * 5. everything else is a paragraph.
  */
 export function settleHeadings(blocks: Node[]): Node[] {
   const nodes = markedLists(blocks)
@@ -274,6 +277,13 @@ export function settleHeadings(blocks: Node[]): Node[] {
   const hasLink = (node: Node): boolean =>
     node.type === 'link' || ((node.children as Node[] | undefined) ?? []).some(hasLink)
   const asParagraph = (node: Node) => paragraph(node.children as Node[])
+  const bold = (node: Node): Node =>
+    node.type === 'text'
+      ? { ...node, format: Number(node.format) | formats.strong }
+      : node.children
+        ? { ...node, children: (node.children as Node[]).map(bold) }
+        : node
+  const asLeadIn = (node: Node) => paragraph((node.children as Node[]).map(bold))
 
   for (let i = 0; i < nodes.length;) {
     if (nodes[i].type !== 'heading') {
@@ -299,7 +309,8 @@ export function settleHeadings(blocks: Node[]): Node[] {
       }
       const heading =
         alone && end < nodes.length && !sentenceLike.test(text(line)) && !hasLink(line)
-      out.push(heading ? line : asParagraph(line))
+      const leadIn = heading && text(line).endsWith(':')
+      out.push(leadIn ? asLeadIn(line) : heading ? line : asParagraph(line))
       afterColon = text(line).endsWith(':')
       k++
     }
