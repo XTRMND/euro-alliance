@@ -497,3 +497,29 @@ test('the footer is a site map: one link per page, none twice', async ({ page })
     routes.cookies(),
   )
 })
+
+// Next preloads the 404's stylesheet on every page; a preload no page applies is a console
+// warning (v0.94.3). The 404's styles ride with the layout's.
+test('a page preloads no stylesheet it doesn’t apply', async ({ page }) => {
+  const warnings: string[] = []
+  page.on('console', (message) => {
+    if (/preloaded using link preload but not used/.test(message.text()))
+      warnings.push(message.text())
+  })
+  for (const path of [routes.home(), routes.courses()]) {
+    await page.goto(path, { waitUntil: 'load' })
+    const unused = await page.evaluate(() => {
+      const applied = new Set(
+        [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].map(
+          (l) => l.href,
+        ),
+      )
+      return [...document.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="style"]')]
+        .map((l) => l.href)
+        .filter((href) => !applied.has(href))
+    })
+    expect(unused, path).toEqual([])
+  }
+  await page.waitForTimeout(3500)
+  expect(warnings).toEqual([])
+})
