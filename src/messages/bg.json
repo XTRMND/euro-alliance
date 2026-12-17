@@ -21,8 +21,10 @@
     "navLabel": "Връзки в долния колонтитул",
     "copyright": "© {year} {company}",
     "privacy": "Защита на личните данни",
+    "cookies": "Политика за бисквитките",
     "cookieSettings": "Настройки на бисквитките",
-    "credit": "Сайтът е създаден от <link>XTRMND</link>"
+    "credit": "Сайтът е създаден от <link>XTRMND</link>",
+    "facebook": "Facebook"
   },
   "inquiryBand": {
     "heading": "Запитване за курс, ваучер или превод",

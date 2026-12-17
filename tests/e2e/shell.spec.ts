@@ -429,7 +429,10 @@ test.describe('the sticky header', () => {
         await page.keyboard.press('Shift+Tab')
         const focused = await page.evaluate(() => {
           const el = document.activeElement as HTMLElement | null
+          // The skip link shows over the header on purpose (the footer is short enough since
+          // v0.92.0 for these stops to reach it at 390px).
           if (!el || el === document.body || el.closest('header')) return null
+          if (el.matches('a[href="#main"]')) return null
           const box = el.getBoundingClientRect()
           if (box.width === 0 || box.height === 0) return null
           return {
@@ -454,4 +457,43 @@ test('the footer has the licence line under the logo and no funding notice', asy
   ).toBeVisible()
   await expect(footer.getByText(/Проект №/)).toHaveCount(0)
   await expect(footer.locator('img[src*="logo-strip"]')).toHaveCount(0)
+})
+
+// The footer is a site map since v0.92.0 (the user, 17.12.2026: «a lot of these redirect to the
+// same page / parts of it»): every link a page of its own, none twice, Facebook under the logo.
+test('the footer is a site map: one link per page, none twice', async ({ page }) => {
+  await page.goto('/')
+  const footer = page.getByRole('contentinfo')
+  const nav = footer.getByRole('navigation')
+  await expect(nav.getByRole('heading', { level: 2 })).toHaveText([
+    'Езикови курсове',
+    'Професионално обучение',
+    'Преводи',
+    'Евро Алианс',
+  ])
+  const hrefs = await nav
+    .getByRole('link')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''))
+  expect(hrefs.length).toBeGreaterThanOrEqual(12)
+  expect(new Set(hrefs).size).toBe(hrefs.length)
+  // A page, not a spot on one.
+  expect(hrefs.filter((href) => href.includes('#'))).toEqual([])
+  expect(hrefs).toEqual(
+    expect.arrayContaining([
+      routes.courses(),
+      routes.courses({ tab: 'exams' }),
+      routes.teachers(),
+      routes.computerCourses(),
+      routes.news(),
+      routes.contact(),
+    ]),
+  )
+  await expect(footer.getByRole('link', { name: 'Facebook' })).toHaveAttribute(
+    'href',
+    'https://www.facebook.com/EvroAlians',
+  )
+  await expect(footer.getByRole('link', { name: 'Политика за бисквитките' })).toHaveAttribute(
+    'href',
+    routes.cookies(),
+  )
 })

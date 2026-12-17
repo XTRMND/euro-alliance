@@ -6,18 +6,14 @@ import { routes } from '@/lib/routes'
 
 test.use({ viewport: { width: 1440, height: 900 } })
 
-test('the hero links its sections and the footer links the two lists', async ({ page }) => {
+test('the hero links its sections, and the two lists have their anchors', async ({ page }) => {
   await page.goto(routes.translations())
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Преводи и легализация')
   await page.getByRole('link', { name: 'Как се формира цената' }).click()
   await expect(page.locator('#tsena')).toBeInViewport()
 
-  const footer = page.getByRole('contentinfo')
-  await expect(footer.getByRole('link', { name: 'Писмени преводи' })).toHaveAttribute(
-    'href',
-    `${routes.translations()}#pismeni-prevodi`,
-  )
+  // The footer linked them until v0.92.0; their addresses stay for links elsewhere.
   await expect(page.locator('#pismeni-prevodi').getByRole('heading', { level: 2 })).toHaveText(
     'Какво включва всяка тематика',
   )

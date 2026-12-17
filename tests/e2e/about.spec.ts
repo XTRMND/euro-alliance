@@ -45,7 +45,7 @@ test('has no «Екип» or e-learning section, and their old addresses land on
   }
 })
 
-test('the footer’s About links reach their sections', async ({ page }) => {
+test('the About sections’ addresses reach them', async ({ page }) => {
   for (const section of ['history', 'documents', 'projects'] as const) {
     await page.goto(routes.about(section))
     await expect(page.locator(`#${aboutSections[section]}`)).toBeInViewport()
