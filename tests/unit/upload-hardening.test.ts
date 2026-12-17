@@ -197,8 +197,8 @@ describe('an address, for rate limits', () => {
 })
 
 describe('a rate limiter', () => {
-  it('forgets the address quiet the longest, and keeps the busy ones', () => {
-    const allow = rateLimiter(1, 60_000, 3)
+  it('forgets the addresses quiet the longest, and keeps the busy ones', () => {
+    const allow = rateLimiter(1, 60_000, 2)
     expect(allow('a', 0)).toBe(true)
     expect(allow('a', 1)).toBe(false)
     for (const key of ['b', 'c']) allow(key, 2)
@@ -209,11 +209,15 @@ describe('a rate limiter', () => {
     expect(allow('b', 5)).toBe(true)
   })
 
-  it('stays as fast past its limit of keys', () => {
+  it('stays as fast past its limit of keys, and forgets the oldest', () => {
     const allow = rateLimiter(5, 60_000, 10_000)
     const start = performance.now()
     for (let i = 0; i < 50_000; i++) allow(`k${i}`, i)
     expect(performance.now() - start).toBeLessThan(1000)
+    // The first keys are long forgotten; the last ones still count.
+    for (let i = 0; i < 4; i++) allow('k49999', 50_000 + i)
+    expect(allow('k49999', 50_010)).toBe(false)
+    expect(allow('k0', 50_011)).toBe(true)
   })
 })
 
