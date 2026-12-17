@@ -3,6 +3,14 @@
 import { Link, useDocumentInfo, useLocale } from '@payloadcms/ui'
 import { useEffect, useState } from 'react'
 import { formatDateLong, formatPrice } from '@/lib/format'
+import {
+  type ScheduleRow,
+  type Weekday,
+  adminScheduleWords,
+  checkRow,
+  scheduleText,
+  weekdays,
+} from '@/lib/group-schedule'
 import { resolvePrice } from '@/lib/price'
 import type { Group, Office, Price } from '@/payload-types'
 import styles from './groups.module.css'
@@ -12,16 +20,46 @@ import styles from './groups.module.css'
 // saved on its own («Запази групата»), apart from the course's draft. Its price isn't here: it
 // lives in «Цени», and the row only shows it.
 
+/** A timetable row as the form holds it: the times as `<input type="time">` gives them. */
+type RowDraft = { days: Weekday[]; from: string; to: string; academicHours: string }
+
 type Draft = {
   id?: number
   name: string
   start: string
   end: string
   seats: string
-  days: string
-  hours: string
+  schedule: RowDraft[]
   format: string
   office: string
+}
+
+const emptyRow = (): RowDraft => ({ days: [], from: '', to: '', academicHours: '' })
+const rowDraft = (row: ScheduleRow): RowDraft => ({
+  days: row.days ?? [],
+  from: row.from ?? '',
+  to: row.to ?? '',
+  academicHours: typeof row.academicHours === 'number' ? String(row.academicHours) : '',
+})
+/** The rows to store: an untouched row goes. */
+const storedRows = (rows: RowDraft[]): ScheduleRow[] =>
+  rows
+    .filter((row) => row.days.length || row.from || row.to || row.academicHours)
+    .map((row) => ({
+      days: row.days,
+      from: row.from || null,
+      to: row.to || null,
+      academicHours: row.academicHours === '' ? null : Number(row.academicHours),
+    }))
+
+const weekdayNames: Record<Weekday, string> = {
+  mon: 'понеделник',
+  tue: 'вторник',
+  wed: 'сряда',
+  thu: 'четвъртък',
+  fri: 'петък',
+  sat: 'събота',
+  sun: 'неделя',
 }
 
 const formatLabels: Record<string, string> = { 'in-person': 'Присъствено', online: 'Онлайн' }
@@ -32,18 +70,19 @@ const draftOf = (group?: Group): Draft => ({
   start: day(group?.start),
   end: day(group?.end),
   seats: typeof group?.seats === 'number' ? String(group.seats) : '',
-  days: group?.days ?? '',
-  hours: group?.hours ?? '',
+  schedule: group?.schedule?.length
+    ? group.schedule.map((row) => rowDraft(row as ScheduleRow))
+    : [emptyRow()],
   format: group?.format ?? '',
   office: group?.office
     ? String(typeof group.office === 'object' ? group.office.id : group.office)
     : '',
 })
-/** «3 ноември 2026 · пн и ср или вт и чт», then the name if it has one. */
+/** «3 ноември 2026 · пн и ср или вт и чт, 18:00–20:50», then the name if it has one. */
 const titleOf = (draft: Draft) =>
   [
     draft.start ? formatDateLong(`${draft.start}T12:00:00.000Z`) : 'Нова група',
-    draft.days,
+    scheduleText(storedRows(draft.schedule), adminScheduleWords),
     draft.name,
   ]
     .filter(Boolean)
@@ -103,15 +142,30 @@ export function GroupsEditor() {
   if (!groups) return <p className={styles.hint}>{error ?? 'Зареждане…'}</p>
 
   const key = (draft: Draft, index: number) => String(draft.id ?? `new-${index}`)
-  const change = (index: number, field: keyof Draft, value: string) =>
+  const change = (index: number, field: Exclude<keyof Draft, 'schedule'>, value: string) =>
     setGroups((current) =>
       current!.map((draft, i) => (i === index ? { ...draft, [field]: value } : draft)),
+    )
+  const changeSchedule = (index: number, update: (rows: RowDraft[]) => RowDraft[]) =>
+    setGroups((current) =>
+      current!.map((draft, i) =>
+        i === index ? { ...draft, schedule: update(draft.schedule) } : draft,
+      ),
+    )
+  const changeRow = (index: number, rowIndex: number, patch: Partial<RowDraft>) =>
+    changeSchedule(index, (rows) =>
+      rows.map((row, i) => (i === rowIndex ? { ...row, ...patch } : row)),
     )
   const dirty = (draft: Draft) =>
     !draft.id || JSON.stringify(stored[draft.id]) !== JSON.stringify(draft)
 
   const save = async (draft: Draft, index: number) => {
     if (!draft.start) return setError('Групата има нужда от начална дата.')
+    const schedule = storedRows(draft.schedule)
+    for (const row of schedule) {
+      const check = checkRow(row)
+      if (check !== true) return setError(`Разписание: ${check}`)
+    }
     setError(null)
     setBusy(key(draft, index))
     const data = {
@@ -120,8 +174,7 @@ export function GroupsEditor() {
       start: `${draft.start}T00:00:00.000Z`,
       end: draft.end ? `${draft.end}T00:00:00.000Z` : null,
       seats: draft.seats === '' ? null : Number(draft.seats),
-      days: draft.days || null,
-      hours: draft.hours || null,
+      schedule,
       format: draft.format || null,
       office: draft.office ? Number(draft.office) : null,
     }
@@ -254,28 +307,105 @@ export function GroupsEditor() {
                     )}
                   </Field>
                 </div>
-                <div className={styles.row}>
-                  <Field label="Учебни дни" localized>
-                    {(fieldId) => (
-                      <input
-                        id={fieldId}
-                        type="text"
-                        value={draft.days}
-                        onChange={(e) => change(index, 'days', e.target.value)}
+                <fieldset className={styles.schedule}>
+                  <legend>Разписание</legend>
+                  {draft.schedule.map((row, rowIndex) => (
+                    <div key={rowIndex} className={styles.scheduleRow}>
+                      {rowIndex > 0 && <p className={styles.or}>или</p>}
+                      <div
+                        role="group"
+                        aria-label={
+                          draft.schedule.length > 1
+                            ? `Учебни дни, разписание ${rowIndex + 1}`
+                            : 'Учебни дни'
+                        }
+                        className={styles.days}
+                      >
+                        {weekdays.map((day) => (
+                          <label key={day} className={styles.day}>
+                            <input
+                              type="checkbox"
+                              aria-label={weekdayNames[day]}
+                              checked={row.days.includes(day)}
+                              onChange={(e) =>
+                                changeRow(index, rowIndex, {
+                                  days: e.target.checked
+                                    ? weekdays.filter((d) => d === day || row.days.includes(d))
+                                    : row.days.filter((d) => d !== day),
+                                })
+                              }
+                            />
+                            {adminScheduleWords.weekday[day]}
+                          </label>
+                        ))}
+                      </div>
+                      <div className={styles.row}>
+                        <Field label="От">
+                          {(fieldId) => (
+                            <input
+                              id={fieldId}
+                              type="time"
+                              step={300}
+                              value={row.from}
+                              onChange={(e) => changeRow(index, rowIndex, { from: e.target.value })}
+                            />
+                          )}
+                        </Field>
+                        <Field label="До">
+                          {(fieldId) => (
+                            <input
+                              id={fieldId}
+                              type="time"
+                              step={300}
+                              value={row.to}
+                              onChange={(e) => changeRow(index, rowIndex, { to: e.target.value })}
+                            />
+                          )}
+                        </Field>
+                        <Field label="Учебни часа на ден" help="По избор.">
+                          {(fieldId) => (
+                            <input
+                              id={fieldId}
+                              type="number"
+                              min={1}
+                              max={12}
+                              value={row.academicHours}
+                              onChange={(e) =>
+                                changeRow(index, rowIndex, { academicHours: e.target.value })
+                              }
+                            />
+                          )}
+                        </Field>
+                      </div>
+                      {draft.schedule.length > 1 && (
+                        <button
+                          type="button"
+                          className={styles.removeRow}
+                          onClick={() =>
+                            changeSchedule(index, (rows) => rows.filter((_, i) => i !== rowIndex))
+                          }
+                        >
+                          Махни разписание {rowIndex + 1}
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    className={styles.add}
+                    onClick={() => changeSchedule(index, (rows) => [...rows, emptyRow()])}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                      <path
+                        d="M8 3v10M3 8h10"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
                       />
-                    )}
-                  </Field>
-                  <Field label="Учебни часове">
-                    {(fieldId) => (
-                      <input
-                        id={fieldId}
-                        type="text"
-                        value={draft.hours}
-                        onChange={(e) => change(index, 'hours', e.target.value)}
-                      />
-                    )}
-                  </Field>
-                </div>
+                    </svg>
+                    Друго разписание («или»)
+                  </button>
+                </fieldset>
                 <div className={styles.row}>
                   <Field label="Формат">
                     {(fieldId) => (

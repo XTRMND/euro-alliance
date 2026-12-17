@@ -55,6 +55,8 @@ import landing from '@/styles/landing.module.css'
 import { cardTagWords } from '@/lib/card-tag-words'
 import { levelText } from '@/lib/course-levels'
 import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
+import { scheduleText } from '@/lib/group-schedule'
+import { scheduleWords } from '@/lib/schedule-words'
 
 // Course (81:1226 / 117:895), in the states of board 126:1940 (src/lib/course-state.ts), with
 // «Запишете се» (91:1462): the contact wizard at Step 2 with the course chosen; «Попитайте за
@@ -148,6 +150,7 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
   // «Професионално обучение», the parent of every profession and of the programme pages with
   // courses of their own: its page is the «Професии» listing.
   const vocational = { label: t('program.vocational'), href: routes.professions() }
+  const words = await scheduleWords()
   const tags = courseTags(course, {
     audience: {
       students: t('courses.audience.students'),
@@ -407,7 +410,7 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
                   ? t('course.status.runningSince', { date: formatDateLong(group.start) })
                   : t('course.startsOn', { date: formatDateLong(group.start) }),
               details: [
-                [group.days, group.hours].filter(Boolean).join(' '),
+                scheduleText(group.schedule, words),
                 formatLabel(group.format),
                 typeof group.office === 'object' ? group.office?.name : undefined,
                 priceLine(resolvePrice(course.prices, group)),

@@ -12,6 +12,8 @@ import type { InquiryTopic } from '@/lib/inquiries'
 import { languages, routes } from '@/lib/routes'
 import type { SiteCourse } from '@/lib/course-state'
 import { ContactWizard, type WizardCourse } from './ContactWizard'
+import { scheduleText } from '@/lib/group-schedule'
+import { scheduleWords } from '@/lib/schedule-words'
 
 // The contact wizard with its data: the listed courses, the translation languages and the
 // stickers of Step 1 (as in 100:260). Only the wizard's own strings go to the browser.
@@ -58,7 +60,7 @@ export async function Wizard({
   ])
   const listed =
     initialCourse && !docs.some((c) => c.id === initialCourse.id) ? [initialCourse, ...docs] : docs
-  const cardTag = await cardTagWords(listed)
+  const [cardTag, words] = await Promise.all([cardTagWords(listed), scheduleWords()])
 
   const lower = (text: string) => text.charAt(0).toLocaleLowerCase('bg') + text.slice(1)
   const courses: WizardCourse[] = listed.flatMap((course) =>
@@ -86,9 +88,7 @@ export async function Wizard({
             // «Удобен график»: the course's upcoming and running groups.
             schedules: currentGroups(course, startOfTodayInSofia())
               .map(({ group }) =>
-                [group.name, [group.days, group.hours].filter(Boolean).join(' ')]
-                  .filter(Boolean)
-                  .join(': '),
+                [group.name, scheduleText(group.schedule, words)].filter(Boolean).join(': '),
               )
               .filter(Boolean),
             // «Според входния тест» names no level: «Да», as with none (v0.89.0).

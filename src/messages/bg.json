@@ -756,5 +756,19 @@
       "inquire": "Запитване",
       "inquireAbout": "за {name}"
     }
+  },
+  "schedule": {
+    "weekday": {
+      "mon": "понеделник",
+      "tue": "вторник",
+      "wed": "сряда",
+      "thu": "четвъртък",
+      "fri": "петък",
+      "sat": "събота",
+      "sun": "неделя"
+    },
+    "or": "или",
+    "range": "от {from} до {to}",
+    "academicHours": "по {count, plural, one {# учебен час} other {# учебни часа}}"
   }
 }

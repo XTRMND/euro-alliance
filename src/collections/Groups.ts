@@ -3,14 +3,24 @@ import type {
   CollectionBeforeChangeHook,
   CollectionBeforeDeleteHook,
   CollectionConfig,
+  Validate,
   Where,
 } from 'payload'
+import { text } from 'payload/shared'
 import { isStaff } from '@/access'
 import { adminEditedAtField, markAdminEdit } from '@/hooks/admin-edits'
 import { legacyGroupRedirect } from '@/hooks/legacy-redirect'
 import { revalidateCollection, revalidateCourses } from '@/hooks/revalidate'
 import { courseFormats } from '@/lib/courses'
 import { formatDateLong } from '@/lib/format'
+import {
+  type ScheduleRow,
+  adminScheduleWords,
+  checkRow,
+  isTime,
+  scheduleText,
+  weekdays,
+} from '@/lib/group-schedule'
 
 // docs/admin-redesign.md, decision 5: a course's dates are its groups, each its own record (they
 // were an array on the course until v0.3.0). A group has a start and an optional end, a schedule,
@@ -34,19 +44,37 @@ const ofShownCourses: Where = {
 const groupsOfPublishedOrStaff: Access = ({ req }) => (req.user ? true : ofShownCourses)
 
 /**
- * The group's name in the admin, wherever it's listed or picked: its start date and days, then its
+ * The group's name in the admin, wherever it's listed or picked: its start date and timetable, then its
  * name when it has one («4 октомври 2026 · събота · Съботни групи», as in Figma 367:664: two groups of a course can share a
  * start and days). Never «Item 01».
  */
 export function groupTitle(group: {
   start?: string | null
-  days?: string | null
+  schedule?: ScheduleRow[] | null
   name?: string | null
 }): string {
-  return [group.start ? formatDateLong(group.start) : null, group.days, group.name]
+  return [
+    group.start ? formatDateLong(group.start) : null,
+    scheduleText(group.schedule, adminScheduleWords),
+    group.name,
+  ]
     .filter(Boolean)
     .join(' · ')
 }
+
+const weekdayLabels = {
+  mon: 'Понеделник',
+  tue: 'Вторник',
+  wed: 'Сряда',
+  thu: 'Четвъртък',
+  fri: 'Петък',
+  sat: 'Събота',
+  sun: 'Неделя',
+}
+
+/** «18:00», then Payload's own check (src/fields/text-limits.ts calls this in its place). */
+const time: Validate = (value, options) =>
+  !value || isTime(String(value)) ? (text as Validate)(value, options) : 'Часът е във вида 18:00.'
 
 const setTitle: CollectionBeforeChangeHook = ({ data, originalDoc }) => ({
   ...data,
@@ -109,20 +137,46 @@ export const Groups: CollectionConfig = {
       ],
     },
     {
-      type: 'row',
+      // Choices, not text (v0.91.0): the days, from, to and the class hours a day. A group that
+      // meets on one of two timetables («пн и ср или вт и чт») has two rows.
+      name: 'schedule',
+      type: 'array',
+      label: 'Разписание',
+      labels: { singular: 'Разписание', plural: 'Разписания' },
+      admin: {
+        description:
+          'Един ред за всяко разписание. Група с два варианта, например «пн и ср или вт и чт», има два реда.',
+      },
+      validate: (rows: unknown) => {
+        for (const row of (rows ?? []) as ScheduleRow[]) {
+          const check = checkRow(row)
+          if (check !== true) return check
+        }
+        return true
+      },
       fields: [
         {
           name: 'days',
-          type: 'text',
+          type: 'select',
+          hasMany: true,
           label: 'Учебни дни',
-          localized: true,
-          admin: { description: 'Например «пн и ср или вт и чт».' },
+          required: true,
+          options: weekdays.map((value) => ({ value, label: weekdayLabels[value] })),
         },
         {
-          name: 'hours',
-          type: 'text',
-          label: 'Учебни часове',
-          admin: { description: 'Например 18:00–20:50.' },
+          type: 'row',
+          fields: [
+            { name: 'from', type: 'text', label: 'От', validate: time },
+            { name: 'to', type: 'text', label: 'До', validate: time },
+            {
+              name: 'academicHours',
+              type: 'number',
+              label: 'Учебни часа на ден',
+              min: 1,
+              max: 12,
+              admin: { step: 1 },
+            },
+          ],
         },
       ],
     },

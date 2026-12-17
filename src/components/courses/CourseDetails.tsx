@@ -10,6 +10,8 @@ import { officeHoursSummary } from '@/components/contact/OfficeHours'
 import type { Office } from '@/payload-types'
 import styles from './CourseDetails.module.css'
 import { levelText } from '@/lib/course-levels'
+import { scheduleParts } from '@/lib/group-schedule'
+import { scheduleWords } from '@/lib/schedule-words'
 
 // Details ticket (91:1412 / 117:956): three groups of facts (Кога, Къде и за кого, Какво
 // получавате) and the stub with the price and enrolment, in the states of board 126:1940. The
@@ -66,6 +68,7 @@ export async function CourseDetails({
 }: CourseDetailsProps) {
   const t = await getTranslations('course')
   const group = state.group
+  const schedule = scheduleParts(group?.schedule, await scheduleWords())
   const level = levelText(course.levelFrom, course.levelTo)
   const price = state.price
   const currency = price?.currency ?? 'EUR'
@@ -97,8 +100,8 @@ export async function CourseDetails({
               : t(paused ? 'status.paused' : 'status.none'),
         },
         { label: t('field.end'), value: group?.end && formatDateLong(group.end) },
-        { label: t('field.days'), value: group?.days },
-        { label: t('field.hours'), value: group?.hours },
+        { label: t('field.days'), value: schedule.days },
+        { label: t('field.hours'), value: schedule.hours },
         // The old text, while a profession's course has no hours yet.
         { label: t('field.duration'), value: profession?.hours ? undefined : course.duration },
       ],

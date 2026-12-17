@@ -120,6 +120,9 @@ export const byPath: Record<string, TextKind> = {
   'teacher-programmes:title': 'line',
   // Built from the start date, the days and the name after validation (Groups' `setTitle`).
   'groups:title': 'line',
+  // A timetable's hours, «18:00» (v0.91.0).
+  'groups:schedule.from': 'time',
+  'groups:schedule.to': 'time',
   // A funded project's official title: «Подкрепа за малки предприятия с оборот над 500 000 лв.
   // за преодоляване на икономическите последствия от пандемията COVID-19» is 123 characters.
   'funded-projects:title': 'line',

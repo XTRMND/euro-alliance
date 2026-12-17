@@ -975,13 +975,17 @@ export interface Group {
   end?: string | null;
   seats?: number | null;
   /**
-   * Например «пн и ср или вт и чт».
+   * Един ред за всяко разписание. Група с два варианта, например «пн и ср или вт и чт», има два реда.
    */
-  days?: string | null;
-  /**
-   * Например 18:00–20:50.
-   */
-  hours?: string | null;
+  schedule?:
+    | {
+        days: ('mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun')[];
+        from?: string | null;
+        to?: string | null;
+        academicHours?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   format?: ('in-person' | 'online') | null;
   office?: (number | null) | Office;
   /**
@@ -2806,8 +2810,15 @@ export interface GroupsSelect<T extends boolean = true> {
   start?: T;
   end?: T;
   seats?: T;
-  days?: T;
-  hours?: T;
+  schedule?:
+    | T
+    | {
+        days?: T;
+        from?: T;
+        to?: T;
+        academicHours?: T;
+        id?: T;
+      };
   format?: T;
   office?: T;
   legacyUrl?: T;
