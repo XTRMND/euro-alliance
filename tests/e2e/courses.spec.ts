@@ -115,7 +115,7 @@ test.describe('«Професионално обучение» without courses',
     // Two degrees: «Степен» asks which.
     const degree = page.getByRole('group', { name: 'Степен' })
     await expect(degree.getByRole('radio')).toHaveCount(2)
-    await degree.getByText('III степен').click()
+    await degree.getByRole('radio', { name: 'III степен' }).check()
     await page.getByRole('button', { name: 'Напред' }).click()
     await expect(page.getByRole('textbox', { name: /Съобщение/ })).toHaveValue('')
 
