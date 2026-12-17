@@ -76,6 +76,18 @@ export function storedFileName(
 }
 
 /**
+ * How a photo, logo or PDF in «Медия» is served (security audit, Lows): a PDF as in «Файлове»;
+ * a picture opened on its own runs nothing and loads nothing (one stored as SVG before the types
+ * were narrowed, too). A page that shows it in an <img> isn't affected.
+ */
+export function mediaHeaders(headers: Headers): Headers {
+  if (headers.get('Content-Type') === 'application/pdf') return fileHeaders(headers)
+  headers.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox")
+  headers.set('X-Content-Type-Options', 'nosniff')
+  return headers
+}
+
+/**
  * How a file is served. A PDF opens in the browser's viewer, with nothing else allowed to load
  * and no page allowed to frame it; a Word or OpenDocument file is only ever a download.
  */

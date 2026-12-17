@@ -12,7 +12,7 @@ import {
 } from '@/lib/redirects'
 import { previewHeader, previewTarget } from '@/lib/preview'
 import { contentSecurityPolicy, createNonce, nonceHeader } from '@/lib/security-headers'
-import { signedSession } from '@/lib/session-token'
+import { liveSession, sessionClaims } from '@/lib/session-token'
 import { apiFormStatus, isApiForm, isUpload, uploadGuard, uploadStatus } from '@/lib/upload-guard'
 import { fromElsewhere } from '@/lib/origins'
 import { signInGuard, signInWindowMs } from '@/lib/sign-in-guard'
@@ -134,13 +134,20 @@ export async function proxy(request: NextRequest) {
     // A request another origin's page sent goes on without the session (src/lib/origins.ts).
     const elsewhere = request.headers.has('cookie') && fromElsewhere(request.headers)
     if (isApiForm(request.method, request.headers.get('content-type'))) {
-      const status = apiFormStatus(
-        request.headers.get('content-length'),
-        signedSession({
+      // The session is asked about only when the size needs one, and only then is the database
+      // asked whether it's still live (security audit, Lows).
+      const length = request.headers.get('content-length')
+      let status = apiFormStatus(length, true)
+      if (!status && apiFormStatus(length, false)) {
+        const claims = sessionClaims({
           cookie: elsewhere ? null : request.headers.get('cookie'),
           authorization: request.headers.get('authorization'),
-        }),
-      )
+        })
+        status = apiFormStatus(
+          length,
+          await liveSession(claims, pool ? (sql, values) => pool.query(sql, values) : undefined),
+        )
+      }
       if (status) return new NextResponse(null, { status })
     }
     if (elsewhere) {

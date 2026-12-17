@@ -170,6 +170,34 @@ export async function getListedCourses(filters: CourseFilters) {
 }
 
 /**
+ * Every slug a collection holds, in any state (security audit, Lows): a page read by slug is
+ * cached per slug, so an address that names none is answered without a cache entry of its own,
+ * and the cache holds no more entries than the collection has documents.
+ */
+const getSlugs = unstable_cache(
+  async (collection: 'courses' | 'news' | 'professions') => {
+    const { docs } = await (
+      await payload()
+    ).find({
+      collection,
+      locale: 'bg',
+      depth: 0,
+      pagination: false,
+      select: { slug: true },
+      overrideAccess: true,
+    })
+    return docs.map((doc) => (doc as { slug?: string | null }).slug).filter(Boolean) as string[]
+  },
+  ['slugs'],
+  {
+    tags: [tags.collection('courses'), tags.collection('news'), tags.collection('professions')],
+  },
+)
+
+const knownSlug = async (collection: 'courses' | 'news' | 'professions', slug: string) =>
+  (await getSlugs(collection)).includes(slug)
+
+/**
  * A published course by slug, or null. A profession's course is read with its profession and its
  * funding project (Trello #27), so a change to either shows on the course's page.
  */
@@ -340,7 +368,7 @@ export const getProfessions = unstable_cache(
  * напълно» isn't found), with its brochure. «Файлове» records are staff-only (v0.29.1), so the
  * brochure is read on its own with access overridden: only its title, address, type and size.
  */
-export const getProfession = unstable_cache(
+const getProfessionCached = unstable_cache(
   async (slug: string) => {
     const client = await payload()
     const { docs } = await client.find({
@@ -596,12 +624,15 @@ export const getNewsByIds = unstable_cache(
 export const getHome = async () =>
   (await previewed<Awaited<ReturnType<typeof getHomeCached>>>('home')) ?? getHomeCached()
 export const getCourse = async (slug: string) =>
-  (await previewed<Awaited<ReturnType<typeof getCourseCached>>>('courses')) ?? getCourseCached(slug)
+  (await previewed<Awaited<ReturnType<typeof getCourseCached>>>('courses')) ??
+  ((await knownSlug('courses', slug)) ? getCourseCached(slug) : null)
 export const getContact = async () =>
   (await previewed<Awaited<ReturnType<typeof getContactCached>>>('contact')) ?? getContactCached()
 export const getNewsArticle = async (slug: string) =>
   (await previewed<Awaited<ReturnType<typeof getNewsArticleCached>>>('news')) ??
-  getNewsArticleCached(slug)
+  ((await knownSlug('news', slug)) ? getNewsArticleCached(slug) : null)
+export const getProfession = async (slug: string) =>
+  (await knownSlug('professions', slug)) ? getProfessionCached(slug) : null
 export const getAbout = async () =>
   (await previewed<Awaited<ReturnType<typeof getAboutCached>>>('about')) ?? getAboutCached()
 export const getLanguageProgram = async (language: string, audience: string) =>

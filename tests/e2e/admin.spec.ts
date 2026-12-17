@@ -107,6 +107,40 @@ test('a locked account can’t be told from a wrong password', async ({ page, re
   expect(deep.status()).toBeLessThan(500)
 })
 
+// Security audit, Lows: the door for large uploads opens only for a session its account still
+// holds; signing out ends it before its token expires.
+test('a session ended by signing out no longer opens the door for large uploads', async ({
+  playwright,
+  baseURL,
+}) => {
+  test.skip(!ready, 'The database already has accounts.')
+  const api = await playwright.request.newContext({ baseURL })
+  const signIn = await api.post('/api/users/login', {
+    data: { email: account.email, password: account.password },
+  })
+  expect(signIn.ok()).toBe(true)
+  const { token } = (await signIn.json()) as { token: string }
+  await api.dispose()
+
+  const anonymous = await playwright.request.newContext({ baseURL })
+  const send = () =>
+    anonymous.post('/api/files', {
+      headers: { Authorization: `JWT ${token}` },
+      multipart: {
+        title: 'Test file A',
+        file: { name: 'a.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(200 * 1024) },
+      },
+    })
+  // Payload refuses the file itself (it isn't a PDF), past the door.
+  expect((await send()).status()).not.toBe(401)
+  const out = await anonymous.post('/api/users/logout', {
+    headers: { Authorization: `JWT ${token}` },
+  })
+  expect(out.ok()).toBe(true)
+  expect((await send()).status()).toBe(401)
+  await anonymous.dispose()
+})
+
 test('the login has the brand panel and the card, light whatever the system says', async ({
   page,
 }) => {
