@@ -8,6 +8,7 @@ import { inForm } from '@/fields/in-form'
 import { metaField } from '@/fields/meta'
 import { slugField } from '@/fields/slug'
 import { degreeOptions } from '@/lib/professions'
+import { professionCodeOptions, professionDirection } from '@/lib/napoo'
 import { topicOptions } from './Courses'
 
 // ЦПО professions (docs/cms-schema.md § 3): the list on «Професии и специалности», one row per
@@ -52,6 +53,16 @@ export const Professions: CollectionConfig = {
   versions: { drafts: true },
   endpoints: availabilityEndpoints('professions'),
   hooks: {
+    // The direction follows the code, in Bulgarian: the list is НАПОО's (English later).
+    beforeChange: [
+      ({ data, req }) => {
+        const direction = professionDirection(data.code)
+        if (!direction) return data
+        data.directionCode = direction.code
+        if (!req.locale || req.locale === 'bg') data.directionName = direction.name
+        return data
+      },
+    ],
     afterChange: [revalidateCollection, searchChanged],
     afterDelete: [revalidateCollection, searchRemoved],
   },
@@ -76,16 +87,47 @@ export const Professions: CollectionConfig = {
         {
           label: 'Професия',
           fields: [
+            // The code is picked from НАПОО's list, and the direction follows from it (v0.93.0).
             {
               type: 'row',
               fields: [
+                {
+                  name: 'code',
+                  type: 'select',
+                  label: 'Код на професията',
+                  required: true,
+                  unique: true,
+                  options: professionCodeOptions,
+                  // A string in the types, not a union of the list's 194 codes.
+                  typescriptSchema: [() => ({ type: 'string' })],
+                  admin: {
+                    description:
+                      'От списъка на професиите на НАПОО (2024, в сила от 01.01.2026). Търси се по код или по име.',
+                  },
+                },
+                {
+                  name: 'name',
+                  type: 'text',
+                  label: 'Професия',
+                  required: true,
+                  localized: true,
+                  admin: { description: 'Името на сайта.' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                // Set by the hook from the code, never typed: required for the types and the
+                // site, and nothing to check in the form (an empty one on a new profession
+                // mustn't stop its first save).
                 {
                   name: 'directionCode',
                   type: 'text',
                   label: 'Код на направлението',
                   required: true,
-                  validate: (value: string | null | undefined) =>
-                    /^\d{3}$/.test(value ?? '') || 'Три цифри, например 041.',
+                  validate: () => true as const,
+                  admin: { readOnly: true, description: 'По кода на професията.' },
                 },
                 {
                   name: 'directionName',
@@ -93,21 +135,8 @@ export const Professions: CollectionConfig = {
                   label: 'Професионално направление',
                   required: true,
                   localized: true,
-                },
-              ],
-            },
-            {
-              type: 'row',
-              fields: [
-                { name: 'name', type: 'text', label: 'Професия', required: true, localized: true },
-                {
-                  name: 'code',
-                  type: 'text',
-                  label: 'Код на професията',
-                  required: true,
-                  unique: true,
-                  validate: (value: string | null | undefined) =>
-                    /^\d{6}$/.test(value ?? '') || 'Шест цифри, например 041101.',
+                  validate: () => true as const,
+                  admin: { readOnly: true, description: 'По кода на професията.' },
                 },
               ],
             },

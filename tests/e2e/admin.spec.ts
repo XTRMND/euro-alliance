@@ -1171,6 +1171,54 @@ test('a profession’s course takes one of its degrees, and its scope fills in �
   }
 })
 
+// v0.93.0: a profession's code is picked from НАПОО's list, searched by name, and its direction
+// follows from it on save (read-only). An obviously fake profession, removed again at the end.
+test('a profession’s code is picked from НАПОО’s list, and its direction follows', async ({
+  page,
+}) => {
+  await logIn(page)
+  const made = await page.request.post('/api/professions?locale=bg&draft=true', {
+    data: {
+      _status: 'draft',
+      directionCode: '999',
+      directionName: 'Тестово направление',
+      name: 'Тестова професия НАПОО',
+      code: '021103',
+      slug: 'testova-profesia-napoo',
+      degrees: [{ degree: 'II' }],
+    },
+  })
+  expect(made.ok()).toBe(true)
+  const { doc } = (await made.json()) as { doc: { id: number } }
+  try {
+    await page.goto(`/admin/collections/professions/${doc.id}`)
+    await expect(page.locator('#field-code')).toContainText('021103 Рекламна графика')
+    await expect(page.locator('#field-directionCode')).toHaveValue('021')
+    await expect(page.locator('#field-directionCode')).toBeDisabled()
+    await expect(page.locator('#field-directionName')).toHaveValue('Изкуства')
+
+    // Searched by a part of the name: one choice, with its code.
+    await page.locator('#field-code .rs__control').click()
+    await page.keyboard.type('Библиотек')
+    await expect(page.locator('.rs__option')).toHaveText(['032201 Библиотекознание'])
+    await page.locator('.rs__option').click()
+    await page.getByRole('button', { name: 'Запази чернова' }).click()
+    await expect(page.getByText(/успешно/i).first()).toBeVisible()
+    await page.reload()
+    await expect(page.locator('#field-directionCode')).toHaveValue('032')
+    await expect(page.locator('#field-directionName')).toHaveValue('Информация и архивистика')
+
+    // The client's code that isn't in the list says so.
+    await page.locator('#field-code .rs__control').click()
+    await page.keyboard.type('101103')
+    await expect(page.locator('.rs__option')).toHaveText([
+      '101103 Хотелиерство (не е в списъка на НАПОО)',
+    ])
+  } finally {
+    await page.request.delete(`/api/professions/${doc.id}`)
+  }
+})
+
 // «Чакащи известие» (Trello #55): the e-mails left through «Уведоми ме», reached from
 // «Запитвания». Staff only; the public API's side is in notify.spec.ts.
 test('the notify list opens from the inquiries and keeps its place in the menu', async ({
@@ -1199,7 +1247,7 @@ test('a profession can be hidden only once all its courses are', async ({ page, 
       directionCode: '999',
       directionName: 'Тестово направление',
       name,
-      code: '999996',
+      code: '021102',
       slug,
       degrees: [{ degree: 'II' }],
     },

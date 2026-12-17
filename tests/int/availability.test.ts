@@ -145,7 +145,7 @@ describe('a profession switched off', () => {
         directionCode: '999',
         directionName: 'Тестово направление',
         name: 'Тестова професия',
-        code: '999999',
+        code: '011301',
         degrees: [{ degree: 'I' }],
       },
     })
@@ -153,7 +153,7 @@ describe('a profession switched off', () => {
       (
         await payload.find({
           collection: 'professions',
-          where: { code: { equals: '999999' } },
+          where: { code: { equals: '011301' } },
           overrideAccess: false,
         })
       ).docs.map((doc) => doc.availability)
@@ -179,7 +179,7 @@ describe('a profession switched off switches off its courses', () => {
         directionCode: '998',
         directionName: 'Тестово направление',
         name: 'Тестова професия с курс',
-        code: '999998',
+        code: '011302',
         degrees: [{ degree: 'II' }],
       },
     })
