@@ -122,3 +122,15 @@ describe('our copy', () => {
     expect(strings(source).filter((text) => punctuation.test(allowed(text)))).toEqual([])
   })
 })
+
+// A hyphen with a space on each side stands for a dash too («НВО - подготовка», v0.94.2). The
+// fixtures keep the old site's (its news titles) until the office edits them.
+describe('our own copy', () => {
+  it.each([
+    ['src/messages/bg.json', JSON.parse(readFileSync('src/messages/bg.json', 'utf8'))],
+    ['src/messages/en.json', JSON.parse(readFileSync('src/messages/en.json', 'utf8'))],
+    ['src/seed (base seed)', [about, data, legal, professions, programs]],
+  ])('%s has no spaced hyphen', (_, source) => {
+    expect(strings(source).filter((text) => /\S - \S/.test(text))).toEqual([])
+  })
+})
