@@ -81,6 +81,9 @@
 
   .columns .row {
     break-inside: avoid;
+    /* The row holds what's positioned inside it (the screen readers' labels): Safari otherwise
+       places it as if the list were one column, below the footer (v0.85.1). */
+    position: relative;
   }
 
   .columns .columnStart {

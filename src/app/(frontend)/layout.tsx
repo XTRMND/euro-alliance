@@ -63,8 +63,16 @@ export default async function FrontendLayout({ children }: LayoutProps<'/'>) {
 
   return (
     // The consent script marks <html> with data-consent before React hydrates (one attribute, so
-    // the warning is suppressed on this element only).
-    <html lang="bg" className={fontVariables} suppressHydrationWarning>
+    // the warning is suppressed on this element only). data-scroll-behavior tells Next that
+    // globals.css scrolls smoothly, so it turns that off while it moves to the next page: smooth,
+    // its scroll to the new page's top raced through each section and stopped on one of them
+    // (v0.85.1).
+    <html
+      lang="bg"
+      className={fontVariables}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
         {/* Consent Mode's defaults and the stored choice, before anything else (src/lib/consent). */}
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: consentHeadScript() }} />

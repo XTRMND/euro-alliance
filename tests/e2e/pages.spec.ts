@@ -46,6 +46,30 @@ for (const { name, path } of pages) {
       })
     }
 
+    // Safari places what's absolutely positioned in a multi-column list as if the list were one
+    // column, below the footer, unless an element inside the list holds it (v0.85.1).
+    test('keeps what is positioned in a two-column list inside its row', async ({ page }) => {
+      await open(page, path)
+
+      const escaped = await page.evaluate(() => {
+        const found: string[] = []
+        for (const list of document.querySelectorAll<HTMLElement>('body *')) {
+          if (!(Number(getComputedStyle(list).columnCount) > 1)) continue
+          for (const element of list.querySelectorAll<HTMLElement>('*')) {
+            if (!['absolute', 'fixed'].includes(getComputedStyle(element).position)) continue
+            // Not laid out at this width (inside display: none): nothing to place.
+            if (!element.getClientRects().length) continue
+            const holder = element.offsetParent
+            if (!holder || holder === list || !list.contains(holder))
+              found.push(element.outerHTML.slice(0, 120))
+          }
+        }
+        return found
+      })
+
+      expect(escaped).toEqual([])
+    })
+
     test('gives every link and button a destination', async ({ page }) => {
       await open(page, path)
 
