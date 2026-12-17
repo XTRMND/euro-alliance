@@ -129,14 +129,19 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 18px;
+  gap: 0 18px;
 }
 
 .copyright {
   opacity: 0.7;
 }
 
+/* 24px tall: three links wrap on a phone, and each keeps WCAG 2.5.8's target (Lighthouse's
+   target-size, v0.92.0). */
 .legalLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   padding: 0;
   border: 0;
   background: none;
