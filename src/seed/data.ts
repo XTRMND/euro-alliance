@@ -106,47 +106,36 @@ export const navigation = {
       { label: 'За нас', href: routes.about() },
     ],
   },
+  // A site map, one link per page, as the header has them (the user, 17.12.2026: «a lot of these
+  // redirect to the same page / parts of it»; v0.92.0). Facebook sits under the logo (the «Сайт»
+  // global's address); the privacy and cookie policies are in the bottom row.
   footer: [
     {
-      heading: 'Обучение',
+      heading: 'Езикови курсове',
       links: [
         { label: 'Курсове', href: routes.courses() },
-        {
-          label: 'Езици за ученици',
-          href: routes.courses({ tab: 'students' }),
-        },
-        {
-          label: 'Езици за възрастни',
-          href: routes.courses({ tab: 'adults' }),
-        },
-        { label: 'Професионално обучение', href: routes.professions() },
-        { label: 'Ваучери', href: routes.vouchers() },
+        { label: 'Изпити и сертификати', href: routes.courses({ tab: 'exams' }) },
+        { label: 'Курсове с ваучер', href: routes.vouchers() },
       ],
+    },
+    {
+      heading: 'Професионално обучение',
+      links: vocational.children,
     },
     {
       heading: 'Преводи',
       links: [
-        { label: 'Писмени преводи', href: `${routes.translations()}#pismeni-prevodi` },
-        { label: 'Устни преводи', href: `${routes.translations()}#ustni-prevodi` },
+        { label: 'Преводи и легализация', href: routes.translations() },
         { label: 'Изпрати документ', href: routes.contact('prevodi') },
       ],
     },
     {
-      heading: 'За нас',
+      heading: 'Евро Алианс',
       links: [
-        { label: 'История', href: routes.about('history') },
+        { label: 'За нас', href: routes.about() },
         { label: 'Проекти', href: routes.projects() },
-        { label: 'Документи', href: routes.about('documents') },
-        { label: 'Защита на данните', href: routes.privacy() },
-      ],
-    },
-    {
-      heading: 'Контакти',
-      links: [
-        { label: 'Форма за контакти', href: routes.contact() },
-        { label: 'Facebook', href: company.facebook, icon: 'facebook' as const },
-        { label: 'Пловдив', href: routes.contactLocation('plovdiv') },
-        { label: 'София', href: routes.contactLocation('sofia') },
+        { label: 'Новини', href: routes.news() },
+        { label: 'Контакти', href: routes.contact() },
       ],
     },
   ],

@@ -10,7 +10,8 @@ test('a search finds the pages and marks the words', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Резултати за «бисквитки»')
   await expect(page.getByRole('searchbox', { name: 'Търсене в сайта' })).toHaveValue('бисквитки')
 
-  const result = page.getByRole('link', { name: /Политика за бисквитките/ })
+  // In the results: the footer links the policy too (v0.92.0).
+  const result = page.getByRole('main').getByRole('link', { name: /Политика за бисквитките/ })
   await expect(result).toHaveAttribute('href', routes.cookies())
   await expect(result.locator('mark').first()).toHaveText(/бисквитки/i)
 })

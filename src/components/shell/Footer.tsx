@@ -11,7 +11,9 @@ import { NavLink } from './NavLink'
 
 // Footer (79:887) and Footer Mobile (114:311). The text under the logo and the EU funding notice
 // are the client's, from «Навигация» → «Долна част» (v0.27.0): each shows only when it's filled
-// in. The notice's official logo strip is shown exactly as uploaded, on white.
+// in. The notice's official logo strip is shown exactly as uploaded, on white. Its columns are a
+// site map since v0.92.0 (one link per page), with Facebook under the logo and the policies in the
+// bottom row.
 
 type FooterProps = {
   navigation: SiteNavigation
@@ -32,6 +34,15 @@ export async function Footer({ navigation, site }: FooterProps) {
           <div className={styles.brand}>
             <LogoLink theme="dark" label={tHeader('logoLabel')} className={styles.logo} />
             {footerNote && <p className={styles.licence}>{footerNote}</p>}
+            {/* Under the logo since v0.92.0 (it was a link in «Контакти»): the «Сайт» global's. */}
+            {site.facebook && (
+              <a href={site.facebook} rel="noopener" target="_blank" className={styles.link}>
+                <span className={styles.icon} aria-hidden="true">
+                  f
+                </span>
+                <span className={styles.iconLabel}>{t('facebook')}</span>
+              </a>
+            )}
           </div>
 
           <nav aria-label={t('navLabel')} className={styles.nav}>
@@ -88,6 +99,9 @@ export async function Footer({ navigation, site }: FooterProps) {
           )}
           <NavLink href={routes.privacy()} className={styles.legalLink}>
             {t('privacy')}
+          </NavLink>
+          <NavLink href={routes.cookies()} className={styles.legalLink}>
+            {t('cookies')}
           </NavLink>
           <CookieSettingsButton label={t('cookieSettings')} className={styles.legalLink} />
         </div>

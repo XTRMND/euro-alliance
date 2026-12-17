@@ -64,7 +64,7 @@ describe('seed', () => {
     expect(nav.funding?.logos ?? null).toBeNull()
   })
 
-  it('seeds the navigation with picked links: programmes, fixed pages, one typed address', async () => {
+  it('seeds the navigation with picked links: programmes and fixed pages', async () => {
     const nav = await payload.findGlobal({ slug: 'navigation', locale: 'bg', depth: 0 })
     const group = nav.header?.left?.find((link) => link.label === 'Професионално обучение')
     // A group of four programmes (the computer courses since v0.54.0), with no target of its own.
@@ -77,10 +77,12 @@ describe('seed', () => {
     expect(group?.children?.at(-1)?.label).toBe('Компютърни курсове')
     const footer = (nav.footer ?? []).flatMap((column) => column.links ?? [])
     const stored = (label: string) => footer.find((link) => link.label === label)
-    expect(stored('Езици за възрастни')).toMatchObject({ type: 'page', page: 'languagesAdults' })
-    expect(stored('Писмени преводи')).toMatchObject({ type: 'program', anchor: 'pismeni-prevodi' })
-    expect(stored('Facebook')).toMatchObject({ type: 'custom', icon: 'facebook' })
-    expect(footer.filter((link) => link.type === 'custom')).toHaveLength(1)
+    // A site map since v0.92.0: pages and programmes, nothing typed by hand, no spot on a page.
+    expect(stored('Изпити и сертификати')).toMatchObject({ type: 'page', page: 'certificates' })
+    expect(stored('Преводи и легализация')).toMatchObject({ type: 'program' })
+    expect(stored('Компютърни курсове')).toMatchObject({ type: 'program' })
+    expect(footer.filter((link) => link.type === 'custom')).toHaveLength(0)
+    expect(footer.filter((link) => link.anchor)).toHaveLength(0)
 
     // As the site reads it: every link has its address, as before the links were picked.
     const site = resolveNavigation(
@@ -104,21 +106,18 @@ describe('seed', () => {
     ])
     expect(site.footer.flatMap((column) => column.links.map((link) => link.href))).toEqual([
       '/courses',
-      '/courses?auditoria=uchenitsi',
-      '/courses?auditoria=vazrastni',
-      '/professional-education/professions-and-specialty',
+      '/courses?kategoria=izpiti-i-sertifikati',
       '/vouchers',
-      '/translations#pismeni-prevodi',
-      '/translations#ustni-prevodi',
+      '/professional-education/professions-and-specialty',
+      '/professional-education/pedagogical-specialists',
+      '/professional-education/professions-and-specialty/agroekologia-i-rastitelna-zashtita',
+      '/computer-education',
+      '/translations',
       '/contact-us?tema=prevodi',
-      '/about-us#istoria',
+      '/about-us',
       '/about-us/projects',
-      '/about-us#dokumenti',
-      '/about-us/personal-data-gdpr',
+      '/news',
       '/contact-us',
-      'https://www.facebook.com/EvroAlians',
-      '/contact-us#plovdiv',
-      '/contact-us#sofia',
     ])
   })
 
@@ -137,11 +136,11 @@ describe('seed', () => {
           overrideAccess: false,
         }),
       ).footer.flatMap((column) => column.links.map((link) => link.label))
-    expect(await read()).toContain('Ваучери')
+    expect(await read()).toContain('Курсове с ваучер')
     await payload.update({ collection: 'programs', id: docs[0].id, data: { _status: 'draft' } })
-    expect(await read()).not.toContain('Ваучери')
+    expect(await read()).not.toContain('Курсове с ваучер')
     await payload.update({ collection: 'programs', id: docs[0].id, data: { _status: 'published' } })
-    expect(await read()).toContain('Ваучери')
+    expect(await read()).toContain('Курсове с ваучер')
   })
 
   it('seeds the homepage from Figma, with the classroom photo, Photo B and the tints', async () => {

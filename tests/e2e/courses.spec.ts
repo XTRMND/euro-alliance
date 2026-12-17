@@ -194,7 +194,8 @@ test.describe('«Езици» with courses (dev page)', () => {
 
   test('the hero’s «Курсове с ваучер» opens that tab at the results', async ({ page }) => {
     await page.goto(devRoutes.listingLanguages)
-    await page.getByRole('link', { name: 'Курсове с ваучер' }).click()
+    // In the page: the footer links the vouchers page by the same name (v0.92.0).
+    await page.getByRole('main').getByRole('link', { name: 'Курсове с ваучер' }).click()
     await expect(page).toHaveURL(/\?finansirane=vaucher#kursove$/)
     await expect(results(page)).toHaveCount(1)
     await expect(page.locator('#kursove')).toBeInViewport()

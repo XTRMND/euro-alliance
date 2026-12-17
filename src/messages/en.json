@@ -21,8 +21,10 @@
     "navLabel": "Footer links",
     "copyright": "© {year} {company}",
     "privacy": "Privacy",
+    "cookies": "Cookie policy",
     "cookieSettings": "Cookie settings",
-    "credit": "Website by <link>XTRMND</link>"
+    "credit": "Website by <link>XTRMND</link>",
+    "facebook": "Facebook"
   },
   "inquiryBand": {
     "heading": "Ask about a course, voucher or translation",
