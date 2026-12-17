@@ -12,9 +12,10 @@ import styles from './ArticleContents.module.css'
 // at the top). The legal pages (218:2871) use the same contents without the
 // reading time and the progress bar.
 // An article with fewer than two headings has no contents to list, but every article shows how
-// far the reader is (the user, 11.12.2026; not in Figma): from 1024px the rail holds the reading
-// time over one long hairline, the TOC item's 3px segment, that fills navy as the text is read;
-// below, the progress bar alone.
+// far the reader is (the user, 11.12.2026; not in Figma): the progress bar alone, at every width,
+// and no rail (the article puts the reading time beside its date). Until v0.92.2 the rail held
+// the reading time over a 240px hairline: «looks empty… off center and weirdly short and up top»
+// (the user, 17.12.2026).
 
 type ArticleContentsProps = {
   items: { id: string; text: string }[]
@@ -107,19 +108,9 @@ export function ArticleContents({ items, articleId, labels }: ArticleContentsPro
   if (items.length < 2) {
     if (!articleId) return null
     return (
-      <>
-        <div className={styles.rail}>
-          <p className={styles.meta}>
-            <span className={styles.label}>{labels.readingTime}</span>
-          </p>
-          <div className={styles.track} aria-hidden="true">
-            <span style={{ transform: `scaleY(${progress})` }} />
-          </div>
-        </div>
-        <div className={styles.progress} aria-hidden="true">
-          <span style={{ transform: `scaleX(${progress})` }} />
-        </div>
-      </>
+      <div className={[styles.progress, styles.always].join(' ')} aria-hidden="true">
+        <span style={{ transform: `scaleX(${progress})` }} />
+      </div>
     )
   }
 

@@ -36,21 +36,35 @@ test('the article’s contents rail links its sections and follows the reading',
   )
 })
 
-test('an article without headings has the reading-time hairline and its whole cover', async ({
+// Without contents there's no rail (v0.92.2; its lone hairline «looks empty… off center and
+// weirdly short and up top», the user, 17.12.2026): the reading time beside the date, the text
+// under the title, and the reading bar under the header at every width.
+test('an article without headings has its reading time by the date, the bar and its whole cover', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(`${devRoutes.news}?short`)
   await expect(page.getByRole('navigation', { name: /Съдържание/ })).toHaveCount(0)
-  await expect(page.getByText('1 мин. четене')).toBeVisible()
+  const time = page.getByText('1 мин. четене')
+  await expect(time).toBeVisible()
+  const date = (await page.locator('main time').first().boundingBox())!
+  const reading = (await time.boundingBox())!
+  expect(Math.abs(reading.y + reading.height / 2 - (date.y + date.height / 2))).toBeLessThan(4)
+  const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!
+  const text = (await page.locator('#article-text').boundingBox())!
+  expect(Math.round(text.x)).toBe(Math.round(title.x))
   // The cover marked as having text in it shows whole and untinted: the original file.
   const cover = page.locator('main img').first()
   await expect(cover).toBeVisible()
   await expect(cover).not.toHaveAttribute('src', /tint/)
 
-  const fill = page.locator('[class*="track"] > span')
+  const bar = page.locator('[class*="always"]')
+  await expect(bar).toBeVisible()
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   await expect
-    .poll(() => fill.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).d))
+    .poll(() =>
+      bar.locator('span').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a),
+    )
     .toBeCloseTo(1, 1)
 })
 

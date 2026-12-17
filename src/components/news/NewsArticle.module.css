@@ -23,6 +23,21 @@
   }
 }
 
+/* The date chip, and beside it the reading time when there's no contents rail (v0.92.2). */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+}
+
+.readingTime {
+  font: 700 0.9375rem / 1.6 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
 .date {
   padding: 2px 8px 3px;
   background: var(--color-brand-accent);
@@ -123,6 +138,15 @@
     grid-column: 2;
   }
 
+  /* No rail: the text starts under the title, the sidebar under the text. */
+  .layout[data-contents='none'] {
+    grid-template-columns: minmax(0, 680px);
+  }
+
+  .layout[data-contents='none'] .sidebar {
+    grid-column: 1;
+  }
+
   .more {
     gap: 28px;
     padding-block: 24px 80px;
@@ -136,5 +160,16 @@
 
   .sidebar {
     grid-column: auto;
+  }
+
+  .layout[data-contents='none'] {
+    grid-template-columns: minmax(0, 680px) minmax(0, 1fr);
+  }
+
+  /* The sidebar as wide, and where, it is beside a rail (the rail's 220 and its 56 gap less). */
+  .layout[data-contents='none'] .sidebar {
+    grid-column: auto;
+    justify-self: end;
+    width: calc(100% - 276px);
   }
 }

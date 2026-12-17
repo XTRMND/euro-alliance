@@ -804,17 +804,18 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
                 "text": "Условие за участие в промоцията:",
-                "format": 0,
+                "format": 1,
                 "style": "",
                 "mode": "normal",
                 "detail": 0,
@@ -1921,17 +1922,18 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
                 "text": "Пет умения са важни за хотелите, ресторантьорството и туристическия бизнес:",
-                "format": 0,
+                "format": 1,
                 "style": "",
                 "mode": "normal",
                 "detail": 0,
@@ -2861,17 +2863,18 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
                 "text": "Как някои големи имена се справят с това:",
-                "format": 0,
+                "format": 1,
                 "style": "",
                 "mode": "normal",
                 "detail": 0,
@@ -4330,17 +4333,18 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
                 "text": "На срещата бяха представени дейностите в проекта GreenHost по следните теми:",
-                "format": 0,
+                "format": 1,
                 "style": "",
                 "mode": "normal",
                 "detail": 0,
@@ -11200,17 +11204,18 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
                 "text": "Дни без занятия на ученически групи:",
-                "format": 0,
+                "format": 1,
                 "style": "",
                 "mode": "normal",
                 "detail": 0,
@@ -15014,17 +15019,18 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
                 "text": "Партнюри по проекта :",
-                "format": 0,
+                "format": 1,
                 "style": "",
                 "mode": "normal",
                 "detail": 0,
@@ -17253,17 +17259,18 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
                 "text": "КОГА се провежда:",
-                "format": 0,
+                "format": 1,
                 "style": "",
                 "mode": "normal",
                 "detail": 0,
@@ -27416,17 +27423,18 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
                 "text": "Изисквания за длъжността:",
-                "format": 0,
+                "format": 1,
                 "style": "",
                 "mode": "normal",
                 "detail": 0,
@@ -27580,17 +27588,18 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
                 "text": "Основни задължения:",
-                "format": 0,
+                "format": 1,
                 "style": "",
                 "mode": "normal",
                 "detail": 0,
@@ -27668,17 +27677,18 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
                 "text": "Компанията предлага:",
-                "format": 0,
+                "format": 1,
                 "style": "",
                 "mode": "normal",
                 "detail": 0,
@@ -27775,17 +27785,18 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
                 "text": "Можете да кандидатствате с:",
-                "format": 0,
+                "format": 1,
                 "style": "",
                 "mode": "normal",
                 "detail": 0,
@@ -28258,17 +28269,18 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
                 "text": "Компанията предлага:",
-                "format": 0,
+                "format": 1,
                 "style": "",
                 "mode": "normal",
                 "detail": 0,
@@ -28365,17 +28377,18 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
                 "text": "Можете да кандидатствате с:",
-                "format": 0,
+                "format": 1,
                 "style": "",
                 "mode": "normal",
                 "detail": 0,
@@ -30351,12 +30364,13 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
@@ -30470,12 +30484,13 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
@@ -31185,12 +31200,13 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
@@ -33060,17 +33076,18 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
                 "text": "Отстъпки от таксата за обучение:",
-                "format": 0,
+                "format": 1,
                 "style": "",
                 "mode": "normal",
                 "detail": 0,
@@ -33255,17 +33272,18 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
                 "text": "Езиков център Евро-Алианс предлага:",
-                "format": 0,
+                "format": 1,
                 "style": "",
                 "mode": "normal",
                 "detail": 0,
@@ -36544,17 +36562,18 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
                 "text": "Награда за най-много гласове от Facebook:",
-                "format": 0,
+                "format": 1,
                 "style": "",
                 "mode": "normal",
                 "detail": 0,
@@ -36594,17 +36613,18 @@
             ]
           },
           {
-            "type": "heading",
-            "tag": "h2",
+            "type": "paragraph",
             "format": "",
             "indent": 0,
             "version": 1,
             "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
             "children": [
               {
                 "type": "text",
                 "text": "Награда на ръководството:",
-                "format": 0,
+                "format": 1,
                 "style": "",
                 "mode": "normal",
                 "detail": 0,

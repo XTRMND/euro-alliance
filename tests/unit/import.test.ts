@@ -31,6 +31,19 @@ describe('htmlToLexical', () => {
     expect(types('<h3>-Test Name</h3><p>Test</p>')).toEqual(['paragraph', 'paragraph'])
   })
 
+  it('makes a lone line ending in «:» a bold lead-in, not a heading', () => {
+    const { root } = htmlToLexical('<h3>Test lead-in:</h3><ul><li>Test A</li></ul>')
+    const [lead] = root.children as { type: string; children: { format: number }[] }[]
+    expect(lead.type).toBe('paragraph')
+    expect(lead.children.every((child) => child.format & 1)).toBe(true)
+    // «•» lines after it are its list (the old site's way of typing one).
+    expect(types('<h3>Test skills:</h3><h3>• Test A</h3><h3>• Test B</h3><p>Test</p>')).toEqual([
+      'paragraph',
+      'list:ul',
+      'paragraph',
+    ])
+  })
+
   it('turns short lines after a colon, and lines with list marks, into bullet lists', () => {
     const { root } = htmlToLexical(
       '<h3>Test partners:</h3><h3>Test A (X)</h3><h3>Test B (Y)</h3><h3>Test end.</h3>' +
