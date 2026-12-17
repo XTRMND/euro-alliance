@@ -5,11 +5,42 @@
 # HTTP answered with a redirect to HTTPS (README, «Security headers and TLS»). The app sends its
 # own security headers, HSTS included; nothing here adds a second one.
 
+# Request bodies (security audit H1, v0.97.9): Caddy refuses a larger one with 413 before the app
+# reads it. The contact wizard's form, a server action on /contact-us and on every course page,
+# may carry ten documents of 20 MB; the admin's uploads go to /api/ with one file of 20 MB;
+# nothing else needs more than a form. Import it in every site block of the app, production too.
+(body_limits) {
+	@wizard_upload {
+		method POST
+		header Next-Action *
+		header Content-Type multipart/form-data*
+	}
+	request_body @wizard_upload {
+		max_size 206MB
+	}
+	@api path /api/*
+	request_body @api {
+		max_size 21MB
+	}
+	@everything_else {
+		not path /api/*
+		not {
+			method POST
+			header Next-Action *
+			header Content-Type multipart/form-data*
+		}
+	}
+	request_body @everything_else {
+		max_size 10MB
+	}
+}
+
 # Staging: password-protected and never indexed. robots.txt stays open so crawlers read its
 # «Disallow: /» instead of a 401. The browser's Basic credentials aren't passed to the app.
 # PRODUCTION: don't import this snippet. Production has no basic_auth and no X-Robots-Tag here;
 # the app's ALLOW_INDEXING=true decides robots.txt and the robots meta tag.
 (staging) {
+	import body_limits
 	header X-Robots-Tag "noindex, nofollow"
 	@protected not path /robots.txt
 	basic_auth @protected {
