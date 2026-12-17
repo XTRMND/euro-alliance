@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { neededByDays, shownDay, typedDay } from '@/lib/inquiries'
 import { routes } from '@/lib/routes'
 
 // The contact page and wizard (PR 11; docs/motion.md § 9). Submissions here are obviously fake.
@@ -113,19 +114,64 @@ test('a link preselects the topic and starts at Step 2', async ({ page }) => {
   await expect(kinds.getByRole('radio')).toHaveCount(2)
   await expect(kinds.getByRole('radio', { name: 'Писмен или устен превод' })).toBeChecked()
   await expect(kinds.getByRole('radio', { name: 'Легализация' })).not.toBeChecked()
-  // The day it's needed by is optional (Trello #7): a past day is refused, an empty one isn't.
+  // The day it's needed by is optional (Trello #7), typed as «дд.мм.гггг» (v0.87.0).
   const neededBy = page.getByLabel('До кога ви трябва? (по избор)')
-  await expect(neededBy).toHaveAttribute('type', 'date')
-  await expect(neededBy).toHaveAccessibleDescription('Оставете празно, ако няма срок.')
+  await expect(neededBy).toHaveAttribute('inputmode', 'numeric')
+  await expect(neededBy).toHaveAttribute('placeholder', 'дд.мм.гггг')
+  await expect(neededBy).toHaveAccessibleDescription(
+    'Ден, месец и година, до една година напред. Оставете празно, ако няма срок.',
+  )
   await noViolations(page)
 
-  await neededBy.fill('2020-01-01')
+  const error = page.getByText('Въведете цяла дата, от днес до една година напред.')
+  await neededBy.pressSequentially('1')
   await page.getByRole('button', { name: 'Напред' }).click()
-  await expect(page.getByText('Изберете днешна или по-късна дата.')).toBeVisible()
+  await expect(error).toBeVisible()
   await neededBy.fill('')
   await page.getByRole('button', { name: 'Напред' }).click()
-  await expect(page.getByText('Изберете днешна или по-късна дата.')).toBeHidden()
+  await expect(error).toBeHidden()
   await expect(page.getByText('Изберете една от възможностите.')).toBeVisible()
+})
+
+test('«До кога ви трябва?» takes only a day from today to a year on', async ({ page }) => {
+  await page.goto(routes.contact('prevodi'))
+  const neededBy = page.getByLabel('До кога ви трябва? (по избор)')
+  const type = async (digits: string) => {
+    await neededBy.fill('')
+    await neededBy.pressSequentially(digits)
+  }
+  // A digit no day can follow isn't taken; the dots come with the digits.
+  await type('32')
+  await expect(neededBy).toHaveValue('3')
+  await type('3104')
+  await expect(neededBy).toHaveValue('31.0')
+  await type('0113')
+  await expect(neededBy).toHaveValue('01.1')
+  // Yesterday, and the day after a year on: the year's last digit isn't taken.
+  const days = neededByDays()
+  const [today, last] = [typedDay(shownDay(days[0]!))!, typedDay(shownDay(days.at(-1)!))!]
+  const digitsOf = (iso: string) => `${iso.slice(8, 10)}${iso.slice(5, 7)}${iso.slice(0, 4)}`
+  const shift = (iso: string, by: number) => {
+    const day = new Date(`${iso}T12:00:00.000Z`)
+    day.setUTCDate(day.getUTCDate() + by)
+    return day.toISOString().slice(0, 10)
+  }
+  for (const outside of [shift(today, -1), shift(last, 1)]) {
+    await type(digitsOf(outside))
+    await expect(neededBy).toHaveValue(shownDay(digitsOf(outside).slice(0, 7)))
+  }
+  // Backspace over a dot takes the digit before it too.
+  await type('3112')
+  await neededBy.press('Backspace')
+  await neededBy.press('Backspace')
+  await expect(neededBy).toHaveValue('31')
+  // A day in range is taken whole; one pasted as «2026-12-31» is read too.
+  await type(digitsOf(last))
+  await expect(neededBy).toHaveValue(shownDay(digitsOf(last)))
+  await neededBy.fill(today)
+  await expect(neededBy).toHaveValue(shownDay(digitsOf(today)))
+  await page.getByRole('button', { name: 'Напред' }).click()
+  await expect(page.getByText('Въведете цяла дата, от днес до една година напред.')).toBeHidden()
 })
 
 test('files dropped on the homepage reach the wizard', async ({ page }) => {

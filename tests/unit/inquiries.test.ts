@@ -4,10 +4,14 @@ import {
   byUrgency,
   defaultRouting,
   inquiryTopics,
+  lastNeededBy,
   looksLikeSpam,
+  neededByDays,
   rateLimiter,
   routeInquiry,
+  shownDay,
   topicFromQuery,
+  typedDay,
   urgencyOf,
   validNeededBy,
   validPhone,
@@ -105,11 +109,58 @@ describe('the day a translation is needed by (Trello #7)', () => {
     expect(validNeededBy('2026-11-19', new Date('2026-11-19T23:30:00.000Z'))).toBe(false)
   })
 
-  it('rejects the past and what isn’t a day', () => {
+  it('rejects the past, more than a year on, and what isn’t a day', () => {
     expect(validNeededBy('2026-11-18', now)).toBe(false)
+    expect(validNeededBy('2027-11-19', now)).toBe(true)
+    expect(validNeededBy('2027-11-20', now)).toBe(false)
     expect(validNeededBy('2026-02-30', now)).toBe(false)
     expect(validNeededBy('21.11.2026', now)).toBe(false)
     expect(validNeededBy('', now)).toBe(false)
+  })
+
+  it('ends a year on, the day before 1 March from a 29 February', () => {
+    expect(lastNeededBy(now)).toBe('2027-11-19')
+    expect(lastNeededBy(new Date('2028-02-29T10:00:00.000Z'))).toBe('2029-02-28')
+  })
+
+  // The field (DayField) takes a digit only while one of these days can follow it.
+  describe('as typed (v0.87.0)', () => {
+    const days = neededByDays(now)
+    const takes = (digits: string) => days.some((day) => day.startsWith(digits))
+
+    it('lists every day from today to a year on, as «ддммгггг»', () => {
+      expect(days[0]).toBe('19112026')
+      expect(days.at(-1)).toBe('19112027')
+      expect(days).toHaveLength(366)
+    })
+
+    it('refuses a day past 31, or past the month’s last', () => {
+      expect(takes('31')).toBe(true)
+      expect(takes('32')).toBe(false)
+      expect(takes('3101')).toBe(true)
+      expect(takes('3104')).toBe(false)
+      expect(takes('2902')).toBe(false) // 2027 isn’t a leap year
+    })
+
+    it('refuses a 13th month, and a year outside the range', () => {
+      expect(takes('0113')).toBe(false)
+      expect(takes('011220')).toBe(true)
+      expect(takes('01122025')).toBe(false)
+      expect(takes('01122026')).toBe(true)
+      expect(takes('01122027')).toBe(false) // more than a year on
+      expect(takes('18112026')).toBe(false) // yesterday
+      expect(takes('18112027')).toBe(true)
+    })
+
+    it('shows the dots as the digits come, and reads a whole day only', () => {
+      expect(shownDay('3')).toBe('3')
+      expect(shownDay('31')).toBe('31')
+      expect(shownDay('311')).toBe('31.1')
+      expect(shownDay('31122026')).toBe('31.12.2026')
+      expect(typedDay('31.12.2026')).toBe('2026-12-31')
+      expect(typedDay('31.12.202')).toBeNull()
+      expect(typedDay('')).toBeNull()
+    })
   })
 
   it('says how soon an open inquiry is needed', () => {

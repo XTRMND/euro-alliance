@@ -91,7 +91,8 @@ describe('submitting an inquiry', () => {
     })
     expect(inquiry.neededBy).toBe('2026-11-21T12:00:00.000Z')
 
-    for (const neededBy of ['2026-11-18', '2026-02-30', 'soon']) {
+    // The past, a day that doesn't exist, more than a year on (v0.87.0), not a day.
+    for (const neededBy of ['2026-11-18', '2026-02-30', '2027-11-20', 'soon']) {
       expect(
         await submitInquiry(payload, { ...translation, ...wizard, neededBy }, [], now),
       ).toEqual({ ok: false, errors: { neededBy: 'date' } })

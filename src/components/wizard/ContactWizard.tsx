@@ -10,13 +10,15 @@ import { track } from '@/lib/analytics'
 import {
   emailPattern,
   type InquiryTopic,
-  sofiaDay,
+  neededByDays,
+  typedDay,
   uploadLimits,
   validNeededBy,
   validPhone,
 } from '@/lib/inquiries'
 import { takeFiles } from '@/lib/pending-upload'
 import styles from './ContactWizard.module.css'
+import { DayField } from './DayField'
 import { initialPair as openingPair, LanguagePair } from './LanguagePair'
 
 // Contact wizard (100:518): Step 1 picks a topic, Step 2 asks what that topic needs, Step 3 asks
@@ -104,6 +106,8 @@ export function ContactWizard({
   className,
 }: WizardProps) {
   const t = useTranslations('wizard')
+  // The days «До кога ви трябва?» takes, from today (DayField).
+  const [neededBy] = useState(() => neededByDays())
   const tDrop = useTranslations('sendDocument')
   const id = useId()
   const heading = useRef<HTMLHeadingElement>(null)
@@ -219,7 +223,9 @@ export function ContactWizard({
               ? t('error.sameLanguage')
               : undefined,
           neededBy:
-            values.neededBy && !validNeededBy(values.neededBy) ? t('error.date') : undefined,
+            values.neededBy && !validNeededBy(typedDay(values.neededBy) ?? '')
+              ? t('error.date')
+              : undefined,
           office: chosen('office'),
           files: fileError(files),
         })
@@ -289,10 +295,7 @@ export function ContactWizard({
               [t('translation.kind'), t(`translation.kinds.${values.kind as 'translation'}`)],
               [t('translation.from'), values.from],
               [t('translation.to'), values.to],
-              [
-                t('translation.neededBy'),
-                values.neededBy && values.neededBy.split('-').reverse().join('.'),
-              ],
+              [t('translation.neededBy'), values.neededBy],
             ]
           : topic === 'levelTest'
             ? [
@@ -327,7 +330,8 @@ export function ContactWizard({
       JSON.stringify({
         topic: sentTopic,
         office: topic === 'translation' ? values.office : undefined,
-        neededBy: topic === 'translation' ? values.neededBy || undefined : undefined,
+        neededBy:
+          topic === 'translation' ? typedDay(values.neededBy ?? '') || undefined : undefined,
         course: topic === 'training' ? values.course || undefined : undefined,
         name: values.name,
         email,
@@ -644,16 +648,16 @@ export function ContactWizard({
               )}
               {field('neededBy', t('translation.neededBy'), (props) => (
                 <>
-                  <input
+                  <DayField
                     {...props}
                     aria-describedby={[`${id}-neededBy-hint`, props['aria-describedby']]
                       .filter(Boolean)
                       .join(' ')}
                     className={[styles.input, styles.date].join(' ')}
-                    type="date"
-                    min={sofiaDay()}
+                    placeholder={t('translation.neededByPlaceholder')}
+                    days={neededBy}
                     value={values.neededBy ?? ''}
-                    onChange={(event) => set('neededBy', event.target.value)}
+                    onChange={(value) => set('neededBy', value)}
                   />
                   <span id={`${id}-neededBy-hint`} className={styles.fieldHint}>
                     {t('translation.neededByHint')}
