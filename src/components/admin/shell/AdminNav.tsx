@@ -8,6 +8,7 @@ import {
   navTrail,
 } from '@/lib/admin-nav'
 import logoMark from '@/assets/logo-mark-light.svg'
+import { NavDrawerProvider, NavPanel } from './NavDrawer'
 import { NavTree } from './NavTree'
 import { TopBar } from './TopBar'
 import styles from './shell.module.css'
@@ -15,7 +16,8 @@ import styles from './shell.module.css'
 // The admin's shell (docs/admin-redesign.md, PR 6; Figma «Admin / Sidebar v2» 366:1133, «Admin /
 // Top bar» 354:83, «Admin / Sub-nav tab» 354:58). Payload renders this in place of its own Nav;
 // the top bar and the hairline sub-nav ride along, laid out beside the sidebar by CSS
-// (src/app/(payload)/custom.css), and Payload's own header is hidden.
+// (src/app/(payload)/custom.css), and Payload's own header is hidden. Below 1024px the sidebar is
+// a drawer that the top bar's «Меню» opens (NavDrawer, v0.85.0).
 
 type Props = ServerProps & {
   collectionSlug?: string
@@ -77,8 +79,8 @@ export async function AdminNav(props: Props) {
   const name = (user as { name?: string | null }).name || user.email || ''
 
   return (
-    <>
-      <aside className={`nav ${styles.nav}`} aria-label="Меню">
+    <NavDrawerProvider>
+      <NavPanel>
         <a href={admin} className={styles.brand}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={logoMark.src} alt="" width={40} height={40} />
@@ -88,7 +90,7 @@ export async function AdminNav(props: Props) {
           </span>
         </a>
         <NavTree tree={tree} footer={footer} activeKey={activeKey} adminRoute={admin} />
-      </aside>
+      </NavPanel>
       <TopBar
         trail={trail.map(({ label, href }) => ({ label, href }))}
         // A document's own title ends the breadcrumb on a collection's edit screen.
@@ -100,8 +102,9 @@ export async function AdminNav(props: Props) {
         accountUrl={`${admin}/account`}
         logoutUrl={`${admin}/logout`}
         userName={name}
+        newInquiries={inquiries.totalDocs}
       />
-    </>
+    </NavDrawerProvider>
   )
 }
 

@@ -142,7 +142,12 @@ export async function InquiriesList({ payload, searchParams, user }: ListViewSer
         />
       </header>
 
-      <div className={`${list.card} ${styles.card}`} data-admin="card">
+      {/* Below 1024px the card shows the list, or the inquiry that the address opens. */}
+      <div
+        className={`${list.card} ${styles.card}`}
+        data-admin="card"
+        data-open={params.get('id') ? 'true' : undefined}
+      >
         <nav className={styles.list} aria-label="Запитвания">
           {docs.length === 0 ? (
             <p className={list.empty}>
@@ -182,6 +187,7 @@ export async function InquiriesList({ payload, searchParams, user }: ListViewSer
           <Detail
             inquiry={selected}
             admin={admin}
+            listHref={params.href({ id: undefined })}
             // Deleting is the administrators' (the collection's access rule); the others don't
             // see the button.
             deleteHref={
@@ -221,10 +227,13 @@ function UrgencyPill({ inquiry }: { inquiry: Inquiry }) {
 function Detail({
   inquiry,
   admin,
+  listHref,
   deleteHref,
 }: {
   inquiry: Inquiry
   admin: string
+  /** The list with its filters, for «Към списъка» below 1024px. */
+  listHref: string
   /** The list without this inquiry, for an administrator: where deleting it leads. */
   deleteHref: string | null
 }) {
@@ -254,6 +263,21 @@ function Detail({
   return (
     <article className={styles.detail} aria-labelledby="inquiry-name">
       <header className={styles.detailHeader}>
+        {/* A page load, not the router's: Payload's list keeps the query it opened with and
+            would write this inquiry's id back into the address. */}
+        <a href={listHref} className={styles.back}>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M10 4 6 8l4 4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          Към списъка
+        </a>
         <div className={styles.who}>
           <h2 id="inquiry-name" className={styles.detailName}>
             {inquiry.name || 'Без име'}

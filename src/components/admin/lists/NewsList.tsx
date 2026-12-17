@@ -74,7 +74,8 @@ export async function NewsList({ payload, searchParams }: ListViewServerProps) {
 
       <div className={styles.card} data-admin="card">
         <div className={styles.scroll}>
-          <table className={styles.table}>
+          {/* At least the fixed columns and 200px for the title (see CourseGroups). */}
+          <table className={styles.table} style={{ minWidth: 670 }}>
             <colgroup>
               <col />
               <col style={{ width: 180 }} />
