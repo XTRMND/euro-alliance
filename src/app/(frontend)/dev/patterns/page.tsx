@@ -190,6 +190,8 @@ export default function PatternsPage() {
             title="Тестов проект А"
             stage="finished"
             facts={[{ label: 'Проект', value: '№ TEST-0001' }]}
+            // Longer than the card's line on a phone: it wraps inside the card (17.12.2026).
+            goals={['Тестова цел', 'Тестова цел, по-дълга от реда на картата на телефон']}
             more={{ href: '/dev/patterns', project: 'test-a' }}
           />
           <ProjectCard

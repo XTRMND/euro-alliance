@@ -14,6 +14,14 @@
   white-space: nowrap;
 }
 
+/* A static label wraps only when it's longer than its column (a project's goal on a phone,
+   17.12.2026); a ChipButton stays on one line in its row of filters. */
+.chip:not(.button) {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .filled {
   background: var(--color-brand-primary-strong);
   border-color: var(--color-brand-primary-strong);
