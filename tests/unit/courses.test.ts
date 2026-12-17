@@ -33,6 +33,15 @@ describe('course card tags', () => {
     ).toEqual(['Възрастни', 'Онлайн'])
   })
 
+  it('say the audience once when the note starts with it', () => {
+    expect(
+      courseTags({ audience: 'adults', audienceNote: 'възрастни, тестова бележка' }, labels),
+    ).toEqual(['възрастни, тестова бележка'])
+    expect(courseTags({ audience: 'adults', audienceNote: 'тестова бележка' }, labels)).toEqual([
+      'Възрастни тестова бележка',
+    ])
+  })
+
   it('leave out what isn’t set', () => {
     expect(courseTags({}, labels)).toEqual([])
   })
