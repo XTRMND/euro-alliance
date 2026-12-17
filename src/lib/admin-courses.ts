@@ -1,5 +1,6 @@
 import { type Availability, availabilityOf } from './availability'
 import { type CourseState, type SiteCourse, courseState } from './course-state'
+import { type CardTag, levelText } from './course-levels'
 import { type CourseCategoryValue, courseCategoryValues, courseTags } from './courses'
 import { formatDateLong, formatPrice } from './format'
 import { type Language, languages } from './routes'
@@ -34,6 +35,13 @@ export const categoryLabels: Record<CourseCategoryValue, string> = {
   computer: 'Компютърни курсове',
 }
 export const audienceLabels = { students: 'Ученици', adults: 'Възрастни', companies: 'Фирми' }
+
+/** The second tags in the admin's lists: the teachers' one without its count. */
+export const adminCardTags: Record<CardTag, string> = {
+  groupAndIndividual: 'Групово и индивидуално',
+  validation: 'Валидиране',
+  teacherProgrammes: 'Програми · 1–3 кредита',
+}
 const formatLabels = { 'in-person': 'Присъствено', online: 'Онлайн' }
 
 /** The languages in the list's order (356:283). */
@@ -89,8 +97,9 @@ export function courseRow(
       format: formatLabels,
       voucher: 'С ваучер',
       foreigners: 'За чужденци',
+      cardTag: adminCardTags,
     }).join(' • '),
-    level: course.level || undefined,
+    level: levelText(course.levelFrom, course.levelTo) ?? undefined,
     start: state.group ? formatDateLong(state.group.start) : undefined,
     running: state.status === 'running',
     seats: state.seats,

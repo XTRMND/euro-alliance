@@ -167,7 +167,12 @@
       "online": "Онлайн"
     },
     "voucher": "С ваучер",
-    "count": "{count, plural, one {# курс} other {# курса}}"
+    "count": "{count, plural, one {# курс} other {# курса}}",
+    "cardTag": {
+      "groupAndIndividual": "Групово и индивидуално",
+      "validation": "Валидиране",
+      "teacherProgrammes": "{count} програми · 1–3 кредита"
+    }
   },
   "home": {
     "allCourses": "Всички <long>курсове</long>",

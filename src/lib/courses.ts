@@ -1,4 +1,5 @@
 import type { StickerTopic } from '@/components/visuals/Sticker'
+import type { CardTag } from '@/lib/course-levels'
 
 // Option values of the Courses collection (docs/cms-schema.md § 3), shared by the collection and
 // the site. Values are stored; labels on the site come from messages/*.json (courses.*), labels in
@@ -151,7 +152,7 @@ type TaggedCourse = FilterableCourse & {
   category?: string | null
   language?: string | null
   audienceNote?: string | null
-  cardTag?: string | null
+  cardTag?: CardTag | null
 }
 
 export type CourseTagLabels = {
@@ -162,6 +163,8 @@ export type CourseTagLabels = {
   foreigners?: string
   /** «Земеделски стопани»: the farmers' courses, which have no audience of the three. */
   farmers?: string
+  /** The chosen second tags' words (courses.cardTag), the teachers' one with its count. */
+  cardTag?: Partial<Record<CardTag, string>>
 }
 
 /**
@@ -181,7 +184,7 @@ export function courseTags(course: TaggedCourse, labels: CourseTagLabels): strin
       ? labels.farmers
       : undefined
   const second =
-    course.cardTag ||
+    (course.cardTag && labels.cardTag?.[course.cardTag]) ||
     (course.voucherEligible ? labels.voucher : course.format && labels.format[course.format])
   return [audience, second].filter((tag): tag is string => Boolean(tag))
 }

@@ -167,7 +167,12 @@
       "online": "Online"
     },
     "voucher": "With a voucher",
-    "count": "{count, plural, one {# course} other {# courses}}"
+    "count": "{count, plural, one {# course} other {# courses}}",
+    "cardTag": {
+      "groupAndIndividual": "Group and one-to-one",
+      "validation": "Validation",
+      "teacherProgrammes": "{count} programmes · 1–3 credits"
+    }
   },
   "home": {
     "allCourses": "All <long>courses</long>",

@@ -52,6 +52,8 @@ import { pageMetadata } from '@/lib/seo'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { courseLd } from '@/lib/structured-data'
 import landing from '@/styles/landing.module.css'
+import { cardTagWords } from '@/lib/card-tag-words'
+import { levelText } from '@/lib/course-levels'
 import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
 
 // Course (81:1226 / 117:895), in the states of board 126:1940 (src/lib/course-state.ts), with
@@ -155,6 +157,7 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
     format: { 'in-person': t('courses.format.inPerson'), online: t('courses.format.online') },
     voucher: t('courses.voucher'),
     foreigners: t('program.bulgarian.adults'),
+    cardTag: await cardTagWords([course]),
   })
   const hours = course.hours?.total ?? subjectsTotal(course.subjects)
   const split = profession ? hoursSplit(course.hours) : null
@@ -261,7 +264,7 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
           course: slug,
           language: course.language ?? undefined,
           audience: course.audience ?? undefined,
-          level: course.level ?? undefined,
+          level: levelText(course.levelFrom, course.levelTo) ?? undefined,
         }}
         className={className}
       />
@@ -274,7 +277,7 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
         course={slug}
         language={course.language ?? undefined}
         audience={course.audience ?? undefined}
-        level={course.level ?? undefined}
+        level={levelText(course.levelFrom, course.levelTo) ?? undefined}
       />
       <CourseHero
         breadcrumb={
@@ -299,7 +302,7 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
               : tags
         }
         title={course.title}
-        level={course.level}
+        level={levelText(course.levelFrom, course.levelTo)}
         levelLabel={t(course.levelUnit === 'grade' ? 'common.grade' : 'common.level')}
         highlight={profession ? course.highlight : undefined}
         longTitle={Boolean(profession)}

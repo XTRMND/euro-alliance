@@ -44,6 +44,7 @@ import { isEmpty, same } from './compare'
 import { coverFilename, type NewsCover, readNewsCovers } from './news-covers'
 import { pendingMigrations } from './migrations'
 import { farmersSubjects, professionCourses } from './profession-courses'
+import { storedLevels } from '../../src/lib/course-levels'
 
 // ── Guards ──────────────────────────────────────────────────────────────────
 const args = process.argv.slice(2)
@@ -485,6 +486,8 @@ console.log(`5/8 Courses (${fixtures.courses.length})…`)
         // The fixtures keep the approved list's categories; stored, «exams» and «vouchers» are
         // checkboxes on a programme branch (docs/admin-redesign.md, decision 4).
         ...storedCategory(course.data as Parameters<typeof storedCategory>[0]),
+        // The level, the entry level and the card's tag are choices since v0.89.0.
+        ...storedLevels(course.data),
         slug: course.slug,
         legacyUrl: null,
         _status: 'published',

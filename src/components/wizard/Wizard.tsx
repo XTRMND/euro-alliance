@@ -5,6 +5,7 @@ import { officeHoursSummary } from '@/components/contact/OfficeHours'
 import { getListedCourses, getOffices, getTranslationLanguages } from '@/lib/cms'
 import { emptyCourseFilters } from '@/lib/course-filters'
 import { currentGroups } from '@/lib/course-state'
+import { cardTagWords } from '@/lib/card-tag-words'
 import { courseTags, listingCategory } from '@/lib/courses'
 import { startOfTodayInSofia } from '@/lib/format'
 import type { InquiryTopic } from '@/lib/inquiries'
@@ -57,6 +58,7 @@ export async function Wizard({
   ])
   const listed =
     initialCourse && !docs.some((c) => c.id === initialCourse.id) ? [initialCourse, ...docs] : docs
+  const cardTag = await cardTagWords(listed)
 
   const lower = (text: string) => text.charAt(0).toLocaleLowerCase('bg') + text.slice(1)
   const courses: WizardCourse[] = listed.flatMap((course) =>
@@ -78,6 +80,7 @@ export async function Wizard({
                 },
                 voucher: t('courses.voucher'),
                 foreigners: t('program.bulgarian.adults'),
+                cardTag,
               }).map(lower),
             ].join(', '),
             // «Удобен график»: the course's upcoming and running groups.
@@ -88,7 +91,8 @@ export async function Wizard({
                   .join(': '),
               )
               .filter(Boolean),
-            entryLevel: course.entryLevel,
+            // «Според входния тест» names no level: «Да», as with none (v0.89.0).
+            entryLevel: course.entryLevel === 'placementTest' ? null : course.entryLevel,
             // Language courses and exam preparation, as listed on the site (not voucher courses).
             askLevel: ['languages', 'exams'].includes(listingCategory(course)),
             voucher: Boolean(course.voucherEligible),
