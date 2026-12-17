@@ -221,6 +221,42 @@ test.describe('cards (dev gallery)', () => {
     await expect(card).not.toContainText('Ниво')
   })
 
+  // «Предстоящи курсове» (the user, 17.12.2026): where the four cards don't fit, they stay one
+  // row that scrolls sideways, with ‹ › from 768px; where they fit, no buttons.
+  for (const { width, fits, arrows } of [
+    { width: 1440, fits: true, arrows: false },
+    { width: 1024, fits: false, arrows: true },
+    { width: 390, fits: false, arrows: false },
+  ]) {
+    test(`the upcoming courses are one row at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(devRoutes.cards)
+      const section = page.locator('section[aria-labelledby="upcoming-row"]')
+      const row = section.getByRole('list')
+      const tops = await row
+        .locator(':scope > li')
+        .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)))
+      expect(tops).toHaveLength(4)
+      expect(new Set(tops).size).toBe(1)
+      const scrolls = await row.evaluate((list) => list.scrollWidth > list.clientWidth + 1)
+      expect(scrolls).toBe(!fits)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      )
+
+      const next = section.getByRole('button', { name: 'Следващи курсове' })
+      const previous = section.getByRole('button', { name: 'Предишни курсове' })
+      if (!arrows) {
+        await expect(next).toBeHidden()
+        return
+      }
+      await expect(previous).toBeDisabled()
+      await next.click()
+      await expect.poll(() => row.evaluate((list) => list.scrollLeft)).toBeGreaterThan(200)
+      await expect(previous).toBeEnabled()
+    })
+  }
+
   test('a news photo clears to full colour on hover', async ({ page }) => {
     await page.goto(devRoutes.cards)
     const card = page.getByRole('article').filter({ hasText: 'Тестова новина 1' })

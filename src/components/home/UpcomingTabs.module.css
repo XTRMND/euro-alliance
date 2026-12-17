@@ -1,6 +1,17 @@
 /* Filter (tabs) 48:231: condensed capitals; the active tab sits on a sand chip tilted 1.5°.
    The row scrolls sideways on small screens («Tabs (scroll)», 115:456). */
 
+.head {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+}
+
 .tabs {
   display: flex;
   gap: 22px;
@@ -45,5 +56,53 @@
   .tabs {
     margin-inline: 0;
     padding-inline: 0;
+  }
+}
+
+/* ‹ › from 768px, while the row scrolls, after «Всички курсове». */
+.controls {
+  display: none;
+}
+
+/* The cards: one row, as many as fit at 280px, 32px apart, up to four across the page; past
+   that the row scrolls, a card snapping to the page margin. The row runs to the screen's edge on
+   a phone and has room above and below for the cards' shadows, taken back from the section. */
+.row {
+  display: flex;
+  gap: var(--gap-course-cards);
+  margin: -8px calc(-1 * var(--page-margin)) -16px;
+  padding: 8px var(--page-margin) 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--page-margin);
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+.item {
+  display: flex;
+  flex: 0 0 min(280px, 100%);
+  scroll-snap-align: start;
+}
+
+.item > * {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .controls {
+    display: flex;
+    flex: none;
+    gap: 10px;
+  }
+
+  .item {
+    flex-basis: clamp(280px, calc((100% - 3 * var(--gap-course-cards)) / 4), 380px);
   }
 }

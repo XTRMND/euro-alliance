@@ -41,6 +41,7 @@ export async function UpcomingCourses({
   const dated = upcomingCourses(courses, startOfTodayInSofia())
   if (dated.length === 0) return null
   const t = await getTranslations('home')
+  const tCourse = await getTranslations('course')
 
   const items = dated.map((course) => ({
     id: course.id,
@@ -55,19 +56,22 @@ export async function UpcomingCourses({
     <section className={styles.section} aria-labelledby="upcoming-title">
       <RevealOnScroll />
       <div className={[styles.inner, landing.revealItems].join(' ')}>
-        <SectionHead
-          title={title}
-          id="upcoming-title"
-          link={{
-            href: routes.courses(),
-            label: (long) => t.rich('allCourses', { long }),
-          }}
-        />
         <UpcomingTabs
+          head={
+            <SectionHead
+              title={title}
+              id="upcoming-title"
+              link={{
+                href: routes.courses(),
+                label: (long) => t.rich('allCourses', { long }),
+              }}
+            />
+          }
           label={t('upcoming.filterLabel')}
           tabs={tabs.length > 1 ? tabs : []}
           items={items}
           perTab={upcomingPerTab}
+          arrows={{ previous: tCourse('previous'), next: tCourse('next') }}
           after={
             tabs.some((tab) => tab.filter === 'voucher')
               ? { voucher: <VoucherIsland id="voucher-island" inset /> }

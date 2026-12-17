@@ -1,0 +1,30 @@
+/* ‹ › (81:1359): 44px navy rings, filled on hover; faded at the row's end. */
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0 0 4px;
+  font: 400 2rem / 1 var(--font-body);
+  color: var(--color-brand-primary);
+  background: var(--color-bg-page);
+  border: 1.5px solid var(--color-brand-primary);
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-button) var(--ease-out),
+    color var(--motion-button) var(--ease-out);
+}
+
+.arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .arrow:not(:disabled):hover {
+    color: var(--color-text-on-brand);
+    background: var(--color-brand-primary);
+  }
+}

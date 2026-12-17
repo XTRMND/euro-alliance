@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CourseCard } from '@/components/cards/CourseCard'
 import { NewsCard } from '@/components/cards/NewsCard'
+import { UpcomingTabs } from '@/components/home/UpcomingTabs'
 import { ProgramCard } from '@/components/cards/ProgramCard'
 import { CourseGrid } from '@/components/patterns/CourseGrid'
 import { SwipeRow } from '@/components/patterns/SwipeRow'
@@ -82,6 +83,15 @@ const courses = [
 ]
 
 // One card per course sticker, so the e2e test can hover each and check it stays inside the card.
+// «Предстоящи курсове»'s row (the homepage's): four cards that scroll sideways where they don't fit.
+const rowCourses = [1, 2, 3, 4].map((n) =>
+  course(200 + n, {
+    title: `Тестов курс в ред ${n}`,
+    slug: `testov-kurs-v-red-${n}`,
+    topic: courseTopics[n],
+  }),
+)
+
 const everySticker = courseTopics.map((topic, index) =>
   course(100 + index, { title: `Тестов курс ${topic}`, slug: `testov-kurs-${topic}`, topic }),
 )
@@ -114,6 +124,21 @@ export default function CardsPage() {
             <CourseCard key={item.id} course={item} headingLevel="h2" />
           ))}
         </CourseGrid>
+      </section>
+
+      <section aria-labelledby="upcoming-row" className={styles.section}>
+        <UpcomingTabs
+          head={<h2 id="upcoming-row">Предстоящи курсове (ред)</h2>}
+          label="Покажи курсове"
+          tabs={[]}
+          items={rowCourses.map((item) => ({
+            id: item.id,
+            filters: ['all'],
+            card: <CourseCard course={item} headingLevel="h3" />,
+          }))}
+          perTab={4}
+          arrows={{ previous: 'Предишни курсове', next: 'Следващи курсове' }}
+        />
       </section>
 
       <section aria-label="Course card, every sticker" className={styles.section}>
