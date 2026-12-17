@@ -448,7 +448,7 @@ export interface Course {
     | 'teachers';
   audience?: ('students' | 'adults' | 'companies') | null;
   /**
-   * Например «12 клас». Показва се след аудиторията.
+   * Например «11–12 клас». Показва се след аудиторията, затова без нея. До 30 знака.
    */
   audienceNote?: string | null;
   /**
@@ -456,13 +456,71 @@ export interface Course {
    */
   format?: ('in-person' | 'online') | null;
   /**
-   * Например «Вечерна група». Ако е празно: «С ваучер» за курс с ваучер, иначе формата.
+   * Празно: «С ваучер» за курс с ваучер, иначе формата. Нужен е друг етикет? Пишете ни.
    */
-  cardTag?: string | null;
+  cardTag?: ('groupAndIndividual' | 'validation' | 'teacherProgrammes') | null;
   /**
-   * Например B2, A1–B1 или 11–12. Празно: без балонче за ниво.
+   * Празно: без балонче за ниво.
    */
-  level?: string | null;
+  levelFrom?:
+    | (
+        | 'P2'
+        | 'P3'
+        | 'P4'
+        | 'S1'
+        | 'S2'
+        | 'S3'
+        | 'A1'
+        | 'A2'
+        | 'B1'
+        | 'B2'
+        | 'C1'
+        | 'C2'
+        | '1'
+        | '2'
+        | '3'
+        | '4'
+        | '5'
+        | '6'
+        | '7'
+        | '8'
+        | '9'
+        | '10'
+        | '11'
+        | '12'
+      )
+    | null;
+  /**
+   * За диапазон: A1 до B1 е «A1–B1».
+   */
+  levelTo?:
+    | (
+        | 'P2'
+        | 'P3'
+        | 'P4'
+        | 'S1'
+        | 'S2'
+        | 'S3'
+        | 'A1'
+        | 'A2'
+        | 'B1'
+        | 'B2'
+        | 'C1'
+        | 'C2'
+        | '1'
+        | '2'
+        | '3'
+        | '4'
+        | '5'
+        | '6'
+        | '7'
+        | '8'
+        | '9'
+        | '10'
+        | '11'
+        | '12'
+      )
+    | null;
   /**
    * Клас за подготовка за изпит по класове, например 11–12 за ДЗИ.
    */
@@ -485,9 +543,9 @@ export interface Course {
    */
   fundedProject?: (number | null) | FundedProject;
   /**
-   * Нивото, нужно за курса, например B1: при записване «Да, B1 или по-високо». Празно: «Да».
+   * Нивото, нужно за курса: при записване «Да, B1 или по-високо». Празно или «Според входния тест»: «Да».
    */
-  entryLevel?: string | null;
+  entryLevel?: ('A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2' | 'placementTest') | null;
   /**
    * Например «B2 Upper-Intermediate». Празно: показва се нивото.
    */
@@ -2687,7 +2745,8 @@ export interface CoursesSelect<T extends boolean = true> {
   audienceNote?: T;
   format?: T;
   cardTag?: T;
-  level?: T;
+  levelFrom?: T;
+  levelTo?: T;
   levelUnit?: T;
   duration?: T;
   profession?: T;

@@ -31,7 +31,7 @@ describe('a course as a row', () => {
       course({
         audience: 'adults',
         format: 'online',
-        level: 'B2',
+        levelFrom: 'B2',
         groups: [group(7, '2026-11-03T00:00:00.000Z', { seats: 5 })],
         prices: [price(495, 7, 'промоция')],
       }),

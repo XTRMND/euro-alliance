@@ -53,7 +53,7 @@ const base: SiteCourse = {
   topic: 'english',
   audience: 'adults',
   format: 'online',
-  level: 'B2',
+  levelFrom: 'B2',
   levelName: 'Тестово ниво',
   description: 'Тестово описание на курса в един ред.',
   duration: 'Тестов хорариум в два реда, за да се види пренасянето.',
@@ -134,7 +134,7 @@ export default function CourseStatesPage() {
         breadcrumb={[{ label: 'Курсове', href: routes.courses() }, { label: base.title }]}
         tags={['Възрастни', 'Онлайн']}
         title={base.title}
-        level={base.level}
+        level={base.levelFrom}
         levelLabel="Ниво"
         description={base.description}
         topic="english"

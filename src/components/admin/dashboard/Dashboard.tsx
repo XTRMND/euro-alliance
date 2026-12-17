@@ -15,6 +15,7 @@ import { courseTags } from '@/lib/courses'
 import { formatDateLong, startOfTodayInSofia } from '@/lib/format'
 import { inquiryStatusLabels, inquiryTopicLabels, urgencyOf } from '@/lib/inquiries'
 import styles from './dashboard.module.css'
+import { adminCardTags } from '@/lib/admin-courses'
 
 // «Admin · 01 Табло» (359:969): one card at the full height. The overview's three figures, the
 // latest inquiries beside the groups that start soon (only these two lists grow; their rows are
@@ -25,6 +26,7 @@ const tagLabels = {
   format: { 'in-person': 'Присъствено', online: 'Онлайн' },
   voucher: 'С ваучер',
   foreigners: 'За чужденци',
+  cardTag: adminCardTags,
 }
 
 const Chevron = () => (

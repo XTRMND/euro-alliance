@@ -214,7 +214,8 @@ test.describe('cards (dev gallery)', () => {
     await page.goto(devRoutes.cards)
     const card = page.getByRole('article').filter({ hasText: 'Тестов курс 4' })
 
-    await expect(card).toContainText('Тестов етикет')
+    // The card's second tag is a choice since v0.89.0.
+    await expect(card).toContainText('Валидиране')
     await expect(card).not.toContainText('Старт')
     await expect(card).not.toContainText('€')
     await expect(card).not.toContainText('Ниво')

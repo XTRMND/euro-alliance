@@ -127,6 +127,8 @@ export const byPath: Record<string, TextKind> = {
   // A figure's caption under «За нас › В цифри»: «Над 40 000 преведени страници от документи» is
   // 42 characters, over a label's 40 (the user, 11.12.2026: raise the limit).
   'about:figures.items.label': 'fact',
+  // A course card's lines (v0.89.0, src/lib/course-rules.ts).
+  'courses:title': 'courseTitle',
 }
 
 /** The kind of a field, or undefined when neither its path nor its name says. */

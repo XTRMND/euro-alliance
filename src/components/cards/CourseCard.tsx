@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { CountBubble } from '@/components/patterns/CountBubble'
+import { cardTagWords } from '@/lib/card-tag-words'
+import { levelText } from '@/lib/course-levels'
 import { Halftone } from '@/components/visuals/Halftone'
 import { Sticker } from '@/components/visuals/Sticker'
 import { getProfessions } from '@/lib/cms'
@@ -55,10 +57,11 @@ export async function CourseCard({
     hasProfession(course.category) && professionId
       ? (professions ?? (await getProfessions())).find((candidate) => candidate.id === professionId)
       : undefined
+  const level = levelText(course.levelFrom, course.levelTo)
   const bubble = profession
     ? course.degree && { number: course.degree, label: t('common.degree') }
-    : course.level && {
-        number: course.level,
+    : level && {
+        number: level,
         label: t(course.levelUnit === 'grade' ? 'common.grade' : 'common.level'),
       }
   const hours = profession ? course.hours?.total : undefined
@@ -73,6 +76,7 @@ export async function CourseCard({
     voucher: t('courses.voucher'),
     foreigners: t('program.bulgarian.adults'),
     farmers: t('courses.audience.farmers'),
+    cardTag: await cardTagWords([course]),
   })
 
   return (

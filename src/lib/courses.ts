@@ -1,4 +1,5 @@
 import type { StickerTopic } from '@/components/visuals/Sticker'
+import type { CardTag } from '@/lib/course-levels'
 
 // Option values of the Courses collection (docs/cms-schema.md § 3), shared by the collection and
 // the site. Values are stored; labels on the site come from messages/*.json (courses.*), labels in
@@ -151,7 +152,7 @@ type TaggedCourse = FilterableCourse & {
   category?: string | null
   language?: string | null
   audienceNote?: string | null
-  cardTag?: string | null
+  cardTag?: CardTag | null
 }
 
 export type CourseTagLabels = {
@@ -162,6 +163,8 @@ export type CourseTagLabels = {
   foreigners?: string
   /** «Земеделски стопани»: the farmers' courses, which have no audience of the three. */
   farmers?: string
+  /** The chosen second tags' words (courses.cardTag), the teachers' one with its count. */
+  cardTag?: Partial<Record<CardTag, string>>
 }
 
 /**
@@ -175,13 +178,19 @@ export function courseTags(course: TaggedCourse, labels: CourseTagLabels): strin
       : course.audience && labels.audience[course.audience]
   // The farmers' courses name none of the three audiences: their programme's («Земеделски
   // стопани», the card in 236:3667) stands in.
+  // A note that already starts with the audience («Възрастни, студенти или ученици…», staging's
+  // validation course) stands alone, not after it again («Възрастни Възрастни, …»; the user,
+  // 17.12.2026). New notes can't (`notTheAudience`); this keeps the stored ones readable.
+  const note = course.audienceNote?.trim()
   const audience = audienceLabel
-    ? [audienceLabel, course.audienceNote].filter(Boolean).join(' ')
+    ? note && note.toLocaleLowerCase('bg').startsWith(audienceLabel.toLocaleLowerCase('bg'))
+      ? note
+      : [audienceLabel, note].filter(Boolean).join(' ')
     : course.category === 'farmers'
       ? labels.farmers
       : undefined
   const second =
-    course.cardTag ||
+    (course.cardTag && labels.cardTag?.[course.cardTag]) ||
     (course.voucherEligible ? labels.voucher : course.format && labels.format[course.format])
   return [audience, second].filter((tag): tag is string => Boolean(tag))
 }

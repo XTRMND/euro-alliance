@@ -45,7 +45,7 @@ const courses = [
   course(1, {
     audience: 'adults',
     format: 'online',
-    level: 'B2',
+    levelFrom: 'B2',
     groups: [
       {
         ...groupBase,
@@ -60,7 +60,8 @@ const courses = [
     topic: 'german',
     audience: 'adults',
     voucherEligible: true,
-    level: 'A1–B1',
+    levelFrom: 'A1',
+    levelTo: 'B1',
     groups: [
       {
         ...groupBase,
@@ -77,7 +78,7 @@ const courses = [
     format: 'in-person',
     groups: [{ ...groupBase, id: 3, start: '2099-03-01T12:00:00.000Z' }],
   }),
-  course(4, { topic: 'computer', cardTag: 'Тестов етикет' }),
+  course(4, { topic: 'computer', cardTag: 'validation' }),
 ]
 
 // One card per course sticker, so the e2e test can hover each and check it stays inside the card.

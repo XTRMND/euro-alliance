@@ -65,6 +65,8 @@ export const textKinds = {
   address: { max: 200, chars: 'prose', multiline: true },
   /** A level, a duration, a schedule: short facts. */
   fact: { max: 60, chars: 'prose' },
+  /** A course's title: two lines on its card (v0.89.0). */
+  courseTitle: { max: 60, chars: 'prose' },
   slug: { max: 120, chars: 'slug' },
   anchor: { max: 60, chars: 'slug' },
   digits: { max: 20, chars: 'digits' },

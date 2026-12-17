@@ -6,6 +6,14 @@ import { inForm } from '@/fields/in-form'
 import { slugField } from '@/fields/slug'
 import { revalidateCollection } from '@/hooks/revalidate'
 import { searchChanged, searchRemoved } from '@/lib/search-records'
+import { courseRule } from '@/fields/course-rules'
+import {
+  cardTags,
+  checkLevelRange,
+  courseLevels,
+  entryLevels,
+  numberLevels,
+} from '@/lib/course-levels'
 import { courseAudiences, courseCategoryValues, courseFormats, courseTopics } from '@/lib/courses'
 import { languages, routes } from '@/lib/routes'
 import { metaField } from '@/fields/meta'
@@ -27,6 +35,16 @@ import {
 // empty optional field hides its element.
 
 const audienceLabels = { students: 'Ученици', adults: 'Възрастни', companies: 'Фирми' }
+
+/** In the admin; the site's words are in messages/*.json (courses.cardTag). */
+const cardTagLabels: Record<(typeof cardTags)[number], string> = {
+  groupAndIndividual: 'Групово и индивидуално',
+  validation: 'Валидиране',
+  teacherProgrammes: '«N програми · 1–3 кредита» (N: програмите за учители)',
+}
+
+const isGrade = (option: string | { value: string }) =>
+  (numberLevels as readonly string[]).includes(typeof option === 'string' ? option : option.value)
 const formatLabels = { 'in-person': 'Присъствено', online: 'Онлайн' }
 // The programme branches of the admin's menu (docs/admin-redesign.md, decision 4).
 const categoryLabels = {
@@ -148,13 +166,21 @@ export const Courses: CollectionConfig = {
         {
           label: 'Съдържание',
           fields: [
-            { name: 'title', type: 'text', label: 'Заглавие', required: true, localized: true },
+            {
+              name: 'title',
+              type: 'text',
+              label: 'Заглавие',
+              required: true,
+              localized: true,
+              ...courseRule('title'),
+            },
             // A profession's course (Trello #27): its title has no level to highlight.
             {
               name: 'highlight',
               type: 'text',
               label: 'Подчертана фраза в заглавието',
               localized: true,
+              ...courseRule('highlight'),
               admin: {
                 condition: isProfessionCourse,
                 description:
@@ -166,6 +192,7 @@ export const Courses: CollectionConfig = {
               type: 'textarea',
               label: 'Кратко описание',
               localized: true,
+              ...courseRule('description', 'textarea'),
               admin: { description: 'Под заглавието на страницата на курса.' },
             },
             {
@@ -217,7 +244,11 @@ export const Courses: CollectionConfig = {
                   type: 'text',
                   label: 'Уточнение към аудиторията',
                   localized: true,
-                  admin: { description: 'Например «12 клас». Показва се след аудиторията.' },
+                  ...courseRule('audienceNote'),
+                  admin: {
+                    description:
+                      'Например «11–12 клас». Показва се след аудиторията, затова без нея. До 30 знака.',
+                  },
                 },
               ],
             },
@@ -232,13 +263,15 @@ export const Courses: CollectionConfig = {
                   admin: { description: 'Обичайният формат; всяка група може да има свой.' },
                 },
                 {
+                  // A choice (v0.89.0): «ВАЛИДИРАНЕ», typed, showed as it was. A new tag is added
+                  // here, with its words in messages/*.json (courses.cardTag).
                   name: 'cardTag',
-                  type: 'text',
+                  type: 'select',
                   label: 'Втори етикет на картата',
-                  localized: true,
+                  options: cardTags.map((value) => ({ value, label: cardTagLabels[value] })),
                   admin: {
                     description:
-                      'Например «Вечерна група». Ако е празно: «С ваучер» за курс с ваучер, иначе формата.',
+                      'Празно: «С ваучер» за курс с ваучер, иначе формата. Нужен е друг етикет? Пишете ни.',
                   },
                 },
               ],
@@ -247,12 +280,31 @@ export const Courses: CollectionConfig = {
               type: 'row',
               fields: [
                 {
-                  name: 'level',
-                  type: 'text',
-                  label: 'Ниво',
-                  admin: {
-                    description: 'Например B2, A1–B1 или 11–12. Празно: без балонче за ниво.',
+                  // Choices (v0.89.0): the bubble said «ЗА ВСИЧКИ НИВА ОТ А1 ДО С1 вкл.».
+                  name: 'levelFrom',
+                  type: 'select',
+                  label: 'Ниво: от',
+                  options: [...courseLevels],
+                  filterOptions: ({ options, siblingData }) =>
+                    (siblingData as { levelUnit?: string })?.levelUnit === 'grade'
+                      ? options.filter((option) => isGrade(option))
+                      : options,
+                  admin: { description: 'Празно: без балонче за ниво.' },
+                },
+                {
+                  name: 'levelTo',
+                  type: 'select',
+                  label: 'до (по избор)',
+                  options: [...courseLevels],
+                  filterOptions: ({ options, siblingData }) =>
+                    (siblingData as { levelUnit?: string })?.levelUnit === 'grade'
+                      ? options.filter((option) => isGrade(option))
+                      : options,
+                  validate: (value: unknown, { siblingData }: { siblingData: unknown }) => {
+                    const data = (siblingData ?? {}) as Record<string, string | null | undefined>
+                    return checkLevelRange(data.levelFrom, value as string | null, data.levelUnit)
                   },
+                  admin: { description: 'За диапазон: A1 до B1 е «A1–B1».' },
                 },
                 {
                   name: 'levelUnit',
@@ -274,6 +326,7 @@ export const Courses: CollectionConfig = {
               type: 'textarea',
               label: 'Хорариум',
               localized: true,
+              ...courseRule('duration', 'textarea'),
               // A profession's course has its hours in «Учебна програма» (Trello #27); the old
               // text stays editable while there is one.
               admin: {
@@ -287,12 +340,18 @@ export const Courses: CollectionConfig = {
               label: 'Какво получавате',
               fields: [
                 {
+                  // A choice (v0.89.0): «А2» was typed with a Cyrillic А, and «Според
+                  // предварителен тест» showed as «Да, Според предварителен тест или по-високо».
                   name: 'entryLevel',
-                  type: 'text',
+                  type: 'select',
                   label: 'Входно ниво',
+                  options: entryLevels.map((value) => ({
+                    value,
+                    label: value === 'placementTest' ? 'Според входния тест' : value,
+                  })),
                   admin: {
                     description:
-                      'Нивото, нужно за курса, например B1: при записване «Да, B1 или по-високо». Празно: «Да».',
+                      'Нивото, нужно за курса: при записване «Да, B1 или по-високо». Празно или «Според входния тест»: «Да».',
                   },
                 },
                 {
@@ -300,6 +359,7 @@ export const Courses: CollectionConfig = {
                   type: 'text',
                   label: 'Ниво (пълно име)',
                   localized: true,
+                  ...courseRule('levelName'),
                   admin: {
                     description: 'Например «B2 Upper-Intermediate». Празно: показва се нивото.',
                   },

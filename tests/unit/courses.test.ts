@@ -22,8 +22,24 @@ describe('course card tags', () => {
       courseTags({ audience: 'students', audienceNote: '12 клас', format: 'in-person' }, labels),
     ).toEqual(['Ученици 12 клас', 'Присъствено'])
     expect(
-      courseTags({ audience: 'adults', format: 'in-person', cardTag: 'Вечерна група' }, labels),
-    ).toEqual(['Възрастни', 'Вечерна група'])
+      courseTags(
+        { audience: 'adults', format: 'in-person', cardTag: 'validation' },
+        { ...labels, cardTag: { validation: 'Валидиране' } },
+      ),
+    ).toEqual(['Възрастни', 'Валидиране'])
+    // A chosen tag without its words (v0.89.0) falls back to the format.
+    expect(
+      courseTags({ audience: 'adults', format: 'online', cardTag: 'validation' }, labels),
+    ).toEqual(['Възрастни', 'Онлайн'])
+  })
+
+  it('say the audience once when the note starts with it', () => {
+    expect(
+      courseTags({ audience: 'adults', audienceNote: 'възрастни, тестова бележка' }, labels),
+    ).toEqual(['възрастни, тестова бележка'])
+    expect(courseTags({ audience: 'adults', audienceNote: 'тестова бележка' }, labels)).toEqual([
+      'Възрастни тестова бележка',
+    ])
   })
 
   it('leave out what isn’t set', () => {

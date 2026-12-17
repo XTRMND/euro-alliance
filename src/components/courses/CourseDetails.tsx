@@ -9,6 +9,7 @@ import type { SiteCourse } from '@/lib/course-state'
 import { officeHoursSummary } from '@/components/contact/OfficeHours'
 import type { Office } from '@/payload-types'
 import styles from './CourseDetails.module.css'
+import { levelText } from '@/lib/course-levels'
 
 // Details ticket (91:1412 / 117:956): three groups of facts (Кога, Къде и за кого, Какво
 // получавате) and the stub with the price and enrolment, in the states of board 126:1940. The
@@ -65,6 +66,7 @@ export async function CourseDetails({
 }: CourseDetailsProps) {
   const t = await getTranslations('course')
   const group = state.group
+  const level = levelText(course.levelFrom, course.levelTo)
   const price = state.price
   const currency = price?.currency ?? 'EUR'
   const closed = state.enrolment === 'inquiry'
@@ -122,9 +124,9 @@ export async function CourseDetails({
       fields: [
         {
           label: t('field.level'),
-          value: (course.levelName || course.level) && (
+          value: (course.levelName || level) && (
             <>
-              {course.levelName || course.level}
+              {course.levelName || level}
               {levelCheckHref && (
                 <Button href={levelCheckHref} variant="link" className={styles.levelCheck}>
                   {t('checkLevel')}
