@@ -303,6 +303,7 @@ Waiting on the user:
 - Course cards about 241px wide, three in a row, in the user's Safari screenshot of 07.12.2026: on which page and at what window width? The grids give at least 280px everywhere tried; the card's footer no longer overflows at that width either way (v0.47.0).
 - The admin on phones (v0.85.0): a repair without frames. Below 1024px the sidebar is a drawer behind «Меню», with the count of new inquiries. «Запитвания» shows the list or the open inquiry, the tables scroll sideways inside their card, and the dashboard is one column on a phone. The frames (Trello #71–#74) replace it: until then, is this good enough for the office?
 - The phone menu's office phone and e-mail (121:1399) aren't in the desktop header: keep them there? [kept] (v0.83.0)
+- Dashes (v0.86.0): the admin still takes one, and the site shows what the office types. Refuse – and — as punctuation in the admin's text fields (a message saying what to use), or trust the office? The admin's own tables keep «—» for an empty value [not the site's text].
 - Stale links: the footer's «Курсове» still goes to `/courses`, the «Езици» listing: rename it «Езикови курсове»? The phone menu's part is done (v0.83.0). [reported in v0.71.0's note]
 - A search control in the header and the mobile menu needs a design (PR 18). A dedicated 1200 × 630 sharing image (PR 22). Collect unknown old addresses after launch? (PR 19)
 
@@ -328,7 +329,7 @@ Design questions for the user (the build follows the default in brackets until a
 - The sticky header (v0.82.0, the user's request): not in Figma; the tablet header stays whole, 135px of the screen [built]. Shrink it, or let the tablet's top row scroll away?
 - News articles (v0.81.0): a cover too small for Figma's banner, or with text in it, shows whole at the top in its own shape, a poster untinted [built, not in Figma]; with fewer than two headings the rail is the reading time over one 240px hairline the reading fills [built, not in Figma].
 - A profession's course page: the enrol section stays between the subjects and «Още по професията»; the hero's lead and «Документ» stay the old site's text (v0.43.0).
-- To mirror in Figma: the logo (18:21) and the hero photo (48:184); the header's torn edge as a tile; the footer without the funding notice (79:887); Mobile menu 121:1399 lists the header's links (v0.83.0); the deviations listed in the notes of v0.36.0, v0.37.0, v0.39.0, v0.41.0, v0.43.0, v0.45.0, v0.48.0 and v0.49.0 (the History frame's lead still says «над 20 години»).
+- To mirror in Figma: the logo (18:21) and the hero photo (48:184); the header's torn edge as a tile; the footer without the funding notice (79:887); Mobile menu 121:1399 lists the header's links (v0.83.0); the copy without dashes (v0.86.0: the homepage's About lead, the listings' leads); the deviations listed in the notes of v0.36.0, v0.37.0, v0.39.0, v0.41.0, v0.43.0, v0.45.0, v0.48.0 and v0.49.0 (the History frame's lead still says «над 20 години»).
 
 Content questions from the shell (PR 5; the build uses the default in brackets):
 - «EN» in the header and menu: [hidden until English exists]

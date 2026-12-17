@@ -342,7 +342,7 @@ export const Courses: CollectionConfig = {
         {
           label: 'Групи',
           description:
-            'Всяка група има свои дати, дни, часове и място. Цените се въвеждат отделно — в «Цени».',
+            'Всяка група има свои дати, дни, часове и място. Цените се въвеждат отделно, в «Цени».',
           fields: [
             // The groups' editor (367:890): each group a row named by its start date and days.
             {

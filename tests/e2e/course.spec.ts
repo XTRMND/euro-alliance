@@ -134,11 +134,14 @@ test.describe('a profession’s course (dev page)', () => {
     expect(theory / practice).toBeLessThan(1.6)
   })
 
-  test('subjects without hours show a dash, and no hours column on a phone', async ({ page }) => {
+  test('subjects without hours leave the cell empty, and no hours column on a phone', async ({
+    page,
+  }) => {
     await page.goto(devRoutes.courseProfession)
     const table = state(page, 'Предмети без часове').getByRole('table')
     const hours = table.getByRole('row').nth(1).getByRole('cell').nth(2)
-    await expect(hours).toHaveText('—няма въведени часове')
+    // No dash on the site (v0.86.0): the cell is empty to the eye, named for screen readers.
+    await expect(hours).toHaveText('няма въведени часове')
     await expect(hours).toBeVisible()
     await page.setViewportSize({ width: 390, height: 844 })
     await expect(hours).toBeHidden()

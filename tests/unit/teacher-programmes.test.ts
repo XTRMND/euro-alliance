@@ -6,13 +6,11 @@ import { singlePrograms, teacherProgrammes } from '@/seed/programs'
 
 // «Педагогически специалисти» in the old site's words (Trello #52): the 29 programmes are the
 // scraper's fixture (seed/teacher-programmes.json, euro-alliance.net's list with its codes), in
-// the official order, changed only in their dashes.
+// the official order. The scraper rewrites their dashes (scripts/import/dashes.ts, v0.86.0).
 
 const fixture = JSON.parse(
   readFileSync(new URL('../../seed/teacher-programmes.json', import.meta.url), 'utf8'),
 ) as { code: string; number: string; title: string }[]
-
-const dashes = (title: string) => title.replace(/ - /g, ' – ')
 
 describe("the teachers' programmes of the seed", () => {
   it('are the old site’s 29, in the official order 01–29', () => {
@@ -35,21 +33,16 @@ describe("the teachers' programmes of the seed", () => {
     expect(routes.inquireProgramme('38010001')).toBe('/contact-us?tema=drugo&programa=38010001')
   })
 
-  it('have the old site’s full titles, only the dashes changed', () => {
+  it('have the old site’s full titles, without dashes', () => {
     expect(teacherProgrammes.map((programme) => [programme.number, programme.title])).toEqual(
-      fixture.map((programme) => [programme.number, dashes(programme.title)]),
+      fixture.map((programme) => [programme.number, programme.title]),
     )
-    // One title differs from the fixture at all: the dash of 28.
-    expect(
-      teacherProgrammes.filter((programme, i) => programme.title !== fixture[i]!.title),
-    ).toEqual([
-      {
-        number: '28',
-        code: '38010028',
-        title:
-          'GDPR – РЕГЛАМЕНТ (ЕС) 2016/679. Необходими мерки в учебните заведения по изискванията за защита на личните данни.',
-      },
-    ])
+    expect(teacherProgrammes.find((programme) => programme.number === '08')?.title).toBe(
+      'Агресията: какво не знаем за нея',
+    )
+    expect(teacherProgrammes.find((programme) => programme.number === '28')?.title).toMatch(
+      /^GDPR: РЕГЛАМЕНТ \(ЕС\) 2016\/679\./,
+    )
   })
 
   it('have no theme, and fit the field’s limit', () => {

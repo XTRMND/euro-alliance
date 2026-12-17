@@ -59,10 +59,7 @@ export function SubjectsTable({
                   {typeof subject.hours === 'number' ? (
                     subject.hours
                   ) : (
-                    <>
-                      <span aria-hidden="true">—</span>
-                      <span className="sr-only">{labels.none}</span>
-                    </>
+                    <span className="sr-only">{labels.none}</span>
                   )}
                 </td>
               </tr>
