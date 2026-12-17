@@ -114,22 +114,24 @@ export function looksLikeSpam(honeypot: string, startedAt: number, now = Date.no
 }
 
 /** At most `limit` submissions per key in `windowMs` (per server instance). */
-export function rateLimiter(limit = 5, windowMs = 10 * 60 * 1000) {
+export function rateLimiter(limit = 5, windowMs = 10 * 60 * 1000, maxKeys = 10_000) {
+  // The map's order is the order its keys were last seen (each is taken out and put back): past
+  // `maxKeys`, the one quiet the longest is forgotten, one step a call, whatever the count (M6;
+  // until v0.97.5 every call past 10 000 keys went through all of them).
   const hits = new Map<string, number[]>()
+  const keep = (key: string, times: number[]) => {
+    hits.delete(key)
+    hits.set(key, times)
+    while (hits.size > maxKeys) hits.delete(hits.keys().next().value!)
+  }
   return (key: string, now = Date.now()): boolean => {
-    // Addresses that have gone quiet are forgotten, so the list can't grow without end.
-    if (hits.size > 10_000) {
-      for (const [other, times] of hits) {
-        if (times.every((time) => now - time >= windowMs)) hits.delete(other)
-      }
-    }
     const recent = (hits.get(key) ?? []).filter((time) => now - time < windowMs)
     if (recent.length >= limit) {
-      hits.set(key, recent)
+      keep(key, recent)
       return false
     }
     recent.push(now)
-    hits.set(key, recent)
+    keep(key, recent)
     return true
   }
 }

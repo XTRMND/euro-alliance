@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clientIp, trustedHops } from '@/lib/client-ip'
+import { addressKey, clientIp, trustedHops } from '@/lib/client-ip'
 import { displayName } from '@/lib/inquiry-submit'
 import { rateLimiter } from '@/lib/inquiries'
 import { downloadOnly } from '@/lib/security-headers'
@@ -163,6 +163,57 @@ describe('the door for uploads', () => {
     expect(guard(size(200), 'b', 1000)).toBe('busy')
     expect(guard(size(100), 'b', 1000)).toBe('ok')
     expect(guard(size(200), 'c', uploadBudget.windowMs + 2000)).toBe('ok')
+  })
+
+  // M6: what a request declares needn't come, so one address can't hold the window alone.
+  it('lets one address hold at most one full request of the window', () => {
+    const guard = uploadGuard()
+    expect(guard(size(200), 'a', 0)).toBe('ok')
+    expect(guard(size(200), 'a', 1)).toBe('tooMany')
+    expect(guard(size(200), 'b', 2)).toBe('ok')
+    expect(guard(size(200), 'a', uploadBudget.windowMs + 10)).toBe('ok')
+  })
+})
+
+// Security audit M6 (17.12.2026).
+describe('an address, for rate limits', () => {
+  it.each([
+    ['192.0.2.1', '192.0.2.1'],
+    ['::ffff:192.0.2.1', '192.0.2.1'],
+    ['2001:db8:abcd:12::1', '2001:db8:abcd:12::/64'],
+    ['2001:DB8:ABCD:0012:ffff:1:2:3', '2001:db8:abcd:12::/64'],
+    ['2001:db8::1', '2001:db8:0:0::/64'],
+    ['[2001:db8::1]', '2001:db8:0:0::/64'],
+    ['fe80::1%eth0', 'fe80:0:0:0::/64'],
+    ['::1', '0:0:0:0::/64'],
+    ['unknown', 'unknown'],
+  ])('%s counts as %s', (address, key) => {
+    expect(addressKey(address)).toBe(key)
+  })
+
+  it('is read from the proxy’s value as its key', () => {
+    expect(clientIp('203.0.113.9, 2001:db8:1:2:3:4:5:6')).toBe('2001:db8:1:2::/64')
+  })
+})
+
+describe('a rate limiter', () => {
+  it('forgets the address quiet the longest, and keeps the busy ones', () => {
+    const allow = rateLimiter(1, 60_000, 3)
+    expect(allow('a', 0)).toBe(true)
+    expect(allow('a', 1)).toBe(false)
+    for (const key of ['b', 'c']) allow(key, 2)
+    // «a» tries again, so «b» is now the quiet one: «d» pushes it out, and «a» stays blocked.
+    expect(allow('a', 2)).toBe(false)
+    allow('d', 3)
+    expect(allow('a', 4)).toBe(false)
+    expect(allow('b', 5)).toBe(true)
+  })
+
+  it('stays as fast past its limit of keys', () => {
+    const allow = rateLimiter(5, 60_000, 10_000)
+    const start = performance.now()
+    for (let i = 0; i < 50_000; i++) allow(`k${i}`, i)
+    expect(performance.now() - start).toBeLessThan(1000)
   })
 })
 
