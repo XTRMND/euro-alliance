@@ -1013,8 +1013,8 @@ export const bulgarianPrograms = [
       title: 'Подготовка за изпит',
       highlight: 3,
       phrases: [
-        { phrase: 'НВО - подготовка', translation: 'БЕЛ и литература' },
-        { phrase: 'ДЗИ - подготовка', translation: 'учебен материал от 11 и 12 клас' },
+        { phrase: 'НВО: подготовка', translation: 'БЕЛ и литература' },
+        { phrase: 'ДЗИ: подготовка', translation: 'учебен материал от 11 и 12 клас' },
         { phrase: '100 учебни часа', translation: 'събота по 3 часа' },
       ],
     },

@@ -1043,3 +1043,8 @@ From «a highlighted phrase is in its heading» (v0.94.0, 17.12.2026; the admin 
 From «a map's credit on its map» (v0.94.1, 17.12.2026; the user, with a screenshot of the Contact page: «why does one of them show the copyright higher than the other»; branch `fix/map-credit`, from `feat/highlight-in-heading`):
 - Two Location cards in a row are as tall as the taller one. The card is a grid whose rows stretched to fill that height, so the shorter card's map frame grew past its map, and the credit, placed at the frame's bottom, fell under the map. The card now keeps its rows at their content (`align-content: start`); the spare height goes under the text.
 - Checked: an e2e test at 1440px puts each card's credit inside its map's box.
+
+From «no spaced hyphen» (v0.94.2, 17.12.2026; the admin audit's «НВО - подготовка», approved with the user's «i agree with all findings higher than low being implemented»; branch `content/exam-phrases`, from `fix/map-credit`):
+- The БЕЛ notebook's «НВО - подготовка» and «ДЗИ - подготовка» read «НВО: подготовка» and «ДЗИ: подготовка»: a hyphen with a space on each side stood for a dash, and a short label at the start of a line takes a colon (v0.86.0's rule). In the base seed, and on staging by migration `20261217_163000_exam_phrases` (SQL, no schema change), which changes a phrase only while it reads as seeded, in the programme and its versions.
+- A unit test keeps the UI strings and the base seed free of spaced hyphens. The old site's news titles keep theirs («1 ЮНИ - ДЕН НА ДЕТЕТО»): not in the audit, and they are the office's to edit.
+- Checked: every pending migration at once on a copy of staging's content (v0.85-era), the phrases rewritten in both tables; down, then up again; CI's drift check clean.
