@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
 import { expect as baseExpect, type Page, test } from '@playwright/test'
 import { routes } from '@/lib/routes'
-import { pdf as textPdf } from '../documents'
 import { docxType, zip } from '../zip'
 
 // The admin's shell (docs/admin-redesign.md, PR 6; Figma «07 CMS admin»): the login, the sidebar
@@ -732,21 +731,6 @@ test('a visitor’s file reaches staff under a random name, as a download only',
     .first()
     .setInputFiles([
       { name: '../dogovor.html.pdf', mimeType: 'application/pdf', buffer: minimalPdf },
-      // 1800 characters with spaces in a Word file: one standard page (Trello #18).
-      {
-        name: 'Тест.docx',
-        mimeType: docxType,
-        buffer: docx(
-          [],
-          `<w:document><w:body><w:p><w:r><w:t>${'тест '.repeat(360)}</w:t></w:r></w:p></w:body></w:document>`,
-        ),
-      },
-      // A PDF with a text layer: thirty lines of sixty characters, one standard page.
-      {
-        name: 'Текст.pdf',
-        mimeType: 'application/pdf',
-        buffer: textPdf(Array.from({ length: 30 }, () => 'test '.repeat(12))),
-      },
     ])
   await page.getByRole('button', { name: 'Напред' }).click()
   await page.getByLabel('Име', { exact: true }).fill('Тестов посетител')
@@ -778,33 +762,16 @@ test('a visitor’s file reaches staff under a random name, as a download only',
     'cache-control': 'private, no-store',
   })
 
-  // «Преброй страниците» (Trello #18): the browser fetches each file and counts it there. The
-  // Word file is one standard page; the PDF has no text, so it can't be counted.
+  // The open inquiry lists the file as a download («Преброй страниците» was removed in v0.90.0).
   const inquiries = await page.request.get('/api/inquiries?limit=1&sort=-createdAt&depth=0')
   const [inquiry] = ((await inquiries.json()) as { docs: { id: number }[] }).docs
   await page.goto(`/admin/collections/inquiries?status=all&id=${inquiry!.id}`)
   const files = page.locator('section', { has: page.getByRole('heading', { name: 'Файлове' }) })
-  await expect(files.getByRole('listitem')).toHaveCount(3)
-  const parsed: string[] = []
-  page.on('request', (request) => {
-    if (request.method() !== 'GET' || !request.url().includes('/api/inquiry-files/file/'))
-      parsed.push(`${request.method()} ${new URL(request.url()).pathname}`)
-  })
-  await files.getByRole('button', { name: 'Преброй страниците' }).click()
-  await expect(files.getByRole('listitem').filter({ hasText: 'Тест.docx' })).toContainText(
-    '≈ 1 стр.',
+  await expect(files.getByRole('link', { name: 'dogovor.html.pdf' })).toHaveAttribute(
+    'download',
+    'dogovor.html.pdf',
   )
-  await expect(files.getByRole('listitem').filter({ hasText: 'Текст.pdf' })).toContainText(
-    '≈ 1 стр.',
-  )
-  await expect(files.getByRole('listitem').filter({ hasText: 'dogovor.html.pdf' })).toContainText(
-    'не може да се преброи: снимка или сканиран документ',
-  )
-  await expect(files.getByRole('status')).toContainText(
-    'Общо ≈ 2 стр. (по изходния текст), без 1 файл, който не се брои.',
-  )
-  // Nothing went to the server but the two downloads (and pdf.js, a script of the site's own).
-  expect(parsed.filter((line) => line.includes('/api/'))).toEqual([])
+  await expect(files.getByRole('button')).toHaveCount(0)
 
   // The list and the open inquiry side by side (a production build once stacked them, v0.85.0).
   const inquiryList = page.getByRole('navigation', { name: 'Запитвания' })

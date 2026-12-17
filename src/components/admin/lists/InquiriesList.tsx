@@ -350,8 +350,6 @@ function Detail({
         <section>
           <h3>Файлове</h3>
           <InquiryFiles
-            key={`files-${inquiry.id}`}
-            countable={inquiry.topic === 'translation'}
             files={files.flatMap((file) =>
               typeof file === 'object' && file.url
                 ? [
@@ -359,7 +357,6 @@ function Detail({
                       id: file.id,
                       url: file.url,
                       name: file.originalName ?? file.filename ?? String(file.id),
-                      mimeType: file.mimeType,
                     },
                   ]
                 : [],
