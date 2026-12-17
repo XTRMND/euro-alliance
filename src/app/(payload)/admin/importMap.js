@@ -1,3 +1,4 @@
+import { MediaUsage as MediaUsage_91778fc891a311202876087884ca48ad } from '@/components/admin/edit/MediaUsage'
 import { ReviewedCell as ReviewedCell_aaa72b61cbe1cc60a5936d8dc4d4f367 } from '@/components/admin/ReviewedCell'
 import { AutoRowLabel as AutoRowLabel_7f4fa5fc68fb5a0a92393f6444a57fbd } from '@/components/admin/RowLabel'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -55,6 +56,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "@/components/admin/edit/MediaUsage#MediaUsage": MediaUsage_91778fc891a311202876087884ca48ad,
   "@/components/admin/ReviewedCell#ReviewedCell": ReviewedCell_aaa72b61cbe1cc60a5936d8dc4d4f367,
   "@/components/admin/RowLabel#AutoRowLabel": AutoRowLabel_7f4fa5fc68fb5a0a92393f6444a57fbd,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,

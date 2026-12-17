@@ -4,8 +4,10 @@ import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
 import sharp from 'sharp'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { sharedFileMessage } from '@/hooks/shared-media'
 import { uploadDirs } from '@/lib/media/storage'
 import { tintNames } from '@/lib/media/tints'
+import { mediaUsage, placeName } from '@/lib/media/usage'
 
 let payload: Payload
 
@@ -90,5 +92,74 @@ describe('media', () => {
     await payload.delete({ collection: 'media', id: photo.id })
 
     expect(await tintsOf(photo.id)).toEqual([])
+  })
+})
+
+describe('a file used in more than one place (v0.88.0)', () => {
+  it('keeps its file, names the places, and still takes a new alt text', async () => {
+    const logo = await payload.create({
+      collection: 'media',
+      data: { alt: 'Test strip', kind: 'logo' },
+      file: await image(200, 40, 'png'),
+    })
+    const one = await payload.create({
+      collection: 'funded-projects',
+      data: { title: 'Test project A', logoStrip: logo.id },
+      draft: true,
+    })
+    expect((await mediaUsage(payload, logo.id)).map(placeName)).toEqual(['Проект «Test project A»'])
+
+    // In one place, a new file goes in.
+    const replaced = await payload.update({
+      collection: 'media',
+      id: logo.id,
+      data: {},
+      file: await image(210, 40, 'png'),
+    })
+    expect(replaced.width).toBe(210)
+
+    // A second project with the same record, as a duplicate has it.
+    const two = await payload.create({
+      collection: 'funded-projects',
+      data: { title: 'Test project B', logoStrip: logo.id },
+      draft: true,
+    })
+    const uses = await mediaUsage(payload, logo.id)
+    expect(uses.map(placeName)).toEqual(['Проект «Test project A»', 'Проект «Test project B»'])
+    expect(uses.map((use) => use.href)).toEqual([
+      `/admin/collections/funded-projects/${one.id}`,
+      `/admin/collections/funded-projects/${two.id}`,
+    ])
+
+    await expect(
+      payload.update({
+        collection: 'media',
+        id: logo.id,
+        data: {},
+        file: await image(220, 40, 'png'),
+      }),
+    ).rejects.toThrow(sharedFileMessage(uses.map(placeName)))
+    const kept = await payload.findByID({ collection: 'media', id: logo.id })
+    expect([kept.width, kept.filename]).toEqual([210, replaced.filename])
+    expect((await readFile(path.join(uploadDirs.media, kept.filename!))).length).toBeGreaterThan(0)
+
+    // The text describes the same picture: it changes everywhere, as it should.
+    const renamed = await payload.update({
+      collection: 'media',
+      id: logo.id,
+      data: { alt: 'Test strip, renamed' },
+    })
+    expect(renamed.alt).toBe('Test strip, renamed')
+
+    // Back to one place: an old version of project B doesn't count, and the file may change.
+    await payload.update({ collection: 'funded-projects', id: two.id, data: { logoStrip: null } })
+    expect((await mediaUsage(payload, logo.id)).map(placeName)).toEqual(['Проект «Test project A»'])
+    const again = await payload.update({
+      collection: 'media',
+      id: logo.id,
+      data: {},
+      file: await image(230, 40, 'png'),
+    })
+    expect(again.width).toBe(230)
   })
 })
