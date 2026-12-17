@@ -10,6 +10,7 @@ import { slugField } from '@/fields/slug'
 import { degreeOptions } from '@/lib/professions'
 import { professionCodeOptions, professionDirection } from '@/lib/napoo'
 import { topicOptions } from './Courses'
+import { inHeading } from '@/fields/highlight'
 
 // ЦПО professions (docs/cms-schema.md § 3): the list on «Професии и специалности», one row per
 // profession in its direction's card (236:3755). The order here is the page's order: drag the
@@ -259,6 +260,8 @@ export const Professions: CollectionConfig = {
               type: 'text',
               label: 'Подчертана фраза в заглавието',
               localized: true,
+              // The page's heading is the profession's name.
+              validate: inHeading('name'),
               admin: {
                 description:
                   'Част от името, която заглавието на страницата подчертава с пясъчен маркер, например «растителна защита». Празно: без маркер.',

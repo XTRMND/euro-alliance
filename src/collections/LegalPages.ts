@@ -7,6 +7,7 @@ import { destinationOptions } from '@/lib/destinations'
 import { revalidateCollection } from '@/hooks/revalidate'
 import { searchChanged, searchRemoved } from '@/lib/search-records'
 import { metaField } from '@/fields/meta'
+import { inHeading } from '@/fields/highlight'
 
 // Legal pages (docs/cms-schema.md § 3): the privacy policy (218:2842) and the cookie policy
 // (224:3208), one document each, at fixed addresses (routes.privacy(), routes.cookies()). The text
@@ -126,6 +127,7 @@ export const LegalPages: CollectionConfig = {
           type: 'text',
           label: 'Подчертана фраза',
           localized: true,
+          validate: inHeading('title'),
           admin: { description: 'Част от заглавието.' },
         },
       ],

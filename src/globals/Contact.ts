@@ -3,6 +3,7 @@ import { anyone, isStaff } from '@/access'
 import { revalidateGlobal } from '@/hooks/revalidate'
 import { contactLocations } from '@/lib/routes'
 import { metaField } from '@/fields/meta'
+import { inHeading } from '@/fields/highlight'
 
 // The contact page (119:1795 / 121:1145): its hero and the «Как да ни намерите» location cards
 // (125:302). The office cards come from Offices. Map images are duotone OpenStreetMap snapshots;
@@ -27,6 +28,7 @@ export const Contact: GlobalConfig = {
           type: 'text',
           label: 'Подчертана фраза',
           localized: true,
+          validate: inHeading('title'),
           admin: { description: 'Част от заглавието.' },
         },
         { name: 'lead', type: 'textarea', label: 'Текст', localized: true },
