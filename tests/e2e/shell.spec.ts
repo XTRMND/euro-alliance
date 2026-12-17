@@ -1,4 +1,5 @@
 import { expect, type Locator, test } from '@playwright/test'
+import { routes } from '@/lib/routes'
 import { expectUsable } from './usable'
 
 // Header, mobile menu and footer (PR 5): landmarks, the skip link, the menu dialog and the logo.
@@ -62,6 +63,26 @@ test.describe('desktop', () => {
     await expect(button).toHaveAttribute('aria-expanded', 'false')
     await expect(button).toBeFocused()
     await expect(nav.getByRole('link', { name: 'ЦПО професии' })).toBeHidden()
+  })
+
+  // The user, 17.12.2026: a page opened from the header started at its courses, not its hero.
+  // Next turns smooth scrolling off while it changes pages only when <html> says it's on
+  // (data-scroll-behavior); smooth, its scroll to the top raced through the sections (v0.85.1).
+  test('a page opened from the header starts at its top', async ({ page }) => {
+    await page.goto('/')
+    const nav = page.getByRole('navigation', { name: 'Основна навигация' })
+    for (const [name, path] of [
+      ['ЦПО професии', routes.professions()],
+      ['Педагогически специалисти', routes.teachers()],
+    ]) {
+      await nav.getByRole('button', { name: 'Професионално обучение' }).click()
+      await nav.getByRole('link', { name }).click()
+      await expect(page).toHaveURL(new RegExp(`${path}$`))
+      await expect(page.locator('h1')).toBeVisible()
+      // Once any scroll has settled.
+      await page.waitForTimeout(1000)
+      expect(await page.evaluate(() => window.scrollY), name).toBe(0)
+    }
   })
 
   test('the cookie settings button asks the consent dialog to open', async ({ page }) => {

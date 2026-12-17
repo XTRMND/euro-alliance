@@ -111,6 +111,7 @@ main:focus {
   border: 0;
 }
 
+/* In-page links glide. Next turns it off while it changes pages: <html data-scroll-behavior>. */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
