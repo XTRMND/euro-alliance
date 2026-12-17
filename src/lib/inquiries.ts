@@ -164,12 +164,51 @@ export function sofiaDay(value: Date | string = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Sofia' }).format(new Date(value))
 }
 
-/** «2026-11-21» is a real day, today or later (in Sofia). */
+/** The last day a translation can be needed by: the same day a year on (28.02 for 29.02). */
+export function lastNeededBy(now = new Date()): string {
+  const [year, month, day] = sofiaDay(now).split('-').map(Number) as [number, number, number]
+  const next = new Date(Date.UTC(year + 1, month - 1, day, 12))
+  // 29 February a year on rolls over to 1 March: the day before it.
+  if (next.getUTCMonth() !== month - 1) next.setUTCDate(0)
+  return next.toISOString().slice(0, 10)
+}
+
+/** «2026-11-21» is a real day, from today to a year on (in Sofia). */
 export function validNeededBy(value: string, now = new Date()): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
   const date = new Date(`${value}T12:00:00.000Z`)
   if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) return false
-  return value >= sofiaDay(now)
+  return value >= sofiaDay(now) && value <= lastNeededBy(now)
+}
+
+// «До кога ви трябва?» is typed as «дд.мм.гггг», and takes a digit only while some day it allows
+// can still follow (the user, 17.12.2026, in place of the browser's date picker): a day past the
+// month's last, a 13th month, a year before this one or after the next, a day before today or
+// more than a year on can't be typed at all.
+
+/** Every day the field takes, as its digits: «31122026» for 31.12.2026. */
+export function neededByDays(now = new Date()): string[] {
+  const days: string[] = []
+  const last = lastNeededBy(now)
+  for (
+    const day = new Date(`${sofiaDay(now)}T12:00:00.000Z`);
+    ;
+    day.setUTCDate(day.getUTCDate() + 1)
+  ) {
+    const iso = day.toISOString().slice(0, 10)
+    if (iso > last) return days
+    days.push(`${iso.slice(8, 10)}${iso.slice(5, 7)}${iso.slice(0, 4)}`)
+  }
+}
+
+/** Digits as the field shows them: «31.12.2026»; a dot appears once a digit follows it. */
+export const shownDay = (digits: string) =>
+  digits.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2}\.\d{2})(\d)/, '$1.$2')
+
+/** A day typed in full, «31.12.2026» → «2026-12-31»; part of one → null. */
+export function typedDay(text: string): string | null {
+  const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(text.trim())
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : null
 }
 
 /** A day as stored on the inquiry: noon UTC, the same day in Sofia all year. */

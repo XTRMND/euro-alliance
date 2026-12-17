@@ -164,6 +164,8 @@
 .date {
   max-width: 220px;
   min-height: 48px;
+  /* The digits keep their places while the dots come in (DayField). */
+  font-variant-numeric: tabular-nums;
 }
 
 .fieldHint {

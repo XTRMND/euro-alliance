@@ -285,7 +285,8 @@
       "to": "To",
       "swap": "Swap the languages",
       "neededBy": "When do you need it by? (optional)",
-      "neededByHint": "Leave it empty if there’s no deadline.",
+      "neededByHint": "Day, month and year, up to a year ahead. Leave it empty if there’s no deadline.",
+      "neededByPlaceholder": "dd.mm.yyyy",
       "office": "Office",
       "offices": {
         "plovdiv": "Plovdiv",
@@ -350,7 +351,7 @@
       "phone": "Enter a valid phone number.",
       "privacy": "We need your consent to send the inquiry.",
       "sameLanguage": "Choose two different languages.",
-      "date": "Choose today or a later date.",
+      "date": "Enter a whole date, from today to a year ahead.",
       "fileType": "This file type isn’t accepted.",
       "fileUnsafe": "The file contains macros or other active content. Save it without them or send it as a PDF.",
       "fileSize": "The file is larger than {size} MB.",
