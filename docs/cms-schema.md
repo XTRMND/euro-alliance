@@ -27,7 +27,7 @@ Payload runs inside the Next.js app on PostgreSQL. The client edits content in P
 |---|---|---|---|
 | Content (Courses, Programs, News, Professions, Teacher programmes, Textbook systems, Certificates, Offices, Funded projects, Documents, Team, Legal pages) | read **published** only | create, read, update, publish; delete with confirmation | all |
 | `media` | read | create, update | all |
-| `inquiries` | none (created only by the wizard's server action, never through the public REST/GraphQL API) | read, update `status` and notes | all |
+| `inquiries` | none (created only by the wizard's form, `POST /api/inquiry` (v0.97.14), never through Payload's REST/GraphQL API) | read, update `status` and notes | all |
 | `notify-requests` *(v0.66.0, Trello #55)* | none (created only by the «Уведоми ме» form's server action; `create` is closed to every API, staff included) | read; update `status` only (`waiting` / `notified`) | the same, and delete. Fields: `email`, `course` or `program`, `targetKey` (hidden: with `email` the unique pair), `consentAt`, `consentVersion`. Deleted by the nightly retention a year after it was left, or once notified |
 | `inquiryFiles` | **none**; never served publicly | read (download through an authenticated route) | all |
 | `redirects` | none (used by the server) | read | all |
@@ -231,7 +231,8 @@ Built in PR 16 (`src/collections/Team.ts`): `name`, `role`, `photo` (upload → 
 - Stored outside any public directory or bucket; served only through an authenticated route for editors and admins.
 - **Proposed limits (confirm):** PDF, JPG, PNG, DOC, DOCX, ODT; 20 MB per file; 10 files per inquiry. Check the MIME type from the file content, not the extension. Strip EXIF from images.
 - **Hardening (v0.24.1):**
-  - *Before the body is read* (`src/proxy.ts`, `src/lib/upload-guard.ts`): a form with files needs a `Content-Length`, at most 205 MB; one address sends at most 8 large requests in ten minutes; all addresses together at most 600 MB in two minutes (503 with `Retry-After` beyond that). A server action's files are read into memory before its own checks run, so this is what bounds it.
+  - *Before the body is read* (`src/lib/inquiry-route.ts`, `src/lib/upload-guard.ts`): a form with files needs a `Content-Length`, at most 205 MB; one address sends at most 8 large requests in ten minutes; all addresses together at most 410 MB in two minutes (503 with `Retry-After` beyond that). Only the site's own pages may send it (`Origin`).
+  - *While it's read* (`src/lib/inquiry-form.ts`, v0.97.14): the form is parsed as it arrives and the reading stops at the first file past 20 MB, the eleventh file, or a field the wizard doesn't send; until v0.97.14 a server action read all of it into memory first. Caddy refuses more than 206 MB for this route (`deploy/edge/Caddyfile`).
   - *What the file is* (`src/lib/upload-checks.ts`): a DOCX or ODT must be that document (its entries are read from the ZIP's directory, nothing is unpacked), an old `.doc` must be Word's (the same container holds Excel files and installers), a PDF must start and end as one. Documents with macros and archives that claim to unpack to more than 500 MB or 200 times their size are refused («fileUnsafe»).
   - *Images* are decoded and written again (no EXIF, nothing riding along), up to 110 megapixels.
   - *Stored* under a random name with the extension of the checked type; the visitor's name for the file is `originalName`, shown as text. *Served* only as a download (`Content-Disposition: attachment`, a sandboxing CSP, `no-store`).

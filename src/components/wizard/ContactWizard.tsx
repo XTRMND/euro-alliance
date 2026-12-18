@@ -2,7 +2,6 @@
 
 import { useTranslations } from 'next-intl'
 import { type ReactNode, useEffect, useId, useRef, useState, useTransition } from 'react'
-import { sendInquiry } from '@/app/(frontend)/contact-us/actions'
 import { Button } from '@/components/ui/Button'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { RadioCard } from '@/components/ui/RadioCard'
@@ -17,6 +16,7 @@ import {
 } from '@/lib/inquiries'
 import { takeFiles } from '@/lib/pending-upload'
 import { plainEmail } from '@/lib/email-address'
+import type { SendInquiryResult } from '@/lib/inquiry-form'
 import styles from './ContactWizard.module.css'
 import { DayField } from './DayField'
 import { initialPair as openingPair, LanguagePair } from './LanguagePair'
@@ -372,7 +372,10 @@ export function ContactWizard({
 
     startSending(async () => {
       try {
-        const result = await sendInquiry(data)
+        // A route, not a server action, so the form is read as it arrives (security audit H1).
+        const response = await fetch('/api/inquiry', { method: 'POST', body: data })
+        if (!response.ok) throw new Error(`Inquiry refused: ${response.status}`)
+        const result = (await response.json()) as SendInquiryResult
         if (result.ok) {
           track('wizard_submit', {
             topic: sentTopic,

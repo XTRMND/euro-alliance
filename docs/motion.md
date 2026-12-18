@@ -150,7 +150,7 @@ Playwright covers this with `reducedMotion: 'reduce'` on every page (definition 
 - Back keeps entered data. Leaving the page with unsent data doesn't need a confirm dialog.
 - Translation topics include the document upload (`docs/cms-schema.md` § Inquiries).
 - Spam protection without third-party cookies: a honeypot field, a minimum time-to-submit check and server-side rate limiting per IP.
-- Submission goes through a server action. The Done step shows only after the server confirms the inquiry was stored.
+- Submission goes to `POST /api/inquiry` (a route that reads the form as it arrives, v0.97.14; a server action until then). The Done step shows only after the server confirms the inquiry was stored.
 - Events: `wizard_start`, `wizard_step`, `wizard_submit`, `document_upload` (`docs/measurement.md`).
 
 ## 10. Page counter (translations)

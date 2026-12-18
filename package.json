@@ -1,6 +1,6 @@
 {
   "name": "euro-alliance",
-  "version": "0.97.13",
+  "version": "0.97.14",
   "private": true,
   "type": "module",
   "scripts": {
@@ -39,6 +39,7 @@
     "@payloadcms/richtext-lexical": "3.92.1",
     "@payloadcms/translations": "3.92.1",
     "@payloadcms/ui": "3.92.1",
+    "busboy": "1.6.0",
     "graphql": "16.14.2",
     "next": "16.4.6",
     "next-intl": "4.14.9",
@@ -51,6 +52,7 @@
     "@axe-core/playwright": "4.14.0",
     "@lhci/cli": "0.15.1",
     "@playwright/test": "1.64.1",
+    "@types/busboy": "1.5.4",
     "@types/node": "24.19.2",
     "@types/pg": "8.20.0",
     "@types/react": "19.3.0",

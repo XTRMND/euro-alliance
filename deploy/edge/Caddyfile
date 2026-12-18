@@ -5,30 +5,27 @@
 # HTTP answered with a redirect to HTTPS (README, «Security headers and TLS»). The app sends its
 # own security headers, HSTS included; nothing here adds a second one.
 
-# Request bodies (security audit H1, v0.97.9): Caddy refuses a larger one with 413 before the app
-# reads it. The contact wizard's form, a server action on /contact-us and on every course page,
-# may carry ten documents of 20 MB; the admin's uploads go to /api/ with one file of 20 MB;
-# nothing else needs more than a form. Import it in every site block of the app, production too.
+# Request bodies (security audit H1): Caddy refuses a larger one with 413 before the app reads
+# it. The contact wizard's form (POST /api/inquiry, v0.97.14) may carry ten documents of 20 MB;
+# the admin's uploads go to the rest of /api/ with one file of 20 MB; nothing else needs more than
+# a form. Import it in every site block of the app, production too.
 (body_limits) {
 	@wizard_upload {
 		method POST
-		header Next-Action *
-		header Content-Type multipart/form-data*
+		path /api/inquiry
 	}
 	request_body @wizard_upload {
 		max_size 206MB
 	}
-	@api path /api/*
+	@api {
+		path /api/*
+		not path /api/inquiry
+	}
 	request_body @api {
 		max_size 21MB
 	}
 	@everything_else {
 		not path /api/*
-		not {
-			method POST
-			header Next-Action *
-			header Content-Type multipart/form-data*
-		}
 	}
 	request_body @everything_else {
 		max_size 10MB
