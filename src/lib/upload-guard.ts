@@ -14,8 +14,11 @@ export const uploadBudget = {
   largeBytes: 1 * MB,
   /** Large requests per address in ten minutes: above the wizard's own five, so it answers first. */
   perAddress: 8,
-  /** What all addresses together may send within the window. */
-  windowBytes: 600 * MB,
+  /**
+   * What all addresses together may send within the window: two full requests. A request is held
+   * twice while it's read (the proxy's copy and the form), and the container has 1 GB (H1).
+   */
+  windowBytes: 410 * MB,
   windowMs: 2 * 60 * 1000,
 }
 
