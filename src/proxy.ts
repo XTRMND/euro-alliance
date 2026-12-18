@@ -16,6 +16,7 @@ import { signedSession } from '@/lib/session-token'
 import { apiFormStatus, isApiForm, isUpload, uploadGuard, uploadStatus } from '@/lib/upload-guard'
 import { fromElsewhere } from '@/lib/origins'
 import { signInGuard, signInWindowMs } from '@/lib/sign-in-guard'
+import { firstUserAllowed, makesFirstUser } from '@/lib/first-user'
 
 // Old addresses (docs/content-import.md § 5): a single 301 to the new page (302 for the English
 // copies under /en until the English site exists), whatever the case and
@@ -116,6 +117,12 @@ function withPolicy(request: NextRequest) {
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl
+  // The first account only where the server allows it (src/lib/first-user.ts).
+  if (makesFirstUser(pathname) && !firstUserAllowed()) {
+    return pathname.startsWith('/api/')
+      ? NextResponse.json({ errors: [{ message: 'Not allowed.' }] }, { status: 403 })
+      : new NextResponse(null, { status: 404 })
+  }
   if (pathname.startsWith('/api/')) {
     if (!signIn(request.method, pathname, clientIp(request.headers.get('x-forwarded-for')))) {
       return NextResponse.json(

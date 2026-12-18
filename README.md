@@ -26,7 +26,7 @@ pnpm seed                # fills in what's missing: company facts, offices, and 
 pnpm dev
 ```
 
-The site runs at http://localhost:3200 and the CMS at http://localhost:3200/admin. The first account you create there becomes the admin; later accounts are editors.
+The site runs at http://localhost:3200 and the CMS at http://localhost:3200/admin. The first account you create there becomes the admin; later accounts are editors. It can be made only while `ALLOW_FIRST_USER=true` (in `.env.example`); on a server, set it for the first start and remove it once the account exists.
 
 ## Everyday commands
 
