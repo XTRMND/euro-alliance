@@ -164,20 +164,51 @@ export function validateInquiry(input: InquiryInput, files: InquiryFileInput[], 
 export const maxImagePixels = 110_000_000
 
 /**
- * Images are decoded and written again: they lose their EXIF (phone photos carry GPS) and
- * anything else that rode along in the file; orientation is applied first. Undefined for a file
- * that isn't the image it says it is, or is too large to decode safely.
+ * The longest side a visitor's photo keeps (security audit M5, 17.12.2026): plenty to read any
+ * document, and a JPEG this much smaller is decoded at a fraction of its size.
  */
-async function cleanImage(file: InquiryFileInput): Promise<InquiryFileInput | undefined> {
+export const maxImageSide = 8000
+
+let decoding: Promise<unknown> = Promise.resolve()
+
+/**
+ * One visitor image at a time, across every request this server handles (M5): the largest
+ * photo takes a few hundred MB while it's turned and written again, and ten at once from a few
+ * visitors would take the server's memory.
+ */
+export function oneAtATime<T>(task: () => Promise<T>): Promise<T> {
+  const run = decoding.then(task, task)
+  decoding = run.catch(() => undefined)
+  return run
+}
+
+/**
+ * Images are decoded and written again: they lose their EXIF (phone photos carry GPS) and
+ * anything else that rode along in the file; orientation is applied first, and the longest side
+ * is brought to `maxImageSide`. Undefined for a file that isn't the image it says it is, or is
+ * too large to decode safely.
+ */
+export async function cleanImage(file: InquiryFileInput): Promise<InquiryFileInput | undefined> {
   if (!file.type.startsWith('image/')) return file
-  try {
-    const image = sharp(file.data, { limitInputPixels: maxImagePixels })
-    const { format } = await image.metadata()
-    if (format !== (file.type === 'image/png' ? 'png' : 'jpeg')) return undefined
-    return { ...file, data: await image.rotate().toBuffer() }
-  } catch {
-    return undefined
-  }
+  return oneAtATime(async () => {
+    try {
+      const image = sharp(file.data, { limitInputPixels: maxImagePixels })
+      const { format } = await image.metadata()
+      if (format !== (file.type === 'image/png' ? 'png' : 'jpeg')) return undefined
+      const data = await image
+        .rotate()
+        .resize({
+          width: maxImageSide,
+          height: maxImageSide,
+          fit: 'inside',
+          withoutEnlargement: true,
+        })
+        .toBuffer()
+      return { ...file, data }
+    } catch {
+      return undefined
+    }
+  })
 }
 
 /** Takes stored files out again, when the inquiry they came with isn't stored. */
