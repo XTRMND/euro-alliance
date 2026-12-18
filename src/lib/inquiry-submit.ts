@@ -46,6 +46,46 @@ export type InquiryInput = {
 
 export type InquiryFileInput = { name: string; type: string; data: Buffer }
 
+const field = (value: unknown, max: number) =>
+  typeof value === 'string' ? value.slice(0, max) : undefined
+
+/**
+ * What the wizard sends, as the shapes it sends (security audit M4, 17.12.2026): anything else
+ * is dropped before a check or a write sees it, so a stray value can't fail halfway, after the
+ * files are stored. Strings are cut to a generous length here; the checks cut them to their own.
+ */
+export function parseInquiryInput(raw: unknown): InquiryInput {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {}
+  const value = raw as Record<string, unknown>
+  const answers = Array.isArray(value.answers)
+    ? value.answers.slice(0, 10).flatMap((answer: unknown) => {
+        const row = answer as Record<string, unknown> | null
+        return row && typeof row.question === 'string' && typeof row.answer === 'string'
+          ? [{ question: row.question.slice(0, 300), answer: row.answer.slice(0, 1000) }]
+          : []
+      })
+    : undefined
+  return {
+    topic: field(value.topic, 40),
+    office: field(value.office, 40),
+    course: field(value.course, 200),
+    profession: field(value.profession, 200),
+    neededBy: field(value.neededBy, 20),
+    name: field(value.name, 300),
+    email: field(value.email, 300),
+    phone: field(value.phone, 60),
+    message: field(value.message, 10_000),
+    answers,
+    privacyAck: value.privacyAck === true,
+    sourcePage: field(value.sourcePage, 500),
+    website: field(value.website, 500),
+    startedAt:
+      typeof value.startedAt === 'number' && Number.isFinite(value.startedAt)
+        ? value.startedAt
+        : undefined,
+  }
+}
+
 export type FieldError =
   | 'required'
   | 'email'
@@ -140,12 +180,23 @@ async function cleanImage(file: InquiryFileInput): Promise<InquiryFileInput | un
   }
 }
 
+/** Takes stored files out again, when the inquiry they came with isn't stored. */
+async function removeFiles(payload: Payload, files: { id: number }[]) {
+  for (const file of files) {
+    await payload
+      .delete({ collection: 'inquiry-files', id: file.id, overrideAccess: true })
+      .catch(() => undefined)
+  }
+}
+
 export async function submitInquiry(
   payload: Payload,
-  input: InquiryInput,
+  /** What the wizard sent, of any shape: `parseInquiryInput` keeps what it should hold. */
+  sent: unknown,
   files: InquiryFileInput[],
   now = Date.now(),
 ): Promise<SubmitResult> {
+  const input = parseInquiryInput(sent)
   // A bot gets the same answer as a person, and nothing is stored.
   if (looksLikeSpam(input.website ?? '', Number(input.startedAt), now))
     return { ok: true, id: null }
@@ -185,6 +236,29 @@ export async function submitInquiry(
         ).docs[0]
       : undefined
 
+  // The inquiry as it will be stored, built before any file is: a value that can't be read fails
+  // here, with nothing written yet.
+  const record = {
+    topic,
+    office: topic === 'translation' ? office : undefined,
+    course: course?.id,
+    profession: profession?.id,
+    neededBy: neededBy ? neededByDate(neededBy) : undefined,
+    name: visitorName(input.name),
+    email,
+    phone: phone || undefined,
+    message: visitorText(input.message) || undefined,
+    answers: (input.answers ?? []).slice(0, 10).map((answer) => ({
+      question: visitorLine(answer.question),
+      answer: cleanVisitorText(answer.answer, { ...textKinds.visitorText, max: 500 }),
+    })),
+    privacyAck: true,
+    sourcePage: cleanPath(input.sourcePage),
+    routedTo,
+    status: 'new' as const,
+    emailStatus: 'pending' as const,
+  }
+
   // Every image is checked before anything is stored, so a refused file leaves nothing behind.
   const cleaned: InquiryFileInput[] = []
   for (const file of topic === 'translation' ? files : []) {
@@ -215,38 +289,23 @@ export async function submitInquiry(
       )
     }
   } catch (error) {
+    await removeFiles(payload, stored)
     if (!(error instanceof ValidationError)) throw error
-    for (const file of stored) {
-      await payload.delete({ collection: 'inquiry-files', id: file.id, overrideAccess: true })
-    }
     return { ok: false, errors: { files: 'fileType' } }
   }
 
-  const inquiry = await payload.create({
-    collection: 'inquiries',
-    data: {
-      topic,
-      office: topic === 'translation' ? office : undefined,
-      course: course?.id,
-      profession: profession?.id,
-      neededBy: neededBy ? neededByDate(neededBy) : undefined,
-      name: visitorName(input.name),
-      email,
-      phone: phone || undefined,
-      message: visitorText(input.message) || undefined,
-      answers: (input.answers ?? []).slice(0, 10).map((answer) => ({
-        question: visitorLine(answer.question),
-        answer: cleanVisitorText(answer.answer, { ...textKinds.visitorText, max: 500 }),
-      })),
-      files: stored.map((file) => file.id),
-      privacyAck: true,
-      sourcePage: cleanPath(input.sourcePage),
-      routedTo,
-      status: 'new',
-      emailStatus: 'pending',
-    },
-    overrideAccess: true,
-  })
+  let inquiry: { id: number }
+  try {
+    inquiry = await payload.create({
+      collection: 'inquiries',
+      data: { ...record, files: stored.map((file) => file.id) },
+      overrideAccess: true,
+    })
+  } catch (error) {
+    // No inquiry, so no files: nothing a visitor sent stays without the inquiry it came with.
+    await removeFiles(payload, stored)
+    throw error
+  }
 
   return { ok: true, id: inquiry.id }
 }
