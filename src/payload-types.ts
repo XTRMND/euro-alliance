@@ -2290,6 +2290,7 @@ export interface Inquiry {
   phone?: string | null;
   message?: string | null;
   course?: (number | null) | Course;
+  profession?: (number | null) | Profession;
   /**
    * Въпросите на съветника и отговорите, както са видени.
    */
@@ -3639,6 +3640,7 @@ export interface InquiriesSelect<T extends boolean = true> {
   phone?: T;
   message?: T;
   course?: T;
+  profession?: T;
   answers?:
     | T
     | {

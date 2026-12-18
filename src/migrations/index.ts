@@ -86,6 +86,7 @@ import * as migration_20261217_141000_exam_phrases from './20261217_141000_exam_
 import * as migration_20261217_142635_price_label from './20261217_142635_price_label';
 import * as migration_20261217_144500_policy_dates from './20261217_144500_policy_dates';
 import * as migration_20261217_144600_footer_sitemap_staging from './20261217_144600_footer_sitemap_staging';
+import * as migration_20261217_144740_profession_inquiry from './20261217_144740_profession_inquiry';
 
 export const migrations = [
   {
@@ -526,6 +527,11 @@ export const migrations = [
   {
     up: migration_20261217_144600_footer_sitemap_staging.up,
     down: migration_20261217_144600_footer_sitemap_staging.down,
-    name: '20261217_144600_footer_sitemap_staging'
+    name: '20261217_144600_footer_sitemap_staging',
+  },
+  {
+    up: migration_20261217_144740_profession_inquiry.up,
+    down: migration_20261217_144740_profession_inquiry.down,
+    name: '20261217_144740_profession_inquiry'
   },
 ];

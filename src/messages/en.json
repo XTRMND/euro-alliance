@@ -220,6 +220,7 @@
     "topic": "Topic",
     "office": "Office",
     "course": "Course",
+    "profession": "Profession",
     "name": "Name",
     "email": "Email",
     "phone": "Phone",
@@ -372,7 +373,11 @@
       "send": "Your inquiry wasn’t sent. Try again or call us.",
       "tooMany": "You’ve sent many inquiries. Try again in a while, or call us."
     },
-    "professionMessage": "I’m interested in the profession “{name}” ({code}).",
+    "profession": {
+      "option": "{code} {name} (profession)",
+      "degree": "Degree",
+      "degreeOption": "Degree {degree}"
+    },
     "programmeSubject": "{title} ({code})"
   },
   "enrol": {

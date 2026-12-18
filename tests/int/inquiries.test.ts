@@ -114,6 +114,38 @@ describe('submitting an inquiry', () => {
     expect(other.neededBy ?? null).toBeNull()
   })
 
+  it('stores the profession a visitor chose in «Курс», and only a published one', async () => {
+    const { docs } = await payload.find({ collection: 'professions', depth: 0, limit: 1 })
+    const profession = docs[0]
+    expect(profession, 'the base seed’s professions').toBeDefined()
+    const stored = await submitInquiry(
+      payload,
+      { ...visitor, topic: 'course', profession: profession.slug ?? '' },
+      [],
+    )
+    const inquiry = await payload.findByID({
+      collection: 'inquiries',
+      id: (stored as { id: number }).id,
+      depth: 0,
+      overrideAccess: true,
+    })
+    expect(inquiry.profession).toBe(profession.id)
+
+    // An address that names no profession stores none.
+    const unknown = await submitInquiry(
+      payload,
+      { ...visitor, topic: 'course', profession: 'test-no-such-profession' },
+      [],
+    )
+    const without = await payload.findByID({
+      collection: 'inquiries',
+      id: (unknown as { id: number }).id,
+      depth: 0,
+      overrideAccess: true,
+    })
+    expect(without.profession ?? null).toBeNull()
+  })
+
   it('names the missing and invalid fields', async () => {
     const result = await submitInquiry(
       payload,

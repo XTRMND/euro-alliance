@@ -155,6 +155,15 @@ export const Inquiries: CollectionConfig = {
           admin: readOnly,
         },
         {
+          // A licensed profession's «Запитване →», chosen in «Курс» (v0.97.0).
+          name: 'profession',
+          type: 'relationship',
+          relationTo: 'professions',
+          label: 'Професия',
+          access: { update: visitorData },
+          admin: readOnly,
+        },
+        {
           name: 'answers',
           type: 'array',
           label: 'Отговори',
