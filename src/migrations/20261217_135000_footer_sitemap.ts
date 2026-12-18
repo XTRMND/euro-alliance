@@ -8,10 +8,10 @@ import { MigrateDownArgs, MigrateUpArgs, sql } from '@payloadcms/db-postgres'
 // left as it is, and the log says so. No schema change.
 
 type Link = { label: string; page?: string; program?: string; anchor?: string; url?: string; icon?: string }
-type Column = { heading: string; links: Link[] }
+export type Column = { heading: string; links: Link[] }
 
 // What the base seed wrote until v0.92.0 (src/seed/data.ts), as stored.
-const seeded: Column[] = [
+export const seeded: Column[] = [
   {
     heading: 'Обучение',
     links: [
@@ -52,7 +52,7 @@ const seeded: Column[] = [
 
 // The site map (src/seed/data.ts since v0.92.0). A programme's page is linked as the programme,
 // so the link follows it and hides while it isn't published (as the seed picks them).
-const sitemap: Column[] = [
+export const sitemap: Column[] = [
   {
     heading: 'Езикови курсове',
     links: [
@@ -109,7 +109,7 @@ async function programIds(db: Db): Promise<Map<string, number>> {
 }
 
 /** The stored footer, in the shape above (programme ids as their types). */
-async function storedFooter(db: Db): Promise<{ navigation: number | null; columns: Column[] }> {
+export async function storedFooter(db: Db): Promise<{ navigation: number | null; columns: Column[] }> {
   const { rows: navigation } = (await db.execute(
     sql`SELECT "id" FROM "navigation" ORDER BY "id" LIMIT 1`,
   )) as Rows<{ id: number }>
@@ -139,9 +139,9 @@ async function storedFooter(db: Db): Promise<{ navigation: number | null; column
   return { navigation: navigation[0]?.id ?? null, columns }
 }
 
-const same = (a: Column[], b: Column[]) => JSON.stringify(a) === JSON.stringify(b)
+export const same = (a: Column[], b: Column[]) => JSON.stringify(a) === JSON.stringify(b)
 
-async function write(db: Db, navigation: number, columns: Column[]) {
+export async function write(db: Db, navigation: number, columns: Column[]) {
   const programs = await programIds(db)
   await db.execute(sql`DELETE FROM "navigation_footer" WHERE "_parent_id" = ${navigation}`)
   for (const [order, column] of columns.entries()) {
