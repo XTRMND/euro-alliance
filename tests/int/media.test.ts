@@ -38,6 +38,40 @@ describe('media', () => {
     ).rejects.toThrow()
   })
 
+  // Security audit, Lows: a PDF here is checked as one in «Файлове», and SVG isn't taken.
+  it('refuses a PDF that runs something, and an SVG', async () => {
+    const pdf = (extra: string) =>
+      Buffer.from(
+        [
+          '%PDF-1.4',
+          `1 0 obj<</Type/Catalog/Pages 2 0 R${extra}>>endobj`,
+          '2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj',
+          '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 10 10]>>endobj',
+          'xref',
+          '0 1',
+          '0000000000 65535 f ',
+          'trailer<</Root 1 0 R>>',
+          'startxref',
+          '0',
+          '%%EOF',
+        ].join('\n'),
+      )
+    const upload = (name: string, mimetype: string, data: Buffer) =>
+      payload.create({
+        collection: 'media',
+        data: { alt: 'Test document A', kind: 'scan' } as never,
+        file: { name, mimetype, data, size: data.length },
+      })
+    await expect(
+      upload('a.pdf', 'application/pdf', pdf('/OpenAction<</S/JavaScript/JS(app.alert(1))>>')),
+    ).rejects.toThrow(/скрипт/)
+    const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>x</script></svg>')
+    await expect(upload('a.svg', 'image/svg+xml', svg)).rejects.toThrow()
+    const plain = await upload('b.pdf', 'application/pdf', pdf(''))
+    expect(plain.mimeType).toBe('application/pdf')
+    await payload.delete({ collection: 'media', id: plain.id })
+  })
+
   it('stores four tints for every photo', async () => {
     const photo = await payload.create({
       collection: 'media',
