@@ -432,3 +432,12 @@ export function inspectFile(declared: string, bytes: Uint8Array): FileVerdict {
 export function storedExtension(type: string, types: Record<string, string>): string {
   return types[type] ?? 'bin'
 }
+
+/**
+ * The types Payload may read a file as, for a list of accepted types. Payload reads an old Word
+ * file as `application/x-cfb`, as any Compound File (an Excel file, an installer), and refused
+ * every .doc until v0.97.11: our own check (`oldWord`) has already told a Word file from the rest
+ * when Payload looks, and the file is stored with the type our check gave it.
+ */
+export const payloadTypes = (types: string[]) =>
+  types.includes('application/msword') ? [...types, 'application/x-cfb'] : types

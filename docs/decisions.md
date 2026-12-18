@@ -1140,3 +1140,8 @@ From «what a Word or OpenDocument file fetches or runs» (v0.97.10, 17.12.2026;
 - An OpenDocument part (`unsafeOpenDocument`), every XML part: macros bound to events or links (`vnd.sun.star.script:`, `macro:`), DDE, an OLE object (also an «Object N» entry), and anything read from another computer but a web picture.
 - Two entries of one name are refused (which one a reader takes is the reader's choice). XML character references are decoded before any check (`ms-msdt&#58;`).
 - Checked: unit tests for each rule, kept and refused, compressed as Word stores its parts (711 unit); a .docx and an .odt made by macOS textutil, with links and a table, pass; admin, contact and security e2e.
+
+From «an old Word file is accepted again» (v0.97.11, 17.12.2026; the security audit's side note; branch `fix/doc-uploads`, from `fix/docx-contents`):
+- Payload reads a file's type from its bytes (file-type) and checks it against the collection's list. An old Word file reads as `application/x-cfb`, as any Compound File does, and wasn't on the list: every .doc was refused, in the wizard («Payload refused the file», shown as «not what its name says») and in «Файлове». Reproduced with a .doc made by macOS textutil and in an integration test.
+- The lists Payload checks now hold `application/x-cfb` beside `application/msword` (`payloadTypes`). Our own check runs first and tells a Word file from an Excel file or an installer (`oldWord`, v0.97.1), and the file is stored with the type our check gave it. The wizard's list of accepted types is unchanged.
+- Checked: an integration test (a .doc stored from the wizard and in «Файлове», as `application/msword` with `.doc`; an .xls sent as .doc still refused); int 22.
