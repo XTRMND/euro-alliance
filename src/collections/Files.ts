@@ -7,7 +7,7 @@ import {
 } from 'payload'
 import { isAdmin, isStaff } from '@/access'
 import { revalidateCollection } from '@/hooks/revalidate'
-import { activePdf, fileHeaders, fileTypes, maxFileBytes, storedFileName } from '@/lib/files'
+import { fileHeaders, fileTypes, maxFileBytes, storedFileName } from '@/lib/files'
 import { sniffType } from '@/lib/inquiries'
 import { missingFileIs404, uploadDirs } from '@/lib/media/storage'
 import { inspectFile } from '@/lib/upload-checks'
@@ -55,7 +55,7 @@ const checkFile: CollectionBeforeOperationHook = ({ req, operation, args }) => {
     throw refuse('Файлът не е това, което казва името му. Качете PDF, DOC, DOCX или ODT.')
   if (verdict === 'fileUnsafe')
     throw refuse('Файлът съдържа макроси или е повреден и не може да бъде качен.')
-  if (type === 'application/pdf' && activePdf(file.data))
+  if (verdict === 'fileActivePdf')
     throw refuse(
       'Този PDF съдържа скрипт, прикачен файл или команда за стартиране и не може да бъде публикуван. Запазете го наново като обикновен PDF («Печат → Запази като PDF») и опитайте пак.',
     )

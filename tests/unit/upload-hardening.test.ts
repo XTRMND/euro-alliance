@@ -3,9 +3,10 @@ import { clientIp, trustedHops } from '@/lib/client-ip'
 import { displayName } from '@/lib/inquiry-submit'
 import { rateLimiter } from '@/lib/inquiries'
 import { downloadOnly } from '@/lib/security-headers'
-import { inspectFile, zipEntries, zipLimits } from '@/lib/upload-checks'
+import { cfbDirectory, inspectFile, zipEntries, zipLimits } from '@/lib/upload-checks'
 import { isUpload, uploadBudget, uploadGuard } from '@/lib/upload-guard'
-import { docx, docxType, odt, odtType, oldOffice, zip } from '../zip'
+import { downloadName } from '@/lib/download-name'
+import { cfb, cfbClasses, docx, docxType, odt, odtType, oldOffice, zip } from '../zip'
 
 // The contact wizard's uploads (Trello: «Harden the contact form's file upload»).
 
@@ -34,6 +35,50 @@ describe('a document is what its type says', () => {
     expect(inspectFile('application/pdf', Buffer.from('%PDF-1.4 and nothing else'))).toBe(
       'fileType',
     )
+  })
+
+  // Security audit H2 (17.12.2026): the .doc's own directory, not a search of its bytes.
+  it('reads an old .doc’s directory: Word’s class and a WordDocument stream', () => {
+    const word = [{ name: 'WordDocument' }, { name: '1Table' }]
+    const doc = 'application/msword'
+    expect(inspectFile(doc, cfb(word, { root: cfbClasses.word }))).toBe('ok')
+    // An Excel file with a stream of that name, and the name only in the bytes.
+    expect(inspectFile(doc, cfb(word, { root: cfbClasses.excel }))).toBe('fileType')
+    const named = Buffer.concat([cfb([{ name: 'Data' }]), Buffer.from('WordDocument', 'utf16le')])
+    expect(inspectFile(doc, named)).toBe('fileType')
+    // A folder of that name isn't the stream.
+    expect(inspectFile(doc, cfb([{ name: 'WordDocument', type: 1 }]))).toBe('fileType')
+    // Entries over several sectors are all read; a chain that loops ends.
+    const many = [
+      ...Array.from({ length: 9 }, (_, i) => ({ name: `S${i}` })),
+      { name: 'WordDocument' },
+    ]
+    expect(cfbDirectory(cfb(many))?.entries).toHaveLength(11)
+    expect(inspectFile(doc, cfb(many))).toBe('ok')
+    expect(inspectFile(doc, cfb(many, { loop: true }))).toBe('ok')
+    // Cut short.
+    expect(inspectFile(doc, cfb(word).subarray(0, 600))).toBe('fileType')
+  })
+
+  it('refuses an old .doc with macros or a packaged file inside', () => {
+    const doc = 'application/msword'
+    for (const name of ['Macros', '_VBA_PROJECT_CUR', '\u0001Ole10Native'])
+      expect(inspectFile(doc, cfb([{ name: 'WordDocument' }, { name, type: 1 }]))).toBe(
+        'fileUnsafe',
+      )
+  })
+
+  it('refuses a PDF that runs something, carries a file or is also a web page', () => {
+    const pdf = (body: string) => Buffer.from(`%PDF-1.4\n${body}\n%%EOF`)
+    expect(inspectFile('application/pdf', pdf('1 0 obj<</Type/Catalog>>endobj'))).toBe('ok')
+    for (const body of [
+      '<</S/JavaScript/JS(app.alert(1))>>',
+      '<</OpenAction<</S/Launch/F(cmd.exe)>>>>',
+      '<</Type/EmbeddedFile>>',
+      '<html><SCRIPT>alert(1)</SCRIPT></html>',
+      '<HTA:APPLICATION id="x">',
+    ])
+      expect(inspectFile('application/pdf', pdf(body))).toBe('fileActivePdf')
   })
 
   it('refuses documents with macros', () => {
@@ -147,5 +192,29 @@ describe('the rate limiter', () => {
     // Past the window, with the list over its size: the old ones are dropped and allowed again.
     expect(allow('new', 5000)).toBe(true)
     expect(allow('address-1', 5000)).toBe(true)
+  })
+})
+
+// Security audit H2: the office saves a visitor's file under the visitor's words and the extension
+// of its checked type.
+describe('a visitor’s file downloads', () => {
+  it.each([
+    ['Диплома.pdf.exe', 'a.pdf', 'Диплома.pdf.pdf'],
+    ['dogovor.pdf.html', 'a.pdf', 'dogovor.pdf.pdf'],
+    ['scan', 'a.jpg', 'scan.jpg'],
+    ['../../etc/passwd', 'a.pdf', 'passwd.pdf'],
+    ['C:\\Users\\me\\Писмо.docx', 'a.docx', 'Писмо.docx'],
+    ['\u202Efdp.exe', 'a.pdf', 'fdp.pdf'],
+    ['a:b*c?<d>|e".doc', 'a.doc', 'abcde.doc'],
+    ['...', 'a.pdf', 'file.pdf'],
+    ['', 'a.png', 'file.png'],
+    ['report.', 'a.odt', 'report.odt'],
+    ['name', 'no-extension', 'name.bin'],
+  ])('%s stored as %s → %s', (visitor, stored, expected) => {
+    expect(downloadName(visitor, stored)).toBe(expected)
+  })
+
+  it('keeps a long name to 100 characters before its extension', () => {
+    expect(downloadName(`${'я'.repeat(300)}.pdf`, 'a.pdf')).toBe(`${'я'.repeat(100)}.pdf`)
   })
 })
