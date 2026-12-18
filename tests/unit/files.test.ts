@@ -31,7 +31,7 @@ describe('«Файлове»', () => {
     expect(storedFileName('.pdf', pdf, 'abcd1234')).toBe('fayl-abcd1234.pdf')
     expect(storedFileName('a'.repeat(300) + '.pdf', pdf, 'abcd1234')).toHaveLength(60 + 13)
     expect(storedFileName('x.pdf', pdf)).not.toBe(storedFileName('x.pdf', pdf))
-    expect(storedFileName('x.pdf', pdf)).toMatch(/^x-[0-9a-f]{8}\.pdf$/)
+    expect(storedFileName('x.pdf', pdf)).toMatch(/^x-[0-9a-f]{32}\.pdf$/)
     // The text editor takes an address only if it's plain: one with «%» in it (a space in the
     // name, v0.29.0) was rewritten into a link that led nowhere. The editor's own pattern:
     const editorTakes = /^\/[\w\-./]*$/

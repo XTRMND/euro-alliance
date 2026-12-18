@@ -97,6 +97,11 @@ export function securityHeaders({ production }: { production: boolean }) {
     { key: 'X-Content-Type-Options', value: 'nosniff' },
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
     { key: 'X-Frame-Options', value: 'DENY' },
+    // A window this site opens, or that opens it, from another site gets no handle on it, and
+    // another site's page can't load its files (security audit, Lows). Same-site, not
+    // same-origin: the admin (staging-cms.…) and the site (staging.…) are one site.
+    { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+    { key: 'Cross-Origin-Resource-Policy', value: 'same-site' },
     {
       key: 'Permissions-Policy',
       value: [

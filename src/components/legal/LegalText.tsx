@@ -1,5 +1,6 @@
 import type { SerializedListItemNode } from '@payloadcms/richtext-lexical'
-import { type JSXConvertersFunction, RichText } from '@payloadcms/richtext-lexical/react'
+import type { JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
+import { RichText } from '@/components/richtext/RichText'
 import { Button } from '@/components/ui/Button'
 import { type Column, DataTable } from '@/components/patterns/DataTable'
 import { List } from '@/components/patterns/List'

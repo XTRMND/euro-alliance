@@ -1,4 +1,4 @@
-import { RichText } from '@payloadcms/richtext-lexical/react'
+import { RichText } from '@/components/richtext/RichText'
 import { getTranslations } from 'next-intl/server'
 import { DuotoneImage } from '@/components/visuals/DuotoneImage'
 import { formatFileSize } from '@/lib/format'
