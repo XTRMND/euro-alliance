@@ -51,9 +51,9 @@ key is pinned in the workflow (`HOST_KEY`); update it there if the server is reb
 By hand, on the VPS: `/opt/euro-alliance-staging/deploy.sh`. To roll back, set
 `SITE_TAG=site-staging-<sha>` in `/opt/euro-alliance-staging/.env` and run it again.
 
-## Request limits (v0.97.9)
+## Request limits (v0.97.9, v0.97.14)
 
-Caddy refuses a request body above what its route needs (`(body_limits)` in `edge/Caddyfile`, imported by `(staging)`): the wizard's upload 206 MB, `/api/` 21 MB, anything else 10 MB. The site container may use 1 GB (`mem_limit` in `staging/docker-compose.yml`). After pulling a change to either: reload Caddy (`docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile` in `/opt/edge`) and recreate the site (`docker compose up -d site` in `/opt/euro-alliance-staging`). Production imports `body_limits` in its own site block.
+Caddy refuses a request body above what its route needs (`(body_limits)` in `edge/Caddyfile`, imported by `(staging)`): the wizard's form (`POST /api/inquiry`) 206 MB, the rest of `/api/` 21 MB, anything else 10 MB. The app reads the wizard's form as it arrives and stops at the first file past 20 MB; server actions take 5 MB. The site container may use 1 GB (`mem_limit` in `staging/docker-compose.yml`). After pulling a change to either: reload Caddy (`docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile` in `/opt/edge`) and recreate the site (`docker compose up -d site` in `/opt/euro-alliance-staging`). Production imports `body_limits` in its own site block.
 
 ## Staging is never indexed
 

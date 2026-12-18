@@ -42,12 +42,14 @@ const nextConfig: NextConfig = {
     ]
   },
   experimental: {
-    // The contact wizard's server action carries translation documents: up to 10 files of 20 MB
-    // (src/lib/inquiries.ts), checked again on the server.
-    serverActions: { bodySizeLimit: '205mb' },
+    // Server actions carry forms, not files: the wizard's documents go to /api/inquiry, read as
+    // they arrive (security audit H1; 205 MB until v0.97.14). The admin's server functions send
+    // a document's form state, which a long article takes past Next's 1 MB.
+    serverActions: { bodySizeLimit: '5mb' },
     // The proxy keeps a copy of a request's body for the route behind it, 10 MB unless told: a
-    // larger upload would arrive cut short. As much as the wizard's form may carry.
-    proxyClientMaxBodySize: '205mb',
+    // larger upload would arrive cut short. The admin's one file of 20 MB and its form, through
+    // /api (src/lib/upload-guard.ts `apiBudget`); the wizard's form doesn't pass the proxy.
+    proxyClientMaxBodySize: '21mb',
   },
 }
 
