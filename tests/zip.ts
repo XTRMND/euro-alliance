@@ -1,20 +1,24 @@
-// A ZIP archive made in memory for tests, its entries stored without compression. `unpacked`
-// lets a test claim a size the entry doesn't have, as a decompression bomb's directory does.
+// A ZIP archive made in memory for tests, its entries stored without compression unless
+// `deflate` (as Word stores them). `unpacked` lets a test claim a size the entry doesn't have, as
+// a decompression bomb's directory does.
+import { deflateRawSync } from 'node:zlib'
 
-type Entry = { name: string; data?: string; unpacked?: number }
+type Entry = { name: string; data?: string; unpacked?: number; deflate?: boolean }
 
 export function zip(entries: Entry[], { comment = '' } = {}): Buffer {
   const locals: Buffer[] = []
   const central: Buffer[] = []
   let offset = 0
-  for (const { name, data = '', unpacked } of entries) {
-    const body = Buffer.from(data)
+  for (const { name, data = '', unpacked, deflate = false } of entries) {
+    const raw = Buffer.from(data)
+    const body = deflate ? deflateRawSync(raw) : raw
     const file = Buffer.from(name)
     const local = Buffer.alloc(30)
     local.writeUInt32LE(0x04034b50, 0)
     local.writeUInt16LE(20, 4)
+    local.writeUInt16LE(deflate ? 8 : 0, 8)
     local.writeUInt32LE(body.length, 18)
-    local.writeUInt32LE(unpacked ?? body.length, 22)
+    local.writeUInt32LE(unpacked ?? raw.length, 22)
     local.writeUInt16LE(file.length, 26)
     locals.push(local, file, body)
 
@@ -22,8 +26,9 @@ export function zip(entries: Entry[], { comment = '' } = {}): Buffer {
     record.writeUInt32LE(0x02014b50, 0)
     record.writeUInt16LE(20, 4)
     record.writeUInt16LE(20, 6)
+    record.writeUInt16LE(deflate ? 8 : 0, 10)
     record.writeUInt32LE(body.length, 20)
-    record.writeUInt32LE(unpacked ?? body.length, 24)
+    record.writeUInt32LE(unpacked ?? raw.length, 24)
     record.writeUInt16LE(file.length, 28)
     record.writeUInt32LE(offset, 42)
     central.push(record, file)
