@@ -14,6 +14,7 @@ import { previewHeader, previewTarget } from '@/lib/preview'
 import { contentSecurityPolicy, createNonce, nonceHeader } from '@/lib/security-headers'
 import { signedSession } from '@/lib/session-token'
 import { apiFormStatus, isApiForm, isUpload, uploadGuard, uploadStatus } from '@/lib/upload-guard'
+import { fromElsewhere } from '@/lib/origins'
 
 // Old addresses (docs/content-import.md § 5): a single 301 to the new page (302 for the English
 // copies under /en until the English site exists), whatever the case and
@@ -114,15 +115,22 @@ function withPolicy(request: NextRequest) {
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl
   if (pathname.startsWith('/api/')) {
+    // A request another origin's page sent goes on without the session (src/lib/origins.ts).
+    const elsewhere = request.headers.has('cookie') && fromElsewhere(request.headers)
     if (isApiForm(request.method, request.headers.get('content-type'))) {
       const status = apiFormStatus(
         request.headers.get('content-length'),
         signedSession({
-          cookie: request.headers.get('cookie'),
+          cookie: elsewhere ? null : request.headers.get('cookie'),
           authorization: request.headers.get('authorization'),
         }),
       )
       if (status) return new NextResponse(null, { status })
+    }
+    if (elsewhere) {
+      const headers = new Headers(request.headers)
+      headers.delete('cookie')
+      return NextResponse.next({ request: { headers } })
     }
     return NextResponse.next()
   }

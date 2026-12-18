@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isAdminField, isAdminOrSelf, isStaff } from '@/access'
+import { secureCookies } from '@/lib/origins'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -12,6 +13,9 @@ export const Users: CollectionConfig = {
   auth: {
     // The auth cookie lives as long as the token: 8 hours, well under the 12-month cookie cap.
     tokenExpiration: 60 * 60 * 8,
+    // Over HTTPS only where the site is on HTTPS (M2). «Lax», not «Strict»: Strict would drop the
+    // session on the link in the office's inquiry e-mail, the admin's main way in.
+    cookies: { secure: secureCookies(), sameSite: 'Lax' },
   },
   access: {
     admin: isStaff,
