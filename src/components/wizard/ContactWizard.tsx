@@ -77,6 +77,19 @@ type WizardTopic = (typeof wizardTopics)[number]
 const wizardTopicOf = (topic?: InquiryTopic): WizardTopic | undefined =>
   topic === 'course' || topic === 'voucher' || topic === 'corporate' ? 'training' : topic
 
+/**
+ * «Вид превод»'s options (the client, 20.12.2026): written translation only, since interpreting
+ * is agreed separately, and the two together, since a translated document is often legalised.
+ */
+const translationKinds = ['translation', 'legalisation', 'translationAndLegalisation'] as const
+
+/**
+ * «Обучение»'s «Вид обучение» (the client, 20.12.2026; until then «Имате ли ваучер от Агенцията по
+ * заетостта?» with «Да» and «Още не»): free through a project or a voucher, or an individual
+ * programme. «Безплатно по проект/с ваучер» sends the inquiry as `voucher`.
+ */
+const trainingKinds = ['funded', 'individual'] as const
+
 type Step = 1 | 2 | 3 | 'done'
 type Values = Record<string, string>
 type Errors = Partial<Record<string, string>>
@@ -87,7 +100,7 @@ const step2Fields: Record<WizardTopic, string[]> = {
     'degree',
     'schedule',
     'levelKnown',
-    'hasVoucher',
+    'trainingKind',
     'company',
     'employees',
     'corporateSubject',
@@ -191,14 +204,15 @@ export function ContactWizard({
 
   /**
    * What «Обучение» is stored and routed as: training for a company, else training with a
-   * voucher (the visitor has one, or came from a voucher page), else a course.
+   * voucher (the visitor chose «Безплатно по проект/с ваучер», or came from a voucher page), else
+   * a course.
    */
   const inquiryTopic = (): InquiryTopic | undefined =>
     topic !== 'training'
       ? topic
       : forCompany
         ? 'corporate'
-        : values.hasVoucher === 'yes' || initialTopic === 'voucher'
+        : values.trainingKind === 'funded' || initialTopic === 'voucher'
           ? 'voucher'
           : 'course'
 
@@ -228,7 +242,7 @@ export function ContactWizard({
           schedule: course && course.schedules.length > 1 ? chosen('schedule') : undefined,
           levelKnown: course?.askLevel ? chosen('levelKnown') : undefined,
           // From a voucher page the answer is needed; elsewhere it's optional.
-          hasVoucher: initialTopic === 'voucher' ? chosen('hasVoucher') : undefined,
+          trainingKind: initialTopic === 'voucher' ? chosen('trainingKind') : undefined,
           company: forCompany ? required('company') : undefined,
         })
       case 'translation':
@@ -297,9 +311,9 @@ export function ContactWizard({
                 : undefined,
             ],
             [
-              t('voucher.has'),
-              values.hasVoucher &&
-                t(values.hasVoucher === 'yes' ? 'voucher.hasYes' : 'voucher.hasNo'),
+              t('trainingKind.label'),
+              values.trainingKind &&
+                t(`trainingKind.${values.trainingKind as (typeof trainingKinds)[number]}`),
             ],
             ...(forCompany
               ? ([
@@ -315,7 +329,10 @@ export function ContactWizard({
         : topic === 'translation'
           ? [
               [t('translation.document'), values.document],
-              [t('translation.kind'), t(`translation.kinds.${values.kind as 'translation'}`)],
+              [
+                t('translation.kind'),
+                t(`translation.kinds.${values.kind as (typeof translationKinds)[number]}`),
+              ],
               [t('translation.from'), values.from],
               [t('translation.to'), values.to],
               [t('translation.neededBy'), values.neededBy],
@@ -479,9 +496,14 @@ export function ContactWizard({
       </span>
     ))
 
-  const radios = (name: string, legend: string, options: { value: string; label: ReactNode }[]) => (
+  const radios = (
+    name: string,
+    legend: string,
+    options: { value: string; label: ReactNode }[],
+    className?: string,
+  ) => (
     <fieldset
-      className={styles.radios}
+      className={[styles.radios, className].filter(Boolean).join(' ')}
       data-field={name}
       aria-describedby={errors[name] ? `${id}-${name}-error` : undefined}
     >
@@ -621,10 +643,11 @@ export function ContactWizard({
                   },
                   { value: 'test', label: t('course.levelTest') },
                 ])}
-              {radios('hasVoucher', t('voucher.has'), [
-                { value: 'yes', label: t('voucher.hasYes') },
-                { value: 'no', label: t('voucher.hasNo') },
-              ])}
+              {radios(
+                'trainingKind',
+                t('trainingKind.label'),
+                trainingKinds.map((value) => ({ value, label: t(`trainingKind.${value}`) })),
+              )}
               <Checkbox
                 label={t('training.forCompany')}
                 checked={forCompany}
@@ -662,10 +685,11 @@ export function ContactWizard({
               {radios(
                 'kind',
                 t('translation.kind'),
-                (['translation', 'legalisation'] as const).map((value) => ({
+                translationKinds.map((value) => ({
                   value,
                   label: t(`translation.kinds.${value}`),
                 })),
+                styles.radiosThree,
               )}
               {translationLanguages.length >= 2 ? (
                 <LanguagePair

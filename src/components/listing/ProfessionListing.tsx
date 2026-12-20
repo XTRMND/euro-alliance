@@ -17,9 +17,10 @@ import styles from './ProfessionListing.module.css'
 // специалности» page was: the professions, not their courses. A profession with a course on the
 // site is a Profession card, as are «Компютърно обучение» (while it has a course) and
 // «Педагогически специалисти» (always: its page holds the programmes), unless their page is
-// hidden. Every other licensed profession is a row of «Лицензирани професии», grouped by direction
-// in two columns, its «Запитване →» opening the wizard with the profession named. A profession
-// hidden with «Скрий напълно» is in neither. Nothing here is in the address.
+// hidden. Every licensed profession, a card's too, is a row of «Лицензирани професии», grouped by
+// direction in two columns, its «Запитване →» opening the wizard with the profession named (the
+// client, 20.12.2026). A profession hidden with «Скрий напълно» is in neither. Nothing here is in
+// the address.
 
 type ProfessionListingProps = {
   courses: SiteCourse[]
