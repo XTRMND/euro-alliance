@@ -158,7 +158,7 @@ describe('«Професионално обучение»', () => {
   const course = (category: string, professionId: number | null) =>
     ({ category, profession: professionId }) as Parameters<typeof professionsOverview>[1][number]
 
-  it('gives a card to each profession with a course, by code, and lists the rest by direction', () => {
+  it('gives a card to each profession with a course, by code, and lists them all by direction', () => {
     const professions = [profession(1, '992001'), profession(2, '991002'), profession(3, '991001')]
     const overview = professionsOverview(professions, [
       course('vocational', 1),
@@ -174,8 +174,13 @@ describe('«Професионално обучение»', () => {
       ['992001', 2],
     ])
     expect(overview.computerCourses).toBe(1)
-    expect(overview.licensed.flat().map((direction) => direction.code)).toEqual(['991'])
-    expect(overview.licensed[0][0].professions.map((item) => item.code)).toEqual(['991001'])
+    // A card's profession is a row too (the client, 20.12.2026).
+    const rows = overview.licensed.flat()
+    expect(rows.map((direction) => direction.code)).toEqual(['991', '992'])
+    expect(rows.map((direction) => direction.professions.map((item) => item.code))).toEqual([
+      ['991001', '991002'],
+      ['992001'],
+    ])
   })
 
   it('leaves out a course whose profession isn’t listed (one hidden altogether)', () => {
