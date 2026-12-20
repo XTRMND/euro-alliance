@@ -280,10 +280,10 @@
       "levelYesPlain": "Yes, I know my level",
       "levelTest": "No, I want an entry test"
     },
-    "voucher": {
-      "has": "Do you have a voucher from the Employment Agency?",
-      "hasYes": "Yes, I have one",
-      "hasNo": "Not yet, I want information"
+    "trainingKind": {
+      "label": "Type of training",
+      "funded": "Free through a project / with a voucher",
+      "individual": "Individual programme"
     },
     "translation": {
       "title": "About the translation",
