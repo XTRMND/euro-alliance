@@ -1,7 +1,7 @@
 import { createTranslator } from 'next-intl'
 import type { PayloadRequest, TaskConfig } from 'payload'
 import bg from '@/messages/bg.json'
-import type { Course, Inquiry } from '@/payload-types'
+import type { Course, Profession, Inquiry } from '@/payload-types'
 
 // The two emails of an inquiry (docs/cms-schema.md § 5), each its own retried task so a failed
 // confirmation never sends the notification twice. The inquiry is already stored; a send that
@@ -27,10 +27,13 @@ async function mark(req: PayloadRequest, id: number, emailStatus: Inquiry['email
 /** The notification's text: every answer, and where to see the files. */
 export function notificationText(inquiry: Inquiry, adminUrl: string): string {
   const course = typeof inquiry.course === 'object' ? (inquiry.course as Course | null) : null
+  const profession =
+    typeof inquiry.profession === 'object' ? (inquiry.profession as Profession | null) : null
   const lines = [
     [t('topic'), inquiry.topic && t(`topics.${inquiry.topic}`)],
     [t('office'), inquiry.office && t(`offices.${inquiry.office}`)],
     [t('course'), course?.title],
+    [t('profession'), profession && `${profession.code} ${profession.name}`],
     [t('name'), inquiry.name],
     [t('email'), inquiry.email],
     [t('phone'), inquiry.phone],

@@ -52,6 +52,7 @@ const about = (inquiry: Inquiry) =>
     inquiry.topic ? inquiryTopicLabels[inquiry.topic] : null,
     inquiry.topic === 'translation' && inquiry.office ? officeLabels[inquiry.office] : null,
     typeof inquiry.course === 'object' ? inquiry.course?.title : null,
+    typeof inquiry.profession === 'object' ? inquiry.profession?.name : null,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -238,6 +239,7 @@ function Detail({
   deleteHref: string | null
 }) {
   const course = typeof inquiry.course === 'object' ? inquiry.course : null
+  const profession = typeof inquiry.profession === 'object' ? inquiry.profession : null
   const files = (inquiry.files ?? []).filter((file) => typeof file === 'object')
   const deletion = new Date(new Date(inquiry.createdAt).getTime() + retentionDays * 86_400_000)
   const facts: [string, React.ReactNode][] = [
@@ -245,6 +247,14 @@ function Detail({
     [
       'Курс',
       course && <Link href={`${admin}/collections/courses/${course.id}`}>{course.title}</Link>,
+    ],
+    [
+      'Професия',
+      profession && (
+        <Link href={`${admin}/collections/professions/${profession.id}`}>
+          {profession.code} {profession.name}
+        </Link>
+      ),
     ],
     ['Страница', inquiry.sourcePage],
     ['Офис', inquiry.office ? officeLabels[inquiry.office] : null],

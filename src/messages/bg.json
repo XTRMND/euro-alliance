@@ -220,6 +220,7 @@
     "topic": "Тема",
     "office": "Офис",
     "course": "Курс",
+    "profession": "Професия",
     "name": "Име",
     "email": "Имейл",
     "phone": "Телефон",
@@ -373,7 +374,11 @@
       "send": "Запитването не беше изпратено. Опитайте отново или ни се обадете.",
       "tooMany": "Изпратихте много запитвания. Опитайте пак след малко или ни се обадете."
     },
-    "professionMessage": "Интересувам се от професия „{name}“ ({code}).",
+    "profession": {
+      "option": "{code} {name} (професия)",
+      "degree": "Степен",
+      "degreeOption": "{degree} степен"
+    },
     "programmeSubject": "{title} ({code})"
   },
   "enrol": {
