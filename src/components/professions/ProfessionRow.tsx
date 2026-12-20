@@ -2,8 +2,8 @@ import Link from 'next/link'
 import { Sticker, type StickerTopic } from '@/components/visuals/Sticker'
 import styles from './ProfessionRow.module.css'
 
-// Profession row (`v2 / Profession row`, 972:4266; Trello #67, #68): a licensed profession without
-// a course on the site, or a programme for teachers. The profession's own sticker (left out with
+// Profession row (`v2 / Profession row`, 972:4266; Trello #67, #68): a licensed profession (with
+// a course on the site or without), or a programme for teachers. The profession's own sticker (left out with
 // `Show sticker` off), its code, its name and degrees, and «Запитване →», which opens the inquiry
 // wizard with it named. On a phone the code moves under the name («041101 · II и III степен»). The
 // caller renders it inside a list (<ul> or <ol>).
