@@ -343,7 +343,7 @@
       "phonePlaceholder": "+359",
       "email": "Email",
       "emailPlaceholder": "name@example.com",
-      "message": "Message (optional)",
+      "message": "Message (what the inquiry is about)",
       "messagePlaceholder": "Questions or comments",
       "privacy": "I agree to my personal data being processed for this inquiry (<link>privacy</link>)",
       "honeypot": "Leave this field empty"

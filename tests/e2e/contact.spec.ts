@@ -31,6 +31,9 @@ test('a visitor picks a topic, answers, and sends an inquiry', async ({ page }) 
   await page.getByRole('button', { name: 'Напред' }).click()
 
   await expect(page.getByRole('heading', { name: 'Вашите данни' })).toBeFocused()
+  // The message says what it's for (the client, 20.12.2026), and is still optional: this inquiry
+  // goes without one.
+  await expect(page.getByLabel('Съобщение (описание на запитването)')).toHaveValue('')
   await page.getByRole('button', { name: 'Изпрати' }).click()
   await expect(page.getByText('Нужно е съгласието ви, за да изпратим запитването.')).toBeVisible()
   await expect(page.getByLabel('Имейл', { exact: true })).toHaveAttribute('aria-invalid', 'true')
