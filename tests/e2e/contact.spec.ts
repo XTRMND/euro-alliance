@@ -31,6 +31,9 @@ test('a visitor picks a topic, answers, and sends an inquiry', async ({ page }) 
   await page.getByRole('button', { name: 'Напред' }).click()
 
   await expect(page.getByRole('heading', { name: 'Вашите данни' })).toBeFocused()
+  // The message says what it's for (the client, 20.12.2026), and is still optional: this inquiry
+  // goes without one.
+  await expect(page.getByLabel('Съобщение (описание на запитването)')).toHaveValue('')
   await page.getByRole('button', { name: 'Изпрати' }).click()
   await expect(page.getByText('Нужно е съгласието ви, за да изпратим запитването.')).toBeVisible()
   await expect(page.getByLabel('Имейл', { exact: true })).toHaveAttribute('aria-invalid', 'true')
@@ -54,7 +57,7 @@ test('a visitor picks a topic, answers, and sends an inquiry', async ({ page }) 
 })
 
 // «Обучение» stands for a course, a voucher and company training (Trello #9).
-test('Step 1 has four topics, and «Обучение» asks about the course, the voucher and the company', async ({
+test('Step 1 has four topics, and «Обучение» asks about the course, its kind and the company', async ({
   page,
 }) => {
   await page.goto(routes.contact())
@@ -65,9 +68,11 @@ test('Step 1 has four topics, and «Обучение» asks about the course, th
   await topics.first().click()
   await expect(page.getByRole('heading', { name: 'Детайли за обучението' })).toBeFocused()
   await expect(page.getByLabel('Курс', { exact: true })).toHaveValue('')
-  await expect(
-    page.getByRole('group', { name: 'Имате ли ваучер от Агенцията по заетостта?' }),
-  ).toBeVisible()
+  // «Вид обучение» (the client, 20.12.2026): two options, neither chosen; no «Валидиране / Изпит».
+  const kind = page.getByRole('group', { name: 'Вид обучение' })
+  await expect(kind.getByRole('radio')).toHaveCount(2)
+  await expect(kind.getByRole('radio', { name: 'Безплатно по проект/с ваучер' })).not.toBeChecked()
+  await expect(kind.getByRole('radio', { name: 'Индивидуална програма' })).not.toBeChecked()
   await expect(page.getByLabel('Фирма', { exact: true })).toBeHidden()
   await noViolations(page)
 
@@ -92,11 +97,12 @@ test('the old links to the three kinds of training open «Обучение»', a
   await expect(page.getByRole('checkbox', { name: 'Обучението е за фирма' })).toBeChecked()
   await expect(page.getByLabel('Фирма', { exact: true })).toBeVisible()
 
-  // From a voucher page the voucher question has to be answered.
+  // From a voucher page «Вид обучение» has to be answered; nothing is chosen for the visitor.
   await page.goto(routes.contact('vaucheri'))
   await page.getByRole('button', { name: 'Напред' }).click()
   await expect(page.getByText('Изберете една от възможностите.')).toBeVisible()
-  await page.getByRole('radio', { name: 'Още не, искам информация' }).check()
+  await expect(page.getByRole('radio', { name: 'Безплатно по проект/с ваучер' })).not.toBeChecked()
+  await page.getByRole('radio', { name: 'Индивидуална програма' }).check()
   await page.getByRole('button', { name: 'Напред' }).click()
   await expect(page.getByRole('heading', { name: 'Вашите данни' })).toBeFocused()
 })
@@ -109,11 +115,17 @@ test('a link preselects the topic and starts at Step 2', async ({ page }) => {
   await expect(
     page.getByRole('radiogroup', { name: 'Офис' }).or(page.getByRole('group', { name: 'Офис' })),
   ).toBeVisible()
-  // Written and spoken translation are one option, chosen by default (Trello #8).
+  // Three kinds, written translation chosen by default (Trello #8; the client, 20.12.2026:
+  // interpreting is agreed separately, and a translation is often legalised too).
   const kinds = page.getByRole('group', { name: 'Вид превод' })
-  await expect(kinds.getByRole('radio')).toHaveCount(2)
-  await expect(kinds.getByRole('radio', { name: 'Писмен или устен превод' })).toBeChecked()
-  await expect(kinds.getByRole('radio', { name: 'Легализация' })).not.toBeChecked()
+  await expect(kinds.getByRole('radio')).toHaveCount(3)
+  await expect(kinds.locator('label')).toHaveText([
+    'Писмен превод',
+    'Легализация',
+    'Писмен превод и легализация',
+  ])
+  await expect(kinds.getByRole('radio', { name: 'Писмен превод', exact: true })).toBeChecked()
+  await expect(kinds.getByRole('radio', { name: 'Легализация', exact: true })).not.toBeChecked()
   // The day it's needed by is optional (Trello #7), typed as «дд.мм.гггг» (v0.87.0).
   const neededBy = page.getByLabel('До кога ви трябва? (по избор)')
   await expect(neededBy).toHaveAttribute('inputmode', 'numeric')
@@ -131,6 +143,105 @@ test('a link preselects the topic and starts at Step 2', async ({ page }) => {
   await page.getByRole('button', { name: 'Напред' }).click()
   await expect(error).toBeHidden()
   await expect(page.getByText('Изберете една от възможностите.')).toBeVisible()
+})
+
+// «Вид превод»'s three cards (v0.96.4): one row where the step has room for three, else one under
+// another; a row's cards are one height, and no label runs out of its card.
+test('the three kinds of translation sit in one row where they fit', async ({ page }) => {
+  for (const [width, rows] of [
+    [1440, 1],
+    [1024, 3],
+    [768, 1],
+    [390, 3],
+    [360, 3],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(routes.contact('prevodi'))
+    const cards = page.getByRole('group', { name: 'Вид превод' }).locator('label')
+    const boxes = (await Promise.all((await cards.all()).map((card) => card.boundingBox()))).map(
+      (box) => box!,
+    )
+    expect(new Set(boxes.map((box) => Math.round(box.y))).size, `${width}px`).toBe(rows)
+    if (rows === 1) {
+      const heights = boxes.map((box) => box.height)
+      expect(Math.max(...heights) - Math.min(...heights), `${width}px`).toBeLessThanOrEqual(1)
+    }
+    for (const card of await cards.all()) {
+      expect(await card.evaluate((label) => label.scrollWidth <= label.clientWidth)).toBe(true)
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true)
+  }
+})
+
+/**
+ * The inquiry the wizard sends, caught on its way to the server and stopped there, so nothing is
+ * stored (and the per-address limit isn't spent). The wizard then shows its send error.
+ */
+async function catchInquiry(page: Page) {
+  const caught: { topic: string; answers: { question: string; answer: string }[] }[] = []
+  await page.route('**/contact-us*', async (route) => {
+    const request = route.request()
+    if (request.method() !== 'POST') return route.fallback()
+    const body = request.postDataBuffer()?.toString('utf8') ?? ''
+    const json = body.match(/name="[^"]*inquiry"\r\n\r\n([\s\S]*?)\r\n--/)?.[1]
+    if (json) caught.push(JSON.parse(json))
+    await route.abort()
+  })
+  return caught
+}
+
+async function sendStep3(page: Page) {
+  await page.getByLabel('Име', { exact: true }).fill('Тестов посетител')
+  await page.getByLabel('Имейл', { exact: true }).fill('test@example.com')
+  const privacy = page.getByRole('checkbox', { name: /Съгласен съм/ })
+  if (!(await privacy.isChecked())) await privacy.check()
+  await page.getByRole('button', { name: 'Изпрати' }).click()
+  await expect(page.getByText('Запитването не беше изпратено.', { exact: false })).toBeVisible()
+}
+
+// The client, 20.12.2026: what each new option is sent as. «Безплатно по проект/с ваучер» goes
+// as a voucher inquiry, «Индивидуална програма» as a course one, each with the answer as seen.
+test('the course step’s and the translation step’s answers are sent as the visitor saw them', async ({
+  page,
+}) => {
+  const caught = await catchInquiry(page)
+
+  await page.goto(routes.contact('kursove'))
+  await page.getByRole('radio', { name: 'Безплатно по проект/с ваучер' }).check()
+  await page.getByRole('button', { name: 'Напред' }).click()
+  await sendStep3(page)
+  await page.getByRole('button', { name: 'Назад' }).click()
+  await page.getByRole('radio', { name: 'Индивидуална програма' }).check()
+  await page.getByRole('button', { name: 'Напред' }).click()
+  await sendStep3(page)
+  await expect.poll(() => caught.length).toBe(2)
+  expect(caught.map(({ topic }) => topic)).toEqual(['voucher', 'course'])
+  expect(caught.map(({ answers }) => answers)).toEqual([
+    [{ question: 'Вид обучение', answer: 'Безплатно по проект/с ваучер' }],
+    [{ question: 'Вид обучение', answer: 'Индивидуална програма' }],
+  ])
+
+  await page.goto(routes.contact('prevodi'))
+  await page.getByRole('radio', { name: 'Писмен превод и легализация' }).check()
+  // The languages: typed where the site has no list of them, else «На» picked from the chips.
+  const from = page.getByRole('textbox', { name: 'От', exact: true })
+  if (await from.count()) {
+    await from.fill('Български')
+    await page.getByRole('textbox', { name: 'На', exact: true }).fill('Английски')
+  } else {
+    await page.getByRole('group', { name: 'На', exact: true }).getByRole('radio').nth(1).check()
+  }
+  await page.getByRole('radio', { name: /^Пловдив/ }).check()
+  await page.getByRole('button', { name: 'Напред' }).click()
+  await sendStep3(page)
+  await expect.poll(() => caught.length).toBe(3)
+  expect(caught[2]!.topic).toBe('translation')
+  expect(caught[2]!.answers).toContainEqual({
+    question: 'Вид превод',
+    answer: 'Писмен превод и легализация',
+  })
 })
 
 test('«До кога ви трябва?» takes only a day from today to a year on', async ({ page }) => {

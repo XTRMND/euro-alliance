@@ -209,7 +209,7 @@ export type ProfessionsOverview<P> = {
   withCourses: { profession: P; courses: number }[]
   /** The computer courses on the site. */
   computerCourses: number
-  /** The rest, by direction, split into two columns of about the same height. */
+  /** Every profession, by direction, split into two columns of about the same height. */
   licensed: [LicensedDirection<P>[], LicensedDirection<P>[]]
 }
 
@@ -217,7 +217,8 @@ const byCode = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: tru
 
 /**
  * «Професионално обучение» (Trello #67): a profession with a course on the site (published and
- * running, its own switch on) gets a card; one without is a row of «Лицензирани професии». A
+ * running, its own switch on) gets a card. Every profession, with a course or without, is a row of
+ * «Лицензирани професии», which the lead counts («всяка от 20-те»; the client, 20.12.2026). A
  * profession switched off with «Скрий напълно» isn't among `professions` at all. A course counts
  * under its profession whatever its programme (the farmers' are the ЦПО's too).
  */
@@ -233,7 +234,6 @@ export function professionsOverview<P extends OverviewProfession>(
   const ordered = [...professions].sort((a, b) => byCode(a.code, b.code))
   const directions: LicensedDirection<P>[] = []
   for (const profession of ordered) {
-    if (counts.get(profession.id)) continue
     const last = directions.at(-1)
     if (last?.code === profession.directionCode) last.professions.push(profession)
     else
