@@ -181,7 +181,8 @@ test('the three kinds of translation sit in one row where they fit', async ({ pa
  */
 async function catchInquiry(page: Page) {
   const caught: { topic: string; answers: { question: string; answer: string }[] }[] = []
-  await page.route('**/contact-us*', async (route) => {
+  // The wizard posts its form to /api/inquiry (v0.97.14).
+  await page.route('**/api/inquiry', async (route) => {
     const request = route.request()
     if (request.method() !== 'POST') return route.fallback()
     const body = request.postDataBuffer()?.toString('utf8') ?? ''
