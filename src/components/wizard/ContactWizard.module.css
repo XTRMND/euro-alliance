@@ -347,3 +347,26 @@
     gap: 12px;
   }
 }
+
+/*
+ * «Вид превод»'s three cards (v0.96.4): one under another, as on a phone, until the step has room
+ * for three of about 190px side by side; then one row, each as tall as the tallest. The step's
+ * width decides, not the window's: beside the offices from 1024px the wizard is narrower than on
+ * a tablet, so the three share a row at 1440 and 768 but not at 1024.
+ */
+.radiosThree {
+  container-type: inline-size;
+}
+
+@media (min-width: 640px) {
+  .radiosThree .radioRow {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+  }
+}
+
+@container (min-width: 600px) {
+  .radiosThree .radioRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
