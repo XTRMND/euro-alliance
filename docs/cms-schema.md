@@ -215,7 +215,7 @@ Built in PR 16 (`src/collections/Team.ts`): `name`, `role`, `photo` (upload → 
 | `office` | select | Plovdiv / Sofia, for translations |
 | `routedTo` | email | Set by the server from the routing table (§ 5) |
 | `name`, `email`, `phone`, `message` | text | Step 3: name and email required, phone and message optional |
-| `answers` | array of { question, answer } | *(PR 11)* Step 2's answers as the visitor saw them (schedule, level, voucher, document, languages, company …) |
+| `answers` | array of { question, answer } | *(PR 11)* Step 2's answers as the visitor saw them (schedule, level, kind of training, document, kind of translation, languages, company …). The wording is kept as it was when sent: a renamed question or option (v0.17.0, v0.96.4) leaves older inquiries as they were |
 | `neededBy` | date, optional, indexed | *(Trello #7)* The day a translation is needed by (noon UTC). Translations only; a real day from today on, in Sofia's time. The admin list sorts open inquiries by it (`byUrgency`). |
 | `course` | relationship → Courses, optional | When the wizard was opened from a course |
 | `files` | relationship → inquiryFiles (has many) | Translation documents |
