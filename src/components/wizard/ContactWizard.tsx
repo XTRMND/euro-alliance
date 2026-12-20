@@ -69,6 +69,12 @@ type WizardTopic = (typeof wizardTopics)[number]
 const wizardTopicOf = (topic?: InquiryTopic): WizardTopic | undefined =>
   topic === 'course' || topic === 'voucher' || topic === 'corporate' ? 'training' : topic
 
+/**
+ * «Вид превод»'s options (the client, 20.12.2026): written translation only, since interpreting
+ * is agreed separately, and the two together, since a translated document is often legalised.
+ */
+const translationKinds = ['translation', 'legalisation', 'translationAndLegalisation'] as const
+
 type Step = 1 | 2 | 3 | 'done'
 type Values = Record<string, string>
 type Errors = Partial<Record<string, string>>
@@ -292,7 +298,10 @@ export function ContactWizard({
         : topic === 'translation'
           ? [
               [t('translation.document'), values.document],
-              [t('translation.kind'), t(`translation.kinds.${values.kind as 'translation'}`)],
+              [
+                t('translation.kind'),
+                t(`translation.kinds.${values.kind as (typeof translationKinds)[number]}`),
+              ],
               [t('translation.from'), values.from],
               [t('translation.to'), values.to],
               [t('translation.neededBy'), values.neededBy],
@@ -455,9 +464,14 @@ export function ContactWizard({
       </span>
     ))
 
-  const radios = (name: string, legend: string, options: { value: string; label: ReactNode }[]) => (
+  const radios = (
+    name: string,
+    legend: string,
+    options: { value: string; label: ReactNode }[],
+    className?: string,
+  ) => (
     <fieldset
-      className={styles.radios}
+      className={[styles.radios, className].filter(Boolean).join(' ')}
       data-field={name}
       aria-describedby={errors[name] ? `${id}-${name}-error` : undefined}
     >
@@ -618,10 +632,11 @@ export function ContactWizard({
               {radios(
                 'kind',
                 t('translation.kind'),
-                (['translation', 'legalisation'] as const).map((value) => ({
+                translationKinds.map((value) => ({
                   value,
                   label: t(`translation.kinds.${value}`),
                 })),
+                styles.radiosThree,
               )}
               {translationLanguages.length >= 2 ? (
                 <LanguagePair

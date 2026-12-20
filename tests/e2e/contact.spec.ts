@@ -109,11 +109,17 @@ test('a link preselects the topic and starts at Step 2', async ({ page }) => {
   await expect(
     page.getByRole('radiogroup', { name: 'Офис' }).or(page.getByRole('group', { name: 'Офис' })),
   ).toBeVisible()
-  // Written and spoken translation are one option, chosen by default (Trello #8).
+  // Three kinds, written translation chosen by default (Trello #8; the client, 20.12.2026:
+  // interpreting is agreed separately, and a translation is often legalised too).
   const kinds = page.getByRole('group', { name: 'Вид превод' })
-  await expect(kinds.getByRole('radio')).toHaveCount(2)
-  await expect(kinds.getByRole('radio', { name: 'Писмен или устен превод' })).toBeChecked()
-  await expect(kinds.getByRole('radio', { name: 'Легализация' })).not.toBeChecked()
+  await expect(kinds.getByRole('radio')).toHaveCount(3)
+  await expect(kinds.locator('label')).toHaveText([
+    'Писмен превод',
+    'Легализация',
+    'Писмен превод и легализация',
+  ])
+  await expect(kinds.getByRole('radio', { name: 'Писмен превод', exact: true })).toBeChecked()
+  await expect(kinds.getByRole('radio', { name: 'Легализация', exact: true })).not.toBeChecked()
   // The day it's needed by is optional (Trello #7), typed as «дд.мм.гггг» (v0.87.0).
   const neededBy = page.getByLabel('До кога ви трябва? (по избор)')
   await expect(neededBy).toHaveAttribute('inputmode', 'numeric')
@@ -131,6 +137,36 @@ test('a link preselects the topic and starts at Step 2', async ({ page }) => {
   await page.getByRole('button', { name: 'Напред' }).click()
   await expect(error).toBeHidden()
   await expect(page.getByText('Изберете една от възможностите.')).toBeVisible()
+})
+
+// «Вид превод»'s three cards (v0.96.4): one row where the step has room for three, else one under
+// another; a row's cards are one height, and no label runs out of its card.
+test('the three kinds of translation sit in one row where they fit', async ({ page }) => {
+  for (const [width, rows] of [
+    [1440, 1],
+    [1024, 3],
+    [768, 1],
+    [390, 3],
+    [360, 3],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(routes.contact('prevodi'))
+    const cards = page.getByRole('group', { name: 'Вид превод' }).locator('label')
+    const boxes = (await Promise.all((await cards.all()).map((card) => card.boundingBox()))).map(
+      (box) => box!,
+    )
+    expect(new Set(boxes.map((box) => Math.round(box.y))).size, `${width}px`).toBe(rows)
+    if (rows === 1) {
+      const heights = boxes.map((box) => box.height)
+      expect(Math.max(...heights) - Math.min(...heights), `${width}px`).toBeLessThanOrEqual(1)
+    }
+    for (const card of await cards.all()) {
+      expect(await card.evaluate((label) => label.scrollWidth <= label.clientWidth)).toBe(true)
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true)
+  }
 })
 
 test('«До кога ви трябва?» takes only a day from today to a year on', async ({ page }) => {

@@ -291,8 +291,9 @@
       "documentPlaceholder": "e.g. Secondary school diploma",
       "kind": "Type of translation",
       "kinds": {
-        "translation": "Written or spoken translation",
-        "legalisation": "Legalisation"
+        "translation": "Written translation",
+        "legalisation": "Legalisation",
+        "translationAndLegalisation": "Written translation and legalisation"
       },
       "from": "From",
       "to": "To",

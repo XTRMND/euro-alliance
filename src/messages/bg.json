@@ -291,8 +291,9 @@
       "documentPlaceholder": "напр. Диплома за средно образование",
       "kind": "Вид превод",
       "kinds": {
-        "translation": "Писмен или устен превод",
-        "legalisation": "Легализация"
+        "translation": "Писмен превод",
+        "legalisation": "Легализация",
+        "translationAndLegalisation": "Писмен превод и легализация"
       },
       "from": "От",
       "to": "На",
