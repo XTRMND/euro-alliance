@@ -243,7 +243,7 @@ test.describe('«Езици» without scripts (dev page)', () => {
 test.describe('«Професионално обучение» with courses (dev page)', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('a profession with a course is a card that opens its page; one without is a row', async ({
+  test('a profession with a course is a card that opens its page; every profession is a row', async ({
     page,
   }) => {
     await page.goto(devRoutes.listingProfessions)
@@ -267,9 +267,13 @@ test.describe('«Професионално обучение» with courses (dev
     const licensed = page.locator('section', {
       has: page.getByRole('heading', { level: 2, name: 'Лицензирани професии' }),
     })
-    await expect(licensed.getByRole('listitem')).toHaveCount(1)
-    await expect(licensed.getByRole('listitem')).toContainText('Тестова професия В')
-    await expect(licensed.getByRole('listitem')).toContainText('II и III степен')
+    // The cards' professions are rows too (the client, 20.12.2026).
+    const rows = licensed.getByRole('listitem')
+    await expect(rows).toHaveCount(3)
+    await expect(rows.filter({ hasText: 'Тестова професия А' })).toHaveCount(1)
+    await expect(rows.filter({ hasText: 'Тестова професия Б' })).toHaveCount(1)
+    const third = rows.filter({ hasText: 'Тестова професия В' })
+    await expect(third).toContainText('II и III степен')
   })
 
   test('the whole card is its link', async ({ page }) => {
