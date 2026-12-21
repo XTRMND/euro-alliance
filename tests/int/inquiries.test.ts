@@ -1,9 +1,9 @@
 import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { submitInquiry } from '@/lib/inquiry-submit'
 import { confirmationsPerDay, confirmationsUsed } from '@/jobs/inquiry-emails'
-import { deleteExpiredInquiries, retentionCutoff } from '@/jobs/retention'
+import { deleteExpiredInquiries, orphanFiles, retentionCutoff } from '@/jobs/retention'
 import { seed } from '@/seed'
 import { docx, docxType } from '../zip'
 
@@ -170,6 +170,91 @@ describe('submitting an inquiry', () => {
       [],
     )
     expect(result).toEqual({ ok: false, errors: { email: 'email' } })
+  })
+
+  // Security audit M4 (17.12.2026): nothing a visitor sent stays without its inquiry.
+  it('reads only the shapes the wizard sends', async () => {
+    const result = await submitInquiry(
+      payload,
+      { ...visitor, topic: 'course', answers: 'not a list', phone: 42, extra: { $where: 1 } },
+      [],
+    )
+    expect(result.ok).toBe(true)
+    const stored = await payload.findByID({
+      collection: 'inquiries',
+      id: (result as { id: number }).id,
+      overrideAccess: true,
+    })
+    expect(stored.answers ?? []).toEqual([])
+    expect(stored.phone ?? null).toBeNull()
+    // Not an object: no start time, so it reads as a bot's; nothing is stored.
+    expect(await submitInquiry(payload, ['not', 'an', 'object'], [])).toEqual({
+      ok: true,
+      id: null,
+    })
+  })
+
+  it('takes the stored files out again when the inquiry can’t be written', async () => {
+    const count = async () =>
+      (await payload.count({ collection: 'inquiry-files', overrideAccess: true })).totalDocs
+    const before = await count()
+    const create = payload.create.bind(payload)
+    const spy = vi
+      .spyOn(payload, 'create')
+      .mockImplementation(((args: { collection: string }) =>
+        args.collection === 'inquiries'
+          ? Promise.reject(new Error('test: the database said no'))
+          : create(args as never)) as never)
+    try {
+      await expect(
+        submitInquiry(payload, { ...visitor, topic: 'translation', office: 'plovdiv' }, [pdf]),
+      ).rejects.toThrow('test: the database said no')
+    } finally {
+      spy.mockRestore()
+    }
+    expect(await count()).toBe(before)
+  })
+
+  it('sweeps a visitor’s file no inquiry holds, a day after it was stored', async () => {
+    const file = async (createdAt?: string) =>
+      payload.create({
+        collection: 'inquiry-files',
+        data: { originalName: 'test.pdf', ...(createdAt ? { createdAt } : {}) },
+        file: {
+          ...pdf,
+          mimetype: pdf.type,
+          name: `test-${Math.random()}.pdf`,
+          size: pdf.data.length,
+        },
+        overrideAccess: true,
+      })
+    const twoDaysAgo = new Date(Date.now() - 2 * 86_400_000).toISOString()
+    const orphan = await file(twoDaysAgo)
+    const fresh = await file()
+    const held = await file(twoDaysAgo)
+    await payload.create({
+      collection: 'inquiries',
+      data: {
+        topic: 'translation',
+        office: 'plovdiv',
+        name: 'Тестов посетител',
+        email: 'test@example.com',
+        privacyAck: true,
+        files: [held.id],
+        status: 'new',
+        emailStatus: 'sent',
+      },
+      overrideAccess: true,
+    })
+    const found = await orphanFiles(payload, new Date())
+    expect(found).toContain(orphan.id)
+    expect(found).not.toContain(fresh.id)
+    expect(found).not.toContain(held.id)
+    await payload.delete({
+      collection: 'inquiry-files',
+      where: { id: { in: [orphan.id, fresh.id] } },
+      overrideAccess: true,
+    })
   })
 
   it('names the missing and invalid fields', async () => {
