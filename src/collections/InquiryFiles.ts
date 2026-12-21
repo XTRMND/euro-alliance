@@ -3,6 +3,7 @@ import { isAdmin, isStaff } from '@/access'
 import { uploadDirs } from '@/lib/media/storage'
 import { uploadLimits } from '@/lib/inquiries'
 import { downloadOnly } from '@/lib/security-headers'
+import { payloadTypes } from '@/lib/upload-checks'
 
 // Documents sent with a translation inquiry (docs/cms-schema.md § 3). Private: stored outside
 // public/ in their own folder and served only to logged-in staff (Payload checks `read` before
@@ -19,7 +20,7 @@ export const InquiryFiles: CollectionConfig = {
   access: { read: isStaff, create: () => false, update: () => false, delete: isAdmin },
   upload: {
     staticDir: uploadDirs.inquiries,
-    mimeTypes: Object.keys(uploadLimits.types),
+    mimeTypes: payloadTypes(Object.keys(uploadLimits.types)),
     modifyResponseHeaders: ({ headers }) => downloadOnly(headers),
   },
   fields: [
