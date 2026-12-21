@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
-import { expect as baseExpect, type Page, test } from '@playwright/test'
+import { expect as baseExpect, type Locator, type Page, test } from '@playwright/test'
 import { routes } from '@/lib/routes'
 import { docxType, zip } from '../zip'
 
@@ -595,6 +595,97 @@ test('«За нас» is edited by section, and Навигация shows where i
   await expect(first).toContainText(/Страница · |Програма|Курс|Само подменю|Адрес/)
   await expect(page.locator('.global-edit--navigation')).not.toContainText(/Item \d/)
   await expect(page.getByRole('button', { name: 'Добави връзка' }).first()).toBeVisible()
+})
+
+/** The options an open select's menu shows that something else covers or cuts off (by the point
+ *  at each one's centre). Options scrolled out of the menu's own list don't count. */
+const hiddenOptions = (menu: Locator) =>
+  menu.evaluate((m) => {
+    const list = m.querySelector('.rs__menu-list')!.getBoundingClientRect()
+    const hidden: string[] = []
+    for (const option of m.querySelectorAll('.rs__option')) {
+      const box = option.getBoundingClientRect()
+      if (box.bottom <= list.top + 1 || box.top >= list.bottom - 1) continue
+      const y = Math.min(Math.max(box.top + box.height / 2, list.top + 2), list.bottom - 2)
+      const hit = document.elementFromPoint(box.left + box.width / 2, y)
+      if (!hit || !option.contains(hit)) hidden.push(option.textContent ?? '')
+    }
+    return hidden
+  })
+
+// v0.97.15: the card around a link's «Води към» cut its menu off, down (screen 1) and up (screen
+// 2). A select's menu reaches past the cards and rows around it.
+test('a select’s menu on Навигация opens whole, down or up, on a desktop and a phone', async ({
+  page,
+}) => {
+  await logIn(page)
+  for (const viewport of [
+    { width: 1440, height: 960 },
+    { width: 390, height: 844 },
+  ]) {
+    // A tab of its own: the form left unsaved closes with it.
+    const tab = await page.context().newPage()
+    await tab.setViewportSize(viewport)
+    await tab.goto('/admin/globals/navigation')
+    // The form keeps the last tab open: the header's links.
+    await tab.getByRole('button', { name: 'Горна лента', exact: true }).click()
+    const columns = tab.locator('.global-edit--navigation .row__fields > .array-field')
+    await expect(columns).toHaveCount(2)
+    // A row that is opening or closing (Payload's AnimateHeight).
+    const opening = tab.locator('[class*="rah-animating"]')
+
+    // Down: the first link's «Води към», mid-screen.
+    await columns.first().getByRole('button', { name: 'Покажи всички' }).first().click()
+    const goesTo = columns
+      .first()
+      .locator('.field-type.select')
+      .filter({ has: tab.locator('.field-label', { hasText: 'Води към' }) })
+      .first()
+    // Once the rows have opened: the page grows while they do.
+    await expect(opening).toHaveCount(0)
+    await goesTo.evaluate((field) => field.scrollIntoView({ block: 'center' }))
+    await goesTo.locator('.rs__control').click()
+    let menu = goesTo.locator('.rs__menu')
+    await expect(menu.locator('.rs__option')).toHaveText([
+      'Страница от сайта',
+      'Програма',
+      'Курс',
+      'Друг адрес',
+    ])
+    let [control, opened] = await Promise.all([
+      goesTo.locator('.rs__control').boundingBox(),
+      menu.boundingBox(),
+    ])
+    expect(opened!.y).toBeGreaterThanOrEqual(control!.y + control!.height - 1)
+    expect(await hiddenOptions(menu)).toEqual([])
+    await tab.keyboard.press('Escape')
+
+    // Up: a new link at the end of the page; its «Страница» is empty and its list long.
+    for (const column of await columns.all())
+      await column.getByRole('button', { name: 'Свий всички' }).first().click()
+    await columns.last().locator('.array-field__add-row').last().click()
+    const pageField = columns
+      .last()
+      .locator('.array-field__row')
+      .last()
+      .locator('.field-type.select')
+      .filter({ has: tab.locator('.field-label', { hasText: /^Страница/ }) })
+      .first()
+    await expect(pageField).toContainText('Избери стойност')
+    await expect(opening).toHaveCount(0)
+    await tab.evaluate(() => window.scrollTo(0, document.scrollingElement!.scrollHeight))
+    await pageField.locator('.rs__control').click()
+    menu = pageField.locator('.rs__menu')
+    await expect(menu.locator('.rs__option').first()).toBeVisible()
+    ;[control, opened] = await Promise.all([
+      pageField.locator('.rs__control').boundingBox(),
+      menu.boundingBox(),
+    ])
+    expect(opened!.y + opened!.height).toBeLessThanOrEqual(control!.y + 1)
+    expect(await hiddenOptions(menu)).toEqual([])
+    await tab.keyboard.press('Escape')
+    await tab.close()
+  }
 })
 
 test('lists are named in Bulgarian, and a wrong address gets the admin’s own 404', async ({
