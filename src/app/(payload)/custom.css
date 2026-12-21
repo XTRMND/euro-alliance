@@ -852,23 +852,28 @@ button:focus-visible {
 }
 
 /* Навигация («Admin · 12 Навигация», 377:2711): the two sides of the logo as the two columns of
-   one card, each a list of links; a link's row is flat, with its sub-links indented under it. */
+   one card, each a list of links; a link's row is flat, with its sub-links indented under it.
+   The card is the row that holds the two lists, not the row of «Води към» inside a link (that one
+   is Payload's plain row). Nothing clips: a select's menu reaches past the card, up or down
+   (v0.97.15); nothing in the card paints into its rounded corners. */
 
-.global-edit--navigation .row__fields {
+.global-edit--navigation .row__fields:has(> .array-field) {
   gap: 0;
   width: 100%;
   margin: 0;
   align-items: stretch;
-  overflow: hidden;
   border: 1px solid var(--color-border-default);
   border-radius: 12px;
   background: var(--color-bg-page);
 }
 
+/* Half each, whatever an opened link holds: Payload's inline `flex: 1 1 auto` would let a wide
+   column push the other below it. No margins: the columns stay inside the card at every width. */
 .global-edit--navigation .row__fields > .array-field {
-  flex: 1 1 0;
+  flex: 1 1 0 !important;
   width: auto !important;
   min-width: 0;
+  margin: 0;
   padding: 0 0 12px;
 }
 
