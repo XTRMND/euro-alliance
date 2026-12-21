@@ -221,7 +221,7 @@ Use Node 24 (`nvm use` reads `.nvmrc`). pnpm switches itself to the version in `
 | Environment | `cp .env.example .env`, then set `PAYLOAD_SECRET` |
 | Migrate and seed | `pnpm migrate`, then `pnpm seed` (fills in missing company facts and offices; never overwrites) |
 | Staging content | `pnpm seed:scrape` locally (the old site → fixtures in `seed/`, committed), then `SEED_TARGET=staging pnpm seed:staging [--dry-run]` on the box from the Dockerfile's `seed` stage (`docs/seeding.md`) |
-| Dev server | `pnpm dev` (http://localhost:3200, admin at `/admin`; the first account created is the admin) |
+| Dev server | `pnpm dev` (http://localhost:3200, admin at `/admin`; the first account created is the admin, while `ALLOW_FIRST_USER=true`) |
 | Production build | `pnpm build` (standalone server in `.next/standalone`) |
 | Run the build | `pnpm start` (port 3200 unless `PORT` is set; reads `.env` if present; pages need the database) |
 | Typecheck | `pnpm typecheck` |
