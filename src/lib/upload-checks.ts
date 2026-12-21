@@ -1,8 +1,10 @@
 // What a file sent with an inquiry really is, beyond its first bytes (src/lib/inquiries.ts
-// `sniffType`). Nothing here unpacks or runs the file: a ZIP's list of entries is read from its
-// directory, an old Word file's from its own directory. The office opens these files, so a
-// document that carries macros or another file is refused, and so is an archive or an installer
+// `sniffType`). Nothing here runs the file: a ZIP's list of entries is read from its directory,
+// an old Word file's from its own directory, and only a document's text parts are unpacked, each
+// to a set size. The office opens these files, so a document that carries macros or another file
+// is refused, and so is one that fetches something when it opens, an archive or an installer
 // wearing a document's type, and a PDF that runs something or is also a web page.
+import { inflateRawSync } from 'node:zlib'
 
 export type FileVerdict = 'ok' | 'fileType' | 'fileUnsafe' | 'fileActivePdf'
 
@@ -12,7 +14,7 @@ const odt = 'application/vnd.oasis.opendocument.text'
 /** An unpacked document larger than this, or this many times its file, is a decompression bomb. */
 export const zipLimits = { entries: 5000, unpackedBytes: 500 * 1024 * 1024, ratio: 200 }
 
-type ZipEntry = { name: string; packed: number; unpacked: number }
+type ZipEntry = { name: string; method: number; offset: number; packed: number; unpacked: number }
 
 const u16 = (bytes: Uint8Array, at: number) => bytes[at]! | (bytes[at + 1]! << 8)
 const u32 = (bytes: Uint8Array, at: number) =>
@@ -47,12 +49,193 @@ export function zipEntries(bytes: Uint8Array): ZipEntry[] | undefined {
     if (next > bytes.length) return undefined
     entries.push({
       name: ascii(bytes, at + 46, at + 46 + nameLength),
+      method: u16(bytes, at + 10),
+      offset: u32(bytes, at + 42),
       packed: u32(bytes, at + 20),
       unpacked: u32(bytes, at + 24),
     })
     at = next
   }
   return entries
+}
+
+/**
+ * An entry's bytes, unpacked: undefined when they can't be read (cut short, a compression Word
+ * doesn't use) and 'tooLarge' past `max`, before more than that is held.
+ */
+export function zipEntryData(
+  bytes: Uint8Array,
+  entry: ZipEntry,
+  max: number,
+): Buffer | 'tooLarge' | undefined {
+  const at = entry.offset
+  if (at + 30 > bytes.length || u32(bytes, at) !== 0x04034b50) return undefined
+  const start = at + 30 + u16(bytes, at + 26) + u16(bytes, at + 28)
+  if (start + entry.packed > bytes.length) return undefined
+  const packed = Buffer.from(bytes.buffer, bytes.byteOffset + start, entry.packed)
+  if (entry.method === 0) return entry.packed > max ? 'tooLarge' : packed
+  if (entry.method !== 8) return undefined
+  try {
+    return inflateRawSync(packed, { maxOutputLength: max })
+  } catch (error) {
+    return (error as { code?: string }).code === 'ERR_BUFFER_TOO_LARGE' ? 'tooLarge' : undefined
+  }
+}
+
+/** How much of a document's text parts is unpacked to read them, and of one part. */
+export const partLimits = { part: 16 * 1024 * 1024, total: 64 * 1024 * 1024 }
+
+/** XML's character references and named entities, as a reader decodes them. */
+export function decodeXml(text: string): string {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (whole, name: string) => {
+    const lower = name.toLowerCase()
+    if (lower.startsWith('#')) {
+      const code = lower[1] === 'x' ? parseInt(lower.slice(2), 16) : parseInt(lower.slice(1), 10)
+      return code <= 0x10ffff ? String.fromCodePoint(code) : whole
+    }
+    return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }[lower] ?? whole
+  })
+}
+
+/** A target as Windows reads it: no spaces or control characters anywhere in it. */
+const plain = (target: string) => target.replace(/[\u0000- \u007f]/g, '')
+
+/**
+ * A link that a click opens: a web page, an e-mail, a phone number, or a place in the document.
+ * Not a file on the office's computer or network, nor a scheme that starts a program
+ * (`ms-msdt:`, `search-ms:`), which Office passes to Windows.
+ */
+export function safeLink(target: string): boolean {
+  const link = plain(target)
+  if (/^(\\\\|\/\/)/.test(link)) return false
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(link)?.[1]?.toLowerCase()
+  return scheme === undefined || ['http', 'https', 'mailto', 'tel'].includes(scheme)
+}
+
+/** A picture from a web page. */
+const webPicture = (target: string) => /^https?:\/\/[^\\/]/i.test(plain(target))
+
+/**
+ * A target on another computer: a share (`\\host`, `//host`, `file://host`) or any address but a
+ * path. A path (`C:\…`, `/Users/…`, `file:///…`, `../…`) reads the disk of whoever opens the
+ * file, which holds nothing the sender put there; a share hands Windows' sign-in to its host.
+ */
+export function remote(target: string): boolean {
+  const path = plain(target)
+  if (/^(\\\\|\/\/)/.test(path)) return true
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(path)?.[1]?.toLowerCase()
+  if (scheme === undefined || scheme.length === 1) return false
+  return scheme !== 'file' || !/^file:\/\/\/(?![\\/])/i.test(path)
+}
+
+const attribute = (tag: string, name: string) => {
+  const match = new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(tag)
+  return match ? decodeXml(match[1] ?? match[2] ?? '') : undefined
+}
+
+/** Relationships to a part that is code or another program's object, wherever it's kept. */
+const activeParts = new Set([
+  'oleobject',
+  'control',
+  'activexcontrolbinary',
+  'vbaproject',
+  'subdocument',
+  'frame',
+  'afchunk',
+])
+
+/**
+ * A Word file's relationships: what its parts point at. Refused: an object of another program,
+ * an ActiveX control, a frame or a sub-document (from the file or outside it; the way of
+ * CVE-2022-30190), a part of another format pulled in whole (altChunk, HTML or RTF), a template
+ * on another computer (the way templates bring macros; one on the sender's own disk, as every
+ * file made from a company template names, stays), anything else outside the file but a link or
+ * a picture, and a link that isn't a web page or e-mail. An embedded package only as a chart's
+ * workbook (.xlsx).
+ */
+export function unsafeRelationships(xml: string): boolean {
+  for (const [tag] of xml.matchAll(/<(?:[\w.-]+:)?Relationship\s[^>]*>/g)) {
+    const type = (attribute(tag, 'Type') ?? '').split('/').pop()?.toLowerCase() ?? ''
+    const target = attribute(tag, 'Target') ?? ''
+    if (activeParts.has(type)) return true
+    if (type === 'package' && !/\.xlsx$/i.test(plain(target))) return true
+    if (attribute(tag, 'TargetMode')?.toLowerCase() !== 'external') continue
+    if (type === 'hyperlink') {
+      if (!safeLink(target)) return true
+    } else if (type === 'image') {
+      if (!webPicture(target) && remote(target)) return true
+    } else if (type !== 'attachedtemplate' || remote(target)) return true
+  }
+  return false
+}
+
+/** Field codes that pull a file or a program's data in when the document opens or updates. */
+const pulling = new Set(['INCLUDETEXT', 'INCLUDE', 'LINK', 'IMPORT', 'DDE', 'DDEAUTO'])
+
+/** Whether a field code (the text between its braces) fetches or runs something. */
+export function unsafeField(instruction: string): boolean {
+  const code = decodeXml(instruction).trim()
+  const keyword = (/^[^\s"]+/.exec(code)?.[0] ?? '').toUpperCase()
+  if (pulling.has(keyword)) return true
+  const rest = code.slice(keyword.length)
+  const target = /"([^"]*)"/.exec(rest)?.[1] ?? /^\s*([^\s\\]\S*)/.exec(rest)?.[1] ?? ''
+  // A picture from a web page (Word for Mac pastes them so) or a disk stays; from a share, no.
+  if (keyword === 'INCLUDEPICTURE') {
+    const path = target.replace(/\\\\/g, '\\')
+    return !webPicture(path) && remote(path)
+  }
+  // A link to a place in the document (\l) has no target to check.
+  if (keyword === 'HYPERLINK' && !/^\s*\\l\b/.test(rest)) return target !== '' && !safeLink(target)
+  return false
+}
+
+/** Whether a WordprocessingML part has a field that fetches or runs something. */
+export function unsafeFields(xml: string): boolean {
+  const open: string[] = []
+  const tokens =
+    /<(?:[\w.-]+:)?fldChar\s[^>]*?fldCharType\s*=\s*["'](begin|separate|end)["'][^>]*>|<(?:[\w.-]+:)?instrText(?:\s[^>]*)?>([^<]*)<|<(?:[\w.-]+:)?fldSimple\b[^>]*?\s(?:[\w.-]+:)?instr\s*=\s*(?:"([^"]*)"|'([^']*)')/g
+  for (const [, char, text, simple, simpleQuoted] of xml.matchAll(tokens)) {
+    if (char === 'begin') open.push('')
+    else if (char === 'end') {
+      if (unsafeField(open.pop() ?? '')) return true
+    } else if (text !== undefined) {
+      if (open.length) open[open.length - 1] += text
+    } else if (unsafeField(simple ?? simpleQuoted ?? '')) return true
+  }
+  // A field left open at the end is read as it stands.
+  return open.some(unsafeField)
+}
+
+/**
+ * An OpenDocument part that runs or fetches something: a macro bound to an event or a link, a
+ * DDE link, an embedded OLE object (an Office file inside), anything read from another computer
+ * (a section, an object, a template, a form's address) but a web picture, or a link that isn't
+ * a web page or e-mail.
+ */
+export function unsafeOpenDocument(xml: string): boolean {
+  if (/vnd\.sun\.star\.script:|macro:/i.test(decodeXml(xml))) return true
+  if (/<(?:[\w.-]+:)?(event-listeners|dde-source|dde-connection|dde-link|object-ole)\b/.test(xml))
+    return true
+  for (const [tag, element] of xml.matchAll(/<(?:[\w.-]+:)?([\w-]+)\s[^>]*\bhref\s*=[^>]*>/g)) {
+    const href = attribute(tag, '[\\w.-]*:?href') ?? ''
+    if (element === 'a') {
+      if (!safeLink(href)) return true
+    } else if (remote(href) && !(element === 'image' && webPicture(href))) return true
+  }
+  return false
+}
+
+/** The text parts read in a Word or OpenDocument file: every one, wherever it's kept. */
+function textParts(
+  declared: string,
+  entries: ZipEntry[],
+): { entry: ZipEntry; check: (xml: string) => boolean }[] {
+  return entries.flatMap((entry) => {
+    const name = entry.name.toLowerCase()
+    if (declared === docx && name.endsWith('.rels')) return [{ entry, check: unsafeRelationships }]
+    if (!name.endsWith('.xml')) return []
+    return [{ entry, check: declared === docx ? unsafeFields : unsafeOpenDocument }]
+  })
 }
 
 /** An OpenDocument file starts with a stored entry «mimetype» that holds its type. */
@@ -75,18 +258,38 @@ function zipDocument(declared: string, bytes: Uint8Array): FileVerdict {
     if (odtMimetype(bytes) !== odt || !names.has('content.xml')) return 'fileType'
   } else return 'fileType'
 
+  // Two entries of one name: which one a reader takes is up to the reader (audit M1).
+  if (new Set(entries.map((entry) => entry.name.toLowerCase())).size !== entries.length)
+    return 'fileUnsafe'
+
   // Macros: a .docm saved as .docx, or an OpenDocument file with its Basic or script folders.
-  const macros = entries.some(
+  // ActiveX controls and objects of another program (word/embeddings, «Object 1» in an
+  // OpenDocument file) are files inside the file: refused too (audit M1), except the workbook
+  // Word keeps behind each chart, an .xlsx, which has no macros by its type.
+  const active = entries.some(
     ({ name }) =>
       /(^|\/)vbaProject\.bin$/i.test(name) ||
       /^(Basic|Scripts)\//.test(name) ||
-      /\.(exe|dll|js|vbs|bat|cmd|ps1|scr)$/i.test(name),
+      /\.(exe|dll|js|vbs|bat|cmd|ps1|scr)$/i.test(name) ||
+      /^word\/activex\//i.test(name) ||
+      (/^word\/embeddings\/[^/]/i.test(name) && !/\.xlsx$/i.test(name)) ||
+      /^Object \d+$/.test(name),
   )
-  if (macros) return 'fileUnsafe'
+  if (active) return 'fileUnsafe'
 
   const unpacked = entries.reduce((sum, entry) => sum + entry.unpacked, 0)
   if (unpacked > zipLimits.unpackedBytes || unpacked > bytes.length * zipLimits.ratio)
     return 'fileUnsafe'
+
+  // What its text says it fetches or runs (audit M1), each part unpacked to a set size.
+  let read = 0
+  for (const { entry, check } of textParts(declared, entries)) {
+    const data = zipEntryData(bytes, entry, Math.min(partLimits.part, partLimits.total - read))
+    if (data === 'tooLarge') return 'fileUnsafe'
+    if (!data) return 'fileType'
+    read += data.length
+    if (check(data.toString('utf8'))) return 'fileUnsafe'
+  }
   return 'ok'
 }
 
