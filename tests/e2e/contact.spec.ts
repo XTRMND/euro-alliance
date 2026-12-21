@@ -181,7 +181,8 @@ test('the three kinds of translation sit in one row where they fit', async ({ pa
  */
 async function catchInquiry(page: Page) {
   const caught: { topic: string; answers: { question: string; answer: string }[] }[] = []
-  await page.route('**/contact-us*', async (route) => {
+  // The wizard posts its form to /api/inquiry (v0.97.14).
+  await page.route('**/api/inquiry', async (route) => {
     const request = route.request()
     if (request.method() !== 'POST') return route.fallback()
     const body = request.postDataBuffer()?.toString('utf8') ?? ''
@@ -467,4 +468,29 @@ test('a map’s credit sits on its map in both cards of a row', async ({ page })
     expect(c!.y + c!.height).toBeLessThanOrEqual(m!.y + m!.height)
     expect(c!.y).toBeGreaterThan(m!.y)
   }
+})
+
+// The wizard's form goes to /api/inquiry, read as it arrives (security audit H1, v0.97.14).
+test('the wizard’s form: only from this site, and no file past its limit', async ({
+  request,
+  baseURL,
+}) => {
+  const own = new URL(baseURL!).origin
+  const send = (origin: string, address: string, buffer: Buffer) =>
+    request.post('/api/inquiry', {
+      headers: { origin, 'x-forwarded-for': address },
+      multipart: {
+        inquiry: JSON.stringify({ topic: 'translation' }),
+        files: { name: 'test-a.pdf', mimeType: 'application/pdf', buffer },
+      },
+    })
+  const small = Buffer.from('%PDF-1.4\n%%EOF')
+
+  expect((await send('https://crm.example.test', '203.0.113.71', small)).status()).toBe(403)
+  expect((await send('null', '203.0.113.72', small)).status()).toBe(403)
+
+  // From this site, a file one byte past 20 MB stops the reading.
+  const large = await send(own, '203.0.113.73', Buffer.alloc(20 * 1024 * 1024 + 1, 0x20))
+  expect(large.status()).toBe(200)
+  expect(await large.json()).toEqual({ ok: false, errors: { files: 'fileSize' } })
 })

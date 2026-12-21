@@ -193,6 +193,7 @@ export const config = {
     // The files in public/ and the two generated ones, each by its whole name: a prefix left
     // /iconx or /sitemap-old (the 404 page) without a CSP (security audit, Lows).
     '/((?!_next/|api/|fonts/|logos/|(?:icon\\.svg|icon-32\\.png|apple-touch-icon\\.png|robots\\.txt|sitemap\\.xml)$).*)',
-    '/api/:path*',
+    // All of /api but the wizard's form, which reads its own body as it arrives (H1).
+    '/api/((?!inquiry$).*)',
   ],
 }

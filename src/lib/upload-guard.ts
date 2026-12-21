@@ -8,15 +8,15 @@ import { rateLimiter } from './inquiries'
 const MB = 1024 * 1024
 
 export const uploadBudget = {
-  /** One request: ten files of 20 MB and the form (next.config.ts `bodySizeLimit`). */
+  /** One request: ten files of 20 MB and the form (src/lib/inquiry-form.ts). */
   requestBytes: 205 * MB,
   /** Above this a request counts as an upload. */
   largeBytes: 1 * MB,
   /** Large requests per address in ten minutes: above the wizard's own five, so it answers first. */
   perAddress: 8,
   /**
-   * What all addresses together may send within the window: two full requests. A request is held
-   * twice while it's read (the proxy's copy and the form), and the container has 1 GB (H1).
+   * What all addresses together may send within the window: two full requests. The wizard's form
+   * is held once while it's read (/api/inquiry, v0.97.14), and the container has 1 GB (H1).
    */
   windowBytes: 410 * MB,
   windowMs: 2 * 60 * 1000,
