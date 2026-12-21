@@ -1,10 +1,10 @@
 // What a file sent with an inquiry really is, beyond its first bytes (src/lib/inquiries.ts
 // `sniffType`). Nothing here unpacks or runs the file: a ZIP's list of entries is read from its
-// directory, an old Word file's stream names from its bytes. The office opens these files, so a
-// document that carries macros is refused, and so is an archive or an installer wearing a
-// document's type.
+// directory, an old Word file's from its own directory. The office opens these files, so a
+// document that carries macros or another file is refused, and so is an archive or an installer
+// wearing a document's type, and a PDF that runs something or is also a web page.
 
-export type FileVerdict = 'ok' | 'fileType' | 'fileUnsafe'
+export type FileVerdict = 'ok' | 'fileType' | 'fileUnsafe' | 'fileActivePdf'
 
 const docx = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const odt = 'application/vnd.oasis.opendocument.text'
@@ -96,19 +96,122 @@ function hasStream(bytes: Uint8Array, name: string): boolean {
   return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).includes(needle)
 }
 
-/** An old .doc: the same container holds Excel files and installers, so it must be Word's. */
-function oldWord(bytes: Uint8Array): FileVerdict {
+/** An old Office file's directory entry: its name, its kind (1 a folder, 2 a stream, 5 the root). */
+type CfbEntry = { name: string; type: number }
+
+const endOfChain = 0xfffffffe
+
+/**
+ * The directory of an old Office file (the «Compound File» container), read by following its
+ * sector chains: the root entry's class, which says which program wrote it, and every entry's
+ * name and kind. Undefined when the bytes don't read as one. Nothing is unpacked.
+ */
+export function cfbDirectory(bytes: Uint8Array): { root: string; entries: CfbEntry[] } | undefined {
   const signature = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]
-  if (!signature.every((byte, i) => bytes[i] === byte)) return 'fileType'
-  if (!hasStream(bytes, 'WordDocument')) return 'fileType'
-  // Every file with VBA has this stream («Macros» alone could be a word in the text).
+  if (bytes.length < 512 || !signature.every((byte, i) => bytes[i] === byte)) return undefined
+  const shift = u16(bytes, 30)
+  if (shift !== 9 && shift !== 12) return undefined
+  const size = 1 << shift
+  const sectors = Math.floor(bytes.length / size) - 1
+  const at = (sector: number) => (sector + 1) * size
+  const perSector = size / 4
+
+  // The sectors that hold the allocation table: 109 in the header, the rest in a chain of its own.
+  const fat: number[] = []
+  for (let i = 0; i < 109; i++) {
+    const sector = u32(bytes, 76 + 4 * i)
+    if (sector < sectors) fat.push(sector)
+  }
+  for (
+    let next = u32(bytes, 68), steps = 0;
+    next < sectors && steps < sectors;
+    next = u32(bytes, at(next) + size - 4), steps++
+  ) {
+    for (let i = 0; i < perSector - 1; i++) {
+      const sector = u32(bytes, at(next) + 4 * i)
+      if (sector < sectors) fat.push(sector)
+    }
+  }
+  const following = (sector: number) => {
+    const page = fat[Math.floor(sector / perSector)]
+    return page === undefined ? endOfChain : u32(bytes, at(page) + 4 * (sector % perSector))
+  }
+
+  const entries: CfbEntry[] = []
+  let root = ''
+  const seen = new Set<number>()
+  for (let sector = u32(bytes, 48); sector < sectors && !seen.has(sector);) {
+    seen.add(sector)
+    for (let offset = at(sector); offset < at(sector) + size; offset += 128) {
+      const type = bytes[offset + 66]!
+      if (type === 0) continue
+      const length = Math.min(u16(bytes, offset + 64), 64)
+      const name = Buffer.from(bytes.subarray(offset, offset + Math.max(length - 2, 0))).toString(
+        'utf16le',
+      )
+      if (type === 5 && !entries.length)
+        root = Buffer.from(bytes.subarray(offset + 80, offset + 96)).toString('hex')
+      entries.push({ name, type })
+      if (entries.length > zipLimits.entries) return undefined
+    }
+    sector = following(sector)
+  }
+  return entries[0]?.type === 5 ? { root, entries } : undefined
+}
+
+/**
+ * The classes an old Word file's root may have: Word 97–2003, Word 6 and 95, and none (some
+ * programs that write .doc leave it empty). Excel, PowerPoint, an installer each have their own.
+ */
+export const wordClasses = new Set([
+  '0609020000000000c000000000000046',
+  '0009020000000000c000000000000046',
+  '00000000000000000000000000000000',
+])
+
+/**
+ * An old .doc: the same container holds Excel files and installers, so its directory must be
+ * Word's. Refused: macros, and a «Package» object (Ole10Native), which can carry any program.
+ */
+function oldWord(bytes: Uint8Array): FileVerdict {
+  const directory = cfbDirectory(bytes)
+  if (!directory || !wordClasses.has(directory.root)) return 'fileType'
+  const names = directory.entries.map((entry) => entry.name)
+  if (!directory.entries.some((entry) => entry.type === 2 && entry.name === 'WordDocument'))
+    return 'fileType'
+  // Every file with VBA has these; «Macros» is the folder Word keeps them in.
+  if (names.some((name) => /^(_VBA_PROJECT(_CUR)?|Macros|VBA)$/i.test(name))) return 'fileUnsafe'
   if (hasStream(bytes, '_VBA_PROJECT')) return 'fileUnsafe'
+  if (names.includes('\u0001Ole10Native')) return 'fileUnsafe'
   return 'ok'
+}
+
+/**
+ * Whether a PDF can do something when it's opened: run a script, start a program, or carry
+ * another file inside it. A search of the file's bytes for the names PDF gives these, also when
+ * written with «#» codes. It doesn't open compressed parts of the file, so it catches the plain
+ * cases, not a file built to hide them: that's a virus scanner's work (ClamAV, not installed).
+ */
+export function activePdf(bytes: Uint8Array): boolean {
+  const text = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    .toString('latin1')
+    .replace(/#([0-9a-f]{2})/gi, (_, code: string) => String.fromCharCode(parseInt(code, 16)))
+  return /\/(JavaScript|JS|Launch|EmbeddedFile|RichMedia)(?![A-Za-z])/.test(text)
+}
+
+/**
+ * A PDF that is also a web page or an HTML application: saved under another name, it would run as
+ * one. A real PDF has no reason to hold these tags.
+ */
+export function htmlInPdf(bytes: Uint8Array): boolean {
+  const text = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('latin1')
+  return /<(script|hta:application)\b/i.test(text)
 }
 
 function pdf(bytes: Uint8Array): FileVerdict {
   const buffer = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  return ascii(bytes, 0, 5) === '%PDF-' && buffer.includes('%%EOF') ? 'ok' : 'fileType'
+  if (ascii(bytes, 0, 5) !== '%PDF-' || !buffer.includes('%%EOF')) return 'fileType'
+  return activePdf(bytes) || htmlInPdf(bytes) ? 'fileActivePdf' : 'ok'
 }
 
 /**

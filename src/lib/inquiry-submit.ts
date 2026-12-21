@@ -54,6 +54,7 @@ export type FieldError =
   | 'date'
   | 'fileType'
   | 'fileUnsafe'
+  | 'fileActivePdf'
   | 'fileSize'
   | 'fileCount'
 
