@@ -70,6 +70,43 @@ test('a signed-in cookie counts only from the site’s own origins', async ({ pa
   expect(await me({ 'Sec-Fetch-Site': 'cross-site' })).toBeNull()
 })
 
+// Security audit M7: a locked account answers as a wrong password does, and the API goes no
+// deeper than two levels.
+test('a locked account can’t be told from a wrong password', async ({ page, request }) => {
+  await logIn(page)
+  const email = 'test-locked@example.test'
+  const password = randomUUID()
+  const created = await page.request.post('/api/users', {
+    data: { email, password, name: 'Тестов заключен', role: 'editor' },
+  })
+  expect(created.ok()).toBe(true)
+  const { doc } = (await created.json()) as { doc: { id: number } }
+  try {
+    const attempt = async (tried: string) => {
+      const response = await request.post('/api/users/login', { data: { email, password: tried } })
+      return [
+        response.status(),
+        ((await response.json()) as { errors: { message: string }[] }).errors[0]?.message,
+      ]
+    }
+    const wrong = await attempt('wrong')
+    for (let i = 0; i < 6; i++) await attempt('wrong')
+    // Locked now: the right password gets the wrong password's answer, as does no account.
+    expect(await attempt(password)).toEqual(wrong)
+    const nobody = await request.post('/api/users/login', {
+      data: { email: 'test-nobody@example.test', password: 'wrong' },
+    })
+    expect([
+      nobody.status(),
+      ((await nobody.json()) as { errors: { message: string }[] }).errors[0]?.message,
+    ]).toEqual(wrong)
+  } finally {
+    await page.request.delete(`/api/users/${doc.id}`)
+  }
+  const deep = await page.request.get('/api/courses?depth=10&limit=1')
+  expect(deep.status()).toBeLessThan(500)
+})
+
 test('the login has the brand panel and the card, light whatever the system says', async ({
   page,
 }) => {

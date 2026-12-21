@@ -1,3 +1,4 @@
+import { AuthenticationError } from 'payload'
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isAdminField, isAdminOrSelf, isStaff } from '@/access'
 import { secureCookies } from '@/lib/origins'
@@ -25,6 +26,17 @@ export const Users: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
+    // A locked account answers as a wrong password does (security audit M7): «This user is
+    // locked» told anyone trying addresses which ones have an account. The lock itself holds.
+    afterError: [
+      ({ error, req }) =>
+        error.name === 'LockedAuth'
+          ? {
+              status: 401,
+              response: { errors: [{ message: new AuthenticationError(req.t).message }] },
+            }
+          : undefined,
+    ],
     beforeChange: [
       // The first account, made at /admin/create-first-user, is the admin.
       async ({ data, operation, req }) => {
