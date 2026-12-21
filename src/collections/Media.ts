@@ -1,9 +1,39 @@
-import type { CollectionConfig } from 'payload'
+import { APIError, type CollectionBeforeOperationHook, type CollectionConfig } from 'payload'
 import { anyone, isAdmin, isStaff } from '@/access'
 import { revalidateCollection } from '@/hooks/revalidate'
 import { keepSharedFile, mediaUsageEndpoint } from '@/hooks/shared-media'
 import { regenerateTints, removeTints } from '@/hooks/tints'
+import { mediaHeaders } from '@/lib/files'
+import { sniffType } from '@/lib/inquiries'
 import { missingFileIs404, uploadDirs } from '@/lib/media/storage'
+import { inspectFile } from '@/lib/upload-checks'
+
+export const mediaTypes = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/avif',
+  'image/gif',
+  'application/pdf',
+]
+
+/**
+ * A PDF in «Медия» is checked as one in «Файлове» is (security audit, Lows): one that runs a
+ * script, carries a file or starts a program, or is also a web page, isn't stored.
+ */
+const checkMediaFile: CollectionBeforeOperationHook = ({ req, operation, args }) => {
+  const file = req.file
+  if (!file || (operation !== 'create' && operation !== 'update')) return args
+  if (sniffType(file.data) !== 'application/pdf') return args
+  const verdict = inspectFile('application/pdf', file.data)
+  if (verdict === 'fileActivePdf')
+    throw new APIError(
+      'Този PDF съдържа скрипт, прикачен файл или команда за стартиране и не може да бъде публикуван. Запазете го наново като обикновен PDF («Печат → Запази като PDF») и опитайте пак.',
+      400,
+    )
+  if (verdict !== 'ok') throw new APIError('Файлът не е PDF или е повреден.', 400)
+  return args
+}
 
 // docs/cms-schema.md § 4. Photos get four duotone tints (media-tints). Logos are stored and served
 // byte for byte as uploaded (EU publicity rules); the admin thumbnail is a separate file.
@@ -22,7 +52,10 @@ export const Media: CollectionConfig = {
   upload: {
     staticDir: uploadDirs.media,
     handlers: [missingFileIs404('media')],
-    mimeTypes: ['image/*', 'application/pdf'],
+    // Pictures the site can draw and tint, and PDFs: not SVG, which can carry a script, nor a
+    // format sharp can't read (security audit, Lows).
+    mimeTypes: mediaTypes,
+    modifyResponseHeaders: ({ headers }) => mediaHeaders(headers),
     imageSizes: [
       {
         name: 'thumbnail',
@@ -35,7 +68,7 @@ export const Media: CollectionConfig = {
   endpoints: [mediaUsageEndpoint],
   hooks: {
     // A file used in more than one place keeps its file (src/hooks/shared-media.ts).
-    beforeOperation: [keepSharedFile],
+    beforeOperation: [keepSharedFile, checkMediaFile],
     // Pages that show a photo or logo read it with its tints, tagged with this collection.
     afterChange: [regenerateTints, revalidateCollection],
     afterDelete: [revalidateCollection],
