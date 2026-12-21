@@ -8,7 +8,6 @@ import { Checkbox } from '@/components/ui/Checkbox'
 import { RadioCard } from '@/components/ui/RadioCard'
 import { track } from '@/lib/analytics'
 import {
-  emailPattern,
   type InquiryTopic,
   neededByDays,
   typedDay,
@@ -17,6 +16,7 @@ import {
   validPhone,
 } from '@/lib/inquiries'
 import { takeFiles } from '@/lib/pending-upload'
+import { plainEmail } from '@/lib/email-address'
 import styles from './ContactWizard.module.css'
 import { DayField } from './DayField'
 import { initialPair as openingPair, LanguagePair } from './LanguagePair'
@@ -357,7 +357,7 @@ export function ContactWizard({
     const phone = values.phone?.trim() ?? ''
     const ok = check({
       name: required('name'),
-      email: !email ? t('error.required') : emailPattern.test(email) ? undefined : t('error.email'),
+      email: !email ? t('error.required') : plainEmail(email) ? undefined : t('error.email'),
       phone: phone && !validPhone(phone) ? t('error.phone') : undefined,
       privacy: values.privacy === 'yes' ? undefined : t('error.privacy'),
     })

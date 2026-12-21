@@ -229,7 +229,7 @@
     "open": "The inquiry in the admin",
     "notificationSubject": "New inquiry: {topic}, {name}",
     "confirmationSubject": "We received your inquiry",
-    "confirmationText": "Hello {name},\n\nThank you. We received your inquiry and will get back to you.\n\nEuro Alliance",
+    "confirmationText": "Hello,\n\nThank you. We received your inquiry and will get back to you.\n\nIf you didn't write to us, there's nothing you need to do.\n\nEuro Alliance",
     "topics": {
       "course": "Course",
       "voucher": "Training with a voucher",

@@ -101,8 +101,6 @@ export function acceptedFile(declared: string, bytes: Uint8Array): boolean {
   return real === declared
 }
 
-export const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-
 /** A phone number: digits with optional +, spaces, dashes, dots and brackets; 6–15 digits. */
 export function validPhone(value: string): boolean {
   if (!/^\+?[\d\s\-().]+$/.test(value)) return false
