@@ -39,6 +39,22 @@ export function parseFrom(value: string): { name: string; address: string } {
  * SMTP from the environment. Without SMTP_HOST there is no adapter and Payload logs emails to the
  * console instead. With INQUIRY_EMAIL_OVERRIDE set, every message goes to that address.
  */
+/**
+ * The SMTP connection: TLS from the start on 465, STARTTLS required on any other port, so a
+ * server (or anything between) that doesn't offer it gets no password and no inquiry (security
+ * audit, Lows). Certificates are checked (Nodemailer's default).
+ */
+export function smtpTransport(env: Record<string, string | undefined>) {
+  const port = Number(env.SMTP_PORT ?? 587)
+  return {
+    host: env.SMTP_HOST,
+    port,
+    secure: port === 465,
+    requireTLS: port !== 465,
+    auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASS } : undefined,
+  }
+}
+
 export function emailAdapter(
   env: Record<string, string | undefined> = process.env,
 ): Promise<PayloadEmailAdapter> | undefined {
@@ -48,11 +64,7 @@ export function emailAdapter(
   const adapter = nodemailerAdapter({
     defaultFromAddress: from.address,
     defaultFromName: from.name,
-    transportOptions: {
-      host: env.SMTP_HOST,
-      port: Number(env.SMTP_PORT ?? 587),
-      auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASS } : undefined,
-    },
+    transportOptions: smtpTransport(env),
   })
 
   const override = env.INQUIRY_EMAIL_OVERRIDE

@@ -1,4 +1,4 @@
-import { RichText } from '@payloadcms/richtext-lexical/react'
+import { RichText } from '@/components/richtext/RichText'
 import { getTranslations } from 'next-intl/server'
 import { projectFactsById } from '@/lib/project-facts'
 import { LocationGrid } from '@/components/contact/LocationGrid'

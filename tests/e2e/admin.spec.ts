@@ -911,7 +911,7 @@ test('a file uploaded in «Файлове» gets an address a visitor can open',
   const address = page.locator('code', { hasText: '/api/files/file/' })
   await expect(address).toBeVisible()
   const href = (await address.textContent())!.trim()
-  expect(href).toMatch(/^\/api\/files\/file\/pravilnik-[0-9a-f]{8}\.pdf$/)
+  expect(href).toMatch(/^\/api\/files\/file\/pravilnik-[0-9a-f]{32}\.pdf$/)
   await expect(page.getByRole('button', { name: 'Копирай адреса' })).toBeVisible()
 
   const upload = (name: string, mimeType: string, buffer: Buffer, request = page.request) =>
@@ -969,7 +969,7 @@ test('a file uploaded in «Файлове» gets an address a visitor can open',
   const word = await upload('Договор.docx', docxType, docx())
   expect(word.status()).toBe(201)
   const { doc: wordDoc } = (await word.json()) as { doc: { url: string; filename: string } }
-  expect(wordDoc.filename).toMatch(/^dogovor-[0-9a-f]{8}\.docx$/)
+  expect(wordDoc.filename).toMatch(/^dogovor-[0-9a-f]{32}\.docx$/)
   expect((await page.request.get(wordDoc.url)).headers()).toMatchObject({
     'content-disposition': 'attachment',
     'content-security-policy': "default-src 'none'; sandbox",

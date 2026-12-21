@@ -32,6 +32,8 @@ test('pages carry the security headers and a fresh nonce on every script', async
   expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin')
   expect(headers['x-frame-options']).toBe('DENY')
   expect(headers['permissions-policy']).toContain('camera=()')
+  expect(headers['cross-origin-opener-policy']).toBe('same-origin')
+  expect(headers['cross-origin-resource-policy']).toBe('same-site')
 
   const policy = headers['content-security-policy']
   const scriptSrc = policy.split('; ').find((directive) => directive.startsWith('script-src '))
@@ -63,6 +65,13 @@ test('the 404 page runs under the policy', async ({ page }) => {
   expect(response?.headers()['content-security-policy']).toContain("'strict-dynamic'")
   await expect(page.locator('h1')).toHaveCount(1)
   expect(await violations()).toEqual([])
+
+  // Under a public file's name, too (security audit, Lows).
+  for (const path of ['/iconx', '/sitemap-old']) {
+    const near = await page.goto(path)
+    expect(near?.status()).toBe(404)
+    expect(near?.headers()['content-security-policy'], path).toContain("'strict-dynamic'")
+  }
 })
 
 test('the admin runs under the policy', async ({ page }) => {

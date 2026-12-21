@@ -1,4 +1,5 @@
-import { type JSXConvertersFunction, RichText } from '@payloadcms/richtext-lexical/react'
+import type { JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
+import { RichText } from '@/components/richtext/RichText'
 import { getTranslations } from 'next-intl/server'
 import { FigureCard } from '@/components/patterns/FigureCard'
 import type { News } from '@/payload-types'

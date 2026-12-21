@@ -17,6 +17,7 @@ import { apiFormStatus, isApiForm, isUpload, uploadGuard, uploadStatus } from '@
 import { fromElsewhere } from '@/lib/origins'
 import { signInGuard, signInWindowMs } from '@/lib/sign-in-guard'
 import { firstUserAllowed, makesFirstUser } from '@/lib/first-user'
+import { sitePathOrHttps } from '@/lib/link-schemes'
 
 // Old addresses (docs/content-import.md § 5): a single 301 to the new page (302 for the English
 // copies under /en until the English site exists), whatever the case and
@@ -170,7 +171,10 @@ export async function proxy(request: NextRequest) {
   }
 
   const redirect = await redirectFor(pathname, search)
-  if (redirect) return NextResponse.redirect(new URL(redirect.target, request.url), redirect.status)
+  // A target stored before the admin checked it is never another site (security audit, Lows).
+  if (redirect && sitePathOrHttps(redirect.target)) {
+    return NextResponse.redirect(new URL(redirect.target, request.url), redirect.status)
+  }
 
   // Anything else gets the 404 page.
   return withPolicy(request)
@@ -179,7 +183,9 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Not the framework's files or the files in public/. Payload's API only for its forms.
   matcher: [
-    '/((?!_next/|api/|fonts/|logos/|icon|apple-touch-icon|favicon|robots\\.txt|sitemap).*)',
+    // The files in public/ and the two generated ones, each by its whole name: a prefix left
+    // /iconx or /sitemap-old (the 404 page) without a CSP (security audit, Lows).
+    '/((?!_next/|api/|fonts/|logos/|(?:icon\\.svg|icon-32\\.png|apple-touch-icon\\.png|robots\\.txt|sitemap\\.xml)$).*)',
     '/api/:path*',
   ],
 }
