@@ -35,7 +35,7 @@ export function isUpload(method: string, contentType: string | null): boolean {
 
 export function uploadGuard(budget = uploadBudget) {
   const allow = rateLimiter(budget.perAddress, 10 * 60 * 1000)
-  let recent: { at: number; bytes: number }[] = []
+  let recent: { at: number; bytes: number; address: string }[] = []
 
   return (contentLength: string | null, address: string, now = Date.now()): UploadVerdict => {
     const bytes = contentLength === null ? NaN : Number(contentLength)
@@ -44,10 +44,17 @@ export function uploadGuard(budget = uploadBudget) {
     if (bytes <= budget.largeBytes) return 'ok'
 
     recent = recent.filter((upload) => now - upload.at < budget.windowMs)
+    // What's on its way is what the requests declared, which a slow sender needn't send: so one
+    // address may hold at most one full request's share of the window (M6), and filling it
+    // takes several.
+    const mine = recent
+      .filter((upload) => upload.address === address)
+      .reduce((sum, upload) => sum + upload.bytes, 0)
+    if (mine + bytes > budget.requestBytes) return 'tooMany'
     const onTheWay = recent.reduce((sum, upload) => sum + upload.bytes, 0)
     if (onTheWay + bytes > budget.windowBytes) return 'busy'
     if (!allow(address, now)) return 'tooMany'
-    recent.push({ at: now, bytes })
+    recent.push({ at: now, bytes, address })
     return 'ok'
   }
 }

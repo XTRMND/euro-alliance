@@ -15,5 +15,34 @@ export function clientIp(forwardedFor: string | null | undefined, hops = trusted
     .map((value) => value.trim())
     .filter(Boolean)
   // Fewer values than proxies: a request that didn't come through them all. Take the leftmost.
-  return list[Math.max(0, list.length - hops)] ?? 'unknown'
+  return addressKey(list[Math.max(0, list.length - hops)] ?? 'unknown')
+}
+
+const hextets = (parts: string[]) => parts.reduce((n, part) => n + (part.includes('.') ? 2 : 1), 0)
+
+/**
+ * The key an address is counted under (security audit M6, 17.12.2026). An IPv4 address is
+ * itself. An IPv6 address is its first 64 bits: one home or one server has all of a /64, so
+ * counting each address alone would give it 2⁶⁴ tries. An IPv4 address written as IPv6
+ * («::ffff:192.0.2.1») is the IPv4 one.
+ */
+export function addressKey(address: string): string {
+  const value = address
+    .trim()
+    .toLowerCase()
+    .replace(/^\[|\]$/g, '')
+    .replace(/%.*$/, '')
+  const mapped = /^(?:0{0,4}:){0,5}:?ffff:(\d{1,3}(?:\.\d{1,3}){3})$/.exec(value)
+  if (mapped) return mapped[1]!
+  if (!value.includes(':')) return value
+  const halves = value.split('::')
+  if (halves.length > 2) return value
+  const head = halves[0] ? halves[0].split(':') : []
+  const tail = halves[1] ? halves[1].split(':') : []
+  const gap = halves.length === 2 ? Math.max(8 - hextets(head) - hextets(tail), 0) : 0
+  const full = [...head, ...Array<string>(gap).fill('0'), ...tail]
+  return `${full
+    .slice(0, 4)
+    .map((part) => (parseInt(part, 16) || 0).toString(16))
+    .join(':')}::/64`
 }
