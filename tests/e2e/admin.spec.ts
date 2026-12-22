@@ -526,7 +526,7 @@ test('a programme’s sections are named rows, added from a grouped drawer', asy
   await logIn(page)
   const programmes = (await (
     await page.request.get('/api/programs?where[type][equals]=language&limit=1&depth=0&draft=true')
-  ).json()) as { docs: { id: number }[] }
+  ).json()) as { docs: { id: number; audience?: string }[] }
   test.skip(programmes.docs.length === 0, 'No language programme in this database.')
   await page.goto(`/admin/collections/programs/${programmes.docs[0].id}`)
   const tabs = page.locator('.tabs-field__tabs').first().getByRole('button')
@@ -534,6 +534,8 @@ test('a programme’s sections are named rows, added from a grouped drawer', asy
     'Начало на страницата',
     'Курсове',
     'Тетрадката',
+    // The free level test, on an adults' programme only (v0.98.0).
+    ...(programmes.docs[0].audience === 'adults' ? ['Тест за входно ниво'] : []),
     'Секции',
     'SEO и адрес',
   ])

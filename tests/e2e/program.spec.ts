@@ -107,26 +107,41 @@ test.describe('English for adults', () => {
   })
 
   test('the level test’s ticket is the stub on top on a phone, side by side from 768px', async ({
-    page,
+    browser,
   }) => {
     for (const width of [390, 768, 1024]) {
-      await page.setViewportSize({ width, height: 900 })
-      await page.goto(`${adults}#${anchors.levelTest}`)
+      // Still: no landing motion while the boxes are read.
+      const page = await browser.newPage({
+        viewport: { width, height: 900 },
+        reducedMotion: 'reduce',
+      })
+      await page.goto(adults)
       const ticket = page.locator(`#${anchors.levelTest}`)
-      const sticker = await ticket.locator('img').first().boundingBox()
-      const title = await ticket.getByRole('heading', { level: 3 }).boundingBox()
-      const button = await ticket.getByRole('link').boundingBox()
-      const box = await ticket.boundingBox()
+      await ticket.scrollIntoViewIfNeeded()
+      // All boxes in one read, relative to the ticket, so a scroll between them can't skew them.
+      const boxes = await ticket.evaluate((element) => {
+        const origin = element.getBoundingClientRect()
+        const at = (selector: string) => {
+          const r = element.querySelector(selector)!.getBoundingClientRect()
+          return { x: r.x - origin.x, y: r.y - origin.y, width: r.width, height: r.height }
+        }
+        return {
+          ticket: { width: origin.width },
+          sticker: at('img'),
+          title: at('h3'),
+          button: at('a'),
+          overflow: document.documentElement.scrollWidth > window.innerWidth,
+        }
+      })
       if (width < 768) {
-        expect(sticker!.y + sticker!.height).toBeLessThan(title!.y)
+        expect(boxes.sticker.y + boxes.sticker.height).toBeLessThan(boxes.title.y)
         // The button the full width of the text column (24px each side).
-        expect(Math.abs(button!.width - (box!.width - 48))).toBeLessThan(2)
+        expect(Math.abs(boxes.button.width - (boxes.ticket.width - 48))).toBeLessThan(2)
       } else {
-        expect(sticker!.x + sticker!.width).toBeLessThan(title!.x)
+        expect(boxes.sticker.x + boxes.sticker.width).toBeLessThan(boxes.title.x)
       }
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-      ).toBe(true)
+      expect(boxes.overflow).toBe(false)
+      await page.close()
     }
   })
 
