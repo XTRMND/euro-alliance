@@ -448,6 +448,20 @@
       "adults": "For foreigners"
     }
   },
+  "levelTest": {
+    "tag": "Free",
+    "kicker": "Entry-level test · for adults",
+    "title": "Free testing and placement of your starting level",
+    "language": "{language}",
+    "levels": "levels {from} to {to}",
+    "level": "level {level}",
+    "online": "online",
+    "start": "Start the test",
+    "opensIn": "Opens in Google Forms",
+    "questions": "{count, plural, one {question} other {questions}}",
+    "unsure": "Not sure of your level?",
+    "link": "Free entry-level test"
+  },
   "translationLists": {
     "count": {
       "topics": "{count, plural, one {topic} other {topics}}",

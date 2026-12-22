@@ -8,6 +8,31 @@ const state = (page: import('@playwright/test').Page, name: string) =>
   page.getByRole('region', { name, exact: true })
 
 test.describe('course states (dev gallery)', () => {
+  test('an adults’ course with a free level test has its link under the stub (Trello #81)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(devRoutes.course)
+    const section = state(page, 'Тест за входно ниво')
+
+    await expect(section.getByText('Не сте сигурни за нивото си?')).toBeVisible()
+    const link = section.getByRole('link', {
+      name: 'Безплатен тест за входно ниво (отваря се в нов прозорец)',
+    })
+    await expect(link).toHaveAttribute('href', 'https://forms.gle/dev-test-form')
+    await expect(link).toHaveAttribute('target', '_blank')
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+
+    // From 1024px the stub is the ticket's right 330px: the link starts where it does, 28px under.
+    const ticket = await section.locator(':scope > div > div').first().boundingBox()
+    const row = await section
+      .getByText('Не сте сигурни за нивото си?')
+      .locator('xpath=../..')
+      .boundingBox()
+    expect(Math.abs(row!.x - (ticket!.x + ticket!.width - 330))).toBeLessThan(2)
+    expect(Math.abs(row!.y - (ticket!.y + ticket!.height + 28))).toBeLessThan(2)
+  })
+
   test('a promotion shows the regular price struck through', async ({ page }) => {
     await page.goto(devRoutes.course)
     const ticket = state(page, 'Промоция')

@@ -40,6 +40,8 @@ import { AboutSection } from '@/components/professions/AboutSection'
 import { Notebook } from '@/components/professions/Notebook'
 import { FormatsBoard } from './FormatsBoard'
 import { StepsWindow } from './VoucherIsland'
+import { LevelTestTicket } from '@/components/level-test/LevelTestTicket'
+import type { LevelTest } from '@/lib/level-test'
 
 // A program page's sections, from its blocks (docs/cms-schema.md, Programs). Each is a paper
 // section with its heading; a section with nothing to show isn't rendered. A section with an
@@ -47,6 +49,9 @@ import { StepsWindow } from './VoucherIsland'
 // section is always `#sertifikati`, where the homepage's «Изпити и сертификати» card links.
 
 type Section = NonNullable<Program['sections']>[number]
+
+/** An adults' language programme's free test (Trello #81): its ticket under the systems. */
+type LevelTestSlot = { test: LevelTest; language: string } | null
 
 const tilts = [1.2, -0.8, 0.6, -1]
 const objects = <T,>(values: (number | T)[] | null | undefined) =>
@@ -267,11 +272,13 @@ function SectionContent({
   index,
   sticker,
   wideNotebook,
+  levelTest,
 }: {
   section: Section
   index: number
   sticker?: StickerTopic | null
   wideNotebook: boolean
+  levelTest?: LevelTestSlot
 }) {
   const id = `section-${index}`
   switch (section.blockType) {
@@ -317,10 +324,16 @@ function SectionContent({
               />
             ))}
           </div>
-          {href && section.link?.label && (
-            <Button href={href} variant="link" className={styles.after}>
-              {section.link.label}
-            </Button>
+          {/* The free test's ticket takes the place of the section's text link (Trello #81). */}
+          {section.blockType === 'textbookSystems' && levelTest ? (
+            <LevelTestTicket test={levelTest.test} language={levelTest.language} />
+          ) : (
+            href &&
+            section.link?.label && (
+              <Button href={href} variant="link" className={styles.after}>
+                {section.link.label}
+              </Button>
+            )
           )}
         </Wrap>
       )
@@ -546,13 +559,20 @@ export function ProgramSections({
   sections,
   sticker,
   wideNotebook = false,
+  levelTest = null,
 }: {
   sections: Program['sections']
   /** The programme's sticker (its hero's), for a notebook's corner. */
   sticker?: StickerTopic | null
   /** A notebook section is the wide sheet across the page. */
   wideNotebook?: boolean
+  /** The free entry-level test, on an adults' language page that has one. */
+  levelTest?: LevelTestSlot
 }) {
+  // Under the first systems section only: the ticket has the page's one `#vhoden-test`.
+  const systemsIndex = (sections ?? []).findIndex(
+    (section) => section.blockType === 'textbookSystems',
+  )
   return (
     <>
       {(sections ?? []).map((section, i) => (
@@ -562,6 +582,7 @@ export function ProgramSections({
           index={i}
           sticker={sticker}
           wideNotebook={wideNotebook}
+          levelTest={i === systemsIndex ? levelTest : null}
         />
       ))}
     </>

@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/Button'
 import {
   getAllCourses,
   getCourse,
+  getLanguageProgram,
   getOffices,
   getProfession,
   getProgram,
@@ -57,6 +58,9 @@ import { levelText } from '@/lib/course-levels'
 import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
 import { scheduleText } from '@/lib/group-schedule'
 import { scheduleWords } from '@/lib/schedule-words'
+import { WithLevelTest } from '@/components/level-test/LevelTestLink'
+import { levelTestLanguage, levelTestOf } from '@/lib/level-test'
+import { hasLanguagePage } from '@/lib/programs'
 
 // Course (81:1226 / 117:895), in the states of board 126:1940 (src/lib/course-state.ts), with
 // «Запишете се» (91:1462): the contact wizard at Step 2 with the course chosen; «Попитайте за
@@ -111,15 +115,23 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
   // and the same «Още по професията» card at the foot, in place of «Подобни курсове».
   const parentType =
     course.category === 'computer' || course.category === 'teachers' ? course.category : null
-  const [related, offices, t, tp, professionPage, allCourses, parentProgram] = await Promise.all([
-    profession ? [] : getRelatedCourses(course),
-    getOffices(),
-    getTranslations(),
-    getTranslations('course.profession'),
-    profession?.slug ? getProfession(profession.slug) : null,
-    profession ? getAllCourses() : [],
-    parentType ? getProgram(parentType) : null,
-  ])
+  // An adults' language course links to its programme's free test (Trello #81), unless it's
+  // «Валидиране на знания», whose test is the exam.
+  const adultsLanguage = levelTestLanguage(course)
+  const testLanguage =
+    adultsLanguage && hasLanguagePage(adultsLanguage, 'adults') ? adultsLanguage : null
+  const [related, offices, t, tp, professionPage, allCourses, parentProgram, languageProgram] =
+    await Promise.all([
+      profession ? [] : getRelatedCourses(course),
+      getOffices(),
+      getTranslations(),
+      getTranslations('course.profession'),
+      profession?.slug ? getProfession(profession.slug) : null,
+      profession ? getAllCourses() : [],
+      parentType ? getProgram(parentType) : null,
+      testLanguage ? getLanguageProgram(testLanguage, 'adults') : null,
+    ])
+  const levelTest = levelTestOf(languageProgram)
   const today = startOfTodayInSofia()
   const state = courseState(course, today)
   // A profession's course without a group still takes enrolments (577:5851, 577:6263: «Следваща
@@ -273,6 +285,19 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
       />
     )
 
+  const details = (
+    <CourseDetails
+      course={course}
+      state={state}
+      paused={paused}
+      participants={[audience, course.audienceNote].filter(Boolean).join(' ') || undefined}
+      format={format || undefined}
+      levelCheckHref={levelCheckHref}
+      action={enrol(undefined, true)}
+      profession={professionFacts || undefined}
+    />
+  )
+
   return (
     <>
       {!paused && <JsonLd data={courseLd(course, today)} />}
@@ -326,16 +351,13 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
         }
       />
       <div className={styles.content}>
-        <CourseDetails
-          course={course}
-          state={state}
-          paused={paused}
-          participants={[audience, course.audienceNote].filter(Boolean).join(' ') || undefined}
-          format={format || undefined}
-          levelCheckHref={levelCheckHref}
-          action={enrol(undefined, true)}
-          profession={professionFacts || undefined}
-        />
+        {levelTest && testLanguage ? (
+          <WithLevelTest href={levelTest.formUrl} language={testLanguage}>
+            {details}
+          </WithLevelTest>
+        ) : (
+          details
+        )}
         {paused && (
           <CourseNotice
             id={notifyAnchor}

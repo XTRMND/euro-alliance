@@ -79,3 +79,33 @@ test('withdrawing statistics stops GA', async ({ page }) => {
     ),
   ).toBe(true)
 })
+
+// The free entry-level test (Trello #81): its button opens the Google Form in a new tab, and
+// reports `level_test_click` only with statistics consent.
+const levelTest = async (page: Page, choice: 'Само задължителни' | 'Приеми всички') => {
+  await page
+    .context()
+    .route('https://docs.google.com/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<title>Form</title>' }),
+    )
+  await page.goto(routes.languageProgram('english', 'adults'))
+  await banner(page).getByRole('button', { name: choice }).click()
+  const button = page.locator('#vhoden-test').getByRole('link', { name: /^Започнете теста/ })
+  const [popup] = await Promise.all([page.waitForEvent('popup'), button.click()])
+  expect(popup.url()).toMatch(/^https:\/\/docs\.google\.com\/forms\//)
+  await popup.close()
+}
+
+test('the level test’s button reports nothing without statistics consent', async ({ page }) => {
+  await levelTest(page, 'Само задължителни')
+  expect((await layer(page)).filter(([, name]) => name === 'level_test_click')).toEqual([])
+})
+
+test('with statistics consent the level test’s button reports its language and place', async ({
+  page,
+}) => {
+  await levelTest(page, 'Приеми всички')
+  await expect
+    .poll(async () => (await layer(page)).find(([, name]) => name === 'level_test_click'))
+    .toEqual(['event', 'level_test_click', { language: 'english', source: 'programme' }])
+})

@@ -14,6 +14,7 @@ import {
   languageFromSegment,
   otherAudience,
 } from '@/lib/programs'
+import { levelTestOf } from '@/lib/level-test'
 import { routes } from '@/lib/routes'
 import { pageMetadata } from '@/lib/seo'
 
@@ -51,6 +52,8 @@ export default async function LanguageProgramPage({ params }: Params) {
 
   const [upcoming, t] = await Promise.all([loadUpcoming(program), getTranslations()])
   const other = otherAudience(language, audience)
+  // The free entry-level test (Trello #81): adults' pages whose record has a form.
+  const test = levelTestOf(program)
 
   return (
     <>
@@ -86,7 +89,7 @@ export default async function LanguageProgramPage({ params }: Params) {
         actions={<ProgramActions program={program} upcoming={upcoming} />}
       />
       <UpcomingCourses program={program} upcoming={upcoming} />
-      <ProgramSections sections={program.sections} />
+      <ProgramSections sections={program.sections} levelTest={test ? { test, language } : null} />
       <InquiryBand />
     </>
   )

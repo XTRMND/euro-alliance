@@ -448,6 +448,20 @@
       "adults": "За чужденци"
     }
   },
+  "levelTest": {
+    "tag": "Безплатно",
+    "kicker": "Тест за входно ниво · за възрастни",
+    "title": "Безплатно тестване и определяне на входно ниво",
+    "language": "{language} език",
+    "levels": "нива от {from} до {to}",
+    "level": "ниво {level}",
+    "online": "онлайн",
+    "start": "Започнете теста",
+    "opensIn": "Отваря се в Google Формуляри",
+    "questions": "{count, plural, one {въпрос} other {въпроса}}",
+    "unsure": "Не сте сигурни за нивото си?",
+    "link": "Безплатен тест за входно ниво"
+  },
   "translationLists": {
     "count": {
       "topics": "{count, plural, one {тематика} other {тематики}}",
