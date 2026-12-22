@@ -68,6 +68,12 @@ export type LanguagePageFixture = {
   audience: Audience
   oldUrl: string
   hero: { heading: string; highlight?: string | null; lead?: string | null }
+  /** «Първи думи»: Figma's three English phrases in the page's language (v0.100.0). */
+  notebook: {
+    title: string
+    highlight?: number | null
+    phrases: { phrase: string; translation: string }[]
+  } | null
   features: { title: string; text?: string | null }[] | null
   systemsBlock: { heading: string; lead?: string | null; linkLabel?: string | null } | null
   systems:
