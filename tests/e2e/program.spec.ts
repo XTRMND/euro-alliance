@@ -51,14 +51,20 @@ test.describe('English for adults', () => {
       'href',
       /^\/contact-us/,
     )
+    // Without a course of its own, to «Езикови курсове», which lists the languages (v0.99.0).
     await expect(page.getByRole('link', { name: 'Виж предстоящите курсове' })).toHaveAttribute(
       'href',
-      /^\/courses\?.*ezik=angliyski/,
+      routes.courses(),
     )
-    await expect(page.getByRole('link', { name: 'Направи входния тест' })).toHaveAttribute(
-      'href',
-      routes.contact('test-za-nivo'),
-    )
+    // The free test's ticket is on this page: the hero's and the FAQ's links lead to it, in the
+    // page (v0.99.0), where they opened the wizard's «Тест за ниво».
+    const hero = page.getByRole('link', { name: 'Направи входния тест' })
+    await expect(hero).toHaveAttribute('href', `#${anchors.levelTest}`)
+    await expect(
+      page.getByRole('link', { name: 'безплатния входен тест', exact: true }),
+    ).toHaveAttribute('href', `#${anchors.levelTest}`)
+    await hero.click()
+    await expect(page.locator(`#${anchors.levelTest}`)).toBeInViewport()
   })
 
   test('shows the textbook systems and the certificates under their anchor', async ({ page }) => {
@@ -153,6 +159,10 @@ test.describe('English for adults', () => {
     ).toBeVisible()
     await expect(page.locator(`#${anchors.levelTest}`)).toHaveCount(0)
     await expect(page.getByText('Тест за входно ниво · за възрастни')).toHaveCount(0)
+    // Without the ticket the FAQ's link still opens the wizard's «Тест за ниво».
+    await expect(
+      page.getByRole('link', { name: 'безплатния входен тест', exact: true }),
+    ).toHaveAttribute('href', routes.contact('test-za-nivo'))
   })
 
   test('the FAQ starts with the first answer open and toggles each one', async ({ page }) => {

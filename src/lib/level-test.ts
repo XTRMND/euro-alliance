@@ -93,3 +93,16 @@ export function levelTestLanguage<L extends string>(course: {
     ? course.language
     : null
 }
+
+/**
+ * The test whose ticket a programme's page shows: one with a form (`levelTestOf`) and a section
+ * of systems to hold it. On such a page the wizard's «Тест за ниво» links lead to the ticket.
+ */
+export function levelTestTicketOf(
+  program: (ProgramLike & { sections?: { blockType: string }[] | null }) | null | undefined,
+): LevelTest | null {
+  const test = levelTestOf(program)
+  return test && program?.sections?.some((section) => section.blockType === 'textbookSystems')
+    ? test
+    : null
+}

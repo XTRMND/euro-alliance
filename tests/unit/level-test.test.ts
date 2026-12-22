@@ -4,6 +4,7 @@ import {
   isLevelTestUrl,
   levelTestLanguage,
   levelTestOf,
+  levelTestTicketOf,
 } from '@/lib/level-test'
 import { levelTests } from '@/seed/level-tests'
 
@@ -105,5 +106,31 @@ describe('levelTestLanguage', () => {
       levelTestLanguage({ audience: 'adults', language: 'english', cardTag: 'validation' }),
     ).toBeNull()
     expect(levelTestLanguage({ audience: 'adults', language: null })).toBeNull()
+  })
+})
+
+describe('levelTestTicketOf', () => {
+  const adults = {
+    type: 'language',
+    audience: 'adults',
+    levelTest: { formUrl: levelTests.english.formUrl },
+  }
+
+  it('is the test when the page has systems to put the ticket under', () => {
+    expect(
+      levelTestTicketOf({ ...adults, sections: [{ blockType: 'textbookSystems' }] })?.formUrl,
+    ).toBe(levelTests.english.formUrl)
+  })
+
+  it('is nothing without a systems section, or without a test', () => {
+    expect(levelTestTicketOf({ ...adults, sections: [{ blockType: 'faq' }] })).toBeNull()
+    expect(levelTestTicketOf({ ...adults, sections: null })).toBeNull()
+    expect(
+      levelTestTicketOf({
+        ...adults,
+        audience: 'students',
+        sections: [{ blockType: 'textbookSystems' }],
+      }),
+    ).toBeNull()
   })
 })

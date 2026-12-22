@@ -1,4 +1,6 @@
+import type { LanguagePageInfo } from '@/lib/cms'
 import type { CourseGroup, SiteCourse } from '@/lib/course-state'
+import { audiences, hasLanguagePage } from '@/lib/routes'
 import type { Price, Profession } from '@/payload-types'
 
 // Obviously fake courses and professions (year 2099) for the two listings' dev pages (Trello #39):
@@ -86,6 +88,25 @@ export const devLanguageCourses: SiteCourse[] = [
 ]
 
 export const devLanguages = ['english', 'german', 'bulgarian'] as const
+
+/** Their pages, each audience's, with fake forms for the adults' English and German tests. */
+export const devLanguagePages: LanguagePageInfo[] = devLanguages.flatMap((language) =>
+  audiences
+    .filter((audience) => hasLanguagePage(language, audience))
+    .map((audience) => ({
+      language,
+      audience,
+      levelTest:
+        audience === 'adults' && language !== 'bulgarian'
+          ? {
+              formUrl: `https://forms.gle/dev-test-${language}`,
+              levelFrom: 'A1' as const,
+              levelTo: language === 'english' ? ('B2' as const) : ('B1' as const),
+              questions: 100,
+            }
+          : null,
+    })),
+)
 
 export const devProfessions = [
   {

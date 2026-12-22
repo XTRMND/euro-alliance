@@ -40,8 +40,9 @@ import { AboutSection } from '@/components/professions/AboutSection'
 import { Notebook } from '@/components/professions/Notebook'
 import { FormatsBoard } from './FormatsBoard'
 import { StepsWindow } from './VoucherIsland'
-import { LevelTestTicket } from '@/components/level-test/LevelTestTicket'
-import type { LevelTest } from '@/lib/level-test'
+import { LevelTestTicket, type LevelTestSlot } from '@/components/level-test/LevelTestTicket'
+import { destinations } from '@/lib/destinations'
+import { retargetLinks } from '@/lib/rich-text-links'
 
 // A program page's sections, from its blocks (docs/cms-schema.md, Programs). Each is a paper
 // section with its heading; a section with nothing to show isn't rendered. A section with an
@@ -49,9 +50,6 @@ import type { LevelTest } from '@/lib/level-test'
 // section is always `#sertifikati`, where the homepage's «Изпити и сертификати» card links.
 
 type Section = NonNullable<Program['sections']>[number]
-
-/** An adults' language programme's free test (Trello #81): its ticket under the systems. */
-type LevelTestSlot = { test: LevelTest; language: string } | null
 
 const tilts = [1.2, -0.8, 0.6, -1]
 const objects = <T,>(values: (number | T)[] | null | undefined) =>
@@ -273,14 +271,20 @@ function SectionContent({
   sticker,
   wideNotebook,
   levelTest,
+  ticket,
 }: {
   section: Section
   index: number
   sticker?: StickerTopic | null
   wideNotebook: boolean
-  levelTest?: LevelTestSlot
+  /** The free test's ticket, under this section (the page's first systems section). */
+  levelTest?: LevelTestSlot | null
+  /** The page has the ticket: a text's link to the wizard's «Тест за ниво» leads to it instead. */
+  ticket: boolean
 }) {
   const id = `section-${index}`
+  const text = <T,>(data: T): T =>
+    ticket ? retargetLinks(data, destinations.levelTest.href, `#${anchors.levelTest}`) : data
   switch (section.blockType) {
     case 'features': {
       const items = section.items ?? []
@@ -326,7 +330,7 @@ function SectionContent({
           </div>
           {/* The free test's ticket takes the place of the section's text link (Trello #81). */}
           {section.blockType === 'textbookSystems' && levelTest ? (
-            <LevelTestTicket test={levelTest.test} language={levelTest.language} />
+            <LevelTestTicket tests={[levelTest]} source="programme" />
           ) : (
             href &&
             section.link?.label && (
@@ -420,7 +424,7 @@ function SectionContent({
           <FaqList
             items={items.map((item) => ({
               question: item.question,
-              answer: <RichText data={item.answer} disableContainer />,
+              answer: <RichText data={text(item.answer)} disableContainer />,
             }))}
           />
         </Wrap>
@@ -546,7 +550,7 @@ function SectionContent({
         <Wrap section={section} id={id}>
           <Head section={section} id={id} />
           <div className={styles.prose}>
-            <RichText data={section.body} disableContainer />
+            <RichText data={text(section.body)} disableContainer />
           </div>
         </Wrap>
       )
@@ -567,7 +571,7 @@ export function ProgramSections({
   /** A notebook section is the wide sheet across the page. */
   wideNotebook?: boolean
   /** The free entry-level test, on an adults' language page that has one. */
-  levelTest?: LevelTestSlot
+  levelTest?: LevelTestSlot | null
 }) {
   // Under the first systems section only: the ticket has the page's one `#vhoden-test`.
   const systemsIndex = (sections ?? []).findIndex(
@@ -583,6 +587,7 @@ export function ProgramSections({
           sticker={sticker}
           wideNotebook={wideNotebook}
           levelTest={i === systemsIndex ? levelTest : null}
+          ticket={Boolean(levelTest) && systemsIndex >= 0}
         />
       ))}
     </>

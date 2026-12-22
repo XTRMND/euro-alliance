@@ -7,7 +7,7 @@ import { aboutSections, routes } from './routes'
 
 export const destinations = {
   courses: { label: 'Курсове', href: routes.courses() },
-  /** On a language page: its own upcoming courses, or the listing filtered to the language. */
+  /** On a language page: its own upcoming courses, or «Езикови курсове» when it has none. */
   languageCourses: { label: 'Курсове: езици', href: routes.courses() },
   languagesStudents: {
     label: 'Езици за ученици',

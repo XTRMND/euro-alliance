@@ -89,6 +89,15 @@
   color: var(--color-text-muted);
 }
 
+/* Several languages (1080:324): a language a line on a phone; one line from 768px (1080:280). */
+.part {
+  display: block;
+}
+
+.separator {
+  display: none;
+}
+
 .actions {
   display: flex;
   flex-direction: column;
@@ -162,6 +171,11 @@
 
   .button {
     width: auto;
+  }
+
+  .part,
+  .separator {
+    display: inline;
   }
 
   .bubble {

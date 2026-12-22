@@ -1,6 +1,7 @@
 import { type CourseFilters, emptyCourseFilters } from './course-filters'
 import { hrefOf } from './destinations'
 import {
+  anchors,
   type Audience,
   audienceSegments,
   hasLanguagePage,
@@ -78,8 +79,9 @@ export function programCourseFilters(program: {
 
 /**
  * Where «Всички … курсове» under a programme's courses goes (Trello #39): a language page's to
- * «Езици» on its audience and language (or to all of it), Vouchers' to the «С ваучер» tab, the
- * farmers' to «Професии». The other programmes have no listing of their own beyond the page.
+ * «Езикови курсове» when it says «Всички езикови курсове», the farmers' to «Професии». The other
+ * programmes have no listing of their own beyond the page (the vouchers' «С ваучер» tab went with
+ * v0.99.0).
  */
 export function programListing(program: {
   type: ProgramType
@@ -89,14 +91,9 @@ export function programListing(program: {
 }): string | null {
   switch (program.type) {
     case 'language':
-      return program.upcoming?.linkScope === 'languages'
-        ? routes.courses()
-        : routes.courses({
-            tab: program.audience ?? undefined,
-            language: program.language ?? undefined,
-          })
-    case 'vouchers':
-      return routes.courses({ tab: 'voucher' })
+      // «Езикови курсове» lists languages, not their courses, since v0.99.0: a language's own
+      // courses are all on its page, so only «Всички езикови курсове» (`linkScope`) leads there.
+      return program.upcoming?.linkScope === 'languages' ? routes.courses() : null
     case 'farmers':
     case 'vocational':
       return routes.professions()
@@ -117,8 +114,11 @@ export function programCtaHref(
   upcoming: { shown: boolean; listing: string | null },
   /** Anchors of sections the page doesn't show: a button to one has no destination. */
   hidden: string[] = [],
+  /** The page has the free test's ticket: «Входен тест (запитване)» leads to it (Trello #81). */
+  levelTestTicket = false,
 ): string | undefined {
   if (cta.anchor) return hidden.includes(cta.anchor) ? undefined : `#${cta.anchor}`
+  if (cta.destination === 'levelTest' && levelTestTicket) return `#${anchors.levelTest}`
   if (cta.destination === 'languageCourses') {
     return upcoming.shown ? `#${upcomingId}` : (upcoming.listing ?? routes.courses())
   }

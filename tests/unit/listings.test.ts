@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { devLanguageCourses, devProfessionCourses } from '@/lib/dev-listing'
+import { devLanguageCourses, devLanguagePages, devProfessionCourses } from '@/lib/dev-listing'
 import {
   languageListing,
+  languageListingMove,
+  languageOverview,
   languageQuery,
   legacyCategoryTarget,
   listingPageSize,
@@ -11,8 +13,8 @@ import {
 } from '@/lib/listings'
 import { routes } from '@/lib/routes'
 
-// «Езици» (Trello #39) on the dev pages' fake courses (year 2099), and «Професионално обучение»
-// (Trello #67) on obviously fake professions.
+// «Езикови курсове» (Trello #39; the languages since v0.99.0) on the dev pages' fake courses (year
+// 2099) and pages, and «Професионално обучение» (Trello #67) on obviously fake professions.
 
 const today = '2099-01-01T00:00:00.000Z'
 const titles = (docs: { title: string }[]) => docs.map((doc) => doc.title)
@@ -31,8 +33,9 @@ describe('«Езици» in the address', () => {
     })
     // An old link with its category: the audience still picks the tab.
     expect(parseLanguageFilters({ kategoria: 'ezitsi', auditoria: 'vazrastni' }).tab).toBe('adults')
-    expect(parseLanguageFilters({ finansirane: 'vaucher' }).tab).toBe('voucher')
-    expect(parseLanguageFilters({ format: 'onlayn' }).tab).toBe('online')
+    // «С ваучер» and «Онлайн» went with v0.99.0 (languageListingMove).
+    expect(parseLanguageFilters({ finansirane: 'vaucher' }).tab).toBe('all')
+    expect(parseLanguageFilters({ format: 'onlayn' }).tab).toBe('all')
     expect(parseLanguageFilters({ kategoria: 'izpiti-i-sertifikati' }).tab).toBe('exams')
     expect(
       parseLanguageFilters({ ezik: 'klingonski', sortirane: 'tsena', pokazani: '13' }),
@@ -50,11 +53,14 @@ describe('«Езици» in the address', () => {
     expect(languageQuery({ tab: 'students', chip: 'english' })).toBe(
       '?auditoria=uchenitsi&ezik=angliyski',
     )
-    expect(languageQuery({ tab: 'voucher', sort: 'price', shown: 24 })).toBe(
-      '?finansirane=vaucher&sortirane=tsena&pokazani=24',
+    expect(languageQuery({ tab: 'exams', sort: 'price', shown: 24 })).toBe(
+      '?kategoria=izpiti-i-sertifikati&sortirane=tsena&pokazani=24',
     )
     expect(routes.courses({ tab: 'exams' })).toBe('/courses?kategoria=izpiti-i-sertifikati')
-    for (const query of ['?auditoria=vazrastni&ezik=nemski', '?format=onlayn&sortirane=tsena']) {
+    for (const query of [
+      '?auditoria=vazrastni&ezik=nemski',
+      '?kategoria=izpiti-i-sertifikati&sortirane=tsena',
+    ]) {
       const params = Object.fromEntries(new URLSearchParams(query))
       expect(languageQuery(parseLanguageFilters(params))).toBe(query)
     }
@@ -80,71 +86,124 @@ describe('«Езици» in the address', () => {
   })
 })
 
-describe('«Езици»', () => {
+describe('«Езикови курсове»’s old views', () => {
+  it('send «С ваучер» to its page, and a language to its page on the tab’s audience', () => {
+    const move = (query: Record<string, string>) => languageListingMove(query, devLanguagePages)
+    expect(move({ finansirane: 'vaucher' })).toBe(routes.vouchers())
+    expect(move({ ezik: 'nemski' })).toBe(routes.languageProgram('german', 'adults'))
+    expect(move({ ezik: 'angliyski', auditoria: 'uchenitsi' })).toBe(
+      routes.languageProgram('english', 'students'),
+    )
+    // A language without a page stays on the listing, as do «Онлайн» and «Изпити» with a language.
+    expect(move({ ezik: 'frenski' })).toBeNull()
+    expect(move({ format: 'onlayn' })).toBeNull()
+    expect(move({ kategoria: 'izpiti-i-sertifikati', ezik: 'angliyski' })).toBeNull()
+    expect(move({})).toBeNull()
+  })
+})
+
+describe('«Езикови курсове»: the languages', () => {
+  const view = (tab: 'all' | 'students' | 'adults', pages = devLanguagePages) =>
+    languageOverview(devLanguageCourses, pages, tab, today)
+
+  it('gives a card to each language with a course happening, in the frame’s order', () => {
+    expect(view('all').cards).toEqual([
+      {
+        language: 'english',
+        page: { language: 'english', audience: 'adults', levelTest: expect.anything() },
+        audiences: ['adults', 'students'],
+        courses: 2,
+      },
+      {
+        language: 'german',
+        page: { language: 'german', audience: 'adults', levelTest: expect.anything() },
+        audiences: ['adults'],
+        courses: 1,
+      },
+      // Students only: the card opens their page.
+      {
+        language: 'bulgarian',
+        page: { language: 'bulgarian', audience: 'students', levelTest: null },
+        audiences: ['students'],
+        courses: 1,
+      },
+    ])
+  })
+
+  it('narrows the cards to a tab’s audience, the card opening that audience’s page', () => {
+    expect(view('students').cards.map((card) => [card.language, card.page.audience])).toEqual([
+      ['english', 'students'],
+      ['bulgarian', 'students'],
+    ])
+    expect(view('adults').cards.map((card) => [card.language, card.courses])).toEqual([
+      ['english', 1],
+      ['german', 1],
+    ])
+  })
+
+  it('counts a course only where its language has a page for its audience', () => {
+    const withoutStudents = devLanguagePages.filter(
+      (page) => !(page.language === 'english' && page.audience === 'students'),
+    )
+    expect(view('all', withoutStudents).cards[0]).toMatchObject({
+      language: 'english',
+      audiences: ['adults'],
+      courses: 1,
+    })
+    expect(view('students', withoutStudents).cards.map((card) => card.language)).toEqual([
+      'bulgarian',
+    ])
+  })
+
+  it('leaves out a course that isn’t happening, and the other programmes’ courses', () => {
+    expect(view('all').cards.map((card) => card.language)).not.toContain('french')
+    expect(languageOverview(devProfessionCourses, devLanguagePages, 'all', today).cards).toEqual([])
+  })
+
+  it('lists every language page by audience, adults first, whatever the tab', () => {
+    const columns = (tab: 'all' | 'students') =>
+      view(tab).columns.map((column) => [
+        column.audience,
+        column.pages.map((page) => page.language),
+      ])
+    const expected = [
+      ['adults', ['english', 'german', 'bulgarian']],
+      ['students', ['english', 'german', 'bulgarian']],
+    ]
+    expect(columns('all')).toEqual(expected)
+    expect(columns('students')).toEqual(expected)
+  })
+})
+
+describe('«Изпити и сертификати»', () => {
   const list = (params: Record<string, string>) =>
-    languageListing(devLanguageCourses, parseLanguageFilters(params), today)
+    languageListing(
+      devLanguageCourses,
+      parseLanguageFilters({ kategoria: 'izpiti-i-sertifikati', ...params }),
+      today,
+    )
 
-  it('lists every language course, upcoming first, with the tabs and languages that show something', () => {
-    const all = list({})
-    expect(titles(all.docs)).toEqual([
-      'Тестов английски за ученици',
-      'Тестов английски B2',
-      'Тестов немски A1',
-      'Тестова подготовка за изпит',
-    ])
-    expect(all.total).toBe(4)
-    // «Изпити» has no tab until its link is open.
-    expect(all.tabs).toEqual(['all', 'students', 'adults', 'voucher', 'online'])
-    expect(all.chips).toEqual(['english', 'german', 'bulgarian'])
-  })
-
-  it('narrows by the tab and the language, and offers nothing that would be empty', () => {
-    const students = list({ auditoria: 'uchenitsi' })
-    expect(titles(students.docs)).toEqual([
-      'Тестов английски за ученици',
-      'Тестова подготовка за изпит',
-    ])
-    expect(students.chips).toEqual(['english', 'bulgarian'])
-
-    const german = list({ ezik: 'nemski' })
-    expect(titles(german.docs)).toEqual(['Тестов немски A1'])
-    expect(german.tabs).toEqual(['all', 'adults', 'voucher'])
-
-    expect(titles(list({ format: 'onlayn' }).docs)).toEqual(['Тестов английски B2'])
-    expect(titles(list({ finansirane: 'vaucher' }).docs)).toEqual(['Тестов немски A1'])
-  })
-
-  it('shows «Изпити» as a tab only while it’s open', () => {
-    const exams = list({ kategoria: 'izpiti-i-sertifikati' })
+  it('lists the exam courses, with the languages they’re in as chips', () => {
+    const exams = list({})
     expect(titles(exams.docs)).toEqual(['Тестова подготовка за изпит'])
-    expect(exams.tabs).toContain('exams')
+    expect(exams.chips).toEqual(['bulgarian'])
   })
 
-  it('keeps an open tab and language even when together they show nothing', () => {
-    const empty = list({ format: 'onlayn', ezik: 'nemski' })
+  it('keeps an open language even when it shows nothing', () => {
+    const empty = list({ ezik: 'nemski' })
     expect(empty.total).toBe(0)
-    expect(empty.tabs).toContain('online')
     expect(empty.chips).toContain('german')
   })
 
-  it('sorts by the lowest price, a course without one last', () => {
-    expect(titles(list({ sortirane: 'tsena' }).docs)).toEqual([
-      'Тестов немски A1',
-      'Тестов английски за ученици',
-      'Тестов английски B2',
-      'Тестова подготовка за изпит',
-    ])
-  })
-
-  it('leaves out a course that isn’t happening: no upcoming or running group', () => {
-    const all = list({})
-    expect(titles(all.docs)).not.toContain('Тестов френски без дата')
-    expect(all.chips).not.toContain('french')
-    expect(list({ ezik: 'frenski' }).total).toBe(0)
-  })
-
-  it('leaves out the other programmes’ courses', () => {
-    expect(languageListing(devProfessionCourses, parseLanguageFilters({}), today).total).toBe(0)
+  it('sorts by the lowest price and leaves out the other programmes’ courses', () => {
+    expect(list({ sortirane: 'tsena' }).total).toBe(1)
+    expect(
+      languageListing(
+        devProfessionCourses,
+        parseLanguageFilters({ kategoria: 'izpiti-i-sertifikati' }),
+        today,
+      ).total,
+    ).toBe(0)
   })
 })
 

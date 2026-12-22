@@ -3,15 +3,14 @@ import {
   type SiteCourse,
   compareCourses,
   courseState,
-  currentGroups,
   withStates,
 } from './course-state'
 import { hasProfession } from './professions'
 import {
+  type Audience,
   courseAudienceSegments,
   courseCategories,
   courseFilterValues,
-  courseFormatSegments,
   type Language,
   languageValues,
   languageViewQuery,
@@ -20,17 +19,19 @@ import {
   routes,
 } from './routes'
 
-// «Езици» (80:880 / 116:557, at /courses, Trello #39): tabs (one at a time) and a row of language
-// chips, a sort and «Покажи още», all in the address, so the server renders any view and the page
-// works without scripts. A tab or a chip that would show nothing isn't offered. «Професионално
-// обучение» (236:3667 / 249:3659, Trello #67) lists professions instead: professionsOverview.
+// «Езикови курсове» (at /courses): since v0.99.0 the languages, as «Професионално обучение»
+// (236:3667 / 249:3659, Trello #67) lists professions: a card for each language with a course
+// happening, and every language page in rows (languageOverview). Its audience tabs narrow the
+// cards. «Изпити и сертификати» is still the course listing of Trello #39 (80:880 / 116:557): a
+// row of language chips, a sort and «Покажи още», all in the address, so the server renders any
+// view and the page works without scripts. A tab or a chip that would show nothing isn't offered.
 
 export const listingPageSize = 12
 
 export type ListingSort = 'soonest' | 'price'
 
 /** «Изпити» has no tab of its own: it shows only while its old link (?kategoria=…) is open. */
-export const languageTabs = ['all', 'students', 'adults', 'voucher', 'online', 'exams'] as const
+export const languageTabs = ['all', 'students', 'adults', 'exams'] as const
 export type LanguageTab = (typeof languageTabs)[number]
 
 /** The language chips in the frame's order (621:6420): Bulgarian last. */
@@ -82,17 +83,47 @@ export function parseLanguageFilters(params: SearchParams): ListingFilters<Langu
       ? 'students'
       : audience.includes(courseAudienceSegments.adults)
         ? 'adults'
-        : all(params, queryParams.funding).includes(courseFilterValues.voucher)
-          ? 'voucher'
-          : all(params, queryParams.format).includes(courseFormatSegments.online)
-            ? 'online'
-            : 'all'
+        : 'all'
   const wanted = all(params, queryParams.language)
   return {
     tab,
     chip: languages.find((language) => wanted.includes(languageValues[language])),
     ...shared(params),
   }
+}
+
+/** A language's page in the listing: it has one for each audience it's taught to. */
+export type LanguagePage = { language: Language; audience: Audience }
+
+/**
+ * Where an old view of the listing has gone (v0.99.0): «С ваучер» to «Обучение с ваучери», which
+ * lists those courses, and a language (outside «Изпити и сертификати») to its page, on the tab's
+ * audience when it has one there. Null: the view is the listing's (an old «Онлайн» is «Всички»).
+ */
+export function languageListingMove(params: SearchParams, pages: LanguagePage[]): string | null {
+  if (all(params, queryParams.funding).includes(courseFilterValues.voucher))
+    return routes.vouchers()
+  const { tab, chip } = parseLanguageFilters(params)
+  if (tab === 'exams' || !chip) return null
+  const page = languagePageFor(chip as Language, tab, pages)
+  return page ? routes.languageProgram(page.language, page.audience as 'students') : null
+}
+
+/** A language's page for a tab: its audience's, else adults', else students'. */
+function languagePageFor(
+  language: Language,
+  tab: LanguageTab,
+  pages: LanguagePage[],
+  /** Audiences to prefer, in order, before the tab's default. */
+  prefer: Audience[] = [],
+): LanguagePage | undefined {
+  const order: Audience[] =
+    tab === 'students' || tab === 'adults' ? [tab] : [...prefer, 'adults', 'students']
+  for (const audience of order) {
+    const page = pages.find((p) => p.language === language && p.audience === audience)
+    if (page) return page
+  }
+  return undefined
 }
 
 /** The query of a listing's view, defaults left out. */
@@ -123,19 +154,11 @@ const professionId = (course: Pick<SiteCourse, 'profession'>) =>
 export const isLanguageCourse = (course: Pick<SiteCourse, 'category'>) =>
   course.category === 'languages'
 
-const languageTabMatches = (course: SiteCourse, tab: LanguageTab, today: string): boolean => {
+const languageTabMatches = (course: SiteCourse, tab: LanguageTab): boolean => {
   switch (tab) {
     case 'students':
     case 'adults':
       return course.audience === tab
-    case 'voucher':
-      return Boolean(course.voucherEligible)
-    case 'online':
-      // Its own format or one of its current groups', as the old listing's format filter.
-      return [
-        course.format,
-        ...currentGroups(course, today).map(({ group }) => group.format),
-      ].includes('online')
     case 'exams':
       return Boolean(course.examPrep)
     default:
@@ -174,7 +197,7 @@ export function languageListing<C extends SiteCourse>(
   const base = courses.filter(
     (course) => isLanguageCourse(course) && courseState(course, today).status !== 'none',
   )
-  const inTab = base.filter((course) => languageTabMatches(course, filters.tab, today))
+  const inTab = base.filter((course) => languageTabMatches(course, filters.tab))
   const inChip = filters.chip ? base.filter((course) => course.language === filters.chip) : base
   const matching = inTab.filter((course) => !filters.chip || course.language === filters.chip)
   const docs = sorted(matching, filters.sort, today)
@@ -185,13 +208,78 @@ export function languageListing<C extends SiteCourse>(
       (tab) =>
         tab === filters.tab ||
         // «Изпити» only while it's the open view.
-        (tab !== 'exams' && inChip.some((course) => languageTabMatches(course, tab, today))),
+        (tab !== 'exams' && inChip.some((course) => languageTabMatches(course, tab))),
     ),
     chips: chipLanguages.filter(
       (language) =>
         language === filters.chip || inTab.some((course) => course.language === language),
     ),
   }
+}
+
+/** The views of the languages' overview: the audience tabs («Изпити» is the course listing). */
+export type OverviewTab = Exclude<LanguageTab, 'exams'>
+
+/** A language with a course happening in the view: its card. */
+export type LanguageCard = {
+  language: Language
+  /** The page the card opens: the view's audience, else adults' when they have a course. */
+  page: LanguagePage
+  /** The audiences with a course, in the order of the page's switch (adults first). */
+  audiences: Audience[]
+  /** Its courses happening in the view. */
+  courses: number
+}
+
+export type LanguagesOverview = {
+  cards: LanguageCard[]
+  /** Every language page by audience, adults first, a column each («Всички езици»). */
+  columns: { audience: Audience; pages: LanguagePage[] }[]
+}
+
+const audienceOrder: Audience[] = ['adults', 'students']
+
+/**
+ * «Езикови курсове» (v0.99.0, the user: «it should work how the professions work»): a card for
+ * each language with a course happening (an upcoming or a running group), in the frame's order of
+ * the languages, counting its courses in the view; the audience tabs narrow the cards. A course
+ * counts only where its language has a page for its audience. Every language page, with a course
+ * or without, is a row under its audience, whatever the tab, as «Лицензирани професии» lists every
+ * profession.
+ */
+export function languageOverview<C extends SiteCourse>(
+  courses: C[],
+  pages: LanguagePage[],
+  tab: OverviewTab,
+  today: string,
+): LanguagesOverview {
+  const hasPage = (language: Language | null | undefined, audience: string | null | undefined) =>
+    pages.some((page) => page.language === language && page.audience === audience)
+  const happening = courses.filter(
+    (course) =>
+      isLanguageCourse(course) &&
+      courseState(course, today).status !== 'none' &&
+      hasPage(course.language, course.audience) &&
+      languageTabMatches(course, tab),
+  )
+  const cards = chipLanguages.flatMap((language): LanguageCard[] => {
+    const own = happening.filter((course) => course.language === language)
+    if (own.length === 0) return []
+    const audiences = audienceOrder.filter((audience) =>
+      own.some((course) => course.audience === audience),
+    )
+    const page = languagePageFor(language, tab, pages, audiences)
+    return page ? [{ language, page, audiences, courses: own.length }] : []
+  })
+  const columns = audienceOrder
+    .map((audience) => ({
+      audience,
+      pages: chipLanguages.flatMap((language) =>
+        pages.filter((page) => page.language === language && page.audience === audience),
+      ),
+    }))
+    .filter((column) => column.pages.length > 0)
+  return { cards, columns }
 }
 
 type OverviewProfession = {

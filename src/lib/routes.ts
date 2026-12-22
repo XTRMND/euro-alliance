@@ -204,11 +204,12 @@ export const devRoutes = {
 } as const
 
 /**
- * A view of the «Езици» listing (/courses, Trello #39): one tab and one language, in the address
- * (docs/decisions.md). The parameters are the old listing's, so its links keep their meaning.
+ * A view of the «Езици» listing (/courses, Trello #39): one tab, and in «Изпити и сертификати» one
+ * language, in the address (docs/decisions.md). The parameters are the old listing's, so its links
+ * keep their meaning; «С ваучер» and «Онлайн» went with v0.99.0.
  */
 export type LanguageListingView = {
-  tab?: 'all' | 'students' | 'adults' | 'voucher' | 'online' | 'exams'
+  tab?: 'all' | 'students' | 'adults' | 'exams'
   language?: Language
 }
 
@@ -217,8 +218,6 @@ export function languageViewQuery(view: LanguageListingView = {}): URLSearchPara
   if (view.tab === 'exams') query.set(queryParams.category, courseCategories.exams)
   if (view.tab === 'students' || view.tab === 'adults')
     query.set(queryParams.audience, courseAudienceSegments[view.tab])
-  if (view.tab === 'voucher') query.set(queryParams.funding, courseFilterValues.voucher)
-  if (view.tab === 'online') query.set(queryParams.format, courseFormatSegments.online)
   if (view.language) query.set(queryParams.language, languageValues[view.language])
   return query
 }

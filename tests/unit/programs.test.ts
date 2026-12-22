@@ -201,6 +201,15 @@ describe('hero buttons of a program page', () => {
     expect(programCtaHref({ destination: 'nowhere' }, { shown: false, listing })).toBeUndefined()
   })
 
+  it('go to the free test’s ticket from «Входен тест (запитване)» on a page that has it', () => {
+    expect(programCtaHref({ destination: 'levelTest' }, { shown: false, listing }, [], true)).toBe(
+      '#vhoden-test',
+    )
+    expect(programCtaHref({ destination: 'courses' }, { shown: false, listing }, [], true)).toBe(
+      '/courses',
+    )
+  })
+
   it('go nowhere when their section is kept in the CMS but not shown on the page', () => {
     const program = {
       sections: [
@@ -248,10 +257,8 @@ describe('groupInOrder', () => {
 })
 
 describe('«Всички … курсове» under a programme’s courses', () => {
-  it('goes to «Езици» on a language page’s audience and language, or to all of it', () => {
-    expect(programListing({ type: 'language', language: 'german', audience: 'adults' })).toBe(
-      '/courses?auditoria=vazrastni&ezik=nemski',
-    )
+  it('goes to «Езикови курсове» only from «Всички езикови курсове»: a page lists its own', () => {
+    expect(programListing({ type: 'language', language: 'german', audience: 'adults' })).toBeNull()
     expect(
       programListing({
         type: 'language',
@@ -262,8 +269,8 @@ describe('«Всички … курсове» under a programme’s courses', ()
     ).toBe('/courses')
   })
 
-  it('goes to the voucher tab, to «Професии» for the farmers, and nowhere for the others', () => {
-    expect(programListing({ type: 'vouchers' })).toBe('/courses?finansirane=vaucher')
+  it('goes to «Професии» for the farmers, and nowhere for the others', () => {
+    expect(programListing({ type: 'vouchers' })).toBeNull()
     expect(programListing({ type: 'farmers' })).toBe(routes.professions())
     expect(programListing({ type: 'computer' })).toBeNull()
     expect(programListing({ type: 'teachers' })).toBeNull()

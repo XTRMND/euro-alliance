@@ -7,8 +7,8 @@ import { VoucherWindow } from './VoucherWindow'
 
 // The voucher island, «Как да кандидатствате за безплатен ваучер» (909:1519): a «Стъпки» section
 // with the window layout, drawn by VoucherWindow. A programme's page shows its own section
-// (StepsWindow). Wherever else the site shows the island (under a listing filtered to «С ваучер»,
-// Trello #65) it is the one of «Обучение с ваучери», read from that page: one text, edited there.
+// (StepsWindow). Wherever else the site shows the island (under the homepage's «С ваучер», Trello
+// #65) it is the one of «Обучение с ваучери», read from that page: one text, edited there.
 
 type StepsSection = Extract<NonNullable<Program['sections']>[number], { blockType: 'steps' }>
 
