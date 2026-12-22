@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CourseDetails } from '@/components/courses/CourseDetails'
 import { CourseHero } from '@/components/courses/CourseHero'
+import { WithLevelTest } from '@/components/level-test/LevelTestLink'
 import { EnrolBar } from '@/components/courses/EnrolBar'
 import { Button } from '@/components/ui/Button'
 import { type CourseGroup, type SiteCourse, courseState } from '@/lib/course-state'
@@ -156,6 +157,19 @@ export default function CourseStatesPage() {
             />
           </section>
         ))}
+        {/* An adults' course whose programme has a free test (Trello #81): the link under the
+            stub. The form's address is a fake one. */}
+        <section aria-label="Тест за входно ниво" className={styles.section}>
+          <WithLevelTest href="https://forms.gle/dev-test-form" language="english">
+            <CourseDetails
+              course={base}
+              state={courseState(base, today)}
+              participants="Възрастни"
+              format="Онлайн"
+              action={action(base)}
+            />
+          </WithLevelTest>
+        </section>
         <section aria-label="Спрян с бележка" className={styles.section}>
           <CourseNotice
             id="uvedomi-me"

@@ -19,6 +19,7 @@ import spanish from '@/assets/stickers/spanish.png'
 import student from '@/assets/stickers/student.png'
 import teaching from '@/assets/stickers/teaching.png'
 import teachers from '@/assets/stickers/teachers.png'
+import levelTest from '@/assets/stickers/level-test.png'
 import translation from '@/assets/stickers/translation.png'
 import accounting from '@/assets/stickers/accounting.png'
 import customs from '@/assets/stickers/customs.png'
@@ -104,6 +105,8 @@ export const stickers = {
   'italian-hero': italianHero,
   // Books and an apple (803:6490): the notebook of «Педагогически специалисти» (Trello #52).
   teachers,
+  // An answer sheet (Topic=Level test, 1078:259): the free entry-level test (Trello #81).
+  'level-test': levelTest,
 }
 
 export type StickerTopic = keyof typeof stickers

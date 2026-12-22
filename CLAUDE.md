@@ -271,6 +271,7 @@ Waiting on the client:
 - The logo: a mark for the favicon, the map pins and the admin (they sent none), and whether the site's navy and sand should follow the logo's (v0.23.0).
 - The four Alliance Contest results lists (children's names and scores) are withheld from the public repository: do they go back on the site? (the staging seed)
 - HSTS: does every subdomain of the site's domain serve HTTPS? (PR 24)
+- The free entry-level test (v0.98.0): only English (A1–B2) and German (A1–B1) for adults have a Google Form. If French, Spanish, Italian or Bulgarian for foreigners get one, the office adds it in the programme's «Тест за входно ниво».
 - «Файлове»: do they need spreadsheets (XLSX), or have fillable PDF forms with scripts (refused today)? (v0.29.0, v0.29.1) Greek in text fields («Ελληνικά»)? (v0.34.0)
 
 Waiting on the user:
@@ -306,6 +307,7 @@ Waiting on the user:
 - The phone menu's office phone and e-mail (121:1399) aren't in the desktop header: keep them there? [kept] (v0.83.0)
 - Dashes (v0.86.0): the admin still takes one, and the site shows what the office types. Refuse – and — as punctuation in the admin's text fields (a message saying what to use), or trust the office? The admin's own tables keep «—» for an empty value [not the site's text].
 - The footer (v0.92.0) is a site map: «Езикови курсове» (Курсове, Изпити и сертификати, Курсове с ваучер), «Професионално обучение» (the header's four), «Преводи» (Преводи и легализация, Изпрати документ), «Евро Алианс» (За нас, Проекти, Новини, Контакти); Facebook under the logo, «Политика за бисквитките» in the bottom row. On staging the migration replaced it only if it still read as seeded: if the office had edited it, the log says so and it's theirs to change.
+- The free entry-level test (v0.98.0, Trello #81): its frames were proposed on 22.12.2026 and you haven't reviewed them yet. The ticket is on «Английски / Немски за възрастни» and the link on their courses' pages (`docs/screenshots/level-test/`). The old addresses `…/Entry-Level-Tests-for-Adults` and `…/Entry-Level-Tests` still go to the wizard's «Тест за ниво»; the card proposes the adults' one → `#vhoden-test` on «Английски за възрастни», the students' one → the students' language page. The hero's «Направи входния тест» and the FAQ's «безплатния входен тест» on the adults' pages still open the wizard too: point them at the ticket? Not placed yet (no frames): the homepage (Languages=Two), a test page, the footer, the Езици listing (Size=S).
 - A search control in the header and the mobile menu needs a design (PR 18). A dedicated 1200 × 630 sharing image (PR 22). Collect unknown old addresses after launch? (PR 19)
 
 Design questions for the user (the build follows the default in brackets until answered):

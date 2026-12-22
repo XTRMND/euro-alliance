@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { anchors, routes } from '@/lib/routes'
+import { levelTests } from '@/seed/level-tests'
 
 // The language program template (PR 12) with the seeded English pages. The seeded database has
 // no courses, so «Предстоящи курсове» shows its empty state (Trello #50) and the hero's first
@@ -69,6 +70,89 @@ test.describe('English for adults', () => {
     const certificates = page.locator(`#${anchors.certificates}`)
     await expect(certificates).toBeInViewport()
     await expect(certificates.getByText('IELTS', { exact: true })).toBeVisible()
+  })
+
+  test('the free level test’s ticket takes the systems’ text link’s place (Trello #81)', async ({
+    page,
+  }) => {
+    await page.goto(`${adults}#${anchors.levelTest}`)
+    const ticket = page.locator(`#${anchors.levelTest}`)
+    await expect(ticket).toBeInViewport()
+    // In the systems section, after the cards.
+    const systems = page.getByRole('region', { name: 'Учебни системи и нива' })
+    await expect(systems.locator(`#${anchors.levelTest}`)).toHaveCount(1)
+    await expect(systems.getByRole('link', { name: 'Направи безплатния входен тест' })).toHaveCount(
+      0,
+    )
+
+    await expect(ticket.getByText('Безплатно', { exact: true })).toBeVisible()
+    await expect(ticket).toContainText('Тест за входно ниво · за възрастни')
+    await expect(
+      ticket.getByRole('heading', {
+        level: 3,
+        name: 'Безплатно тестване и определяне на входно ниво',
+      }),
+    ).toBeVisible()
+    await expect(ticket).toContainText('Английски език · нива от A1 до B2 · онлайн')
+    await expect(ticket).toContainText('Отваря се в Google Формуляри')
+    await expect(ticket.getByText('100', { exact: true })).toBeVisible()
+    await expect(ticket.getByText('въпроса', { exact: true })).toBeVisible()
+
+    const button = ticket.getByRole('link', {
+      name: 'Започнете теста (отваря се в нов прозорец)',
+    })
+    await expect(button).toHaveAttribute('href', levelTests.english.formUrl)
+    await expect(button).toHaveAttribute('target', '_blank')
+    await expect(button).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  test('the level test’s ticket is the stub on top on a phone, side by side from 768px', async ({
+    browser,
+  }) => {
+    for (const width of [390, 768, 1024]) {
+      // Still: no landing motion while the boxes are read.
+      const page = await browser.newPage({
+        viewport: { width, height: 900 },
+        reducedMotion: 'reduce',
+      })
+      await page.goto(adults)
+      const ticket = page.locator(`#${anchors.levelTest}`)
+      await ticket.scrollIntoViewIfNeeded()
+      // All boxes in one read, relative to the ticket, so a scroll between them can't skew them.
+      const boxes = await ticket.evaluate((element) => {
+        const origin = element.getBoundingClientRect()
+        const at = (selector: string) => {
+          const r = element.querySelector(selector)!.getBoundingClientRect()
+          return { x: r.x - origin.x, y: r.y - origin.y, width: r.width, height: r.height }
+        }
+        return {
+          ticket: { width: origin.width },
+          sticker: at('img'),
+          title: at('h3'),
+          button: at('a'),
+          overflow: document.documentElement.scrollWidth > window.innerWidth,
+        }
+      })
+      if (width < 768) {
+        expect(boxes.sticker.y + boxes.sticker.height).toBeLessThan(boxes.title.y)
+        // The button the full width of the text column (24px each side).
+        expect(Math.abs(boxes.button.width - (boxes.ticket.width - 48))).toBeLessThan(2)
+      } else {
+        expect(boxes.sticker.x + boxes.sticker.width).toBeLessThan(boxes.title.x)
+      }
+      expect(boxes.overflow).toBe(false)
+      await page.close()
+    }
+  })
+
+  test('the students’ page has no ticket: its systems keep their text link', async ({ page }) => {
+    await page.goto(students)
+    const systems = page.getByRole('region', { name: 'Учебни системи и нива' })
+    await expect(
+      systems.getByRole('link', { name: 'Направи безплатния входен тест' }),
+    ).toBeVisible()
+    await expect(page.locator(`#${anchors.levelTest}`)).toHaveCount(0)
+    await expect(page.getByText('Тест за входно ниво · за възрастни')).toHaveCount(0)
   })
 
   test('the FAQ starts with the first answer open and toggles each one', async ({ page }) => {

@@ -23,6 +23,8 @@ export type AnalyticsEvents = {
   course_view: { course: string; language?: string; audience?: string; level?: string }
   search: { search_term: string; results_count: number; tab: string }
   voucher_apply_click: { destination: string }
+  /** The free entry-level test's Google Form (Trello #81): from a programme's ticket or a course. */
+  level_test_click: { language: string; source: 'programme' | 'course' }
   cookie_consent: {
     choice: 'essential_only' | 'all' | 'custom'
     functional: boolean

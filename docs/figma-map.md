@@ -116,6 +116,8 @@ The PR column is where each component is first expected. If a page needs a compo
 | 12 | Programs | Level card | [`129:357`](https://www.figma.com/design/0DS5cbqWVsErHFWV8hfOxh?node-id=129-357) |  |
 | 12 | Programs | Steps | [`129:385`](https://www.figma.com/design/0DS5cbqWVsErHFWV8hfOxh?node-id=129-385) |  |
 | 12 | Programs | System card | [`135:389`](https://www.figma.com/design/0DS5cbqWVsErHFWV8hfOxh?node-id=135-389) | Columns=Two/One |
+| — | Programs | Level test ticket | [`1080:347`](https://www.figma.com/design/0DS5cbqWVsErHFWV8hfOxh?node-id=1080-347) | Trello #81, v0.98.0: Languages=One only (an adults' language page, under the systems), `src/components/level-test/LevelTestTicket`; Languages=Two (homepage, a test page) not placed yet. In context: [`1081:4620`](https://www.figma.com/design/0DS5cbqWVsErHFWV8hfOxh?node-id=1081-4620) |
+| — | Courses | Level test link | [`1080:358`](https://www.figma.com/design/0DS5cbqWVsErHFWV8hfOxh?node-id=1080-358) | Trello #81, v0.98.0: Size=M under an adults' course's price (1081:4819), `src/components/level-test/LevelTestLink`; Size=S (the Езици listing) not placed yet. Sticker `Topic=Level test` 1078:259 |
 | 14 | Translations | Page counter | [`173:378`](https://www.figma.com/design/0DS5cbqWVsErHFWV8hfOxh?node-id=173-378) | Not built since v0.24.0 (removed, Trello card #15) |
 | 15 | News | News feature | [`181:365`](https://www.figma.com/design/0DS5cbqWVsErHFWV8hfOxh?node-id=181-365) |  |
 | 15 | News | Page number | [`181:371`](https://www.figma.com/design/0DS5cbqWVsErHFWV8hfOxh?node-id=181-371) |  |

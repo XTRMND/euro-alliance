@@ -156,6 +156,8 @@ export const anchors = {
   /** The Translations page's two lists (Trello #48): the topics, and the kinds of interpreting. */
   writtenTranslations: 'pismeni-prevodi',
   interpreting: 'ustni-prevodi',
+  /** The free entry-level test's ticket on an adults' language page (Trello #81). */
+  levelTest: 'vhoden-test',
 } as const
 
 /** Location cards on the contact page. */
