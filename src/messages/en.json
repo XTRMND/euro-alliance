@@ -455,8 +455,11 @@
     "language": "{language}",
     "levels": "levels {from} to {to}",
     "level": "level {level}",
+    "languageLevels": "{language}: {from} to {to}",
+    "languageLevel": "{language}: level {level}",
     "online": "online",
     "start": "Start the test",
+    "startIn": "{language, select, english {English} german {German} french {French} spanish {Spanish} italian {Italian} bulgarian {Bulgarian} russian {Russian} other {{language}}} test",
     "opensIn": "Opens in Google Forms",
     "questions": "{count, plural, one {question} other {questions}}",
     "unsure": "Not sure of your level?",
@@ -752,12 +755,16 @@
         "all": "All",
         "students": "For students",
         "adults": "For adults",
-        "voucher": "With a voucher",
-        "online": "Online",
         "exams": "Exams and certificates"
       },
       "chipsLabel": "Courses by language",
-      "allChips": "All languages"
+      "allChips": "All languages",
+      "withCourses": "Languages with courses",
+      "language": "{language}",
+      "courses": "{count, plural, one {# course} other {# courses}}",
+      "open": "To the courses",
+      "allLanguages": "All languages",
+      "pageAbout": "{name}: {audience}"
     },
     "professions": {
       "breadcrumb": "Vocational training",

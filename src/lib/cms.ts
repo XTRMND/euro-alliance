@@ -15,7 +15,9 @@ import { startOfTodayInSofia } from '@/lib/format'
 import { resolveNavigation } from '@/lib/nav-links'
 import { previewed } from '@/lib/preview-request'
 import { tintNames } from '@/lib/media/tints'
-import { languages } from '@/lib/routes'
+import { type LevelTest, levelTestOf } from '@/lib/level-test'
+import type { LanguagePage } from '@/lib/listings'
+import { hasLanguagePage, languages } from '@/lib/routes'
 import type { Media, Program } from '@/payload-types'
 
 // Payload reads for the public site. They run as an anonymous visitor (overrideAccess: false), so
@@ -286,6 +288,36 @@ export const getProgramLanguages = unstable_cache(
     return languages.filter((language) => taught.has(language))
   },
   ['program-languages'],
+  { tags: [tags.collection('programs')] },
+)
+
+/** A language page a visitor may open, with its free test when it has one (Trello #81). */
+export type LanguagePageInfo = LanguagePage & { levelTest: LevelTest | null }
+
+/**
+ * Every language page a visitor may open (published, not hidden), with its free test: the cards,
+ * the rows and the ticket of «Езикови курсове» (v0.99.0).
+ */
+export const getLanguagePages = unstable_cache(
+  async (): Promise<LanguagePageInfo[]> => {
+    const { docs } = await (
+      await payload()
+    ).find({
+      collection: 'programs',
+      locale: 'bg',
+      depth: 0,
+      where: { type: { equals: 'language' } },
+      pagination: false,
+      select: { type: true, language: true, audience: true, levelTest: true },
+      overrideAccess: false,
+    })
+    return docs.flatMap((doc) =>
+      doc.language && doc.audience && hasLanguagePage(doc.language, doc.audience)
+        ? [{ language: doc.language, audience: doc.audience, levelTest: levelTestOf(doc) }]
+        : [],
+    )
+  },
+  ['language-pages'],
   { tags: [tags.collection('programs')] },
 )
 

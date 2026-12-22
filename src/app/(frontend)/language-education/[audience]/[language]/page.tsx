@@ -14,7 +14,7 @@ import {
   languageFromSegment,
   otherAudience,
 } from '@/lib/programs'
-import { levelTestOf } from '@/lib/level-test'
+import { levelTestTicketOf } from '@/lib/level-test'
 import { routes } from '@/lib/routes'
 import { pageMetadata } from '@/lib/seo'
 
@@ -52,8 +52,9 @@ export default async function LanguageProgramPage({ params }: Params) {
 
   const [upcoming, t] = await Promise.all([loadUpcoming(program), getTranslations()])
   const other = otherAudience(language, audience)
-  // The free entry-level test (Trello #81): adults' pages whose record has a form.
-  const test = levelTestOf(program)
+  // The free entry-level test (Trello #81): adults' pages whose record has a form, under the
+  // systems; the hero's and the FAQ's links to the wizard's «Тест за ниво» lead to it.
+  const test = levelTestTicketOf(program)
 
   return (
     <>
@@ -86,7 +87,9 @@ export default async function LanguageProgramPage({ params }: Params) {
             }
           />
         }
-        actions={<ProgramActions program={program} upcoming={upcoming} />}
+        actions={
+          <ProgramActions program={program} upcoming={upcoming} levelTestTicket={Boolean(test)} />
+        }
       />
       <UpcomingCourses program={program} upcoming={upcoming} />
       <ProgramSections sections={program.sections} levelTest={test ? { test, language } : null} />

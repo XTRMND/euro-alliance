@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { LanguageListing } from '@/components/listing/LanguageListing'
-import { devLanguageCourses, devLanguages } from '@/lib/dev-listing'
+import { devLanguageCourses, devLanguagePages } from '@/lib/dev-listing'
 import { devRoutes } from '@/lib/routes'
 
-// «Езици» (Trello #39) with obviously fake courses: its tabs, chips and sort change the address of
-// this page. Development only: served with DEV_PAGES=true (CI's database has no courses).
+// «Езикови курсове» (Trello #39, the languages since v0.99.0) with obviously fake courses and
+// forms: its tabs (and in «Изпити и сертификати» its chips and sort) change the address of this
+// page. Development only: served with DEV_PAGES=true (CI's database has no courses).
 
 export const dynamic = 'force-dynamic'
 
@@ -18,7 +19,7 @@ export default async function LanguageListingDevPage({
   return (
     <LanguageListing
       courses={devLanguageCourses}
-      taught={[...devLanguages]}
+      pages={devLanguagePages}
       params={await searchParams}
       path={devRoutes.listingLanguages}
       professions={[]}

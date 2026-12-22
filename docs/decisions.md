@@ -1206,3 +1206,30 @@ From «the free entry-level test» (v0.98.0, 22.12.2026; Trello #81, EA's reques
   - German for adults has the same «Учебни системи и нива» (MENSCHEN, EM), so the ticket goes there too.
   - The lead «Не знаете от кое ниво да започнете? Безплатният входен тест ще ви покаже.» is the approved Figma copy of «Английски за възрастни» (130:1993, seeded since PR 12). The import reused it on the other languages; it isn't the old site's.
   - The old entry-test addresses still go to the wizard's «Тест за ниво» (`src/lib/redirects.ts`): left as they are and asked in § 12.
+
+From «Езикови курсове lists the languages» (v0.99.0, 22.12.2026; the user: «it should work how the professions work … pls lets add the free english test elsewhere too»; branch `feat/languages-overview`):
+- **Why**: a language's page, where its courses and the free test are, had no way in from the menus. «Езикови курсове» listed course cards, so a visitor met the test only as the small link under an adults' course's price.
+- **«Езикови курсове»** (`/courses`) now lists languages, as «Професионално обучение» lists professions (no frame of its own, so the professions' Profession card, rows and taped sheet, 236:3667):
+  - a card per language with a course happening (an upcoming or a running group): its audiences («За възрастни · За ученици»; Bulgarian «За чужденци · БЕЛ»), its courses' count and «Към курсовете →»;
+  - a card opens the view's audience's page, else the adults' page when they have a course, else the students' (the user chose a card per language; the page's own switch leads to the other audience);
+  - a course counts only where its language has a page for its audience;
+  - under the cards, the free tests' ticket (Languages=Two, 1080:280 / 1080:324): a Secondary «Тест по английски» / «Тест по немски» for each adults' programme with a form, «Английски: от A1 до B2 · Немски: от A1 до B1 · онлайн» (a language a line on a phone), the 100 while the tests have the same count; not on «За ученици» (their tests are PDFs). With one form it is Languages=One, «Започнете теста»; with no card above it, its title is an h2;
+  - «Всички езици»: every language page in rows on the sheet, «За възрастни» and «За ученици» side by side from 1024px, whatever the tab, as «Лицензирани професии» lists every profession; a row's link is «Към курсовете →».
+- **Tabs**: «Всички / За ученици / За възрастни» narrow the cards. «Изпити и сертификати» (from its own link, the footer's) is still the course listing of Trello #39, with its chips and sort (the user: «Keep exams only»). «С ваучер» and «Онлайн» are gone.
+- **Old views**:
+  - `?finansirane=vaucher` goes to «Обучение с ваучери» (308), which lists those courses, and the hero's «Курсове с ваучер» leads there;
+  - a language (`?ezik=…`) goes to its page, on the view's audience when it has one there;
+  - `?format=onlayn` is «Всички».
+  - The voucher island under the «С ваучер» view went with it (it stays on the homepage's «С ваучер» and on its own page).
+- **A language page's «Всички курсове по …»** under its courses is gone, since the page lists them all. Only «Всички езикови курсове» (`linkScope`) still leads to the listing; English for adults' «Всички курсове по английски» isn't shown. The vouchers page's link to the «С ваучер» tab went too. With no course, the hero's «Виж предстоящите курсове» leads to «Езикови курсове».
+- **The adults' pages with the ticket**: the hero's «Направи входния тест» (destination «Входен тест (запитване)») and the FAQ's «безплатния входен тест» lead to `#vhoden-test` in the page, where they opened the wizard's «Тест за ниво». The FAQ's stored text is untouched: its link to the wizard is redirected as it's drawn (`src/lib/rich-text-links.ts`), so it opens the wizard again wherever the ticket isn't (the students' pages, a page without systems).
+- `level_test_click` has `source: listing` for the listing's ticket.
+- **Deviations**: the listing follows the professions' frames rather than the Езици frames 80:880 / 116:557 (the user's request; no frame). The ticket's Figma description places Languages=Two on the homepage and a test page; it is on the listing, as the user asked. The homepage, a test page, the footer and the old addresses' redirect were offered and not chosen.
+- **Checked**:
+  - unit tests (the cards per tab and their pages, a course without a page for its audience, the rows, the old views' moves, the exams view, the FAQ link's new target, the hero's, the ticket's page; 747);
+  - e2e on a freshly seeded database: the listing without courses (tabs, rows, the English ticket as an h2, nothing on «За ученици», the old views' 308s);
+  - e2e on the dev page: the cards, a tab and Back, the two-language ticket's buttons, its lines on a phone, «Изпити и сертификати», no scripts;
+  - the adults' hero and FAQ links to the ticket, and the students' FAQ link still to the wizard;
+  - the shared checks (overflow at five widths, axe at 1440 and 390, reduced motion) for «Езикови курсове», its dev page and English for adults.
+- Screenshots in `docs/screenshots/languages-overview/`.
+

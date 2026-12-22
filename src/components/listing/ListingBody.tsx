@@ -13,7 +13,34 @@ import { SortSelect } from './SortSelect'
 
 export const resultsId = 'kursove'
 
-type Option = { key: string; label: string; href: string; current: boolean; icon?: ReactNode }
+export type ListingOption = {
+  key: string
+  label: string
+  href: string
+  current: boolean
+  icon?: ReactNode
+}
+type Option = ListingOption
+
+/** A listing's tabs, as on the homepage: links, so every view has an address. */
+export function ListingTabs({ label, tabs }: { label: string; tabs: Option[] }) {
+  return (
+    <nav aria-label={label} className={styles.tabs}>
+      {tabs.map((tab) => (
+        <Link
+          key={tab.key}
+          href={tab.href}
+          prefetch={false}
+          scroll={false}
+          aria-current={tab.current ? 'true' : undefined}
+          className={styles.tab}
+        >
+          {tab.label}
+        </Link>
+      ))}
+    </nav>
+  )
+}
 
 type ListingBodyProps = {
   tabs: Option[]
@@ -57,22 +84,7 @@ export function ListingBody({
     <section id={resultsId} className={styles.body} aria-labelledby="results-count">
       {(tabs.length > 1 || chips.length > 1) && (
         <div className={styles.filters}>
-          {tabs.length > 1 && (
-            <nav aria-label={labels.tabs} className={styles.tabs}>
-              {tabs.map((tab) => (
-                <Link
-                  key={tab.key}
-                  href={tab.href}
-                  prefetch={false}
-                  scroll={false}
-                  aria-current={tab.current ? 'true' : undefined}
-                  className={styles.tab}
-                >
-                  {tab.label}
-                </Link>
-              ))}
-            </nav>
-          )}
+          {tabs.length > 1 && <ListingTabs label={labels.tabs} tabs={tabs} />}
           {chips.length > 1 && (
             <nav aria-label={labels.chips} className={styles.chips}>
               {chips.map((chip) => (

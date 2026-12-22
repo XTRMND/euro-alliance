@@ -39,7 +39,7 @@ Two jobs: analytics events on the new site (behind consent), and the before/afte
 | `course_view` | a course page is viewed | `course`, `language`, `audience`, `level` |
 | `search` | a search is run | `search_term` (cleaned), `results_count`, `tab` |
 | `voucher_apply_click` | the voucher application link or button | `destination`: `wizard` (our voucher inquiry) or `agency` (the voucher island's button to the Employment Agency's site, v0.64.0) |
-| `level_test_click` | the free entry-level test's button (an adults' language page) or link (an adults' course page) opens the Google Form (v0.98.0, Trello #81) | `language`, `source` (programme / course) |
+| `level_test_click` | the free entry-level test's button (an adults' language page, or «Езикови курсове» since v0.99.0) or link (an adults' course page) opens the Google Form (v0.98.0, Trello #81) | `language`, `source` (programme / course / listing) |
 | `cookie_consent` | a consent choice is made | `choice` (essential_only / all / custom), `functional`, `statistics`, `marketing` |
 
 `cookie_consent` can only reach GA4 when statistics was granted. To count every choice, including «Само задължителни», the server can keep an **anonymous aggregate counter** per choice and day (no cookie, no IP, no identifier). Proposed; the user decides.

@@ -455,8 +455,11 @@
     "language": "{language} език",
     "levels": "нива от {from} до {to}",
     "level": "ниво {level}",
+    "languageLevels": "{language}: от {from} до {to}",
+    "languageLevel": "{language}: ниво {level}",
     "online": "онлайн",
     "start": "Започнете теста",
+    "startIn": "Тест по {language, select, english {английски} german {немски} french {френски} spanish {испански} italian {италиански} bulgarian {български} russian {руски} other {{language}}}",
     "opensIn": "Отваря се в Google Формуляри",
     "questions": "{count, plural, one {въпрос} other {въпроса}}",
     "unsure": "Не сте сигурни за нивото си?",
@@ -752,12 +755,16 @@
         "all": "Всички",
         "students": "За ученици",
         "adults": "За възрастни",
-        "voucher": "С ваучер",
-        "online": "Онлайн",
         "exams": "Изпити и сертификати"
       },
       "chipsLabel": "Курсове по език",
-      "allChips": "Всички езици"
+      "allChips": "Всички езици",
+      "withCourses": "Езици с курсове",
+      "language": "{language} език",
+      "courses": "{count, plural, one {# курс} other {# курса}}",
+      "open": "Към курсовете",
+      "allLanguages": "Всички езици",
+      "pageAbout": "{name}: {audience}"
     },
     "professions": {
       "breadcrumb": "Професионално обучение",
