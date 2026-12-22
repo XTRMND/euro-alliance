@@ -1249,6 +1249,15 @@ export interface Program {
       done?: number | null;
     };
   };
+  /**
+   * Безплатният тест в Google Формуляри. Без адрес на сайта не се показва нищо. Бутонът отваря формуляра в нов прозорец.
+   */
+  levelTest?: {
+    formUrl?: string | null;
+    levelFrom?: ('A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2') | null;
+    levelTo?: ('A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2') | null;
+    questions?: number | null;
+  };
   sections?:
     | (
         | {
@@ -2947,6 +2956,14 @@ export interface ProgramsSelect<T extends boolean = true> {
                   };
               done?: T;
             };
+      };
+  levelTest?:
+    | T
+    | {
+        formUrl?: T;
+        levelFrom?: T;
+        levelTo?: T;
+        questions?: T;
       };
   sections?:
     | T

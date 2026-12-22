@@ -35,6 +35,7 @@ import {
   teacherProgrammes,
   textbookSystems,
 } from './programs'
+import { levelTestFor } from './level-tests'
 
 function isEmpty(value: unknown): boolean {
   if (value === null || value === undefined || value === '') return true
@@ -263,6 +264,7 @@ async function seedPrograms(payload: Payload) {
       locale: 'bg',
       data: {
         ...program,
+        levelTest: levelTestFor(program.language, program.audience),
         sections: sections.map((section) =>
           section === 'systems'
             ? {

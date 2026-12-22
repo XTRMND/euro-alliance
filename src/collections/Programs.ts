@@ -14,6 +14,8 @@ import { inForm } from '@/fields/in-form'
 import { metaField } from '@/fields/meta'
 import { adminEditedAtField, markAdminEdit } from '@/hooks/admin-edits'
 import { inHeading, phraseNumber } from '@/fields/highlight'
+import { cefrLevels } from '@/lib/course-levels'
+import { checkLevelTestRange, isLevelTestUrl, levelTestUrlError } from '@/lib/level-test'
 
 // Program pages (docs/cms-schema.md § 3). A language program (one per language and audience,
 // /language-education/{audience}/{language}) gets the notebook hero with its flag; every other
@@ -355,6 +357,64 @@ export const Programs: CollectionConfig = {
                       ],
                     },
                     { name: 'done', type: 'number', label: 'Отметнати', min: 0, max: 4 },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          // The free entry-level test (Trello #81): a ticket under «Учебни системи и нива» and a
+          // link under the price on the programme's course pages. Adults only: the students'
+          // tests are PDFs.
+          label: 'Тест за входно ниво',
+          admin: { condition: (data) => isLanguage(data) && data?.audience === 'adults' },
+          fields: [
+            {
+              name: 'levelTest',
+              type: 'group',
+              label: false,
+              admin: {
+                description:
+                  'Безплатният тест в Google Формуляри. Без адрес на сайта не се показва нищо. Бутонът отваря формуляра в нов прозорец.',
+              },
+              fields: [
+                {
+                  name: 'formUrl',
+                  type: 'text',
+                  label: 'Адрес на формуляра',
+                  validate: (value: string | null | undefined) =>
+                    !value || isLevelTestUrl(value) || levelTestUrlError,
+                  admin: { placeholder: 'https://docs.google.com/forms/…' },
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'levelFrom',
+                      type: 'select',
+                      label: 'Нива от',
+                      options: [...cefrLevels],
+                    },
+                    {
+                      name: 'levelTo',
+                      type: 'select',
+                      label: 'до',
+                      options: [...cefrLevels],
+                      validate: (
+                        value: string | null | undefined,
+                        { siblingData }: { siblingData: { levelFrom?: string | null } },
+                      ) => checkLevelTestRange(siblingData.levelFrom, value),
+                    },
+                    {
+                      name: 'questions',
+                      type: 'number',
+                      label: 'Брой въпроси',
+                      defaultValue: 100,
+                      min: 1,
+                      max: 999,
+                      admin: { step: 1 },
+                    },
                   ],
                 },
               ],

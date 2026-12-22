@@ -48,6 +48,7 @@ import { pendingMigrations } from './migrations'
 import { farmersSubjects, professionCourses } from './profession-courses'
 import { storedLevels } from '../../src/lib/course-levels'
 import { readSchedule } from '../../src/lib/group-schedule'
+import { levelTestFor } from '../../src/seed/level-tests'
 
 // ── Guards ──────────────────────────────────────────────────────────────────
 const args = process.argv.slice(2)
@@ -701,6 +702,8 @@ function languagePageData(page: LanguagePageFixture) {
       linkLabel: `Всички к${page.coursesHeading.slice(1)}`,
     },
     sections,
+    // The free entry-level test (Trello #81): German for adults.
+    levelTest: levelTestFor(page.language, page.audience),
     legacyUrl: page.oldUrl,
     _status: 'published',
   }

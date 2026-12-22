@@ -93,6 +93,8 @@ const byName: Record<string, Partial<Record<TextField['type'], TextKind>>> = {
   url: { text: 'url' },
   facebook: { text: 'url' },
   results: { text: 'url' },
+  // A level test's Google Form (Trello #81); src/lib/level-test.ts checks the host too.
+  formUrl: { text: 'url' },
   legacyUrl: { text: 'legacyUrl' },
   opens: { text: 'time' },
   closes: { text: 'time' },
