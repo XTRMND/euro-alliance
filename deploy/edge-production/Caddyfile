@@ -1,8 +1,42 @@
+# Behind Cloudflare (v0.103.0). Only Cloudflare's addresses are trusted to say who the visitor is,
+# in CF-Connecting-IP: Caddy's {client_ip} is that visitor, and every block below passes it on as
+# the only X-Forwarded-For (TRUSTED_PROXY_HOPS=1 in the app; the CRM's nginx reads the last one).
+# Cloudflare's ranges: https://www.cloudflare.com/ips/ (read 23.12.2026; they change rarely).
+{
+	servers {
+		trusted_proxies static \
+			173.245.48.0/20 \
+			103.21.244.0/22 \
+			103.22.200.0/22 \
+			103.31.4.0/22 \
+			141.101.64.0/18 \
+			108.162.192.0/18 \
+			190.93.240.0/20 \
+			188.114.96.0/20 \
+			197.234.240.0/22 \
+			198.41.128.0/17 \
+			162.158.0.0/15 \
+			104.16.0.0/13 \
+			104.24.0.0/14 \
+			172.64.0.0/13 \
+			131.0.72.0/22 \
+			2400:cb00::/32 \
+			2606:4700::/32 \
+			2803:f800::/32 \
+			2405:b500::/32 \
+			2405:8100::/32 \
+			2a06:98c0::/29 \
+			2c0f:f248::/32
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
 # Edge proxy on the production server (/opt/edge on the Hetzner server). Reload after a change:
 #   docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
 #
 # The site, its admin and the CRM. Staging stays on the SuperHosting VPS (deploy/edge/Caddyfile).
-# TLS: Caddy's defaults (TLS 1.2 and 1.3, ECDHE only, OCSP stapling, HTTP redirected to HTTPS).
+# TLS: Cloudflare's Origin CA certificate for euro-alliance.net and *.euro-alliance.net (15 years,
+# trusted by Cloudflare only; SSL mode «Full (strict)»), in /opt/edge/certs. No Let's Encrypt here.
 # The app sends its own security headers, HSTS included; nothing here adds a second one.
 # No basic auth and no X-Robots-Tag: the app's ALLOW_INDEXING=true decides robots.txt and the
 # robots meta tag.
@@ -15,7 +49,7 @@
 		path /api/inquiry
 	}
 	request_body @wizard_upload {
-		max_size 206MB
+		max_size 97MB
 	}
 	@api {
 		path /api/*
@@ -32,9 +66,25 @@
 	}
 }
 
+# Only our own Cloudflare zone gets in: Cloudflare shows the client certificate of our own CA,
+# uploaded as the zone's Authenticated Origin Pulls certificate (deploy/README.md, «Cloudflare»).
+# Another Cloudflare account pointed at this server has no such certificate, so it can't skip
+# Cloudflare Access in front of the CRM, nor anything else the zone does.
+(origin_tls) {
+	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin.key {
+		client_auth {
+			mode require_and_verify
+			trust_pool file /etc/caddy/certs/origin-pull-ca.pem
+		}
+	}
+}
+
 (site) {
+	import origin_tls
 	import body_limits
-	reverse_proxy prod-site:3000
+	reverse_proxy prod-site:3000 {
+		header_up X-Forwarded-For {client_ip}
+	}
 }
 
 euro-alliance.net {
@@ -42,6 +92,7 @@ euro-alliance.net {
 }
 
 www.euro-alliance.net {
+	import origin_tls
 	redir https://euro-alliance.net{uri} permanent
 }
 
@@ -53,8 +104,12 @@ cms.euro-alliance.net {
 	import site
 }
 
-# The CRM. Its own nginx (crm-proxy) keeps the IP allowlist; it reads the visitor's address
-# from X-Forwarded-For, which Caddy sets.
+# The CRM, behind Cloudflare Access (a login at Cloudflare, v0.103.0). Its own nginx (crm-proxy)
+# keeps its IP allowlist until Access is in use; it reads the visitor's address from
+# X-Forwarded-For, which Caddy sets to the visitor alone.
 crm.euro-alliance.net {
-	reverse_proxy crm-proxy:80
+	import origin_tls
+	reverse_proxy crm-proxy:80 {
+		header_up X-Forwarded-For {client_ip}
+	}
 }

@@ -6,12 +6,14 @@ import type { InquiryFileInput, SubmitResult } from './inquiry-submit'
 // it went to a server action: Next read the whole body first, up to 205 MB, and the proxy kept a
 // copy of it for the action (`proxyClientMaxBodySize`), so any page took 205 MB twice. Now it goes
 // to /api/inquiry, which the proxy leaves alone, and the reading stops at the first file past
-// 20 MB, the eleventh file, or anything the wizard doesn't send.
+// 20 MB, the eleventh file, the files past 95 MB together (Cloudflare's limit, v0.103.0), or
+// anything the wizard doesn't send.
 
 export type SendInquiryResult = SubmitResult | { ok: false; errors: { form: 'tooMany' } }
 
 export type InquiryForm =
-  { input: unknown; files: InquiryFileInput[] } | { refused: 'fileCount' | 'fileSize' | 'form' }
+  | { input: unknown; files: InquiryFileInput[] }
+  | { refused: 'fileCount' | 'fileSize' | 'fileTotal' | 'form' }
 
 /** The form's own field: the wizard's answers as JSON. A few KB; more is not the wizard's. */
 export const inquiryFieldBytes = 64 * 1024
@@ -19,11 +21,16 @@ export const inquiryFieldBytes = 64 * 1024
 export function readInquiryForm(
   body: ReadableStream<Uint8Array>,
   contentType: string,
-  limits = { maxFiles: uploadLimits.maxFiles, maxBytes: uploadLimits.maxBytes },
+  limits = {
+    maxFiles: uploadLimits.maxFiles,
+    maxBytes: uploadLimits.maxBytes,
+    maxTotalBytes: uploadLimits.maxTotalBytes,
+  },
 ): Promise<InquiryForm> {
   return new Promise((resolve) => {
     let input: unknown = {}
     const files: InquiryFileInput[] = []
+    let total = 0
     const reader = body.getReader()
     let done = false
     const finish = (result: InquiryForm) => {
@@ -67,7 +74,11 @@ export function readInquiryForm(
         return finish({ refused: 'form' })
       }
       const chunks: Buffer[] = []
-      stream.on('data', (chunk: Buffer) => chunks.push(chunk))
+      stream.on('data', (chunk: Buffer) => {
+        total += chunk.length
+        if (total > limits.maxTotalBytes) return finish({ refused: 'fileTotal' })
+        chunks.push(chunk)
+      })
       stream.on('limit', () => finish({ refused: 'fileSize' }))
       stream.on('end', () => {
         const data = Buffer.concat(chunks)

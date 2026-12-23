@@ -372,6 +372,7 @@
       "fileActivePdf": "This PDF holds a script, an embedded file or a command to start a program. Save it again as a plain PDF (Print → Save as PDF) or scan it.",
       "fileSize": "The file is larger than {size} MB.",
       "fileCount": "At most {count} files.",
+      "fileTotal": "The files come to more than {size} MB together. Send the rest with a second inquiry.",
       "send": "Your inquiry wasn’t sent. Try again or call us.",
       "tooMany": "You’ve sent many inquiries. Try again in a while, or call us."
     },

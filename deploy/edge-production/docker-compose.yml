@@ -12,6 +12,9 @@ services:
       - '443:443/udp'
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Cloudflare's Origin CA certificate and key (origin.pem, origin.key; the key chmod 600), and
+      # our own CA for Authenticated Origin Pulls (origin-pull-ca.pem; its key is kept off the server).
+      - ./certs:/etc/caddy/certs:ro
       - caddy_data:/data
       - caddy_config:/config
     networks:
