@@ -8,7 +8,24 @@
       "highlight": "език",
       "lead": "Целогодишни курсове за средношколци и индивидуално обучение, от начинаещи до ниво C1."
     },
-    "notebook": null,
+    "notebook": {
+      "title": "Първи думи",
+      "highlight": 3,
+      "phrases": [
+        {
+          "phrase": "Hallo!",
+          "translation": "Здравей!"
+        },
+        {
+          "phrase": "Wie geht’s?",
+          "translation": "Как си?"
+        },
+        {
+          "phrase": "Freut mich.",
+          "translation": "Приятно ми е."
+        }
+      ]
+    },
     "features": [
       {
         "title": "Целогодишни групи",
@@ -114,9 +131,7 @@
       }
     ],
     "coursesHeading": "Курсове по немски",
-    "hidden": [
-      "notebook"
-    ]
+    "hidden": []
   },
   {
     "language": "german",
@@ -127,7 +142,24 @@
       "highlight": "език",
       "lead": "Групови и индивидуални курсове, присъствено в Пловдив или онлайн."
     },
-    "notebook": null,
+    "notebook": {
+      "title": "Първи думи",
+      "highlight": 3,
+      "phrases": [
+        {
+          "phrase": "Hallo!",
+          "translation": "Здравей!"
+        },
+        {
+          "phrase": "Wie geht’s?",
+          "translation": "Как си?"
+        },
+        {
+          "phrase": "Freut mich.",
+          "translation": "Приятно ми е."
+        }
+      ]
+    },
     "features": [
       {
         "title": "Групово обучение",
@@ -233,9 +265,7 @@
       }
     ],
     "coursesHeading": "Курсове по немски",
-    "hidden": [
-      "notebook"
-    ]
+    "hidden": []
   },
   {
     "language": "french",
@@ -246,7 +276,24 @@
       "highlight": "език",
       "lead": "Целогодишни курсове за деца от 7 до 14 години и индивидуално обучение."
     },
-    "notebook": null,
+    "notebook": {
+      "title": "Първи думи",
+      "highlight": 3,
+      "phrases": [
+        {
+          "phrase": "Bonjour !",
+          "translation": "Здравей!"
+        },
+        {
+          "phrase": "Comment ça va ?",
+          "translation": "Как си?"
+        },
+        {
+          "phrase": "Enchanté(e).",
+          "translation": "Приятно ми е."
+        }
+      ]
+    },
     "features": [
       {
         "title": "Целогодишни групи",
@@ -351,7 +398,6 @@
     ],
     "coursesHeading": "Курсове по френски",
     "hidden": [
-      "notebook",
       "certificates"
     ]
   },
@@ -364,7 +410,24 @@
       "highlight": "език",
       "lead": "Групови и индивидуални курсове, присъствено в Пловдив или онлайн."
     },
-    "notebook": null,
+    "notebook": {
+      "title": "Първи думи",
+      "highlight": 3,
+      "phrases": [
+        {
+          "phrase": "Bonjour !",
+          "translation": "Здравей!"
+        },
+        {
+          "phrase": "Comment ça va ?",
+          "translation": "Как си?"
+        },
+        {
+          "phrase": "Enchanté(e).",
+          "translation": "Приятно ми е."
+        }
+      ]
+    },
     "features": [
       {
         "title": "Групово обучение",
@@ -454,9 +517,7 @@
       }
     ],
     "coursesHeading": "Курсове по френски",
-    "hidden": [
-      "notebook"
-    ]
+    "hidden": []
   },
   {
     "language": "spanish",
@@ -467,7 +528,24 @@
       "highlight": "език",
       "lead": "Целогодишни курсове за средношколци и индивидуално обучение."
     },
-    "notebook": null,
+    "notebook": {
+      "title": "Първи думи",
+      "highlight": 3,
+      "phrases": [
+        {
+          "phrase": "¡Hola!",
+          "translation": "Здравей!"
+        },
+        {
+          "phrase": "¿Cómo estás?",
+          "translation": "Как си?"
+        },
+        {
+          "phrase": "Mucho gusto.",
+          "translation": "Приятно ми е."
+        }
+      ]
+    },
     "features": [
       {
         "title": "Целогодишни групи",
@@ -540,7 +618,6 @@
     ],
     "coursesHeading": "Курсове по испански",
     "hidden": [
-      "notebook",
       "certificates"
     ]
   },
@@ -553,7 +630,24 @@
       "highlight": "език",
       "lead": "Групови и индивидуални курсове, присъствено в Пловдив или онлайн."
     },
-    "notebook": null,
+    "notebook": {
+      "title": "Първи думи",
+      "highlight": 3,
+      "phrases": [
+        {
+          "phrase": "¡Hola!",
+          "translation": "Здравей!"
+        },
+        {
+          "phrase": "¿Cómo estás?",
+          "translation": "Как си?"
+        },
+        {
+          "phrase": "Mucho gusto.",
+          "translation": "Приятно ми е."
+        }
+      ]
+    },
     "features": [
       {
         "title": "Групово обучение",
@@ -626,7 +720,6 @@
     ],
     "coursesHeading": "Курсове по испански",
     "hidden": [
-      "notebook",
       "certificates"
     ]
   },
@@ -639,7 +732,24 @@
       "highlight": "език",
       "lead": "Целогодишни курсове за ученици в пет нива, от A1 до C1, и индивидуално обучение."
     },
-    "notebook": null,
+    "notebook": {
+      "title": "Първи думи",
+      "highlight": 3,
+      "phrases": [
+        {
+          "phrase": "Ciao!",
+          "translation": "Здравей!"
+        },
+        {
+          "phrase": "Come stai?",
+          "translation": "Как си?"
+        },
+        {
+          "phrase": "Piacere.",
+          "translation": "Приятно ми е."
+        }
+      ]
+    },
     "features": [
       {
         "title": "Целогодишни групи",
@@ -714,7 +824,6 @@
     ],
     "coursesHeading": "Курсове по италиански",
     "hidden": [
-      "notebook",
       "certificates"
     ]
   },
@@ -727,7 +836,24 @@
       "highlight": "език",
       "lead": "Групови и индивидуални курсове, присъствено в Пловдив или онлайн."
     },
-    "notebook": null,
+    "notebook": {
+      "title": "Първи думи",
+      "highlight": 3,
+      "phrases": [
+        {
+          "phrase": "Ciao!",
+          "translation": "Здравей!"
+        },
+        {
+          "phrase": "Come stai?",
+          "translation": "Как си?"
+        },
+        {
+          "phrase": "Piacere.",
+          "translation": "Приятно ми е."
+        }
+      ]
+    },
     "features": [
       {
         "title": "Групово обучение",
@@ -802,7 +928,6 @@
     ],
     "coursesHeading": "Курсове по италиански",
     "hidden": [
-      "notebook",
       "certificates"
     ]
   },
@@ -815,7 +940,24 @@
       "highlight": "език",
       "lead": "Целогодишни курсове за начинаещи средношколци и индивидуално обучение."
     },
-    "notebook": null,
+    "notebook": {
+      "title": "Първи думи",
+      "highlight": 3,
+      "phrases": [
+        {
+          "phrase": "Привет!",
+          "translation": "Здравей!"
+        },
+        {
+          "phrase": "Как дела?",
+          "translation": "Как си?"
+        },
+        {
+          "phrase": "Приятно познакомиться.",
+          "translation": "Приятно ми е."
+        }
+      ]
+    },
     "features": [
       {
         "title": "Целогодишни групи",
@@ -888,7 +1030,6 @@
     ],
     "coursesHeading": "Курсове по руски",
     "hidden": [
-      "notebook",
       "certificates"
     ]
   }

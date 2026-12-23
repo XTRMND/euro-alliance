@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { SiteCourse } from '@/lib/course-state'
 import { devLanguageCourses, devLanguagePages, devProfessionCourses } from '@/lib/dev-listing'
 import {
   languageListing,
@@ -9,6 +10,7 @@ import {
   listingPageSize,
   parseLanguageFilters,
   twoColumns,
+  professionsEnrolling,
   professionsOverview,
 } from '@/lib/listings'
 import { routes } from '@/lib/routes'
@@ -173,6 +175,23 @@ describe('«Езикови курсове»: the languages', () => {
     expect(columns('all')).toEqual(expected)
     expect(columns('students')).toEqual(expected)
   })
+
+  it('counts each row’s own courses with a start date, whatever the tab (its «Записване»)', () => {
+    const counts = (tab: 'all' | 'students') =>
+      view(tab).columns.flatMap((column) =>
+        column.pages.map((page) => `${page.language} ${page.audience}: ${page.courses}`),
+      )
+    const expected = [
+      'english adults: 1',
+      'german adults: 1',
+      'bulgarian adults: 0',
+      'english students: 1',
+      'german students: 0',
+      'bulgarian students: 1',
+    ]
+    expect(counts('all')).toEqual(expected)
+    expect(counts('students')).toEqual(expected)
+  })
 })
 
 describe('«Изпити и сертификати»', () => {
@@ -240,6 +259,26 @@ describe('«Професионално обучение»', () => {
       ['991001', '991002'],
       ['992001'],
     ])
+  })
+
+  it('opens enrolment for a profession only while a course of it has a group with a date', () => {
+    const dated = (
+      id: number,
+      groups: { start: string; end?: string }[],
+      category = 'vocational',
+    ) => ({ category, profession: id, groups }) as unknown as SiteCourse
+    const enrolling = professionsEnrolling(
+      [
+        dated(1, [{ start: '2099-02-01T00:00:00.000Z' }]),
+        dated(2, [{ start: '2098-09-01T00:00:00.000Z' }], 'farmers'),
+        dated(3, []),
+        dated(4, [{ start: '2098-01-01T00:00:00.000Z', end: '2098-06-01T00:00:00.000Z' }]),
+        dated(5, [{ start: '2099-02-01T00:00:00.000Z' }], 'languages'),
+      ],
+      today,
+    )
+    // Upcoming and running count; no group, an ended one or another programme's course don't.
+    expect([...enrolling].sort()).toEqual([1, 2])
   })
 
   it('leaves out a course whose profession isn’t listed (one hidden altogether)', () => {

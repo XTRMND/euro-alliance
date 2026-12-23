@@ -54,7 +54,7 @@ import { RevealOnScroll } from '@/components/visuals/RevealOnScroll'
 
 type Params = PageProps<'/professional-education/professions-and-specialty/[slug]'>
 
-const coursesAnchor = 'kursove'
+const coursesAnchor = anchors.professionCourses
 
 /** What the page and its metadata share: the profession, the degree shown, its courses, the lead. */
 async function professionView(slug: string, query: Record<string, string | string[] | undefined>) {

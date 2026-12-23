@@ -701,6 +701,7 @@ function languagePageData(page: LanguagePageFixture) {
       heading: page.coursesHeading,
       linkLabel: `Всички к${page.coursesHeading.slice(1)}`,
     },
+    ...(page.notebook ? { notebook: page.notebook } : {}),
     sections,
     // The free entry-level test (Trello #81): German for adults.
     levelTest: levelTestFor(page.language, page.audience),

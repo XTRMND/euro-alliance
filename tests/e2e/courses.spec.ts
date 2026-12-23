@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { devRoutes, routes } from '@/lib/routes'
+import { upcomingId } from '@/lib/programs'
+import { anchors, devRoutes, routes, topicValues } from '@/lib/routes'
 
 // «Езикови курсове» at /courses (Trello #39; the languages since v0.99.0) and «Професионално
 // обучение» at the professions' address (Trello #67). The seeded database has no courses, so the
@@ -28,12 +29,14 @@ test.describe('«Езикови курсове» without courses', () => {
     const all = page.getByRole('region', { name: 'Всички езици' })
     await expect(all.getByRole('heading', { level: 3 })).toHaveText(['За възрастни', 'За ученици'])
     await expect(all.getByRole('listitem')).toHaveCount(4)
+    // No course has a date: every row is an inquiry (the user, 23.12.2026).
+    await expect(all.getByRole('link', { name: /^Записване/ })).toHaveCount(0)
     await expect(
-      all.getByRole('link', { name: 'Към курсовете Английски език: За възрастни' }),
-    ).toHaveAttribute('href', routes.languageProgram('english', 'adults'))
+      all.getByRole('link', { name: 'Запитване за Английски език: За възрастни' }),
+    ).toHaveAttribute('href', routes.contact(topicValues.course))
     await expect(
-      all.getByRole('link', { name: 'Към курсовете Български език: БЕЛ' }),
-    ).toHaveAttribute('href', routes.languageProgram('bulgarian', 'students'))
+      all.getByRole('link', { name: 'Запитване за Български език: БЕЛ' }),
+    ).toHaveAttribute('href', routes.contact(topicValues.course))
   })
 
   test('has the English test’s ticket, an h2 without cards above it', async ({ page }) => {
@@ -208,6 +211,32 @@ test.describe('«Езикови курсове» with courses (dev page)', () =>
     await expect(page).toHaveURL(routes.languageProgram('german', 'adults'))
   })
 
+  test('a row with a dated course says «Записване» in sand and opens its courses', async ({
+    page,
+  }) => {
+    await page.goto(devRoutes.listingLanguages)
+    const all = page.getByRole('region', { name: 'Всички езици' })
+    const enrol = all.getByRole('link', { name: 'Записване за Английски език: За възрастни' })
+    await expect(enrol).toHaveAttribute(
+      'href',
+      `${routes.languageProgram('english', 'adults')}#${upcomingId}`,
+    )
+    await expect(enrol).toHaveCSS('background-color', 'rgb(192, 170, 129)')
+    await expect(
+      all.getByRole('link', { name: 'Записване за Български език: БЕЛ' }),
+    ).toHaveAttribute('href', `${routes.languageProgram('bulgarian', 'students')}#${upcomingId}`)
+    // German for students and Bulgarian for foreigners have no course: an inquiry, in navy.
+    const inquire = all.getByRole('link', { name: 'Запитване за Немски език: За ученици' })
+    await expect(inquire).toHaveAttribute('href', routes.contact(topicValues.course))
+    await expect(inquire).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await expect(
+      all.getByRole('link', { name: 'Запитване за Български език: За чужденци' }),
+    ).toBeVisible()
+
+    await enrol.click()
+    await expect(page).toHaveURL(`${routes.languageProgram('english', 'adults')}#${upcomingId}`)
+  })
+
   test('a tab goes into the address and narrows the cards; Back undoes it', async ({ page }) => {
     await page.goto(devRoutes.listingLanguages)
     const tabs = page.getByRole('navigation', { name: 'Курсове по вид' })
@@ -220,10 +249,10 @@ test.describe('«Езикови курсове» with courses (dev page)', () =>
       'href',
       routes.languageProgram('english', 'students'),
     )
-    // The rows are every page, whatever the tab.
-    await expect(
-      page.getByRole('region', { name: 'Всички езици' }).getByRole('listitem'),
-    ).toHaveCount(6)
+    // The rows are every page, whatever the tab, each «Записване» while it has a dated course.
+    const all = page.getByRole('region', { name: 'Всички езици' })
+    await expect(all.getByRole('listitem')).toHaveCount(6)
+    await expect(all.getByRole('link', { name: /^Записване/ })).toHaveCount(4)
 
     await page.goBack()
     await expect(cards(page)).toHaveCount(3)
@@ -359,6 +388,19 @@ test.describe('«Професионално обучение» with courses (dev
     await expect(rows.filter({ hasText: 'Тестова професия Б' })).toHaveCount(1)
     const third = rows.filter({ hasText: 'Тестова професия В' })
     await expect(third).toContainText('II и III степен')
+
+    // «Записване» only with a dated course (the user, 23.12.2026): Б has a group; А's course has
+    // none, so it stays an inquiry, as В without a course.
+    const enrol = licensed.getByRole('link', { name: 'Записване за Тестова професия Б' })
+    await expect(enrol).toHaveAttribute(
+      'href',
+      `${routes.profession('testova-profesia-b')}#${anchors.professionCourses}`,
+    )
+    await expect(enrol).toHaveCSS('background-color', 'rgb(192, 170, 129)')
+    await expect(
+      licensed.getByRole('link', { name: 'Запитване за Тестова професия А' }),
+    ).toHaveAttribute('href', routes.inquireProfession('testova-profesia-a'))
+    await expect(licensed.getByRole('link', { name: /^Записване/ })).toHaveCount(1)
   })
 
   test('the whole card is its link', async ({ page }) => {

@@ -1233,6 +1233,38 @@ From «Езикови курсове lists the languages» (v0.99.0, 22.12.2026;
   - the shared checks (overflow at five widths, axe at 1440 and 390, reduced motion) for «Езикови курсове», its dev page and English for adults.
 - Screenshots in `docs/screenshots/languages-overview/`.
 
+
+From «Първи думи in every language» (v0.100.0, 22.12.2026; the user, on the empty notebook of «Френски език»: «yeah, do 1», the first of two options: translate Figma's phrases, or show the flag without the notebook; branch `content/first-phrases`):
+- The notebooks of the nine language pages from the old site (German, French, Spanish and Italian for both audiences, Russian for students) were empty: no source had their first words, so the hero showed the ruled sheet and the flag only.
+- They now carry Figma's «Първи думи» from the English pages («Hello! · How are you? · Nice to meet you.», with «Здравей! · Как си? · Приятно ми е.»), translated, the third underlined as on English and Bulgarian:
+  - German: «Hallo! · Wie geht’s? · Freut mich.»
+  - French: «Bonjour ! · Comment ça va ? · Enchanté(e).», with a no-break space before «!» and «?», as French writes it.
+  - Spanish: «¡Hola! · ¿Cómo estás? · Mucho gusto.»
+  - Italian: «Ciao! · Come stai? · Piacere.»
+  - Russian: «Привет! · Как дела? · Приятно познакомиться.»
+- The office edits them in the programme's «Тетрадката», as any notebook's.
+- **Where**: the staging seed's fixtures (`seed/language-pages.json`, and its source `scripts/import/language-pages.json`, where «notebook» left the list of hidden parts) and a migration (`20261222_153717_first_phrases`, SQL, no schema change). The migration fills a programme of those languages, in its published row and in each of its versions, only while that notebook is empty (no phrase, no title), so a notebook filled in the admin stays. Its down takes away only the rows it wrote, while they read as written.
+- **Content rule**: the phrases are the approved Figma copy in another language, translated at the user's word; nothing about the school is stated.
+- **Checked**:
+  - the migration on a copy of the local database (staging's content): the 9 pages and every one of their versions (5 each) got the three phrases, English and Bulgarian untouched; down, then up again;
+  - the heroes at 1440 and 390 (French, Spanish, German for students, Russian), and the longest phrase, «Приятно познакомиться.», on one line inside the sheet at 360, 768 and 1024;
+  - a unit test: the fixtures' phrases are the migration's, with the English pages' Bulgarian.
+- Screenshots in `docs/screenshots/first-phrases/`.
+
+From «Записване or Запитване on every row» (v0.101.0, 23.12.2026; the user, on «Всички езици»: «the ones that dont have a start date shouldnt show as vij kursovete. they should be zapitvane.. and agroekologiq, because it has a course … should be zapisvane!! … should be automatic if sth has a course it gets zapisvane and all other zapitvane»; branch `feat/rows-enrol`):
+- **The rows** of «Всички езици» («Езикови курсове») and «Лицензирани професии» («Професионално обучение») say what a visitor can do, computed from the courses:
+  - **«Записване →»**, while the page or the profession has a course with a group that has a start date, upcoming or running. It opens its courses: the language page's «Предстоящи курсове» (`#predstoyashti-kursove`), the profession page's courses (`#kursove`, now `anchors.professionCourses`).
+  - **«Запитване →»** otherwise: a profession's to the wizard with the profession named, as before; a language page's to the wizard's «Курс» (it led to the page with «Към курсовете»).
+  - A course without a group, or with only ended groups, doesn't count. A language row counts its own audience's courses, whatever the tab.
+- **«Записване» in sand**: the user asked for golden text. Sand text on the white sheet is 2.2:1 (CLAUDE.md § 5), so it's the highlighter's pair, navy on a sand label (5.5:1, in `contrast.test.ts`), with the buttons' radius; on hover the label turns the sand tint. Not in Figma.
+- **The cards** are unchanged: a language card needs a course with a date (v0.99.0); a profession card still counts any published course of it (v0.74.0), so «Тестова професия А» on the dev page is a card whose row says «Запитване».
+- **A language page's «Запитване»** (its «няма предстоящи курсове»): it opened the wizard's «Тест за ниво», because the hero's «Направи входния тест» was taken for its inquiry button. A hero's level test is now skipped there, so it opens «Курс».
+- **Checked**:
+  - unit tests (each row's count by audience and tab, the professions open for enrolment: upcoming and running count, no group, ended or another programme's course don't; the page's inquiry);
+  - e2e on a freshly seeded database (every language row an inquiry to the wizard) and on the dev pages (the sand «Записване» with its address and colour, the inquiries, a click to the page's courses; one profession enrolling);
+  - the shared checks (overflow, axe at 1440 and 390, reduced motion) for both listings and their dev pages.
+- Screenshots in `docs/screenshots/rows-enrol/`.
+
 From «the homepage's collage first on a phone» (v0.101.1, 23.12.2026; the user: «on mobile currently the visual part of the hero banner is below the text. shouldnt be that way - reverse their order», «im referring to the homepage»; branch `fix/home-hero-mobile`):
 - In one column (below 900px) the homepage hero's collage (the globe, the photos, the bubble «7 ЕЗИКА») is shown above the headline, the lead and the buttons. From 900px it is beside them as before. The mobile frame 115:248 has it under the buttons: a deviation the user asked for.
 - Only the order on screen changes (`order: -1`). The headline stays first in the document, so a screen reader and the keyboard start there; the collage holds nothing focusable.
