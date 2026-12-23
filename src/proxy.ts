@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { Pool } from 'pg'
 import { measurementIdOf } from '@/lib/analytics'
+import { hasMarketing, marketingConfigOf } from '@/lib/marketing'
 import { clientIp } from '@/lib/client-ip'
 import {
   fromTransliterated,
@@ -101,6 +102,7 @@ function withPolicy(request: NextRequest) {
     nonce,
     dev: process.env.NODE_ENV === 'development',
     analytics: Boolean(measurementIdOf(process.env.GA4_MEASUREMENT_ID)),
+    marketing: hasMarketing(marketingConfigOf(process.env)),
     framedBySelf: preview,
   })
   const headers = new Headers(request.headers)

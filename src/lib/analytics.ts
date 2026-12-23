@@ -1,4 +1,5 @@
 import { readConsent } from './consent'
+import { sendLead } from './marketing'
 
 // Analytics events (docs/measurement.md § 1), sent to GA4 through gtag.js only with statistics
 // consent (Consent Mode basic). Event names and their params are typed, so a typo fails the
@@ -70,9 +71,11 @@ export function measurementIdOf(value: string | undefined): string | undefined {
 
 /**
  * Sends an event to GA4, only with statistics consent. Queued in `dataLayer` until gtag.js has
- * loaded (src/components/shell/GoogleAnalytics.tsx); nothing reaches Google before consent.
+ * loaded (src/components/shell/GoogleAnalytics.tsx); nothing reaches Google before consent. A sent
+ * inquiry is also the marketing tags' lead, only with marketing consent (src/lib/marketing.ts).
  */
 export function track<E extends AnalyticsEvent>(event: E, params: AnalyticsEvents[E]): void {
-  if (typeof window === 'undefined' || !readConsent()?.statistics) return
-  gtag('event', event, params)
+  if (typeof window === 'undefined') return
+  if (readConsent()?.statistics) gtag('event', event, params)
+  if (event === 'wizard_submit') sendLead()
 }
