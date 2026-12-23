@@ -55,7 +55,11 @@
   align-self: stretch;
 }
 
+/* In one column (below 900px) the collage comes first, above the headline (the user,
+   23.12.2026; the mobile frame 115:248 has it under the buttons). The headline stays first in
+   the document, so a screen reader still starts there. */
 .collage {
+  order: -1;
   position: relative;
   container-type: inline-size;
   width: 100%;
@@ -194,6 +198,7 @@
   }
 
   .collage {
+    order: 0;
     justify-self: end;
   }
 }
