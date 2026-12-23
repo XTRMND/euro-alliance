@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import {
   fromTransliterated,
+  isFixedPage,
   isSitePath,
+  itemPageOf,
   legacyNewsQuery,
   normalizePath,
   staticRedirects,
@@ -40,6 +42,33 @@ describe('isSitePath', () => {
     )
     expect(isSitePath('/about-us/our-history')).toBe(false)
     expect(isSitePath('/kursove')).toBe(false)
+  })
+})
+
+describe('itemPageOf', () => {
+  it('names the record a course’s, profession’s or article’s address is the page of', () => {
+    expect(itemPageOf('/courses/test-course-a')).toEqual({
+      collection: 'courses',
+      slug: 'test-course-a',
+    })
+    expect(itemPageOf(`${routes.professions()}/test-profession-a`)).toEqual({
+      collection: 'professions',
+      slug: 'test-profession-a',
+    })
+    expect(itemPageOf('/news/test-article-a')).toEqual({
+      collection: 'news',
+      slug: 'test-article-a',
+    })
+    expect(itemPageOf('/news/123/zaglavie')).toBeNull()
+    expect(itemPageOf('/courses/')).toBeNull()
+    expect(itemPageOf(routes.professions())).toBeNull()
+    expect(itemPageOf('/about-us')).toBeNull()
+  })
+
+  it('is not a fixed page, so a redirect stored for it can apply', () => {
+    expect(isFixedPage(`${routes.professions()}/test-profession-a`)).toBe(false)
+    expect(isSitePath(`${routes.professions()}/test-profession-a`)).toBe(true)
+    expect(isFixedPage(routes.professions())).toBe(true)
   })
 })
 

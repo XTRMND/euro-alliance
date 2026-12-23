@@ -4,7 +4,9 @@ import { measurementIdOf } from '@/lib/analytics'
 import { clientIp } from '@/lib/client-ip'
 import {
   fromTransliterated,
+  isFixedPage,
   isSitePath,
+  itemPageOf,
   legacyNewsQuery,
   normalizePath,
   staticRedirects,
@@ -25,7 +27,8 @@ import { sitePathOrHttps } from '@/lib/link-schemes'
 // copies under /en until the English site exists), whatever the case and
 // with or without a trailing slash (next.config's redirects can't ignore case, and Next's own
 // trailing-slash redirect would add a hop: skipTrailingSlashRedirect is on). Pages of the new site
-// pass straight through; anything else is looked up in the fixed map, then in the `redirects`
+// pass straight through (a course's, profession's or article's address only when no redirect was
+// stored for it); anything else is looked up in the fixed map, then in the `redirects`
 // collection, and otherwise gets the 404 page. The collection is read once a minute at most, with
 // its own small pool: the proxy doesn't load Payload.
 // Every page it lets through, the site's and the admin's, gets a Content-Security-Policy with a
@@ -178,7 +181,16 @@ export async function proxy(request: NextRequest) {
       })
     }
   }
-  if (isSitePath(pathname) || pathname === '/admin' || pathname.startsWith('/admin/')) {
+  if (isFixedPage(pathname) || pathname === '/admin' || pathname.startsWith('/admin/')) {
+    return withPolicy(request)
+  }
+  // A course, profession or article by its slug is its page, unless its address was redirected by
+  // hand once nothing was shown there (a merged profession, a changed slug): then the redirect.
+  if (itemPageOf(pathname)) {
+    const stored = pool ? (await storedRedirects()).get(pathname) : undefined
+    if (stored && sitePathOrHttps(stored)) {
+      return NextResponse.redirect(new URL(stored, request.url), 301)
+    }
     return withPolicy(request)
   }
 

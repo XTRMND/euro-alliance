@@ -165,9 +165,31 @@ const fixedPages = new Set<string>([
   ),
   ...Object.values(devRoutes),
 ])
-const itemPage = new RegExp(
-  `^(${routes.courses()}|${routes.news()}|${routes.professions()})/[a-z0-9]+(-[a-z0-9]+)*$`,
-)
+const itemRoots = [
+  [routes.courses(), 'courses'],
+  [routes.news(), 'news'],
+  [routes.professions(), 'professions'],
+] as const
+export type ItemCollection = (typeof itemRoots)[number][1]
+const slugPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/
+
+/** A page of the new site that is always there, as written. */
+export function isFixedPage(pathname: string): boolean {
+  return fixedPages.has(pathname)
+}
+
+/**
+ * A course, profession or article by its slug, as written: its page while the record is shown.
+ * Once it isn't (a merged profession, a changed slug), the address may be redirected by hand.
+ */
+export function itemPageOf(pathname: string): { collection: ItemCollection; slug: string } | null {
+  for (const [root, collection] of itemRoots) {
+    if (!pathname.startsWith(`${root}/`)) continue
+    const slug = pathname.slice(root.length + 1)
+    return slugPattern.test(slug) ? { collection, slug } : null
+  }
+  return null
+}
 
 /**
  * A page of the new site as written: a fixed page, or a course, profession or article by slug. Anything
@@ -175,5 +197,5 @@ const itemPage = new RegExp(
  * as /news/123/zaglavie) goes through the redirects.
  */
 export function isSitePath(pathname: string): boolean {
-  return fixedPages.has(pathname) || itemPage.test(pathname)
+  return isFixedPage(pathname) || itemPageOf(pathname) !== null
 }

@@ -13,7 +13,7 @@
 // Prints the counts per collection and the missing-fields report at the end.
 //   SEED_TARGET=staging pnpm seed:staging --dry-run   what it would write; writes nothing
 //   SEED_TARGET=staging pnpm seed:staging             writes
-import { priceLabelOf } from '@/lib/price-labels'
+import { isPriceLabel, priceLabelOf } from '@/lib/price-labels'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import sharp from 'sharp'
@@ -559,17 +559,19 @@ console.log(`5/8 Courses (${fixtures.courses.length})…`)
             ],
           }
         : byDate
-      const record = await upsert('groups', which, {
+      const record = await upsert('groups', which, (doc) => ({
         ...fields,
         // The old texts as a timetable since v0.91.0; a group without them keeps its own.
         ...(days || hours ? { schedule: readSchedule(days, hours) } : {}),
         course: saved.id,
-        ...(groupName ? { name: groupName } : {}),
+        // From v0.96.0 to v0.104.0 the price's label was written as the group's name
+        // («wholeCourse» …): a group without a name of its own loses it.
+        ...(groupName ? { name: groupName } : isPriceLabel(doc?.name) ? { name: null } : {}),
         start: startDate,
         ...(endDate ? { end: endDate } : {}),
         ...(office === 'courses' && coursesOffice ? { office: coursesOffice } : {}),
         ...(legacyUrl ? { legacyUrl } : {}),
-      })
+      }))
       // The old entry's price is the group's own price (the prices collection).
       if (typeof price !== 'number') continue
       // A dry run's group that doesn't exist yet has no id to hang a price on.

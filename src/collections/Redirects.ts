@@ -1,7 +1,44 @@
 import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 import { isAdmin, isStaff } from '@/access'
 import { sitePathOrHttps } from '@/lib/link-schemes'
-import { fromTransliterated, isSitePath, normalizePath, staticRedirects } from '@/lib/redirects'
+import {
+  fromTransliterated,
+  isFixedPage,
+  itemPageOf,
+  normalizePath,
+  staticRedirects,
+} from '@/lib/redirects'
+
+/**
+ * An old address the proxy will act on: not a fixed page, nor the page of a course, profession or
+ * article that is shown.
+ */
+const validateSource: TextFieldSingleValidation = async (value, { req }) => {
+  if (!value?.startsWith('/')) return 'Започва с /.'
+  if (staticRedirects[value]) return 'Този адрес вече се пренасочва автоматично.'
+  // The proxy serves a fixed page before it looks at redirects: this one would never apply.
+  if (isFixedPage(value)) return 'Това е страница на сайта: не може да се пренасочва.'
+  // A course's, profession's or article's address takes a redirect once nothing is shown there
+  // (a merged profession, a changed slug); the redirect then comes before the page.
+  const item = itemPageOf(value)
+  if (!item) return true
+  const { totalDocs } = await req.payload.count({
+    collection: item.collection,
+    where: {
+      and: [
+        { slug: { equals: item.slug } },
+        { _status: { equals: 'published' } },
+        ...(item.collection === 'news' ? [] : [{ availability: { not_equals: 'hidden' } }]),
+      ],
+    },
+    locale: 'bg',
+    overrideAccess: true,
+    req,
+  })
+  return (
+    totalDocs === 0 || 'Тази страница е на сайта: пренасочете адреса, когато вече не се показва.'
+  )
+}
 
 /** A path or an https address, and never an address that redirects again. */
 const validateTarget: TextFieldSingleValidation = async (value, { req }) => {
@@ -52,13 +89,7 @@ export const Redirects: CollectionConfig = {
       required: true,
       unique: true,
       admin: { description: 'Пътят от стария сайт, например /News/123/zaglavie.' },
-      validate: (value: string | null | undefined) => {
-        if (!value?.startsWith('/')) return 'Започва с /.'
-        if (staticRedirects[value]) return 'Този адрес вече се пренасочва автоматично.'
-        // The proxy serves a page before it looks at redirects: this one would never apply.
-        if (isSitePath(value)) return 'Това е страница на сайта: не може да се пренасочва.'
-        return true
-      },
+      validate: validateSource,
     },
     {
       name: 'to',
