@@ -2032,6 +2032,16 @@
       "height": 1080,
       "alt": "Изображение към новината «Управление на хранителните отпадъци GreenHostCoVe»",
       "textInImage": true
+    },
+    {
+      "legacyId": 214,
+      "source": "unsplash",
+      "file": "seed/media/covers/christmas-1-sm5aAzR7FhI.jpg",
+      "theme": "christmas",
+      "credit": "Brigitte Tohm / Unsplash",
+      "page": "https://unsplash.com/photos/bokeh-photography-of-christmas-tree-sm5aAzR7FhI",
+      "alt": "Коледно дърво със златисти светлини",
+      "textInImage": false
     }
   ],
   "without": []

@@ -1029,6 +1029,12 @@
       "theme": "exam",
       "src": "https://euro-alliance.net/application/site/_assets/d754c05b65ac0e2ce933b095e5966ab6.jpg",
       "articles": 1
+    },
+    "4eb4ea08e9c67c2e5984216e9e770cc2e6088fca8a6effbfe4a20a152529a21f": {
+      "use": "replace",
+      "theme": "christmas",
+      "src": "https://euro-alliance.net/application/site/_assets/7574b891e8e52c002978a81ad679313a.png",
+      "articles": 1
     }
   }
 }

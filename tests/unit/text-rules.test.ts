@@ -16,6 +16,7 @@ describe('checkText', () => {
   it('takes Bulgarian prose with its typography and Latin with diacritics', () => {
     expect(checkText('«Курс» – 295 € № 2, „Français“…', textKinds.title)).toBe(true)
     expect(checkText('Español, Deutsch: 100%', textKinds.line)).toBe(true)
+    expect(checkText('¡Hola! ¿Cómo estás?', textKinds.line)).toBe(true)
     expect(checkText('ул. Самара №13 (вход Б)', textKinds.address)).toBe(true)
   })
 

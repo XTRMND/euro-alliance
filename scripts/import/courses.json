@@ -273,7 +273,11 @@
   {
     "slug": "angliyski-ezik-a2-b2",
     "approved": true,
-    "groups": [],
+    "groups": [
+      {
+        "legacyId": "65"
+      }
+    ],
     "title": "Английски език A2–B2",
     "category": "vouchers",
     "language": "english",
@@ -357,7 +361,7 @@
     "slug": "ustoychivo-upravlenie-ekologia-i-inovatsii-v-zemedelskite-stopanstva",
     "approved": true,
     "groups": [],
-    "title": "Устойчиво управление, екология и иновации в земеделските стопанства",
+    "title": "Устойчиво управление, екология и иновации в стопанствата",
     "category": "farmers",
     "topic": "farming",
     "duration": "50 уч. часа (7 дни)",
