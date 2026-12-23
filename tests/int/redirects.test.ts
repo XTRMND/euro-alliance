@@ -6,7 +6,7 @@ import { routes } from '@/lib/routes'
 // The redirects collection (src/collections/Redirects.ts) since the section pages took the old
 // site's addresses (Trello #30): a page of the site can't be redirected, and no target redirects
 // again, staging's transliterated addresses included. A course's, profession's or article's
-// address can be, once nothing is shown there (v0.104.0). Whatever is stored is deleted again.
+// address can be, once nothing is shown there (v0.105.0). Whatever is stored is deleted again.
 
 let payload: Payload
 
