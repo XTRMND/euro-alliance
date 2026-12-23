@@ -1233,6 +1233,24 @@ From «Езикови курсове lists the languages» (v0.99.0, 22.12.2026;
   - the shared checks (overflow at five widths, axe at 1440 and 390, reduced motion) for «Езикови курсове», its dev page and English for adults.
 - Screenshots in `docs/screenshots/languages-overview/`.
 
+
+From «Първи думи in every language» (v0.100.0, 22.12.2026; the user, on the empty notebook of «Френски език»: «yeah, do 1», the first of two options: translate Figma's phrases, or show the flag without the notebook; branch `content/first-phrases`):
+- The notebooks of the nine language pages from the old site (German, French, Spanish and Italian for both audiences, Russian for students) were empty: no source had their first words, so the hero showed the ruled sheet and the flag only.
+- They now carry Figma's «Първи думи» from the English pages («Hello! · How are you? · Nice to meet you.», with «Здравей! · Как си? · Приятно ми е.»), translated, the third underlined as on English and Bulgarian:
+  - German: «Hallo! · Wie geht’s? · Freut mich.»
+  - French: «Bonjour ! · Comment ça va ? · Enchanté(e).», with a no-break space before «!» and «?», as French writes it.
+  - Spanish: «¡Hola! · ¿Cómo estás? · Mucho gusto.»
+  - Italian: «Ciao! · Come stai? · Piacere.»
+  - Russian: «Привет! · Как дела? · Приятно познакомиться.»
+- The office edits them in the programme's «Тетрадката», as any notebook's.
+- **Where**: the staging seed's fixtures (`seed/language-pages.json`, and its source `scripts/import/language-pages.json`, where «notebook» left the list of hidden parts) and a migration (`20261222_153717_first_phrases`, SQL, no schema change). The migration fills a programme of those languages, in its published row and in each of its versions, only while that notebook is empty (no phrase, no title), so a notebook filled in the admin stays. Its down takes away only the rows it wrote, while they read as written.
+- **Content rule**: the phrases are the approved Figma copy in another language, translated at the user's word; nothing about the school is stated.
+- **Checked**:
+  - the migration on a copy of the local database (staging's content): the 9 pages and every one of their versions (5 each) got the three phrases, English and Bulgarian untouched; down, then up again;
+  - the heroes at 1440 and 390 (French, Spanish, German for students, Russian), and the longest phrase, «Приятно познакомиться.», on one line inside the sheet at 360, 768 and 1024;
+  - a unit test: the fixtures' phrases are the migration's, with the English pages' Bulgarian.
+- Screenshots in `docs/screenshots/first-phrases/`.
+
 From «Записване or Запитване on every row» (v0.101.0, 23.12.2026; the user, on «Всички езици»: «the ones that dont have a start date shouldnt show as vij kursovete. they should be zapitvane.. and agroekologiq, because it has a course … should be zapisvane!! … should be automatic if sth has a course it gets zapisvane and all other zapitvane»; branch `feat/rows-enrol`):
 - **The rows** of «Всички езици» («Езикови курсове») and «Лицензирани професии» («Професионално обучение») say what a visitor can do, computed from the courses:
   - **«Записване →»**, while the page or the profession has a course with a group that has a start date, upcoming or running. It opens its courses: the language page's «Предстоящи курсове» (`#predstoyashti-kursove`), the profession page's courses (`#kursove`, now `anchors.professionCourses`).

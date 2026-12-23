@@ -8,7 +8,24 @@
       "highlight": "език",
       "lead": "Целогодишни курсове за средношколци и индивидуално обучение, от начинаещи до ниво C1."
     },
-    "notebook": null,
+    "notebook": {
+      "title": "Първи думи",
+      "highlight": 3,
+      "phrases": [
+        {
+          "phrase": "Hallo!",
+          "translation": "Здравей!"
+        },
+        {
+          "phrase": "Wie geht’s?",
+          "translation": "Как си?"
+        },
+        {
+          "phrase": "Freut mich.",
+          "translation": "Приятно ми е."
+        }
+      ]
+    },
     "features": [
       {
         "title": "Целогодишни групи",
@@ -104,7 +121,7 @@
       }
     ],
     "coursesHeading": "Курсове по немски",
-    "hidden": ["notebook"],
+    "hidden": [],
     "sources": {
       "hero.lead": "https://euro-alliance.net/Language-Education/Language-Education-For-Students/German-Language: banner «Целогодишни езикови курсове за ученици от 1-ви до 12-ти клас и индивидуално обучение.» (banner on every students' language page and the hub); systems «ЗА СРЕДНОШКОЛЦИ … НАЧИНАЕЩИ» and «6 ниво (C1)».",
       "features[0]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Обучението в курсове за ученици е целогодишно (от октомври до юни).» «Групите се формират от 8 до 12 ученика.» Title «Целогодишни групи» from Figma English copy (Английски език за ученици, src/seed/programs.ts).",
@@ -120,7 +137,8 @@
       "faq[1]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Обучението в курсове за ученици е целогодишно (от октомври до юни).» «За предстоящата учебна година записването започва в месец юни до октомври.» Question from Figma English copy (Английски език за ученици, src/seed/programs.ts).",
       "faq[2]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Индивидуалното обучение за ученици е според необходимостта на обучаемия и личният му план за развитие на езикови знания и умения.» … «Занятията продължават минимум 2 учебни часа и се проведат с предварителна уговорка с преподавателя» Question from Figma English copy (Английски език за ученици, src/seed/programs.ts); Figma's answer «Да, според нуждите на ученика.» is supported by the same quote.",
       "faq[3]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Документ за завършено обучение на деца, ученици и средношколци: Удостоверение за завършен курс за ниво (образец на Евро-Алианс ООД)» Question adapted from Figma English copy (Английски език за възрастни, src/seed/programs.ts) («Получавам ли документ след курса?»).",
-      "faq[4]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students/German-Language: «… да се подготвят за сертификатни изпити(Zertifikat Deutsch).» Question adapted from Figma English copy (Английски език за ученици, src/seed/programs.ts) («Подготвяте ли за международни сертификати?»)."
+      "faq[4]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students/German-Language: «… да се подготвят за сертификатни изпити(Zertifikat Deutsch).» Question adapted from Figma English copy (Английски език за ученици, src/seed/programs.ts) («Подготвяте ли за международни сертификати?»).",
+      "notebook": "Figma's «Първи думи» on the English pages (src/seed/programs.ts: «Hello! · How are you? · Nice to meet you.», «Здравей! · Как си? · Приятно ми е.»), in German: the user, 22.12.2026 («yeah, do 1»)."
     },
     "notes": [
       "The old students' and adults' German pages are identical; both name the systems «ЗА СРЕДНОШКОЛЦИ И ВЪЗРАСТНИ» (beginners) and «ЗА СРЕДНОШКОЛЦИ, СТУДЕНТИ И ВЪЗРАСТНИ» (advanced).",
@@ -142,7 +160,24 @@
       "highlight": "език",
       "lead": "Групови и индивидуални курсове, присъствено в Пловдив или онлайн."
     },
-    "notebook": null,
+    "notebook": {
+      "title": "Първи думи",
+      "highlight": 3,
+      "phrases": [
+        {
+          "phrase": "Hallo!",
+          "translation": "Здравей!"
+        },
+        {
+          "phrase": "Wie geht’s?",
+          "translation": "Как си?"
+        },
+        {
+          "phrase": "Freut mich.",
+          "translation": "Приятно ми е."
+        }
+      ]
+    },
     "features": [
       {
         "title": "Групово обучение",
@@ -238,7 +273,7 @@
       }
     ],
     "coursesHeading": "Курсове по немски",
-    "hidden": ["notebook"],
+    "hidden": [],
     "sources": {
       "hero.lead": "Figma English copy (Английски език за възрастни, src/seed/programs.ts) (hero.lead), verbatim; supported by https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Групови курсове и индивидуално обучение. Фирмени езикови обучения. Валидиране на компетентности за езиково ниво.» (banner on every adults' language page and the hub) and «Присъствена (класна) форма. Електронно , дистанционно и online обучение.» «в Пловдив» is Figma's, not the hub's.",
       "features[0]": "Figma English copy (Английски език за възрастни, src/seed/programs.ts), verbatim; supported by https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Присъствена (класна) форма. Електронно , дистанционно и online обучение.» and «Групови курсове и индивидуално обучение. Фирмени езикови обучения. Валидиране на компетентности за езиково ниво.» (banner on every adults' language page and the hub) «в Пловдив» is Figma's (the hub names no city; CLAUDE.md § 3: the courses office is in Plovdiv).",
@@ -254,7 +289,8 @@
       "faq[1]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Групи с 8 до 12 лица.»",
       "faq[2]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Желаещи да повишат знанията и уменията си по чужд език могат да проведат индивидуални занятия с преподавател. Заплащането е за всяко проведено занятие или авансово за определен брой занятия … Времето на занятията и броя проведени часове на занятие се определят от желанието на учащия,като на занятие се провеждат минимум 2 учебни часа.»",
       "faq[3]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Обучението в курсове за възрастни е по поръчка на работодатели, бюра по труда, по проекти и програми или с лично финансиране от участниците.»",
-      "faq[4]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults/German-Language: «… да се подготвят за сертификатни изпити(Zertifikat Deutsch).» Question adapted from Figma English copy (Английски език за възрастни, src/seed/programs.ts)."
+      "faq[4]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults/German-Language: «… да се подготвят за сертификатни изпити(Zertifikat Deutsch).» Question adapted from Figma English copy (Английски език за възрастни, src/seed/programs.ts).",
+      "notebook": "Figma's «Първи думи» on the English pages (src/seed/programs.ts: «Hello! · How are you? · Nice to meet you.», «Здравей! · Как си? · Приятно ми е.»), in German: the user, 22.12.2026 («yeah, do 1»)."
     },
     "notes": [
       "The old students' and adults' German pages are identical; both name the systems «ЗА СРЕДНОШКОЛЦИ И ВЪЗРАСТНИ» (beginners) and «ЗА СРЕДНОШКОЛЦИ, СТУДЕНТИ И ВЪЗРАСТНИ» (advanced).",
@@ -275,7 +311,24 @@
       "highlight": "език",
       "lead": "Целогодишни курсове за деца от 7 до 14 години и индивидуално обучение."
     },
-    "notebook": null,
+    "notebook": {
+      "title": "Първи думи",
+      "highlight": 3,
+      "phrases": [
+        {
+          "phrase": "Bonjour !",
+          "translation": "Здравей!"
+        },
+        {
+          "phrase": "Comment ça va ?",
+          "translation": "Как си?"
+        },
+        {
+          "phrase": "Enchanté(e).",
+          "translation": "Приятно ми е."
+        }
+      ]
+    },
     "features": [
       {
         "title": "Целогодишни групи",
@@ -375,7 +428,7 @@
       }
     ],
     "coursesHeading": "Курсове по френски",
-    "hidden": ["notebook", "certificates"],
+    "hidden": ["certificates"],
     "sources": {
       "hero.lead": "https://euro-alliance.net/Language-Education/Language-Education-For-Students/French-Language: banner «Целогодишни езикови курсове за ученици от 1-ви до 12-ти клас и индивидуално обучение.» (banner on every students' language page and the hub); «Френски език за деца на 7-10 години», «Френски език за деца на 11-14 години».",
       "features[0]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Обучението в курсове за ученици е целогодишно (от октомври до юни).» «Групите се формират от 8 до 12 ученика.» Title «Целогодишни групи» from Figma English copy (Английски език за ученици, src/seed/programs.ts).",
@@ -391,7 +444,8 @@
       "faq[3]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Документ за завършено обучение на деца, ученици и средношколци: Удостоверение за завършен курс за ниво (образец на Евро-Алианс ООД)» Question adapted from Figma English copy (Английски език за възрастни, src/seed/programs.ts) («Получавам ли документ след курса?»).",
       "systems[2]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults/French-Language-Adults: «ECHO - издателство Cle Internationale. Съвременна, комуникативна система изцяло адаптирана към общоевропейските езикови изисквания за изучаване на френски език. Системата е одобрена от МОН. Предзначена е за ученици 9-12 клас и за възрастни. … Системата е съобразена и с Европейския езиков сертификат TELC … Те граматически обхващат материал от DELF / A1 / до DALF / B2 /.»; strip: bullet «На хартия или дигитален? И двете...!» (bullets under the ECHO cover image). Kicker «9–12 клас» from «Предзначена е за ученици 9-12 клас и за възрастни» (added to the students page by the user, 02.11.2026: Y4).",
       "certificatesBlock": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults/French-Language-Adults: same as certificates[0]. (also on the students page: Y4)",
-      "certificates[0]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults/French-Language-Adults: bullet «Ефективна подготовка за DELF», under the ECHO cover image (88cf944a….png is the ECHO cover: «Méthode de français», J. Girardet / J. Pécheur). (also on the students page: Y4)"
+      "certificates[0]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults/French-Language-Adults: bullet «Ефективна подготовка за DELF», under the ECHO cover image (88cf944a….png is the ECHO cover: «Méthode de français», J. Girardet / J. Pécheur). (also on the students page: Y4)",
+      "notebook": "Figma's «Първи думи» on the English pages (src/seed/programs.ts: «Hello! · How are you? · Nice to meet you.», «Здравей! · Как си? · Приятно ми е.»), in French: the user, 22.12.2026 («yeah, do 1»)."
     },
     "notes": [
       "The students' page differs from the adults' page: Alex et Zoe et compagnie (7–10) and Junior (11–14) here, ECHO there.",
@@ -412,7 +466,24 @@
       "highlight": "език",
       "lead": "Групови и индивидуални курсове, присъствено в Пловдив или онлайн."
     },
-    "notebook": null,
+    "notebook": {
+      "title": "Първи думи",
+      "highlight": 3,
+      "phrases": [
+        {
+          "phrase": "Bonjour !",
+          "translation": "Здравей!"
+        },
+        {
+          "phrase": "Comment ça va ?",
+          "translation": "Как си?"
+        },
+        {
+          "phrase": "Enchanté(e).",
+          "translation": "Приятно ми е."
+        }
+      ]
+    },
     "features": [
       {
         "title": "Групово обучение",
@@ -496,7 +567,7 @@
       }
     ],
     "coursesHeading": "Курсове по френски",
-    "hidden": ["notebook"],
+    "hidden": [],
     "sources": {
       "hero.lead": "Figma English copy (Английски език за възрастни, src/seed/programs.ts) (hero.lead), verbatim; supported by https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Групови курсове и индивидуално обучение. Фирмени езикови обучения. Валидиране на компетентности за езиково ниво.» (banner on every adults' language page and the hub) and «Присъствена (класна) форма. Електронно , дистанционно и online обучение.» «в Пловдив» is Figma's, not the hub's.",
       "features[0]": "Figma English copy (Английски език за възрастни, src/seed/programs.ts), verbatim; supported by https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Присъствена (класна) форма. Електронно , дистанционно и online обучение.» and «Групови курсове и индивидуално обучение. Фирмени езикови обучения. Валидиране на компетентности за езиково ниво.» (banner on every adults' language page and the hub) «в Пловдив» is Figma's (the hub names no city; CLAUDE.md § 3: the courses office is in Plovdiv).",
@@ -511,7 +582,8 @@
       "faq[1]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Групи с 8 до 12 лица.»",
       "faq[2]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Желаещи да повишат знанията и уменията си по чужд език могат да проведат индивидуални занятия с преподавател. Заплащането е за всяко проведено занятие или авансово за определен брой занятия … Времето на занятията и броя проведени часове на занятие се определят от желанието на учащия,като на занятие се провеждат минимум 2 учебни часа.»",
       "faq[3]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Обучението в курсове за възрастни е по поръчка на работодатели, бюра по труда, по проекти и програми или с лично финансиране от участниците.»",
-      "faq[4]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults/French-Language-Adults: «Ефективна подготовка за DELF». Question adapted from Figma English copy (Английски език за възрастни, src/seed/programs.ts)."
+      "faq[4]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults/French-Language-Adults: «Ефективна подготовка за DELF». Question adapted from Figma English copy (Английски език за възрастни, src/seed/programs.ts).",
+      "notebook": "Figma's «Първи думи» on the English pages (src/seed/programs.ts: «Hello! · How are you? · Nice to meet you.», «Здравей! · Как си? · Приятно ми е.»), in French: the user, 22.12.2026 («yeah, do 1»)."
     },
     "notes": [
       "DELF: the page gives only the abbreviation; its full name and issuer aren't on the page, so name and code are both «DELF» and the issuer is empty.",
@@ -530,7 +602,24 @@
       "highlight": "език",
       "lead": "Целогодишни курсове за средношколци и индивидуално обучение."
     },
-    "notebook": null,
+    "notebook": {
+      "title": "Първи думи",
+      "highlight": 3,
+      "phrases": [
+        {
+          "phrase": "¡Hola!",
+          "translation": "Здравей!"
+        },
+        {
+          "phrase": "¿Cómo estás?",
+          "translation": "Как си?"
+        },
+        {
+          "phrase": "Mucho gusto.",
+          "translation": "Приятно ми е."
+        }
+      ]
+    },
     "features": [
       {
         "title": "Целогодишни групи",
@@ -600,7 +689,7 @@
       }
     ],
     "coursesHeading": "Курсове по испански",
-    "hidden": ["notebook", "certificates"],
+    "hidden": ["certificates"],
     "sources": {
       "hero.lead": "https://euro-alliance.net/Language-Education/Language-Education-For-Students/Spanish-Language: banner «Целогодишни езикови курсове за ученици от 1-ви до 12-ти клас и индивидуално обучение.» (banner on every students' language page and the hub); «Nuevo Ven Испански за средношколци и възрастни».",
       "features[0]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Обучението в курсове за ученици е целогодишно (от октомври до юни).» «Групите се формират от 8 до 12 ученика.» Title «Целогодишни групи» from Figma English copy (Английски език за ученици, src/seed/programs.ts).",
@@ -612,7 +701,8 @@
       "faq[0]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Текущите знания на курсистите, при заявяване на участие в курс, се определя с тест за входно ниво.» Question from Figma English copy (Английски език за ученици, src/seed/programs.ts).; https://euro-alliance.net/Language-Education/Language-Education-For-Students/Entry-Level-Tests and /Entry-Level-Tests-for-Adults: «Безплатно тестване и определяне на входно ниво на кандидат обучаеми» (allowed as a source by the user, 02.11.2026: Y5)",
       "faq[1]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Обучението в курсове за ученици е целогодишно (от октомври до юни).» «За предстоящата учебна година записването започва в месец юни до октомври.» Question from Figma English copy (Английски език за ученици, src/seed/programs.ts).",
       "faq[2]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Индивидуалното обучение за ученици е според необходимостта на обучаемия и личният му план за развитие на езикови знания и умения.» … «Занятията продължават минимум 2 учебни часа и се проведат с предварителна уговорка с преподавателя» Question from Figma English copy (Английски език за ученици, src/seed/programs.ts); Figma's answer «Да, според нуждите на ученика.» is supported by the same quote.",
-      "faq[3]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Документ за завършено обучение на деца, ученици и средношколци: Удостоверение за завършен курс за ниво (образец на Евро-Алианс ООД)» Question adapted from Figma English copy (Английски език за възрастни, src/seed/programs.ts) («Получавам ли документ след курса?»)."
+      "faq[3]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Документ за завършено обучение на деца, ученици и средношколци: Удостоверение за завършен курс за ниво (образец на Евро-Алианс ООД)» Question adapted from Figma English copy (Английски език за възрастни, src/seed/programs.ts) («Получавам ли документ след курса?»).",
+      "notebook": "Figma's «Първи думи» on the English pages (src/seed/programs.ts: «Hello! · How are you? · Nice to meet you.», «Здравей! · Как си? · Приятно ми е.»), in Spanish: the user, 22.12.2026 («yeah, do 1»)."
     },
     "notes": [
       "The old students' and adults' Spanish pages are identical (one system, Nuevo Ven, «за средношколци и възрастни»).",
@@ -631,7 +721,24 @@
       "highlight": "език",
       "lead": "Групови и индивидуални курсове, присъствено в Пловдив или онлайн."
     },
-    "notebook": null,
+    "notebook": {
+      "title": "Първи думи",
+      "highlight": 3,
+      "phrases": [
+        {
+          "phrase": "¡Hola!",
+          "translation": "Здравей!"
+        },
+        {
+          "phrase": "¿Cómo estás?",
+          "translation": "Как си?"
+        },
+        {
+          "phrase": "Mucho gusto.",
+          "translation": "Приятно ми е."
+        }
+      ]
+    },
     "features": [
       {
         "title": "Групово обучение",
@@ -701,7 +808,7 @@
       }
     ],
     "coursesHeading": "Курсове по испански",
-    "hidden": ["notebook", "certificates"],
+    "hidden": ["certificates"],
     "sources": {
       "hero.lead": "Figma English copy (Английски език за възрастни, src/seed/programs.ts) (hero.lead), verbatim; supported by https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Групови курсове и индивидуално обучение. Фирмени езикови обучения. Валидиране на компетентности за езиково ниво.» (banner on every adults' language page and the hub) and «Присъствена (класна) форма. Електронно , дистанционно и online обучение.» «в Пловдив» is Figma's, not the hub's.",
       "features[0]": "Figma English copy (Английски език за възрастни, src/seed/programs.ts), verbatim; supported by https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Присъствена (класна) форма. Електронно , дистанционно и online обучение.» and «Групови курсове и индивидуално обучение. Фирмени езикови обучения. Валидиране на компетентности за езиково ниво.» (banner on every adults' language page and the hub) «в Пловдив» is Figma's (the hub names no city; CLAUDE.md § 3: the courses office is in Plovdiv).",
@@ -713,7 +820,8 @@
       "faq[0]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Текущите знания на курсистите, при заявяване на участие в курс, се определя с тест за входно ниво.» … «Всички желаещи да се обучават в по-високо от начално ниво попълват Входен тест за определяне на знанията.» Question from Figma English copy (Английски език за възрастни, src/seed/programs.ts).",
       "faq[1]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Групи с 8 до 12 лица.»",
       "faq[2]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Желаещи да повишат знанията и уменията си по чужд език могат да проведат индивидуални занятия с преподавател. Заплащането е за всяко проведено занятие или авансово за определен брой занятия … Времето на занятията и броя проведени часове на занятие се определят от желанието на учащия,като на занятие се провеждат минимум 2 учебни часа.»",
-      "faq[3]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Обучението в курсове за възрастни е по поръчка на работодатели, бюра по труда, по проекти и програми или с лично финансиране от участниците.»"
+      "faq[3]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Обучението в курсове за възрастни е по поръчка на работодатели, бюра по труда, по проекти и програми или с лично финансиране от участниците.»",
+      "notebook": "Figma's «Първи думи» on the English pages (src/seed/programs.ts: «Hello! · How are you? · Nice to meet you.», «Здравей! · Как си? · Приятно ми е.»), in Spanish: the user, 22.12.2026 («yeah, do 1»)."
     },
     "notes": [
       "The old students' and adults' Spanish pages are identical (one system, Nuevo Ven, «за средношколци и възрастни»).",
@@ -731,7 +839,24 @@
       "highlight": "език",
       "lead": "Целогодишни курсове за ученици в пет нива, от A1 до C1, и индивидуално обучение."
     },
-    "notebook": null,
+    "notebook": {
+      "title": "Първи думи",
+      "highlight": 3,
+      "phrases": [
+        {
+          "phrase": "Ciao!",
+          "translation": "Здравей!"
+        },
+        {
+          "phrase": "Come stai?",
+          "translation": "Как си?"
+        },
+        {
+          "phrase": "Piacere.",
+          "translation": "Приятно ми е."
+        }
+      ]
+    },
     "features": [
       {
         "title": "Целогодишни групи",
@@ -797,7 +922,7 @@
       }
     ],
     "coursesHeading": "Курсове по италиански",
-    "hidden": ["notebook", "certificates"],
+    "hidden": ["certificates"],
     "sources": {
       "hero.lead": "https://euro-alliance.net/Language-Education/Language-Education-For-Students/Italian-Language: banner «Целогодишни езикови курсове за ученици от 1-ви до 12-ти клас и индивидуално обучение.» (banner on every students' language page and the hub); «Progetto Italiano е разработена в пет нива … /А1, А2, В1/ … /В2, С1/».",
       "features[0]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Обучението в курсове за ученици е целогодишно (от октомври до юни).» «Групите се формират от 8 до 12 ученика.» Title «Целогодишни групи» from Figma English copy (Английски език за ученици, src/seed/programs.ts).",
@@ -809,7 +934,8 @@
       "faq[0]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Текущите знания на курсистите, при заявяване на участие в курс, се определя с тест за входно ниво.» Question from Figma English copy (Английски език за ученици, src/seed/programs.ts).; https://euro-alliance.net/Language-Education/Language-Education-For-Students/Entry-Level-Tests and /Entry-Level-Tests-for-Adults: «Безплатно тестване и определяне на входно ниво на кандидат обучаеми» (allowed as a source by the user, 02.11.2026: Y5)",
       "faq[1]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Обучението в курсове за ученици е целогодишно (от октомври до юни).» «За предстоящата учебна година записването започва в месец юни до октомври.» Question from Figma English copy (Английски език за ученици, src/seed/programs.ts).",
       "faq[2]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Индивидуалното обучение за ученици е според необходимостта на обучаемия и личният му план за развитие на езикови знания и умения.» … «Занятията продължават минимум 2 учебни часа и се проведат с предварителна уговорка с преподавателя» Question from Figma English copy (Английски език за ученици, src/seed/programs.ts); Figma's answer «Да, според нуждите на ученика.» is supported by the same quote.",
-      "faq[3]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Документ за завършено обучение на деца, ученици и средношколци: Удостоверение за завършен курс за ниво (образец на Евро-Алианс ООД)» Question adapted from Figma English copy (Английски език за възрастни, src/seed/programs.ts) («Получавам ли документ след курса?»)."
+      "faq[3]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Документ за завършено обучение на деца, ученици и средношколци: Удостоверение за завършен курс за ниво (образец на Евро-Алианс ООД)» Question adapted from Figma English copy (Английски език за възрастни, src/seed/programs.ts) («Получавам ли документ след курса?»).",
+      "notebook": "Figma's «Първи думи» on the English pages (src/seed/programs.ts: «Hello! · How are you? · Nice to meet you.», «Здравей! · Как си? · Приятно ми е.»), in Italian: the user, 22.12.2026 («yeah, do 1»)."
     },
     "notes": [
       "The old students' and adults' Italian pages are identical and name no audience (heading «Италиански език»).",
@@ -827,7 +953,24 @@
       "highlight": "език",
       "lead": "Групови и индивидуални курсове, присъствено в Пловдив или онлайн."
     },
-    "notebook": null,
+    "notebook": {
+      "title": "Първи думи",
+      "highlight": 3,
+      "phrases": [
+        {
+          "phrase": "Ciao!",
+          "translation": "Здравей!"
+        },
+        {
+          "phrase": "Come stai?",
+          "translation": "Как си?"
+        },
+        {
+          "phrase": "Piacere.",
+          "translation": "Приятно ми е."
+        }
+      ]
+    },
     "features": [
       {
         "title": "Групово обучение",
@@ -893,7 +1036,7 @@
       }
     ],
     "coursesHeading": "Курсове по италиански",
-    "hidden": ["notebook", "certificates"],
+    "hidden": ["certificates"],
     "sources": {
       "hero.lead": "Figma English copy (Английски език за възрастни, src/seed/programs.ts) (hero.lead), verbatim; supported by https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Групови курсове и индивидуално обучение. Фирмени езикови обучения. Валидиране на компетентности за езиково ниво.» (banner on every adults' language page and the hub) and «Присъствена (класна) форма. Електронно , дистанционно и online обучение.» «в Пловдив» is Figma's, not the hub's.",
       "features[0]": "Figma English copy (Английски език за възрастни, src/seed/programs.ts), verbatim; supported by https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Присъствена (класна) форма. Електронно , дистанционно и online обучение.» and «Групови курсове и индивидуално обучение. Фирмени езикови обучения. Валидиране на компетентности за езиково ниво.» (banner on every adults' language page and the hub) «в Пловдив» is Figma's (the hub names no city; CLAUDE.md § 3: the courses office is in Plovdiv).",
@@ -905,7 +1048,8 @@
       "faq[0]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Текущите знания на курсистите, при заявяване на участие в курс, се определя с тест за входно ниво.» … «Всички желаещи да се обучават в по-високо от начално ниво попълват Входен тест за определяне на знанията.» Question from Figma English copy (Английски език за възрастни, src/seed/programs.ts).",
       "faq[1]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Групи с 8 до 12 лица.»",
       "faq[2]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Желаещи да повишат знанията и уменията си по чужд език могат да проведат индивидуални занятия с преподавател. Заплащането е за всяко проведено занятие или авансово за определен брой занятия … Времето на занятията и броя проведени часове на занятие се определят от желанието на учащия,като на занятие се провеждат минимум 2 учебни часа.»",
-      "faq[3]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Обучението в курсове за възрастни е по поръчка на работодатели, бюра по труда, по проекти и програми или с лично финансиране от участниците.»"
+      "faq[3]": "https://euro-alliance.net/Language-Education/Language-Educations-for-Adults: «Обучението в курсове за възрастни е по поръчка на работодатели, бюра по труда, по проекти и програми или с лично финансиране от участниците.»",
+      "notebook": "Figma's «Първи думи» on the English pages (src/seed/programs.ts: «Hello! · How are you? · Nice to meet you.», «Здравей! · Как си? · Приятно ми е.»), in Italian: the user, 22.12.2026 («yeah, do 1»)."
     },
     "notes": [
       "The old students' and adults' Italian pages are identical and name no audience (heading «Италиански език»).",
@@ -922,7 +1066,24 @@
       "highlight": "език",
       "lead": "Целогодишни курсове за начинаещи средношколци и индивидуално обучение."
     },
-    "notebook": null,
+    "notebook": {
+      "title": "Първи думи",
+      "highlight": 3,
+      "phrases": [
+        {
+          "phrase": "Привет!",
+          "translation": "Здравей!"
+        },
+        {
+          "phrase": "Как дела?",
+          "translation": "Как си?"
+        },
+        {
+          "phrase": "Приятно познакомиться.",
+          "translation": "Приятно ми е."
+        }
+      ]
+    },
     "features": [
       {
         "title": "Целогодишни групи",
@@ -992,7 +1153,7 @@
       }
     ],
     "coursesHeading": "Курсове по руски",
-    "hidden": ["notebook", "certificates"],
+    "hidden": ["certificates"],
     "sources": {
       "hero.lead": "https://euro-alliance.net/Language-Education/Language-Education-For-Students/Russian-language: banner «Целогодишни езикови курсове за ученици от 1-ви до 12-ти клас и индивидуално обучение.» (banner on every students' language page and the hub); «Руски език за средношколци и възрастни»; «Учебникът е предназначен за начинаещи».",
       "features[0]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Обучението в курсове за ученици е целогодишно (от октомври до юни).» «Групите се формират от 8 до 12 ученика.» Title «Целогодишни групи» from Figma English copy (Английски език за ученици, src/seed/programs.ts).",
@@ -1003,7 +1164,8 @@
       "faq[0]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Текущите знания на курсистите, при заявяване на участие в курс, се определя с тест за входно ниво.» Question from Figma English copy (Английски език за ученици, src/seed/programs.ts).; https://euro-alliance.net/Language-Education/Language-Education-For-Students/Entry-Level-Tests and /Entry-Level-Tests-for-Adults: «Безплатно тестване и определяне на входно ниво на кандидат обучаеми» (allowed as a source by the user, 02.11.2026: Y5)",
       "faq[1]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Обучението в курсове за ученици е целогодишно (от октомври до юни).» «За предстоящата учебна година записването започва в месец юни до октомври.» Question from Figma English copy (Английски език за ученици, src/seed/programs.ts).",
       "faq[2]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Индивидуалното обучение за ученици е според необходимостта на обучаемия и личният му план за развитие на езикови знания и умения.» … «Занятията продължават минимум 2 учебни часа и се проведат с предварителна уговорка с преподавателя» Question from Figma English copy (Английски език за ученици, src/seed/programs.ts); Figma's answer «Да, според нуждите на ученика.» is supported by the same quote.",
-      "faq[3]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Документ за завършено обучение на деца, ученици и средношколци: Удостоверение за завършен курс за ниво (образец на Евро-Алианс ООД)» Question adapted from Figma English copy (Английски език за възрастни, src/seed/programs.ts) («Получавам ли документ след курса?»)."
+      "faq[3]": "https://euro-alliance.net/Language-Education/Language-Education-For-Students: «Документ за завършено обучение на деца, ученици и средношколци: Удостоверение за завършен курс за ниво (образец на Евро-Алианс ООД)» Question adapted from Figma English copy (Английски език за възрастни, src/seed/programs.ts) («Получавам ли документ след курса?»).",
+      "notebook": "Figma's «Първи думи» on the English pages (src/seed/programs.ts: «Hello! · How are you? · Nice to meet you.», «Здравей! · Как си? · Приятно ми е.»), in Russian: the user, 22.12.2026 («yeah, do 1»)."
     },
     "notes": [
       "Only a students' page (CLAUDE.md § 3: Russian is for students only). The old page sits under the students' section, but its heading is «Руски език за средношколци и възрастни» and the book's title is «Поехали! Руски език за възрастни. Начален курс.» No adults' page is built; the subtitle «за възрастни» isn't shown here.",
