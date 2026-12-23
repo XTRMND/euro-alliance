@@ -1,0 +1,60 @@
+# Edge proxy on the production server (/opt/edge on the Hetzner server). Reload after a change:
+#   docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
+#
+# The site, its admin and the CRM. Staging stays on the SuperHosting VPS (deploy/edge/Caddyfile).
+# TLS: Caddy's defaults (TLS 1.2 and 1.3, ECDHE only, OCSP stapling, HTTP redirected to HTTPS).
+# The app sends its own security headers, HSTS included; nothing here adds a second one.
+# No basic auth and no X-Robots-Tag: the app's ALLOW_INDEXING=true decides robots.txt and the
+# robots meta tag.
+
+# Request bodies: the same snippet as deploy/edge/Caddyfile (a unit test keeps the two copies equal;
+# change both). Caddy refuses a larger body with 413 before the app reads it.
+(body_limits) {
+	@wizard_upload {
+		method POST
+		path /api/inquiry
+	}
+	request_body @wizard_upload {
+		max_size 206MB
+	}
+	@api {
+		path /api/*
+		not path /api/inquiry
+	}
+	request_body @api {
+		max_size 21MB
+	}
+	@everything_else {
+		not path /api/*
+	}
+	request_body @everything_else {
+		max_size 10MB
+	}
+}
+
+(site) {
+	import body_limits
+	reverse_proxy prod-site:3000
+}
+
+euro-alliance.net {
+	import site
+}
+
+www.euro-alliance.net {
+	redir https://euro-alliance.net{uri} permanent
+}
+
+# The Payload admin of the same app, under its own name. Never indexed: the site is served here
+# too, and before the cut-over this is where the whole site is tried out (deploy/README.md).
+cms.euro-alliance.net {
+	header X-Robots-Tag "noindex, nofollow"
+	redir / /admin
+	import site
+}
+
+# The CRM. Its own nginx (crm-proxy) keeps the IP allowlist; it reads the visitor's address
+# from X-Forwarded-For, which Caddy sets.
+crm.euro-alliance.net {
+	reverse_proxy crm-proxy:80
+}
