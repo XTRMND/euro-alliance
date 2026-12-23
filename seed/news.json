@@ -1,5 +1,91 @@
 [
   {
+    "legacyId": 214,
+    "legacyUrl": "https://euro-alliance.net/News/214/%D0%92%D0%95%D0%A1%D0%95%D0%9B%D0%90-%D0%9A%D0%9E%D0%9B%D0%95%D0%94%D0%90-%D0%98-%D0%A9%D0%90%D0%A1%D0%A2%D0%9B%D0%98%D0%92%D0%90-%D0%9D%D0%9E%D0%92%D0%90-%D0%93%D0%9E%D0%94%D0%98%D0%9D%D0%90",
+    "slug": "vesela-koleda-i-shtastliva-nova-godina-214",
+    "title": "ВЕСЕЛА КОЛЕДА И ЩАСТЛИВА НОВА ГОДИНА",
+    "date": "2026-12-20T00:00:00.000Z",
+    "excerpt": "Евро-Алианс Ви пожелава здрава, богата и щастлива Коледа и честита Нова година.",
+    "body": {
+      "root": {
+        "type": "root",
+        "format": "",
+        "indent": 0,
+        "version": 1,
+        "direction": "ltr",
+        "children": [
+          {
+            "type": "paragraph",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "direction": "ltr",
+            "textFormat": 0,
+            "textStyle": "",
+            "children": [
+              {
+                "type": "text",
+                "text": "Евро-Алианс Ви пожелава здрава, богата и щастлива Коледа и честита Нова година. ",
+                "format": 0,
+                "style": "",
+                "mode": "normal",
+                "detail": 0,
+                "version": 1
+              },
+              {
+                "type": "linebreak",
+                "version": 1
+              },
+              {
+                "type": "text",
+                "text": "Нека всички са по-добри и сплотени, както никога до сега!",
+                "format": 0,
+                "style": "",
+                "mode": "normal",
+                "detail": 0,
+                "version": 1
+              },
+              {
+                "type": "linebreak",
+                "version": 1
+              },
+              {
+                "type": "text",
+                "text": "Да превърнем всяко предизвикателство в успех и всеки успех в повод за много щастливи моменти и незабравими спомени!",
+                "format": 0,
+                "style": "",
+                "mode": "normal",
+                "detail": 0,
+                "version": 1
+              },
+              {
+                "type": "linebreak",
+                "version": 1
+              },
+              {
+                "type": "text",
+                "text": "Весели празници !",
+                "format": 0,
+                "style": "",
+                "mode": "normal",
+                "detail": 0,
+                "version": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "stats": {
+      "characters": 269,
+      "h2": 0,
+      "tables": 0,
+      "textImages": 0,
+      "galleryImages": 1,
+      "documents": 0
+    }
+  },
+  {
     "legacyId": 213,
     "legacyUrl": "https://euro-alliance.net/News/213/%D0%94%D0%95%D0%9D-%D0%9D%D0%90-%D0%9D%D0%90%D0%A0%D0%9E%D0%94%D0%9D%D0%98%D0%A2%D0%95-%D0%91%D0%A3%D0%94%D0%98%D0%A2%D0%95%D0%9B%D0%98",
     "slug": "den-na-narodnite-buditeli",
@@ -29278,7 +29364,7 @@
                 "type": "link",
                 "fields": {
                   "linkType": "custom",
-                  "url": "/courses/angliyski-ezik-leten-intenziven-kurs-v1",
+                  "url": "/courses/angliyski-ezik-leten-intenziven-kurs-b1",
                   "newTab": false
                 },
                 "format": "",

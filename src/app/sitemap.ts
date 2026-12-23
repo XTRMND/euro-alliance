@@ -18,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const fixed = [
     routes.home(),
     routes.courses(),
+    routes.professions(),
     routes.news(),
     routes.contact(),
     routes.projects(),
@@ -27,6 +28,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...fixed.map((path) => ({ url: `${base}${path}` })),
     ...docs
       .filter((doc) => !doc.url.includes('?'))
-      .map((doc) => ({ url: `${base}${doc.url}`, lastModified: doc.updatedAt ?? undefined })),
+      .flatMap((doc) =>
+        [doc.url, ...(doc.degreeUrls ?? [])].map((path) => ({
+          url: `${base}${path}`,
+          lastModified: doc.updatedAt ?? undefined,
+        })),
+      ),
   ].filter((entry) => !seen.has(entry.url) && seen.add(entry.url))
 }

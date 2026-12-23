@@ -119,7 +119,9 @@ production» → the version tag (`v1.0.0`). The workflow builds that tag's imag
 after the user approves the `production` environment, SSHes in with a key that may only run
 `deploy.sh` (a forced command: `command="/opt/euro-alliance/deploy.sh",restrict ssh-ed25519 …` in
 root's `authorized_keys`). `deploy.sh` takes only a `site-production-v…` tag, writes it to `.env`,
-pulls, starts, and waits for the site's health check.
+pulls, starts, and waits for the site's health check. Production requires a direct 200 response
+from `/robots.txt` with crawling enabled and the apex HTTPS sitemap. If it fails, check both
+`ALLOW_INDEXING` and the image's build-time public URL before switching DNS.
 
 Repository settings: the `production` environment (the user as required reviewer) with the secrets
 `PROD_HOST`, `PROD_USER`, `PROD_DEPLOY_KEY` and the variable `PROD_HOST_KEY` (the server's

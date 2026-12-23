@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { load } from 'cheerio'
 import { routes } from '@/lib/routes'
 import { pages } from './pages'
 
@@ -39,6 +40,21 @@ test('every page has one canonical, its own title and description, and a sharing
   }
 })
 
+test('metadata is in the HTML head before hydration', async ({ request }) => {
+  for (const path of [
+    routes.home(),
+    routes.languageProgram('english', 'adults'),
+    routes.teachers(),
+  ]) {
+    const response = await request.get(path)
+    expect(response.status(), path).toBe(200)
+    const head = load(await response.text())('head')
+    expect(head.find('meta[name="description"]').attr('content'), path).toBeTruthy()
+    expect(head.find('link[rel="canonical"]').attr('href'), path).toBeTruthy()
+    expect(head.find('title').text(), path).toBeTruthy()
+  }
+})
+
 test('the homepage describes the school, a page with a breadcrumb its trail', async ({ page }) => {
   await page.goto(routes.home())
   const data = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(
@@ -70,7 +86,14 @@ test('outside production nothing is indexable', async ({ page, request }) => {
 
 test('the sitemap lists the published pages and not the search', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text()
-  for (const path of [routes.courses(), routes.about(), routes.privacy(), routes.translations()]) {
+  for (const path of [
+    routes.courses(),
+    routes.about(),
+    routes.privacy(),
+    routes.translations(),
+    routes.professions(),
+    routes.profession('agroekologia-i-rastitelna-zashtita', 'III'),
+  ]) {
     expect(sitemap).toContain(`${path}</loc>`)
   }
   expect(sitemap).not.toContain(routes.search())

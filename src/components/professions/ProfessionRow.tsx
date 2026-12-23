@@ -16,6 +16,7 @@ type ProfessionRowProps = {
   sticker?: StickerTopic | null
   code?: string | null
   name: string
+  pageHref?: string
   /** «II и III степен». */
   degrees?: string
   href: string
@@ -39,6 +40,7 @@ export function ProfessionRow({
   sticker,
   code,
   name,
+  pageHref,
   degrees,
   href,
   labels,
@@ -61,7 +63,13 @@ export function ProfessionRow({
         </span>
       )}
       <span className={styles.text}>
-        <span className={styles.name}>{name}</span>
+        {pageHref ? (
+          <Link className={styles.name} href={pageHref} prefetch={false}>
+            {name}
+          </Link>
+        ) : (
+          <span className={styles.name}>{name}</span>
+        )}
         {degrees && <span className={styles.degrees}>{degrees}</span>}
         {second && (
           <span className={styles.second}>

@@ -83,6 +83,7 @@ export async function HomeHero({ hero }: { hero: Home['hero'] }) {
                 <div className={styles.frame}>
                   <Img
                     src={second.url!}
+                    fetchPriority="low"
                     alt={second.alt}
                     fill
                     sizes="(min-width: 640px) 230px, 35vw"

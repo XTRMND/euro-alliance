@@ -15,7 +15,7 @@ const control = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/u
  * (with the no-break and thin ones of pasted text), ASCII punctuation and Bulgarian typography.
  */
 const proseChar =
-  /[\p{Script=Cyrillic}\p{Script=Latin}\p{N}\u0300-\u036F \u00A0\u2009\u202F!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~„“”‘’‚«»‹›–—\u2011…№€§°×÷±•·®©™′″]/u
+  /[\p{Script=Cyrillic}\p{Script=Latin}\p{N}\u0300-\u036F \u00A0\u2009\u202F!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~„“”‘’‚«»¡¿‹›–—\u2011…№€§°×÷±•·®©™′″]/u
 /** The client's own news use ✔ and ✨: emoji are allowed in a news article's text only. */
 const emojiChar = /[\p{Extended_Pictographic}\uFE0F]/u
 

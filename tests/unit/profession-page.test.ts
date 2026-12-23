@@ -44,6 +44,9 @@ describe('degree in the address', () => {
     expect(selectedDegree(profession, 'III')?.degree).toBe('III')
     expect(selectedDegree(profession, 'I')?.degree).toBe('II')
     expect(selectedDegree(profession, null)?.degree).toBe('II')
+    expect(selectedDegree({ degrees: [degreesRow('III'), degreesRow('II')] }, null)?.degree).toBe(
+      'II',
+    )
     expect(selectedDegree({ degrees: [] }, 'II')).toBeNull()
   })
 })

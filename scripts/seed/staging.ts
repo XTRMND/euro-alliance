@@ -13,7 +13,7 @@
 // Prints the counts per collection and the missing-fields report at the end.
 //   SEED_TARGET=staging pnpm seed:staging --dry-run   what it would write; writes nothing
 //   SEED_TARGET=staging pnpm seed:staging             writes
-import { priceLabelOf } from '@/lib/price-labels'
+import { isPriceLabel, priceLabelOf } from '@/lib/price-labels'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import sharp from 'sharp'
@@ -460,6 +460,33 @@ console.log(`5/8 Courses (${fixtures.courses.length})…`)
 {
   const offices = await payload.find({ collection: 'offices', depth: 0, pagination: false })
   const coursesOffice = offices.docs.find((office) => office.role === 'courses')?.id
+  const project = await payload.find({
+    collection: 'funded-projects',
+    where: { title: { equals: farmersProject.title } },
+    depth: 0,
+    limit: 1,
+    draft: true,
+  })
+  const qualifications = new Map<string, Data>()
+  for (const { slug, profession: code, ...fields } of professionCourses) {
+    const { docs } = await payload.find({
+      collection: 'professions',
+      where: { code: { equals: code } },
+      depth: 0,
+      limit: 1,
+      draft: true,
+    })
+    if (!docs[0]) {
+      if (!dryRun) throw new Error(`Missing profession ${code} for ${slug}`)
+      continue
+    }
+    qualifications.set(slug, {
+      ...fields,
+      profession: docs[0].id,
+      ...(project.docs[0] ? { fundedProject: project.docs[0].id } : {}),
+      subjects: farmersSubjects.map((name) => ({ name })),
+    })
+  }
   for (const course of fixtures.courses) {
     const matches = await payload.find({
       collection: 'courses',
@@ -499,6 +526,8 @@ console.log(`5/8 Courses (${fixtures.courses.length})…`)
         ...storedCategory(course.data as Parameters<typeof storedCategory>[0]),
         // The level, the entry level and the card's tag are choices since v0.89.0.
         ...storedLevels(course.data),
+        // The profession is required on the first save, including a clean import.
+        ...qualifications.get(course.slug),
         slug: course.slug,
         legacyUrl: null,
         _status: 'published',
@@ -506,7 +535,7 @@ console.log(`5/8 Courses (${fixtures.courses.length})…`)
     )
     // Its groups are records of their own (the groups collection), matched on the old entry's
     // address. The fixtures keep the old entry's field names.
-    for (const { office, label, startDate, endDate, legacyUrl, ...group } of course.groups) {
+    for (const { office, label: groupName, startDate, endDate, legacyUrl, ...group } of course.groups) {
       // A dry run's course that doesn't exist yet has no id to hang a group on.
       if (!saved?.id) {
         tally.add('groups', 'created')
@@ -520,20 +549,29 @@ console.log(`5/8 Courses (${fixtures.courses.length})…`)
       const label = priceLabelOf(typeof priceLabel === 'string' ? priceLabel : undefined)
       // A group the client gave after the import has no old address: it is its course's group
       // with that start (the farmers' two of January 2027, 11.12.2026).
+      // A group imported before its old URL was known (course 65) already has this date.
+      const byDate: Where = { and: [{ course: { equals: saved.id } }, { start: { equals: startDate } }] }
       const which: Where = legacyUrl
-        ? { legacyUrl: { equals: legacyUrl } }
-        : { and: [{ course: { equals: saved.id } }, { start: { equals: startDate } }] }
-      const record = await upsert('groups', which, {
+        ? {
+            or: [
+              { legacyUrl: { equals: legacyUrl } },
+              { and: [byDate, { legacyUrl: { exists: false } }] },
+            ],
+          }
+        : byDate
+      const record = await upsert('groups', which, (doc) => ({
         ...fields,
         // The old texts as a timetable since v0.91.0; a group without them keeps its own.
         ...(days || hours ? { schedule: readSchedule(days, hours) } : {}),
         course: saved.id,
-        ...(label ? { name: label } : {}),
+        // From v0.96.0 to v0.104.0 the price's label was written as the group's name
+        // («wholeCourse» …): a group without a name of its own loses it.
+        ...(groupName ? { name: groupName } : isPriceLabel(doc?.name) ? { name: null } : {}),
         start: startDate,
         ...(endDate ? { end: endDate } : {}),
         ...(office === 'courses' && coursesOffice ? { office: coursesOffice } : {}),
         ...(legacyUrl ? { legacyUrl } : {}),
-      })
+      }))
       // The old entry's price is the group's own price (the prices collection).
       if (typeof price !== 'number') continue
       // A dry run's group that doesn't exist yet has no id to hang a price on.
@@ -549,44 +587,6 @@ console.log(`5/8 Courses (${fixtures.courses.length})…`)
         ...(label ? { label } : {}),
       })
     }
-  }
-}
-
-// The farmers' courses belong to their profession and project (Trello #27).
-{
-  const project = await payload.find({
-    collection: 'funded-projects',
-    where: { title: { equals: farmersProject.title } },
-    depth: 0,
-    limit: 1,
-    draft: true,
-  })
-  for (const { slug, profession: code, hours, ...fields } of professionCourses) {
-    const profession = await payload.find({
-      collection: 'professions',
-      where: { code: { equals: code } },
-      depth: 0,
-      limit: 1,
-      draft: true,
-    })
-    const course = await payload.find({
-      collection: 'courses',
-      where: { slug: { equals: slug } },
-      depth: 0,
-      limit: 1,
-      draft: true,
-    })
-    if (!profession.docs[0] || !course.docs[0]) {
-      report.courses.push(`«${slug}»: no course or no profession ${code}; not linked.`)
-      continue
-    }
-    await upsert('courses', { id: { equals: course.docs[0].id } }, {
-      ...fields,
-      profession: profession.docs[0].id,
-      ...(project.docs[0] ? { fundedProject: project.docs[0].id } : {}),
-      hours,
-      subjects: farmersSubjects.map((name) => ({ name })),
-    })
   }
 }
 
@@ -642,6 +642,7 @@ for (const [collection, records] of Object.entries(shared))
   }
 
 function languagePageData(page: LanguagePageFixture) {
+  const levelTest = levelTestFor(page.language, page.audience)
   const systems = (page.systems ?? []).map(({ name }) => sharedIds.get(`textbook-systems:${name}`)!)
   const certificates = (page.certificates ?? []).map(({ name }) =>
     sharedIds.get(`certificates:${name}`)!,
@@ -704,7 +705,7 @@ function languagePageData(page: LanguagePageFixture) {
     ...(page.notebook ? { notebook: page.notebook } : {}),
     sections,
     // The free entry-level test (Trello #81): German for adults.
-    levelTest: levelTestFor(page.language, page.audience),
+    ...(levelTest ? { levelTest } : {}),
     legacyUrl: page.oldUrl,
     _status: 'published',
   }

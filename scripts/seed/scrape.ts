@@ -98,27 +98,46 @@ const notes: Notes = {
 
 // ── Addresses ───────────────────────────────────────────────────────────────
 // News and course slugs first, so links between old pages can point at the new addresses.
+type CourseEntry = {
+  slug: string
+  title?: string
+  approved: boolean
+  level?: string
+  levelUnit?: 'level' | 'grade'
+  format?: 'in-person' | 'online'
+  voucherEligible?: boolean
+  groups: { legacyId: string; label?: string; priceLabel?: string }[]
+} & Record<string, unknown>
+
+const entries = (
+  JSON.parse(await readFile(new URL('courses.json', importDir), 'utf8')) as CourseEntry[]
+).filter((entry) => entry.approved)
+
 const articles = bulgarian.filter((page) => /^\/news\/\d+/i.test(pathOf(page.url)))
 const newsSlug = new Map<string, string>()
-const usedSlugs = new Set<string>()
+// An article whose title recurs keeps its published slug even when crawl order changes.
+const previousNews: NewsFixture[] = existsSync(new URL('news.json', seedDir))
+  ? JSON.parse(await readFile(new URL('news.json', seedDir), 'utf8'))
+  : []
+const publishedSlugs = new Map(previousNews.map(({ legacyId, slug }) => [legacyId, slug]))
+const usedSlugs = new Set(publishedSlugs.values())
 for (const page of articles) {
   const id = pathOf(page.url).split('/')[2]
-  let slug = slugify(page.h1 || page.title) || `novina-${id}`
-  if (usedSlugs.has(slug)) slug = `${slug}-${id}`
+  const existing = publishedSlugs.get(Number(id))
+  const base = slugify(page.h1 || page.title) || `novina-${id}`
+  const slug = existing ?? (usedSlugs.has(base) ? `${base}-${id}` : base)
   usedSlugs.add(slug)
   newsSlug.set(normalizePath(pathOf(page.url)), slug)
 }
 
 const coursePages = bulgarian.filter((page) => /^\/courses\/\d+/i.test(pathOf(page.url)))
 const courseSlug = new Map<string, string>()
-const usedCourseSlugs = new Set<string>()
+const approvedSlugs = new Map(
+  entries.flatMap((entry) => entry.groups.map((group) => [group.legacyId, entry.slug] as const)),
+)
 for (const page of coursePages) {
-  const $ = await html(page)
-  const id = pathOf(page.url).split('/')[2]
-  let slug = slugify(typeset(String($('input[name="courseName"]').val() ?? page.title).trim()))
-  if (usedCourseSlugs.has(slug)) slug = `${slug}-${id}`
-  usedCourseSlugs.add(slug)
-  courseSlug.set(normalizePath(pathOf(page.url)), slug)
+  const slug = approvedSlugs.get(pathOf(page.url).split('/')[2])
+  if (slug) courseSlug.set(normalizePath(pathOf(page.url)), slug)
 }
 
 const unmapped = new Set<string>()
@@ -321,20 +340,6 @@ const covers: CoverFixture[] = (
 // estimated (scripts/import/old-course.ts; both reported). The level bubble comes from the old
 // «Ниво» across the course's groups, unless the list gives one. The course page's text comes from
 // its old page (scripts/import/course-pages.json): a field it leaves out is cleared.
-type CourseEntry = {
-  slug: string
-  title?: string
-  approved: boolean
-  level?: string
-  levelUnit?: 'level' | 'grade'
-  format?: 'in-person' | 'online'
-  voucherEligible?: boolean
-  groups: { legacyId: string; label?: string; priceLabel?: string }[]
-} & Record<string, unknown>
-
-const entries = (
-  JSON.parse(await readFile(new URL('courses.json', importDir), 'utf8')) as CourseEntry[]
-).filter((entry) => entry.approved)
 const pageContent = new Map(
   (
     JSON.parse(await readFile(new URL('course-pages.json', importDir), 'utf8')) as {

@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { NewsArticle } from '@/components/news/NewsArticle'
-import { getNewsArticle, getNewsList } from '@/lib/cms'
+import { getNewsArticle, getNewsList, getSite } from '@/lib/cms'
 import { newsAround } from '@/lib/news'
+import { formatDateNumeric } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import { pageMetadata } from '@/lib/seo'
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -15,9 +16,12 @@ type Params = PageProps<'/news/[slug]'>
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const article = await getNewsArticle((await params).slug)
   if (!article) return {}
+  const date = article.date ? formatDateNumeric(article.date) : undefined
   return pageMetadata({
-    title: article.title,
-    description: article.excerpt || article.lead,
+    title: [article.title, date].filter(Boolean).join(' · '),
+    description: [date, article.excerpt || article.lead || article.title]
+      .filter(Boolean)
+      .join(' · '),
     path: routes.newsArticle(article.slug ?? (await params).slug),
     image: article.cover,
     meta: article.meta,
@@ -27,7 +31,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function NewsArticlePage({ params }: Params) {
   const { slug } = await params
-  const [article, all] = await Promise.all([getNewsArticle(slug), getNewsList()])
+  const [article, all, organization] = await Promise.all([
+    getNewsArticle(slug),
+    getNewsList(),
+    getSite(),
+  ])
   if (!article) notFound()
   // The related articles as listed, with their covers' tints.
   const related = (article.related ?? [])
@@ -38,7 +46,7 @@ export default async function NewsArticlePage({ params }: Params) {
 
   return (
     <>
-      <JsonLd data={newsArticleLd(article)} />
+      <JsonLd data={newsArticleLd(article, organization)} />
       <NewsArticle
         article={article}
         latest={latest}

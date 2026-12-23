@@ -5,12 +5,16 @@ import { hasMarketing, marketingConfigOf } from '@/lib/marketing'
 import { clientIp } from '@/lib/client-ip'
 import {
   fromTransliterated,
+  isFixedPage,
   isSitePath,
+  itemPageOf,
+  legacyNewsQuery,
   normalizePath,
   staticRedirects,
   withCurrentQuery,
   withoutEnglish,
 } from '@/lib/redirects'
+import { routes } from '@/lib/routes'
 import { previewHeader, previewTarget } from '@/lib/preview'
 import { contentSecurityPolicy, createNonce, nonceHeader } from '@/lib/security-headers'
 import { liveSession, sessionClaims } from '@/lib/session-token'
@@ -24,7 +28,8 @@ import { sitePathOrHttps } from '@/lib/link-schemes'
 // copies under /en until the English site exists), whatever the case and
 // with or without a trailing slash (next.config's redirects can't ignore case, and Next's own
 // trailing-slash redirect would add a hop: skipTrailingSlashRedirect is on). Pages of the new site
-// pass straight through; anything else is looked up in the fixed map, then in the `redirects`
+// pass straight through (a course's, profession's or article's address only when no redirect was
+// stored for it); anything else is looked up in the fixed map, then in the `redirects`
 // collection, and otherwise gets the 404 page. The collection is read once a minute at most, with
 // its own small pool: the proxy doesn't load Payload.
 // Every page it lets through, the site's and the admin's, gets a Content-Security-Policy with a
@@ -78,9 +83,12 @@ async function redirectFor(
   const status = path === english ? 301 : 302
   // /en on its own is the old English homepage.
   if (path === '/' && english !== '/') return { target: '/', status }
+  if (path === routes.farmers()) return { target: routes.farmersProfession() + search, status }
   const old = staticRedirects[path] ?? (pool ? (await storedRedirects()).get(path) : undefined)
   if (old) return { target: old, status }
-  const query = withCurrentQuery(search)
+  const legacyNews =
+    path === routes.news() && (status === 302 || pathname.replace(/\/+$/, '') !== path)
+  const query = legacyNews ? legacyNewsQuery(search) : withCurrentQuery(search)
   const staging = fromTransliterated(path)
   if (staging) return { target: staging + query, status }
   if (isSitePath(path)) {
@@ -175,7 +183,16 @@ export async function proxy(request: NextRequest) {
       })
     }
   }
-  if (isSitePath(pathname) || pathname === '/admin' || pathname.startsWith('/admin/')) {
+  if (isFixedPage(pathname) || pathname === '/admin' || pathname.startsWith('/admin/')) {
+    return withPolicy(request)
+  }
+  // A course, profession or article by its slug is its page, unless its address was redirected by
+  // hand once nothing was shown there (a merged profession, a changed slug): then the redirect.
+  if (itemPageOf(pathname)) {
+    const stored = pool ? (await storedRedirects()).get(pathname) : undefined
+    if (stored && sitePathOrHttps(stored)) {
+      return NextResponse.redirect(new URL(stored, request.url), 301)
+    }
     return withPolicy(request)
   }
 

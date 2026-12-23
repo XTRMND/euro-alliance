@@ -628,7 +628,9 @@
   {
     "slug": "angliyski-ezik-a2-b2",
     "title": "Английски език A2–B2",
-    "legacyUrls": [],
+    "legacyUrls": [
+      "https://euro-alliance.net/Courses/65/%D0%90%D0%BD%D0%B3%D0%BB%D0%B8%D0%B9%D1%81%D0%BA%D0%B8-%D0%B5%D0%B7%D0%B8%D0%BA-%D0%BD%D0%B8%D0%B2%D0%BE-%D0%902-%D0%921-%D0%922-%D0%A1-%D0%92%D0%90%D0%A3%D0%A7%D0%95%D0%A0%D0%98-%D0%9E%D0%A2-%D0%90%D0%97"
+    ],
     "data": {
       "slug": "angliyski-ezik-a2-b2",
       "title": "Английски език A2–B2",
@@ -649,7 +651,8 @@
     },
     "groups": [
       {
-        "startDate": "2026-11-10T00:00:00.000Z"
+        "startDate": "2026-11-10T00:00:00.000Z",
+        "legacyUrl": "https://euro-alliance.net/Courses/65/%D0%90%D0%BD%D0%B3%D0%BB%D0%B8%D0%B9%D1%81%D0%BA%D0%B8-%D0%B5%D0%B7%D0%B8%D0%BA-%D0%BD%D0%B8%D0%B2%D0%BE-%D0%902-%D0%921-%D0%922-%D0%A1-%D0%92%D0%90%D0%A3%D0%A7%D0%95%D0%A0%D0%98-%D0%9E%D0%A2-%D0%90%D0%97"
       }
     ]
   },
@@ -787,11 +790,11 @@
   },
   {
     "slug": "ustoychivo-upravlenie-ekologia-i-inovatsii-v-zemedelskite-stopanstva",
-    "title": "Устойчиво управление, екология и иновации в земеделските стопанства",
+    "title": "Устойчиво управление, екология и иновации в стопанствата",
     "legacyUrls": [],
     "data": {
       "slug": "ustoychivo-upravlenie-ekologia-i-inovatsii-v-zemedelskite-stopanstva",
-      "title": "Устойчиво управление, екология и иновации в земеделските стопанства",
+      "title": "Устойчиво управление, екология и иновации в стопанствата",
       "category": "farmers",
       "topic": "farming",
       "duration": "50 учебни часа за 7 дни: теория 25 часа, практика 25 часа",

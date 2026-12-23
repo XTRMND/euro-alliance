@@ -91,11 +91,15 @@ test('the old English copies redirect for now, with a 302', async ({ request }) 
   }
 })
 
-test('the old news listing’s pages go to the same page of the news', async ({ request }) => {
+test('the old news listing’s pages go to the corresponding larger page', async ({ request }) => {
   const response = await request.get('/News?page=12', { maxRedirects: 0 })
   expect(response.status()).toBe(301)
   const location = new URL(response.headers().location, 'http://localhost')
-  expect(location.pathname + location.search).toBe('/news?page=12')
+  expect(location.pathname + location.search).toBe('/news?page=6')
+  const last = await request.get('/News?page=68', { maxRedirects: 0 })
+  expect(last.headers().location).toMatch(/\/news\?page=34$/)
+  const current = await request.get('/news/?page=12', { maxRedirects: 0 })
+  expect(current.headers().location).toMatch(/\/news\?page=12$/)
 })
 
 // Trello #30: the section pages live at the old site's addresses, lowercased.
@@ -104,6 +108,8 @@ test('an old address that is a page now lands on it in one hop, with its query',
 }) => {
   for (const [old, to] of [
     ['/Vouchers', '/vouchers'],
+    ['/Professional-Education/Training-for-farmers', routes.farmersProfession()],
+    [routes.farmersProfession().toUpperCase(), routes.farmersProfession()],
     ['/Contact-Us', '/contact-us'],
     ['/Courses?kategoria=ezitsi', '/courses?kategoria=ezitsi'],
     [

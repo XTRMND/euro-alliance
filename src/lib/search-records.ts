@@ -7,6 +7,8 @@ import type {
 import bg from '@/messages/bg.json'
 import { isListed } from './availability'
 import { courseAvailability, switchedOffProfessions } from './profession-availability'
+import { professionDegrees } from './professions'
+import type { Profession } from '@/payload-types'
 import { legalDescription } from './legal'
 import { fillCount } from './programs'
 import { type LexicalBody, nodeText } from './news'
@@ -32,6 +34,8 @@ export type SearchRecord = {
   publishedAt?: string | null
   /** When the content last changed, for the sitemap. */
   updatedAt?: string | null
+  /** Additional canonical tabs of this profession, without duplicating search hits. */
+  degreeUrls?: string[]
 }
 
 const paths = bg.search.path
@@ -194,6 +198,9 @@ export function searchRecord(collection: string, saved: Doc): SearchRecord | nul
         excerpt: `${str(doc.directionCode)} ${str(doc.directionName)} · ${str(doc.code)}`,
         text,
         url: routes.profession(str(doc.slug)),
+        degreeUrls: professionDegrees(doc.degrees as Profession['degrees'])
+          .slice(1)
+          .map((degree) => routes.profession(str(doc.slug), degree)),
         source,
         sourceId,
       }

@@ -110,11 +110,12 @@ export async function generateMetadata({ params, searchParams }: Params): Promis
   if (!view) return {}
   const { profession, t, degree, first, lead, path, paused } = view
   // A tab other than the first is its own page: its degree in the title, its address canonical.
+  const name = profession.meta?.title?.trim() || `${profession.name} (${profession.code})`
   const metadata = await pageMetadata({
-    title: first || !degree ? profession.name : t('degreeTitle', { name: profession.name, degree }),
+    title: first || !degree ? name : t('degreeTitle', { name, degree }),
     description: t('description', { name: profession.name, code: profession.code, lead }),
     path,
-    meta: profession.meta,
+    meta: first ? profession.meta : { image: profession.meta?.image },
   })
   return paused ? { ...metadata, robots: { index: false, follow: true } } : metadata
 }

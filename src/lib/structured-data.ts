@@ -26,15 +26,19 @@ function compact<T extends Ld>(data: T): T {
   ) as T
 }
 
+const school = (site: Site) => ({
+  '@type': 'EducationalOrganization',
+  '@id': absolute('/#organization'),
+  name: site.name,
+  url: absolute(routes.home()),
+})
+
 /** The school (EducationalOrganization), with each office's address, phones and emails. */
 export function organizationLd(site: Site, offices: Office[]): Ld {
   return compact({
     '@context': 'https://schema.org',
-    '@type': 'EducationalOrganization',
-    '@id': absolute('/#organization'),
-    name: site.name,
+    ...school(site),
     legalName: site.legalName,
-    url: absolute(routes.home()),
     logo: absolute('/logos/euro-alliance.png'),
     foundingDate: site.foundedOn?.slice(0, 10),
     identifier: site.companyId
@@ -58,7 +62,7 @@ export function organizationLd(site: Site, offices: Office[]): Ld {
  * A course (Course), with one instance per upcoming or running group and the shown group's offer,
  * only where the CMS has them.
  */
-export function courseLd(course: SiteCourse, today: string): Ld {
+export function courseLd(course: SiteCourse, today: string, site: Site): Ld {
   const groups = currentGroups(course, today).map(({ group }) => group)
   // The first current group with a price (its own, or the course's base price), else the base.
   const offer =
@@ -70,7 +74,7 @@ export function courseLd(course: SiteCourse, today: string): Ld {
     name: course.title,
     description: course.description,
     url: course.slug ? absolute(routes.course(course.slug)) : undefined,
-    provider: { '@id': absolute('/#organization') },
+    provider: school(site),
     isAccessibleForFree: course.free || undefined,
     hasCourseInstance: groups.length
       ? groups.map((group) => {
@@ -100,8 +104,21 @@ export function courseLd(course: SiteCourse, today: string): Ld {
   })
 }
 
+/** Only describe complete grids, in visible card order. */
+export function courseListLd(courses: SiteCourse[]): Ld | null {
+  const urls = courses.flatMap((course) =>
+    course.slug && course.description ? [absolute(routes.course(course.slug))] : [],
+  )
+  if (urls.length < 3 || urls.length !== courses.length) return null
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: urls.map((url, i) => ({ '@type': 'ListItem', position: i + 1, url })),
+  }
+}
+
 /** A news article (NewsArticle). */
-export function newsArticleLd(article: News): Ld {
+export function newsArticleLd(article: News, site: Site): Ld {
   const cover = typeof article.cover === 'object' ? (article.cover as Media | null) : null
   return compact({
     '@context': 'https://schema.org',
@@ -112,8 +129,8 @@ export function newsArticleLd(article: News): Ld {
     dateModified: article.updatedAt,
     image: cover?.url ? [absolute(cover.url)] : undefined,
     url: article.slug ? absolute(routes.newsArticle(article.slug)) : undefined,
-    author: { '@id': absolute('/#organization') },
-    publisher: { '@id': absolute('/#organization') },
+    author: school(site),
+    publisher: school(site),
   })
 }
 

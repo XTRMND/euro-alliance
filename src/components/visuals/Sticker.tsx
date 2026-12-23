@@ -141,6 +141,7 @@ export function Sticker({ topic, sizes, eager = false, preload = false, classNam
         fill
         sizes={sizes}
         loading={eager ? 'eager' : 'lazy'}
+        fetchPriority={preload ? 'high' : undefined}
         preload={preload}
         className={styles.image}
       />

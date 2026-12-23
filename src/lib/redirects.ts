@@ -94,7 +94,7 @@ const transliterated: [string, string][] = [
   ),
   ['/profesionalno-obuchenie/profesii', routes.professions()],
   ['/profesionalno-obuchenie/pedagogicheski-spetsialisti', routes.teachers()],
-  ['/profesionalno-obuchenie/zemedeltsi', routes.farmers()],
+  ['/profesionalno-obuchenie/zemedeltsi', routes.farmersProfession()],
   ['/kompyutarni-kursove', routes.computerCourses()],
   ['/kursove', `/${segments.courses}`],
   ['/novini', `/${segments.news}`],
@@ -119,6 +119,17 @@ export function fromTransliterated(path: string): string | undefined {
 /** The old news listing's page parameter (?stranitsa=2) as it is now (?page=2). */
 export function withCurrentQuery(search: string): string {
   return search.replace(/([?&])stranitsa=/, `$1${queryParams.page}=`)
+}
+
+/** Each pair of old three-article pages shares most stories with one six-article page. */
+export function legacyNewsQuery(search: string): string {
+  const params = new URLSearchParams(search)
+  const pages = params.getAll(queryParams.page)
+  if (pages.length !== 1 || !/^[1-9]\d?$/.test(pages[0]) || Number(pages[0]) > 68) return search
+  const page = Math.ceil(Number(pages[0]) / 2)
+  if (page === 1) params.delete(queryParams.page)
+  else params.set(queryParams.page, String(page))
+  return params.size ? `?${params}` : ''
 }
 
 /**
@@ -154,13 +165,37 @@ const fixedPages = new Set<string>([
   ),
   ...Object.values(devRoutes),
 ])
-const itemPage = new RegExp(`^/(${segments.courses}|${segments.news})/[a-z0-9]+(-[a-z0-9]+)*$`)
+const itemRoots = [
+  [routes.courses(), 'courses'],
+  [routes.news(), 'news'],
+  [routes.professions(), 'professions'],
+] as const
+export type ItemCollection = (typeof itemRoots)[number][1]
+const slugPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/
+
+/** A page of the new site that is always there, as written. */
+export function isFixedPage(pathname: string): boolean {
+  return fixedPages.has(pathname)
+}
 
 /**
- * A page of the new site as written: a fixed page, or a course or an article by its slug. Anything
+ * A course, profession or article by its slug, as written: its page while the record is shown.
+ * Once it isn't (a merged profession, a changed slug), the address may be redirected by hand.
+ */
+export function itemPageOf(pathname: string): { collection: ItemCollection; slug: string } | null {
+  for (const [root, collection] of itemRoots) {
+    if (!pathname.startsWith(`${root}/`)) continue
+    const slug = pathname.slice(root.length + 1)
+    return slugPattern.test(slug) ? { collection, slug } : null
+  }
+  return null
+}
+
+/**
+ * A page of the new site as written: a fixed page, or a course, profession or article by slug. Anything
  * else (another case, a trailing slash, an old address under a segment the new site shares, such
  * as /news/123/zaglavie) goes through the redirects.
  */
 export function isSitePath(pathname: string): boolean {
-  return fixedPages.has(pathname) || itemPage.test(pathname)
+  return isFixedPage(pathname) || itemPageOf(pathname) !== null
 }

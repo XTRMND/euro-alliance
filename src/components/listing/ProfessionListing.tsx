@@ -159,6 +159,9 @@ export async function ProfessionListing({
                                 code={profession.code}
                                 name={profession.name}
                                 degrees={degreesOf(profession)}
+                                pageHref={
+                                  profession.slug ? routes.profession(profession.slug) : undefined
+                                }
                                 href={rowHref(profession)}
                                 labels={rowLabels(profession)}
                                 enrol={enrolling.has(profession.id)}
