@@ -1265,3 +1265,9 @@ From «Записване or Запитване on every row» (v0.101.0, 23.12.
   - the shared checks (overflow, axe at 1440 and 390, reduced motion) for both listings and their dev pages.
 - Screenshots in `docs/screenshots/rows-enrol/`.
 
+From «the homepage's collage first on a phone» (v0.101.1, 23.12.2026; the user: «on mobile currently the visual part of the hero banner is below the text. shouldnt be that way - reverse their order», «im referring to the homepage»; branch `fix/home-hero-mobile`):
+- In one column (below 900px) the homepage hero's collage (the globe, the photos, the bubble «7 ЕЗИКА») is shown above the headline, the lead and the buttons. From 900px it is beside them as before. The mobile frame 115:248 has it under the buttons: a deviation the user asked for.
+- Only the order on screen changes (`order: -1`). The headline stays first in the document, so a screen reader and the keyboard start there; the collage holds nothing focusable.
+- On a phone the headline now starts at about 450–480px (360–390px wide), and at 768px at about 780px, the buttons below the first screen there.
+- **Checked**: the hero at 360, 390, 768 and 1024 (`docs/screenshots/home-hero-mobile/`), no overflow; the homepage's e2e, shared checks, axe and reduced motion (36 passed). Lighthouse runs in CI: the homepage is already flagged for LCP (a warning), and its LCP element on a phone may now be the photo instead of the headline.
+

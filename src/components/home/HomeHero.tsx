@@ -16,6 +16,7 @@ import styles from './HomeHero.module.css'
 // lead and two buttons; beside it the collage (57:288): the globe, the classroom photo as a taped
 // polaroid in its 88% tint, the second photo in colour (Figma's Photo B, seeded; hidden when the
 // field is empty), the emphasis marks and the «7 ЕЗИКА» bubble. The collage scales as one piece with its width (--u = 1/560 of it).
+// In one column (below 900px) the collage is shown above the copy (the user, 23.12.2026).
 // Landing motion from «Prototype · Начало landing» (149:4372); the H1 and the photo (the LCP
 // candidates) move without fading in (docs/motion.md § 2).
 
