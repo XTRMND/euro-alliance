@@ -1,0 +1,87 @@
+name: Deploy production
+
+# Production (deploy/README.md, «Production»): started by hand for a released version. Builds the
+# image of that tag with the production address baked in, pushes it to Docker Hub as
+# musev/eac:site-production-<version>, and runs it on the Hetzner server. The `production`
+# environment asks the user to approve the deploy job before it reaches the server.
+#
+# Rollback: run this again with the previous version (its image is rebuilt from its tag), or on the
+# server set SITE_TAG in /opt/euro-alliance/.env and run deploy.sh.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'A released version tag, e.g. v1.0.0'
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SITE_URL: https://euro-alliance.net
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - name: Check the version
+        id: tag
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ! printf '%s' "$VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::'$VERSION' is not a version tag like v1.0.0"
+            exit 1
+          fi
+          echo "tag=site-production-$VERSION" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          # Fails if the tag doesn't exist: only released versions go to production.
+          ref: refs/tags/${{ inputs.version }}
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          build-args: NEXT_PUBLIC_SITE_URL=${{ env.SITE_URL }}
+          tags: musev/eac:${{ steps.tag.outputs.tag }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: image
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://euro-alliance.net
+    steps:
+      # The key may only run /opt/euro-alliance/deploy.sh (a forced command on the server), which
+      # takes the image tag as its only argument and waits for the site's health check. The
+      # server's host key is pinned in the environment's variable PROD_HOST_KEY (the key part of
+      # `cat /etc/ssh/ssh_host_ed25519_key.pub` on it, «ssh-ed25519 AAAA…»).
+      - name: Deploy on the server
+        env:
+          DEPLOY_KEY: ${{ secrets.PROD_DEPLOY_KEY }}
+          PROD_HOST: ${{ secrets.PROD_HOST }}
+          PROD_USER: ${{ secrets.PROD_USER }}
+          HOST_KEY: ${{ vars.PROD_HOST_KEY }}
+          TAG: ${{ needs.image.outputs.tag }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          echo "$PROD_HOST $HOST_KEY" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o HostKeyAlgorithms=ssh-ed25519 "$PROD_USER@$PROD_HOST" "$TAG"
