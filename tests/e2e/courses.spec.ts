@@ -29,6 +29,7 @@ test.describe('«Езикови курсове» without courses', () => {
     const all = page.getByRole('region', { name: 'Всички езици' })
     await expect(all.getByRole('heading', { level: 3 })).toHaveText(['За възрастни', 'За ученици'])
     await expect(all.getByRole('listitem')).toHaveCount(4)
+    await expect(all.locator('a[href^="/language-education/"]')).toHaveCount(4)
     // No course has a date: every row is an inquiry (the user, 23.12.2026).
     await expect(all.getByRole('link', { name: /^Записване/ })).toHaveCount(0)
     await expect(
@@ -134,6 +135,7 @@ test.describe('«Професионално обучение» without courses',
       /^103 · /,
     ])
     await expect(licensed.getByRole('listitem')).toHaveCount(20)
+    await expect(licensed.locator(`a[href^="${routes.professions()}/"]`)).toHaveCount(20)
     const row = licensed.getByRole('listitem').filter({ hasText: 'Оперативно счетоводство' })
     await expect(row).toContainText('041101')
     await expect(row).toContainText('II и III степен')

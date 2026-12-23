@@ -1,4 +1,6 @@
 import { getTranslations } from 'next-intl/server'
+import { JsonLd } from '@/components/seo/JsonLd'
+import { courseListLd } from '@/lib/structured-data'
 import { CourseCard } from '@/components/cards/CourseCard'
 import { MissingCourseNote, NoUpcomingCourses } from '@/components/patterns/NoUpcomingCourses'
 import { SectionHeading } from '@/components/patterns/SectionHeading'
@@ -50,12 +52,14 @@ export async function UpcomingCourses({
   if (program.type === 'translations') return null
   const t = await getTranslations('noUpcoming')
   const hrefs = programInquiryHrefs(program)
+  const list = courseListLd(upcoming.courses)
   return (
     <section
       id={upcomingId}
       className={[styles.upcoming, landing.revealItems].join(' ')}
       aria-labelledby={`${upcomingId}-title`}
     >
+      {list && <JsonLd data={list} />}
       <RevealOnScroll />
       <SectionHeading
         id={`${upcomingId}-title`}

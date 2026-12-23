@@ -5,11 +5,13 @@ import { clientIp } from '@/lib/client-ip'
 import {
   fromTransliterated,
   isSitePath,
+  legacyNewsQuery,
   normalizePath,
   staticRedirects,
   withCurrentQuery,
   withoutEnglish,
 } from '@/lib/redirects'
+import { routes } from '@/lib/routes'
 import { previewHeader, previewTarget } from '@/lib/preview'
 import { contentSecurityPolicy, createNonce, nonceHeader } from '@/lib/security-headers'
 import { liveSession, sessionClaims } from '@/lib/session-token'
@@ -77,9 +79,12 @@ async function redirectFor(
   const status = path === english ? 301 : 302
   // /en on its own is the old English homepage.
   if (path === '/' && english !== '/') return { target: '/', status }
+  if (path === routes.farmers()) return { target: routes.farmersProfession() + search, status }
   const old = staticRedirects[path] ?? (pool ? (await storedRedirects()).get(path) : undefined)
   if (old) return { target: old, status }
-  const query = withCurrentQuery(search)
+  const legacyNews =
+    path === routes.news() && (status === 302 || pathname.replace(/\/+$/, '') !== path)
+  const query = legacyNews ? legacyNewsQuery(search) : withCurrentQuery(search)
   const staging = fromTransliterated(path)
   if (staging) return { target: staging + query, status }
   if (isSitePath(path)) {

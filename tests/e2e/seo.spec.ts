@@ -70,7 +70,14 @@ test('outside production nothing is indexable', async ({ page, request }) => {
 
 test('the sitemap lists the published pages and not the search', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text()
-  for (const path of [routes.courses(), routes.about(), routes.privacy(), routes.translations()]) {
+  for (const path of [
+    routes.courses(),
+    routes.about(),
+    routes.privacy(),
+    routes.translations(),
+    routes.professions(),
+    routes.profession('agroekologia-i-rastitelna-zashtita', 'III'),
+  ]) {
     expect(sitemap).toContain(`${path}</loc>`)
   }
   expect(sitemap).not.toContain(routes.search())

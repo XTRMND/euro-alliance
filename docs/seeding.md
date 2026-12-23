@@ -1,6 +1,6 @@
 # Seeding staging
 
-How the staging database gets the site's content: the base seed (company facts, offices, programme pages, the ЦПО and teachers' lists, funded projects, licence scans, the privacy and cookie policies from Figma) and the old site's content (all 203 news as text with Figma's seven covers, the 55 approved courses with their groups, the language pages, the translation languages, the old «Проекти» page's funded projects with their documents).
+How the staging database gets the site's content: the base seed (company facts, offices, programme pages, the ЦПО and teachers' lists, funded projects, licence scans, the privacy and cookie policies from Figma) and the old site's content (204 articles with their chosen covers, the 35 approved courses with their groups, the language pages, the translation languages, the old «Проекти» page's funded projects with their documents).
 
 Two steps:
 
@@ -12,6 +12,12 @@ Two steps:
 Safe to run again: each record is matched on a natural key (news on `legacyUrl`, courses on `slug`, their groups on the old entry's `legacyUrl`, a group's price on its group, professions on `code`, media on `filename`, a document's old address on its `from`, the rest on their title or name) and updated only when the fixture differs. The base seed only fills in what's missing, as on every start of the app. A cover chosen in the admin is kept. Admin users aren't touched. **A record a person has edited in the admin is never overwritten** (news, courses, groups, prices, language pages, textbook systems, certificates: `src/hooks/admin-edits.ts` dates every change made by a signed-in user, and the seed leaves such a record as it is). Where the old site says otherwise, the report lists it under «Edited in the admin, so kept as edited»; update it by hand if the old site's version should win. The base seed's content is only ever filled in. Nothing is invented: what the sources don't give stays empty and is listed in the report at the end of the run, after the counts per collection.
 
 The repository is public, so documents with personal data stay out of `seed/`: the children's contest results lists (`scripts/seed/withheld.json`, the user's decision of 09.11.2026), and any document whose link reads as results or prize winners. Their links are removed from the article; the report lists them.
+
+## Before the production copy
+
+The app's base seed alone does not populate the archive or its redirects. Back up staging and run the dry run below before applying the import. Review records that the seed protects because someone edited them in the admin. Check that the summer English article links to the course ending in `-b1`, that `/Courses/65/…` leads to `/courses/angliyski-ezik-a2-b2`, and that article 214 opens with its cover. Recheck recent additions on the old site before copying both the staging database and media to production.
+
+After the copy, replay the addresses in `scripts/import/legacy-urls.json` and the old PDF links against the release. Verify the public robots rules, sitemap, canonicals, CMS exclusions and www redirects at the edge after switching DNS. Submit the apex sitemap in Search Console.
 
 ## On the staging box
 
@@ -85,7 +91,7 @@ docker exec staging-postgres psql -U euro_alliance -d euro_alliance -c "
   select legacy_url, count(*) from news group by 1 having count(*) > 1;"
 ```
 
-Expected: 203 news, 55 courses, 20 professions, 29 teacher programmes, 3 offices, 2 legal pages and 6 funded projects (more only where the client has added their own), the same number of users as in step 1, and no duplicate rows. Then open on https://staging.euro-alliance.net: `/news` and an article with a cover (Ден на народните будители), `/courses` and a course page, `/professional-education/professions-and-specialty`, `/professional-education/pedagogical-specialists`, `/translations` (the translation languages), `/language-education/language-education-for-students/german-language`, `/about-us/personal-data-gdpr`, `/cookies` and `/about-us/projects` (four «Приключили проекти», each with «Повече за проекта»).
+Expected: 204 news, 35 courses, 20 professions, 29 teacher programmes, 3 offices, 2 legal pages and 6 funded projects (more only where the client has added their own), the same number of users as in step 1, and no duplicate rows. Then open on https://staging.euro-alliance.net: `/news` and an article with a cover (Ден на народните будители), `/courses` and a course page, `/professional-education/professions-and-specialty`, `/professional-education/pedagogical-specialists`, `/translations` (the translation languages), `/language-education/language-education-for-students/german-language`, `/about-us/personal-data-gdpr`, `/cookies` and `/about-us/projects` (four «Приключили проекти», each with «Повече за проекта»).
 
 The report at the end of `seed-$STAMP.log` lists what's missing or estimated, for the client.
 

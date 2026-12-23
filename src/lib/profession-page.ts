@@ -1,4 +1,10 @@
-import { type Degree, degrees, scopeDocuments, scopeSample } from '@/lib/professions'
+import {
+  type Degree,
+  degrees,
+  professionDegrees,
+  scopeDocuments,
+  scopeSample,
+} from '@/lib/professions'
 import type { Course, Document, FundedProject, Profession } from '@/payload-types'
 
 // The profession page (Trello #27, Figma 575:5568 / 576:5146): what it computes from the CMS, never
@@ -14,10 +20,13 @@ export function degreeParam(value: string | string[] | undefined): Degree | null
   return (degrees as readonly string[]).includes(text ?? '') ? (text as Degree) : null
 }
 
-/** The degree row the page shows: the one in the address, else the profession's first. */
+/** The degree row the page shows: the one in the address, else the first tab in the same order as the sitemap. */
 export function selectedDegree(profession: Pick<Profession, 'degrees'>, wanted: Degree | null) {
   const rows = profession.degrees ?? []
-  return rows.find((row) => row.degree === wanted) ?? rows[0] ?? null
+  const first = professionDegrees(rows)[0]
+  return (
+    rows.find((row) => row.degree === wanted) ?? rows.find((row) => row.degree === first) ?? null
+  )
 }
 
 const idOf = (value: number | { id: number } | null | undefined) =>

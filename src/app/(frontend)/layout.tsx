@@ -37,7 +37,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: name, template: `%s | ${name}` },
     description: t('description'),
     applicationName: name,
-    robots: indexing ? { index: true, follow: true } : { index: false, follow: false },
+    // Index and follow are the defaults. An explicit index conflicts with Next's 404 noindex.
+    robots: indexing ? undefined : { index: false, follow: false },
     openGraph: { type: 'website', siteName: name, locale: 'bg_BG' },
     twitter: { card: 'summary_large_image' },
     // Favicon set from the Logo mark (127:312).

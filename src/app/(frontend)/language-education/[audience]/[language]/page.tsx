@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { program, language, audience } = found
   return pageMetadata({
     title: program.title,
-    description: program.hero.lead,
+    description: [program.title, program.hero.lead].filter(Boolean).join('. '),
     path: routes.languageProgram(language, audience as never),
     meta: program.meta,
   })

@@ -25,6 +25,7 @@ import {
   getProfession,
   getProgram,
   getRelatedCourses,
+  getSite,
 } from '@/lib/cms'
 import {
   awaitsGroup,
@@ -300,7 +301,7 @@ export default async function CoursePage({ params }: PageProps<'/courses/[slug]'
 
   return (
     <>
-      {!paused && <JsonLd data={courseLd(course, today)} />}
+      {!paused && <JsonLd data={courseLd(course, today, await getSite())} />}
       <TrackCourseView
         course={slug}
         language={course.language ?? undefined}

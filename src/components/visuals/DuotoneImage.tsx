@@ -55,7 +55,9 @@ export function DuotoneImage({
           quality={quality}
           style={style}
           className={styles.image}
-          {...(eager && !tinted?.url && ({ loading: 'eager', fetchPriority: 'high' } as const))}
+          fetchPriority={tinted?.url ? 'low' : eager ? 'high' : undefined}
+          loading={eager && !tinted?.url ? 'eager' : 'lazy'}
+          preload={eager && !tinted?.url}
         />
       )}
       {tinted?.url && (

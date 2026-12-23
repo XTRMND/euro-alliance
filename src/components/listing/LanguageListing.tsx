@@ -216,6 +216,10 @@ async function Overview({
                         key={page.language}
                         sticker={page.language}
                         name={name(page.language)}
+                        pageHref={routes.languageProgram(
+                          page.language,
+                          page.audience as 'students',
+                        )}
                         degrees={
                           page.language === 'bulgarian'
                             ? audienceLabel(page.language, page.audience)

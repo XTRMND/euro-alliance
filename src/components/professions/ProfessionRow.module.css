@@ -39,6 +39,15 @@
   overflow-wrap: break-word;
 }
 
+a.name {
+  text-decoration: none;
+}
+
+a.name:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .degrees,
 .second {
   font: 400 0.875rem / normal var(--font-body);
