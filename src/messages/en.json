@@ -764,7 +764,9 @@
       "courses": "{count, plural, one {# course} other {# courses}}",
       "open": "To the courses",
       "allLanguages": "All languages",
-      "pageAbout": "{name}: {audience}"
+      "enrol": "Enrol",
+      "inquire": "Inquiry",
+      "rowAbout": "about {name}: {audience}"
     },
     "professions": {
       "breadcrumb": "Vocational training",
@@ -790,7 +792,8 @@
       },
       "code": "Code",
       "inquire": "Inquiry",
-      "inquireAbout": "about {name}"
+      "inquireAbout": "about {name}",
+      "enrol": "Enrol"
     }
   },
   "schedule": {

@@ -1,22 +1,23 @@
 import { describe, expect, it } from 'vitest'
 import {
   audienceFromSegment,
+  durationHours,
   groupByDirection,
   groupInOrder,
   hasLanguagePage,
+  hiddenAnchors,
   languageFromSegment,
   otherAudience,
-  hiddenAnchors,
-  programCtaHref,
-  programListing,
   programCourseFilters,
-  durationHours,
+  programCtaHref,
+  programInquiryHrefs,
+  programListing,
   withComputedBubble,
   withCount,
 } from '@/lib/programs'
 import { filterCourses } from '@/lib/course-filters'
 import type { SiteCourse } from '@/lib/course-state'
-import { routes } from '@/lib/routes'
+import { routes, topicValues } from '@/lib/routes'
 
 describe('language program URLs', () => {
   it('read the language and the audience from their segments', () => {
@@ -274,5 +275,23 @@ describe('«Всички … курсове» under a programme’s courses', ()
     expect(programListing({ type: 'farmers' })).toBe(routes.professions())
     expect(programListing({ type: 'computer' })).toBeNull()
     expect(programListing({ type: 'teachers' })).toBeNull()
+  })
+})
+
+describe('a programme’s «Запитване» without courses', () => {
+  it('leads where the hero’s inquiry does, never to the level test', () => {
+    const language = {
+      type: 'language' as const,
+      hero: { ctas: [{ destination: 'languageCourses' }, { destination: 'levelTest' }] },
+    }
+    expect(programInquiryHrefs(language)).toEqual({
+      notify: routes.contact(topicValues.course),
+      inquiry: routes.contact(topicValues.course),
+    })
+    const vouchers = {
+      type: 'vouchers' as const,
+      hero: { ctas: [{ destination: 'voucherInquiry' }] },
+    }
+    expect(programInquiryHrefs(vouchers).inquiry).toBe(routes.contact('vaucheri'))
   })
 })

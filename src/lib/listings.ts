@@ -231,10 +231,13 @@ export type LanguageCard = {
   courses: number
 }
 
+/** A row of «Всички езици»: a language page and its courses happening, whatever the tab. */
+export type LanguageRow = LanguagePage & { courses: number }
+
 export type LanguagesOverview = {
   cards: LanguageCard[]
   /** Every language page by audience, adults first, a column each («Всички езици»). */
-  columns: { audience: Audience; pages: LanguagePage[] }[]
+  columns: { audience: Audience; pages: LanguageRow[] }[]
 }
 
 const audienceOrder: Audience[] = ['adults', 'students']
@@ -245,7 +248,7 @@ const audienceOrder: Audience[] = ['adults', 'students']
  * the languages, counting its courses in the view; the audience tabs narrow the cards. A course
  * counts only where its language has a page for its audience. Every language page, with a course
  * or without, is a row under its audience, whatever the tab, as «Лицензирани професии» lists every
- * profession.
+ * profession, with its own courses happening (a row with one says «Записване», 23.12.2026).
  */
 export function languageOverview<C extends SiteCourse>(
   courses: C[],
@@ -255,13 +258,13 @@ export function languageOverview<C extends SiteCourse>(
 ): LanguagesOverview {
   const hasPage = (language: Language | null | undefined, audience: string | null | undefined) =>
     pages.some((page) => page.language === language && page.audience === audience)
-  const happening = courses.filter(
+  const dated = courses.filter(
     (course) =>
       isLanguageCourse(course) &&
       courseState(course, today).status !== 'none' &&
-      hasPage(course.language, course.audience) &&
-      languageTabMatches(course, tab),
+      hasPage(course.language, course.audience),
   )
+  const happening = dated.filter((course) => languageTabMatches(course, tab))
   const cards = chipLanguages.flatMap((language): LanguageCard[] => {
     const own = happening.filter((course) => course.language === language)
     if (own.length === 0) return []
@@ -275,7 +278,14 @@ export function languageOverview<C extends SiteCourse>(
     .map((audience) => ({
       audience,
       pages: chipLanguages.flatMap((language) =>
-        pages.filter((page) => page.language === language && page.audience === audience),
+        pages
+          .filter((page) => page.language === language && page.audience === audience)
+          .map((page) => ({
+            ...page,
+            courses: dated.filter(
+              (course) => course.language === language && course.audience === audience,
+            ).length,
+          })),
       ),
     }))
     .filter((column) => column.pages.length > 0)
@@ -339,6 +349,20 @@ export function professionsOverview<P extends OverviewProfession>(
     computerCourses: courses.filter((course) => course.category === 'computer').length,
     licensed: twoColumns(directions),
   }
+}
+
+/**
+ * The professions open for enrolment (the user, 23.12.2026): those with a course that has a group
+ * with a start date, upcoming or running. Their row says «Записване» and opens their courses; a
+ * course without a date doesn't count, so its profession's row stays «Запитване».
+ */
+export function professionsEnrolling(courses: SiteCourse[], today: string): Set<number> {
+  const ids = new Set<number>()
+  for (const course of courses) {
+    const id = hasProfession(course.category) ? professionId(course) : null
+    if (id !== null && courseState(course, today).status !== 'none') ids.add(id)
+  }
+  return ids
 }
 
 /**

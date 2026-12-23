@@ -6,9 +6,10 @@ import { InquiryBand } from '@/components/shell/InquiryBand'
 import { Button } from '@/components/ui/Button'
 import { Tape } from '@/components/visuals/Tape'
 import type { SiteCourse } from '@/lib/course-state'
-import { professionsOverview } from '@/lib/listings'
+import { startOfTodayInSofia } from '@/lib/format'
+import { professionsEnrolling, professionsOverview } from '@/lib/listings'
 import { degrees, professionDegrees } from '@/lib/professions'
-import { routes, topicValues } from '@/lib/routes'
+import { anchors, routes, topicValues } from '@/lib/routes'
 import type { Profession } from '@/payload-types'
 import { ListingHero } from './ListingHero'
 import styles from './ProfessionListing.module.css'
@@ -19,8 +20,9 @@ import styles from './ProfessionListing.module.css'
 // «Педагогически специалисти» (always: its page holds the programmes), unless their page is
 // hidden. Every licensed profession, a card's too, is a row of «Лицензирани професии», grouped by
 // direction in two columns, its «Запитване →» opening the wizard with the profession named (the
-// client, 20.12.2026). A profession hidden with «Скрий напълно» is in neither. Nothing here is in
-// the address.
+// client, 20.12.2026); a profession with a course that has a start date says «Записване →» in
+// sand instead and opens its courses (the user, 23.12.2026). A profession hidden with «Скрий
+// напълно» is in neither. Nothing here is in the address.
 
 type ProfessionListingProps = {
   courses: SiteCourse[]
@@ -43,6 +45,7 @@ export async function ProfessionListing({
     getTranslations('program.professions'),
   ])
   const overview = professionsOverview(professions, courses)
+  const enrolling = professionsEnrolling(courses, startOfTodayInSofia())
   const list = (items: string[]) => new Intl.ListFormat('bg', { type: 'conjunction' }).format(items)
   const degreesOf = (profession: Profession) => {
     const have = professionDegrees(profession.degrees)
@@ -90,9 +93,13 @@ export async function ProfessionListing({
   ].filter((card): card is ReactElement => Boolean(card))
   const rowLabels = (profession: Profession) => ({
     code: t('code'),
-    inquire: t('inquire'),
+    inquire: enrolling.has(profession.id) ? t('enrol') : t('inquire'),
     inquireAbout: t('inquireAbout', { name: profession.name }),
   })
+  const rowHref = (profession: Profession) =>
+    enrolling.has(profession.id)
+      ? `${routes.profession(profession.slug ?? '')}#${anchors.professionCourses}`
+      : routes.inquireProfession(profession.slug ?? '')
 
   return (
     <>
@@ -152,8 +159,9 @@ export async function ProfessionListing({
                                 code={profession.code}
                                 name={profession.name}
                                 degrees={degreesOf(profession)}
-                                href={routes.inquireProfession(profession.slug ?? '')}
+                                href={rowHref(profession)}
                                 labels={rowLabels(profession)}
+                                enrol={enrolling.has(profession.id)}
                               />
                             ))}
                           </ul>

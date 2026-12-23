@@ -19,6 +19,7 @@ import {
   listingPageSize,
   parseLanguageFilters,
 } from '@/lib/listings'
+import { upcomingId } from '@/lib/programs'
 import {
   type Audience,
   type Language,
@@ -38,10 +39,12 @@ import overview from './ProfessionListing.module.css'
 // own, so the professions' Profession card, rows and sheet, 236:3667 / 249:3659). A card for each
 // language with a course happening, opening its page, which lists those courses; the free tests'
 // ticket (Languages=Two, 1080:280 / 1080:324) under the cards; and every language page in rows,
-// by audience. The audience tabs narrow the cards. «Изпити и сертификати» (only from its own
-// link) is still the course listing of Trello #39 (80:880 / 116:557), with its language chips and
-// sort. The page gives it the courses and the language pages; `path` is where its views live
-// (the dev page shows it with fake courses).
+// by audience: a page with a course that has a start date says «Записване →» in sand and opens its
+// courses, any other «Запитване →» to the wizard (the user, 23.12.2026). The audience tabs narrow
+// the cards. «Изпити и сертификати» (only from its own link) is still the course listing of
+// Trello #39 (80:880 / 116:557), with its language chips and sort. The page gives it the courses
+// and the language pages; `path` is where its views live (the dev page shows it with fake
+// courses).
 
 /** The hero's three flags (621:6359 …), when those languages are taught; else the first taught. */
 const heroFlags: FlagLanguage[] = ['english', 'german', 'spanish']
@@ -218,15 +221,20 @@ async function Overview({
                             ? audienceLabel(page.language, page.audience)
                             : undefined
                         }
-                        href={routes.languageProgram(page.language, page.audience as 'students')}
+                        href={
+                          page.courses > 0
+                            ? `${routes.languageProgram(page.language, page.audience as 'students')}#${upcomingId}`
+                            : routes.contact(topicValues.course)
+                        }
                         labels={{
                           code: '',
-                          inquire: t('open'),
-                          inquireAbout: t('pageAbout', {
+                          inquire: page.courses > 0 ? t('enrol') : t('inquire'),
+                          inquireAbout: t('rowAbout', {
                             name: name(page.language),
                             audience: audienceLabel(page.language, page.audience),
                           }),
                         }}
+                        enrol={page.courses > 0}
                       />
                     ))}
                   </ul>

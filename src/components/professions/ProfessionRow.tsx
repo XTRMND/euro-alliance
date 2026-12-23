@@ -7,6 +7,10 @@ import styles from './ProfessionRow.module.css'
 // `Show sticker` off), its code, its name and degrees, and «Запитване →», which opens the inquiry
 // wizard with it named. On a phone the code moves under the name («041101 · II и III степен»). The
 // caller renders it inside a list (<ul> or <ol>).
+//
+// `enrol` (the user, 23.12.2026): a row with a course that has a start date says «Записване →» in
+// sand and opens its courses. Sand text on the white sheet would be 2.2:1, so it's the highlighter's
+// pair, navy on a sand label (5.5:1), not in Figma.
 
 type ProfessionRowProps = {
   sticker?: StickerTopic | null
@@ -18,7 +22,7 @@ type ProfessionRowProps = {
   labels: {
     /** Read before the code by a screen reader: «Код». */
     code: string
-    /** «Запитване». */
+    /** «Запитване», or «Записване» with `enrol`. */
     inquire: string
     /** Read after it, so each link names its row: «за Оперативно счетоводство». */
     inquireAbout: string
@@ -26,6 +30,8 @@ type ProfessionRowProps = {
   /** A teachers' programme (237:3686 / 249:3908): no sticker, the name 17/23 and the link 15px
    *  on phones too. */
   variant?: 'profession' | 'programme'
+  /** It has a course with a start date: the link is the sand «Записване →». */
+  enrol?: boolean
   className?: string
 }
 
@@ -37,6 +43,7 @@ export function ProfessionRow({
   href,
   labels,
   variant = 'profession',
+  enrol = false,
   className,
 }: ProfessionRowProps) {
   const second = [code, degrees].filter(Boolean).join(' · ')
@@ -63,7 +70,11 @@ export function ProfessionRow({
           </span>
         )}
       </span>
-      <Link href={href} prefetch={false} className={styles.inquire}>
+      <Link
+        href={href}
+        prefetch={false}
+        className={[styles.inquire, enrol && styles.enrol].filter(Boolean).join(' ')}
+      >
         {labels.inquire}
         <span className="sr-only"> {labels.inquireAbout}</span>
         <span aria-hidden="true"> →</span>
