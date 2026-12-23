@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getMessages, getTranslations } from 'next-intl/server'
 import { CookieConsent } from '@/components/shell/CookieConsent'
 import { GoogleAnalytics } from '@/components/shell/GoogleAnalytics'
+import { MarketingTags } from '@/components/shell/MarketingTags'
 import { Footer } from '@/components/shell/Footer'
 import { HeadScripts } from '@/components/shell/HeadScripts'
 import { Header } from '@/components/shell/Header'
@@ -9,6 +10,7 @@ import { SkipLink } from '@/components/shell/SkipLink'
 import { previewRequest } from '@/lib/preview-request'
 import { getNavigation, getOffices, getSite } from '@/lib/cms'
 import { measurementIdOf } from '@/lib/analytics'
+import { hasMarketing, marketingConfigOf, siteVerificationOf } from '@/lib/marketing'
 import { requestNonce } from '@/lib/nonce'
 import { consentHeadScript } from '@/lib/consent'
 import { siteUrl } from '@/lib/seo'
@@ -32,7 +34,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const [t, site] = await Promise.all([getTranslations('seo'), getSite()])
   const name = site.name || t('name')
   const indexing = process.env.ALLOW_INDEXING === 'true'
+  // Search Console's meta tag, if the property is verified that way (a DNS record needs none).
+  const google = siteVerificationOf(process.env.GOOGLE_SITE_VERIFICATION)
   return {
+    ...(google ? { verification: { google } } : {}),
     metadataBase: new URL(siteUrl()),
     title: { default: name, template: `%s | ${name}` },
     description: t('description'),
@@ -54,6 +59,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function FrontendLayout({ children }: LayoutProps<'/'>) {
   // Read when the page is served, so the ID can change without a new build.
   const measurementId = measurementIdOf(process.env.GA4_MEASUREMENT_ID)
+  const marketing = marketingConfigOf(process.env)
   const [navigation, site, offices, messages, nonce] = await Promise.all([
     getNavigation(),
     getSite(),
@@ -90,6 +96,7 @@ export default async function FrontendLayout({ children }: LayoutProps<'/'>) {
         <SkipLink />
         <CookieConsent labels={messages.consent} />
         {measurementId && <GoogleAnalytics measurementId={measurementId} />}
+        {hasMarketing(marketing) && <MarketingTags config={marketing} />}
         <Header navigation={navigation} office={office} />
         <main id="main" tabIndex={-1}>
           {children}

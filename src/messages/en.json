@@ -651,7 +651,7 @@
       },
       "marketing": {
         "name": "Marketing",
-        "description": "Used only if we show ads or content from social networks."
+        "description": "Measure how our ads on Google and Facebook do: when an inquiry comes from an ad. They hold no name, e-mail or phone number."
       }
     },
     "cookies": "Cookies in this category",

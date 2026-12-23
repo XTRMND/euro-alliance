@@ -27,12 +27,45 @@ const analyticsHosts = {
   ],
 }
 
+// Google Ads' and Meta's hosts, as Google and Meta list them for a CSP (the conversion, its
+// linker and the pixel; www.google.bg for visitors from Bulgaria), allowed only when a marketing
+// tag is set (src/lib/marketing.ts).
+const marketingHosts = {
+  script: [
+    'https://www.googletagmanager.com',
+    'https://www.googleadservices.com',
+    'https://googleads.g.doubleclick.net',
+    'https://www.google.com',
+    'https://connect.facebook.net',
+  ],
+  img: [
+    'https://www.googleadservices.com',
+    'https://googleads.g.doubleclick.net',
+    'https://www.google.com',
+    'https://google.com',
+    'https://www.google.bg',
+    'https://www.facebook.com',
+  ],
+  connect: [
+    'https://www.googleadservices.com',
+    'https://googleads.g.doubleclick.net',
+    'https://www.google.com',
+    'https://google.com',
+    'https://pagead2.googlesyndication.com',
+    'https://www.facebook.com',
+    'https://connect.facebook.net',
+  ],
+  frame: ['https://td.doubleclick.net', 'https://www.googletagmanager.com'],
+}
+
 type PolicyOptions = {
   nonce: string
   /** Development: React needs eval for its error overlays, and the dev server a web socket. */
   dev?: boolean
   /** A GA4 measurement ID is set. */
   analytics?: boolean
+  /** A Google Ads or Meta pixel ID is set. */
+  marketing?: boolean
   /** The admin's live preview frame: the admin (the same origin) may show it in a frame. */
   framedBySelf?: boolean
 }
@@ -48,9 +81,11 @@ export function contentSecurityPolicy({
   nonce,
   dev = false,
   analytics = false,
+  marketing = false,
   framedBySelf = false,
 }: PolicyOptions) {
   const ga = analytics ? analyticsHosts : { script: [], img: [], connect: [] }
+  const ads = marketing ? marketingHosts : { script: [], img: [], connect: [], frame: [] }
   return serialize({
     'default-src': ["'self'"],
     'script-src': [
@@ -58,12 +93,14 @@ export function contentSecurityPolicy({
       `'nonce-${nonce}'`,
       "'strict-dynamic'",
       ...(dev ? ["'unsafe-eval'"] : []),
-      ...ga.script,
+      ...new Set([...ga.script, ...ads.script]),
     ],
     'style-src': ["'self'", "'unsafe-inline'"],
-    'img-src': ["'self'", 'data:', 'blob:', ...ga.img],
+    'img-src': ["'self'", 'data:', 'blob:', ...ga.img, ...ads.img],
     'font-src': ["'self'", 'data:'],
-    'connect-src': ["'self'", ...(dev ? ['ws:'] : []), ...ga.connect],
+    'connect-src': ["'self'", ...(dev ? ['ws:'] : []), ...ga.connect, ...ads.connect],
+    // Google Ads may open its frames; otherwise frame-src falls back to default-src 'self'.
+    ...(marketing ? { 'frame-src': ["'self'", ...ads.frame] } : {}),
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],
