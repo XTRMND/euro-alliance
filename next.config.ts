@@ -10,6 +10,9 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // Keep the canonical and description in the initial head for every reader. Streaming metadata
+  // can leave them in the body until hydration, which made the same URL fail intermittent crawls.
+  htmlLimitedBots: /.*/,
   // The proxy handles trailing slashes, so an old address with one is still a single redirect
   // (src/proxy.ts).
   skipTrailingSlashRedirect: true,

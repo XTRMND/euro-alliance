@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { load } from 'cheerio'
 import { routes } from '@/lib/routes'
 import { pages } from './pages'
 
@@ -36,6 +37,21 @@ test('every page has one canonical, its own title and description, and a sharing
     for (const json of await page.locator('script[type="application/ld+json"]').allTextContents()) {
       expect(() => JSON.parse(json), name).not.toThrow()
     }
+  }
+})
+
+test('metadata is in the HTML head before hydration', async ({ request }) => {
+  for (const path of [
+    routes.home(),
+    routes.languageProgram('english', 'adults'),
+    routes.teachers(),
+  ]) {
+    const response = await request.get(path)
+    expect(response.status(), path).toBe(200)
+    const head = load(await response.text())('head')
+    expect(head.find('meta[name="description"]').attr('content'), path).toBeTruthy()
+    expect(head.find('link[rel="canonical"]').attr('href'), path).toBeTruthy()
+    expect(head.find('title').text(), path).toBeTruthy()
   }
 })
 
