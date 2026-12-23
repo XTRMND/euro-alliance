@@ -383,5 +383,5 @@ Every kind also gets a 480 px WebP `thumbnail` for the admin list; it is never u
 
 - Pages are server-rendered and cached. Each collection's `afterChange` and `afterDelete` hooks call `revalidateTag` for the affected pages (a course change revalidates the course, the listing, its program and search).
 - The tags expire at once (`{ expire: 0 }`, v0.31.1): the next request after a change waits for the fresh read. With `'max'` (stale-while-revalidate) it got the old page, so an editor who published and looked saw nothing until a reload (Trello #36).
-- CDN purge goes through an interface `purge(paths)` that does nothing until the user's CDN is known.
+- CDN: Cloudflare in front of production (v0.103.0), default caching only: it keeps static files by their extension (`/_next/static/…`, `/api/media/file/….jpg`) as the origin's headers allow, and never a page (every page carries its own CSP nonce, `private, no-store`). So a content change needs no purge. An upload that replaces a file under the same name may show the old one at the edge for up to Cloudflare's default two hours; Payload gives a new upload a new name. No purge is wired; add one only if that changes.
 - Drafts use Payload's preview with draft mode; drafts are never cached publicly.

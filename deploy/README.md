@@ -82,9 +82,11 @@ The database also listens on the VPS's loopback (port 5433) for a look over an S
 ## Production (Hetzner)
 
 Production and the CRM run on one Hetzner Cloud server in the client's project (EuroAlliance):
-CX23, x86, Ubuntu 24.04, Hetzner's own server backups on, a Cloud Firewall open on 22, 80 and 443.
-Staging stays on the SuperHosting VPS above. DNS stays at SuperHosting; the mail stays on the
-SuperHosting plan for now (MX, `mail`, `webmail`, `autodiscover` and `teacher` are never touched).
+CX23, x86, Ubuntu 24.04, Hetzner's own server backups on, a Cloud Firewall open on 22 to all and on
+80 and 443 to Cloudflare only. Cloudflare sits in front (v0.103.0, «Cloudflare» below). Staging
+stays on the SuperHosting VPS above. The domain stays registered at SuperHosting and the mail stays
+on its plan for now; the DNS moves to Cloudflare (MX, `mail`, `webmail`, `autodiscover` and
+`teacher` keep their values, unproxied).
 
 | Address | What | Access |
 |---|---|---|
@@ -95,6 +97,7 @@ SuperHosting plan for now (MX, `mail`, `webmail`, `autodiscover` and `teacher` a
 
 ```
 /opt/edge                 Caddy on 80/443 (edge-production/): Caddyfile, docker-compose.yml
+  certs/                  Cloudflare's Origin CA certificate: origin.pem, origin.key (chmod 600)
 /opt/euro-alliance        Postgres 18 + the site (production/)
   docker-compose.yml, deploy.sh, backup.sh
   .env                    POSTGRES_PASSWORD, SITE_TAG (written by deploy.sh)
@@ -126,11 +129,44 @@ Rollback: run the workflow again with the previous version, or on the server set
 
 ### Before the cut-over
 
-`cms.euro-alliance.net` is new, so its A record can point at the server before the site's: Caddy
-gets its certificate, and the whole site can be tried there (only `/` redirects to the admin). The
-inquiry form works there too, since it checks the request's own host. Caddy can't get the
-certificate for `euro-alliance.net` until its A record points here, so the first requests after
-the cut-over may wait a few seconds for it.
+`cms.euro-alliance.net` is new, so its record can point at the server (proxied) before the site's,
+and the whole site can be tried there (only `/` redirects to the admin; `noindex`). The inquiry form
+works there too, since it checks the request's own host. The Origin CA certificate already covers
+every name, so the cut-over waits for no certificate.
+
+### Cloudflare
+
+The zone `euro-alliance.net` is in the user's Cloudflare account (Free plan). In order:
+
+1. **Add the zone** and let Cloudflare read the records, then compare them one by one with
+   SuperHosting's zone (cPanel → Zone Editor): the MX (`spamexpert01/02.host.bg`), `mail`,
+   `webmail`, `autodiscover`, `autoconfig`, `cpanel`, `teacher`, `staging`, `staging-cms`, the SPF
+   and DKIM (`default._domainkey`) TXT records, and the rest. Every record that points at
+   SuperHosting stays **DNS only** (grey); so do `staging` and `staging-cms` (their own Let's
+   Encrypt on the VPS). Add DMARC (`_dmarc`, `v=DMARC1; p=none; rua=mailto:office@euro-alliance.net`).
+2. **SSL/TLS:** mode «Full (strict)», «Always Use HTTPS» on, minimum TLS 1.2, no HSTS at Cloudflare
+   (the app sends its own). Origin Server → Create certificate for `euro-alliance.net` and
+   `*.euro-alliance.net` (15 years) → `/opt/edge/certs/origin.pem` and `origin.key` on the server.
+3. **Off**, or they break the site's Content-Security-Policy (nonces, no injected scripts): Rocket
+   Loader, Email Address Obfuscation, Cloudflare Web Analytics' automatic setup (RUM), and any
+   other feature that adds a script to the page. Caching stays the default (static files only):
+   every page carries its own nonce, so HTML is never cached at the edge, and a content change
+   needs no purge.
+4. **Nameservers:** in SuperHosting's client area, the domain's nameservers → Cloudflare's two.
+   Mail keeps working throughout, since every mail record keeps its value. From then on cPanel's
+   Zone Editor no longer counts: a new DKIM key or mail record made in cPanel has to be copied to
+   Cloudflare by hand.
+5. **The cut-over:** `euro-alliance.net` and `www` → the Hetzner server's IPv4 (and AAAA for its
+   IPv6), **proxied**; `cms` and `crm` the same. Rollback: the old A record (195.191.148.85) back,
+   DNS only.
+
+Request bodies: Cloudflare (Free and Pro) refuses one above 100 MB, so the wizard takes at most
+95 MB of files per inquiry (`uploadLimits.maxTotalBytes`; Caddy's limit for `/api/inquiry` is
+97 MB on both servers). The visitor's address: Caddy trusts `CF-Connecting-IP` only from
+Cloudflare's ranges (the global options in `edge-production/Caddyfile`) and passes that address
+alone as `X-Forwarded-For`, so the app keeps `TRUSTED_PROXY_HOPS=1` and the CRM's allowlist sees
+the visitor. If Cloudflare adds ranges (https://www.cloudflare.com/ips/), update the Caddyfile and
+the Hetzner firewall together.
 
 ### Backups
 
