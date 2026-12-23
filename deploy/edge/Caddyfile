@@ -6,16 +6,17 @@
 # own security headers, HSTS included; nothing here adds a second one.
 
 # Request bodies (security audit H1): Caddy refuses a larger one with 413 before the app reads
-# it. The contact wizard's form (POST /api/inquiry, v0.97.14) may carry ten documents of 20 MB;
-# the admin's uploads go to the rest of /api/ with one file of 20 MB; nothing else needs more than
-# a form. Import it in every site block of the app, production too.
+# it. The contact wizard's form (POST /api/inquiry, v0.97.14) may carry documents of 95 MB
+# together, under Cloudflare's 100 MB in front of production (v0.103.0); the admin's uploads go to
+# the rest of /api/ with one file of 20 MB; nothing else needs more than a form. Import it in every
+# site block of the app, production too.
 (body_limits) {
 	@wizard_upload {
 		method POST
 		path /api/inquiry
 	}
 	request_body @wizard_upload {
-		max_size 206MB
+		max_size 97MB
 	}
 	@api {
 		path /api/*
