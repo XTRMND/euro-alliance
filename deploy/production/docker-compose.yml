@@ -1,0 +1,64 @@
+# Production on the Hetzner server (/opt/euro-alliance), behind the edge proxy (deploy/edge-production).
+# The image comes from the «Deploy production» workflow; the server never builds.
+# Files next to this one: `.env` (POSTGRES_PASSWORD, SITE_TAG) and `site.env` (copy site.env.example).
+name: euro-alliance
+
+services:
+  db:
+    image: postgres:18.6-alpine
+    container_name: prod-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: euro_alliance
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: euro_alliance
+    volumes:
+      # Postgres 18 images keep their data under /var/lib/postgresql/18/docker.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U euro_alliance -d euro_alliance']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  site:
+    image: ${SITE_IMAGE:-musev/eac}:${SITE_TAG:?set SITE_TAG in .env}
+    container_name: prod-site
+    restart: unless-stopped
+    env_file: site.env
+    environment:
+      DATABASE_URL: postgres://euro_alliance:${POSTGRES_PASSWORD}@db:5432/euro_alliance
+      # 4 GB of RAM shared with the CRM.
+      NODE_OPTIONS: --max-old-space-size=1024
+    # Uploads are held in memory beside the heap (v0.97.9): a burst of them ends this container
+    # (restarted at once), not the CRM's.
+    mem_limit: 1500m
+    volumes:
+      - media:/app/media
+      # next/image's encoded files, kept across deploys (Dockerfile).
+      - image-cache:/app/.next/cache/images
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'node -e "fetch(''http://localhost:3000/robots.txt'').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"',
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks:
+      - default
+      - edge
+
+volumes:
+  db-data:
+  media:
+  image-cache:
+
+networks:
+  edge:
+    external: true

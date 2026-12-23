@@ -1,8 +1,9 @@
 # Deploy
 
-Staging runs on the user's VPS (185.123.188.101, SuperHosting), beside the Euro Alliance CRM.
-DNS for `staging` and `staging-cms` is an A record at SuperHosting (cPanel → Zone Editor); MX is
-never touched.
+Production runs on a Hetzner server («Production (Hetzner)» below). Staging runs on the user's VPS
+(185.123.188.101, SuperHosting), beside the Euro Alliance CRM until the CRM moves to the production
+server. DNS for `staging` and `staging-cms` is an A record at SuperHosting (cPanel → Zone Editor);
+MX is never touched.
 
 | Address | What | Access |
 |---|---|---|
@@ -77,6 +78,75 @@ The staging seed runs on the VPS from its own image (`musev/eac:seed-staging`, b
 the «Seed image» workflow): backup, dry run, run and checks are in [`docs/seeding.md`](../docs/seeding.md).
 The database also listens on the VPS's loopback (port 5433) for a look over an SSH tunnel:
 `ssh -N -L 5433:127.0.0.1:5433 eac` (POSTGRES_PASSWORD is in `/opt/euro-alliance-staging/.env`).
+
+## Production (Hetzner)
+
+Production and the CRM run on one Hetzner Cloud server in the client's project (EuroAlliance):
+CX23, x86, Ubuntu 24.04, Hetzner's own server backups on, a Cloud Firewall open on 22, 80 and 443.
+Staging stays on the SuperHosting VPS above. DNS stays at SuperHosting; the mail stays on the
+SuperHosting plan for now (MX, `mail`, `webmail`, `autodiscover` and `teacher` are never touched).
+
+| Address | What | Access |
+|---|---|---|
+| https://euro-alliance.net | the site | public, indexed |
+| https://www.euro-alliance.net | 301 to the address above | |
+| https://cms.euro-alliance.net | the same app; `/` opens `/admin`; `X-Robots-Tag: noindex` | the Payload login |
+| https://crm.euro-alliance.net | the CRM, moved from the VPS | IP allowlist in the CRM's nginx |
+
+```
+/opt/edge                 Caddy on 80/443 (edge-production/): Caddyfile, docker-compose.yml
+/opt/euro-alliance        Postgres 18 + the site (production/)
+  docker-compose.yml, deploy.sh, backup.sh
+  .env                    POSTGRES_PASSWORD, SITE_TAG (written by deploy.sh)
+  site.env                the app's environment (production/site.env.example)
+  backup.env              backup.sh's settings (production/backup.env.example), chmod 600
+/opt/euro-alliance-crm    the CRM, as on the VPS
+```
+
+The site container may use 1.5 GB of the server's 4 GB. The request limits are the same snippet as
+staging's (`(body_limits)`, copied into `edge-production/Caddyfile`; `tests/unit/deploy-caddy.test.ts`
+fails if the copies differ).
+
+### Deploy
+
+Production is deployed by hand, a released version at a time: GitHub → Actions → «Deploy
+production» → the version tag (`v1.0.0`). The workflow builds that tag's image with
+`NEXT_PUBLIC_SITE_URL=https://euro-alliance.net`, pushes `musev/eac:site-production-<version>`, and
+after the user approves the `production` environment, SSHes in with a key that may only run
+`deploy.sh` (a forced command: `command="/opt/euro-alliance/deploy.sh",restrict ssh-ed25519 …` in
+root's `authorized_keys`). `deploy.sh` takes only a `site-production-v…` tag, writes it to `.env`,
+pulls, starts, and waits for the site's health check.
+
+Repository settings: the `production` environment (the user as required reviewer) with the secrets
+`PROD_HOST`, `PROD_USER`, `PROD_DEPLOY_KEY` and the variable `PROD_HOST_KEY` (the server's
+`ssh-ed25519 AAAA…`); `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` as for staging.
+
+Rollback: run the workflow again with the previous version, or on the server set `SITE_TAG` in
+`/opt/euro-alliance/.env` to the previous tag and run `/opt/euro-alliance/deploy.sh`.
+
+### Before the cut-over
+
+`cms.euro-alliance.net` is new, so its A record can point at the server before the site's: Caddy
+gets its certificate, and the whole site can be tried there (only `/` redirects to the admin). The
+inquiry form works there too, since it checks the request's own host. Caddy can't get the
+certificate for `euro-alliance.net` until its A record points here, so the first requests after
+the cut-over may wait a few seconds for it.
+
+### Backups
+
+Two layers: Hetzner's daily image of the whole server (7 kept), and `backup.sh` nightly from root's
+cron, which dumps the site's and the CRM's databases and sends them with the site's uploads to a
+restic repository on the Storage Box (7 daily, 4 weekly, 6 monthly). The restic password is in
+`/root/.restic-password`, with a copy kept outside the server. Restore, into a scratch database
+first:
+
+```bash
+. /opt/euro-alliance/backup.env; export RESTIC_REPOSITORY RESTIC_PASSWORD_FILE
+restic snapshots
+restic restore latest --target /tmp/restore --include /var/backups/eac
+docker exec prod-postgres createdb -U euro_alliance restore_test
+docker exec -i prod-postgres pg_restore -U euro_alliance -d restore_test < /tmp/restore/var/backups/eac/site.dump
+```
 
 ## Useful
 

@@ -38,6 +38,7 @@ Euro Alliance (ЕВРО-АЛИАНС ООД) is a language school, a licensed vo
 - **Tests:** Vitest (unit), Playwright (smoke and visual), `@axe-core/playwright` (accessibility), Lighthouse CI (budgets).
 - **Rendering:** pages render on request and read the CMS through cached, tagged reads that Payload hooks invalidate (`src/lib/cms.ts`), so a build needs no database. Links don't prefetch. Every response has a fresh Content-Security-Policy nonce, so whole pages aren't cached at a CDN.
 - **Staging:** https://staging.euro-alliance.net and https://staging-cms.euro-alliance.net (the admin), behind basic auth, never indexed; CI deploys it on every push to `main` (`deploy/README.md`). Its content is the staging seed (`docs/seeding.md`). Media is a local Docker volume behind the storage adapter.
+- **Production:** https://euro-alliance.net and https://cms.euro-alliance.net (the admin), on a Hetzner Cloud server in the client's project beside the CRM; deployed by hand per released version («Deploy production» workflow), with nightly backups to a Storage Box (`deploy/README.md`, «Production (Hetzner)»). DNS and the mail stay at SuperHosting.
 - Use the current stable versions at scaffold time, pin them, and list them in the PR 1 description.
 
 Proposed layout:
@@ -275,15 +276,13 @@ Waiting on the client:
 - «Файлове»: do they need spreadsheets (XLSX), or have fillable PDF forms with scripts (refused today)? (v0.29.0, v0.29.1) Greek in text fields («Ελληνικά»)? (v0.34.0)
 
 Waiting on the user:
+- Production on Hetzner (v0.102.0): order the server and the Storage Box, set it up, move the CRM, copy staging's content, the `no-reply@` mailbox at SuperHosting, then the DNS cut-over (`deploy/README.md`, «Production (Hetzner)»; the plan's steps in `docs/decisions.md`).
 - Which CDN (purge API for `docs/cms-schema.md` § 9).
 - The hide switch (v0.70.0): what a hidden address answers is not decided. Today a hidden course is a 404 (a 301 to its profession when its address matches a visible profession's) and a hidden profession or programme page a 404; the card suggests a 302 from a hidden course to its profession. A course left «с бележка» counts as off for hiding its profession: right?
 - «Професионално обучение» (v0.74.0): the hero's «Безплатни курсове» went with the «Безплатни» tab: link it somewhere, or leave it out? «Компютърно обучение» shows as a card only while one of its courses runs; a licensed profession's «Запитване →» names it in the wizard's message («Интересувам се от професия …», proposed wording).
 - «Обучение за земеделци» (v0.72.0) has no page: its address leads to the profession's. Its texts stay in the admin, shown nowhere: which move to the profession's page (the seven subjects, the fifth condition, the documents' checklist, the «настаняване, изхранване…» strip, the hero's lead)? Then the programme's editor can go from the admin.
 - «Уведоми ме» (v0.66.0): the site e-mails nobody, the office writes to «Чакащи известие» by hand: sending from the site needs SMTP and double opt-in first. A request is deleted a year after it was left or the night after it is marked «Уведомен»: is that the wanted reading of «or until notified»? The error colour is the wizard's navy, not Figma's red [the card]. A profession's degree without courses still opens the wizard. The rate limits are in memory, per app instance.
-- SMTP provider and sender domain (PR 11).
 - The wizard's «Безплатно по проект/с ваучер» is stored and routed as a voucher inquiry, so a question about a project's free course is labelled «Обучение с ваучер» in the admin and the staff e-mail's subject (v0.96.4): rename the topic «Безплатно обучение (проект или ваучер)», or keep it?
-- How scheduled jobs run (PR 11 built both): `JOBS_AUTORUN=true` in the app (single server only), or a system cron calling `/api/payload-jobs/run` every minute and `/handle-schedules` plus `/run?queue=nightly` nightly with `CRON_SECRET` (README). Until one is set up, failed inquiry emails aren't retried and retention doesn't run.
-- Backups.
 - Staging's news show a picture on 18 of 203 articles until the staging seed runs there (`docs/seeding.md`): it brings the other covers (73 the client's, 123 free photos) and the bodies with v0.81.0's headings and lists.
 - On staging, after the merges of 07.12.2026: `pnpm text-limits:report` (a value it lists blocks its record's next save, v0.34.0), and a look at «За нас › Стандарти» (v0.39.0's migration dropped the old ticket's texts).
 - The header's labels are the CMS's, and the phone's menu shows the same links (v0.83.0): the frames show «Езици · Професии · Преводи», the navigation says «Езикови курсове · Професионално обучение ▾ · Преводи» («Навигация» in the admin). The «Професии и специалности» programme in the admin is no longer rendered: delete it, or keep it for its texts? (v0.45.0)
