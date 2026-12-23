@@ -166,7 +166,8 @@ export function groupByDirection<P extends { directionCode: string; directionNam
 /**
  * Where a programme's «няма предстоящи курсове» sends a visitor (Trello #50): «Уведоми ме» to the
  * wizard on the programme's topic, and «Запитване» to where the hero's own inquiry button leads,
- * when it has one, else the same.
+ * when it has one, else the same. A language page's «Направи входния тест» isn't its inquiry: it
+ * opened «Тест за ниво» from «Запитване» until v0.101.0.
  */
 export function programInquiryHrefs(program: {
   type: ProgramType
@@ -177,7 +178,9 @@ export function programInquiryHrefs(program: {
   )
   const contact = routes.contact()
   const hero = (program.hero?.ctas ?? [])
-    .map((cta) => (cta.anchor ? undefined : hrefOf(cta.destination)))
+    .map((cta) =>
+      cta.anchor || cta.destination === 'levelTest' ? undefined : hrefOf(cta.destination),
+    )
     .find((href) => href?.startsWith(contact))
   return { notify, inquiry: hero ?? notify }
 }

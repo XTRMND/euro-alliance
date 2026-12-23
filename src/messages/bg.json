@@ -764,7 +764,9 @@
       "courses": "{count, plural, one {# курс} other {# курса}}",
       "open": "Към курсовете",
       "allLanguages": "Всички езици",
-      "pageAbout": "{name}: {audience}"
+      "enrol": "Записване",
+      "inquire": "Запитване",
+      "rowAbout": "за {name}: {audience}"
     },
     "professions": {
       "breadcrumb": "Професионално обучение",
@@ -790,7 +792,8 @@
       },
       "code": "Код",
       "inquire": "Запитване",
-      "inquireAbout": "за {name}"
+      "inquireAbout": "за {name}",
+      "enrol": "Записване"
     }
   },
   "schedule": {
