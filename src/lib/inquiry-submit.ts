@@ -97,6 +97,7 @@ export type FieldError =
   | 'fileActivePdf'
   | 'fileSize'
   | 'fileCount'
+  | 'fileTotal'
 
 export type SubmitResult =
   { ok: true; id: number | null } | { ok: false; errors: Partial<Record<string, FieldError>> }
@@ -150,6 +151,8 @@ export function validateInquiry(input: InquiryInput, files: InquiryFileInput[], 
 
   if (files.length > uploadLimits.maxFiles) errors.files = 'fileCount'
   else if (files.some((file) => file.data.length > uploadLimits.maxBytes)) errors.files = 'fileSize'
+  else if (files.reduce((sum, file) => sum + file.data.length, 0) > uploadLimits.maxTotalBytes)
+    errors.files = 'fileTotal'
   else if (files.some((file) => !acceptedFile(file.type, file.data))) errors.files = 'fileType'
   else {
     // A closer look (src/lib/upload-checks.ts): a real document of its type, without macros.

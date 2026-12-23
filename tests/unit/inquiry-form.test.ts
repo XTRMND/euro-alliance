@@ -7,7 +7,7 @@ import { config } from '@/proxy'
 
 // The form as bytes first, as a request brings it: undici's own FormData stream keeps writing
 // after the reader cancels it, which a real request's body doesn't.
-const read = async (form: FormData, limits = { maxFiles: 3, maxBytes: 10 }) => {
+const read = async (form: FormData, limits = { maxFiles: 3, maxBytes: 10, maxTotalBytes: 25 }) => {
   const encoded = new Response(form)
   const type = encoded.headers.get('content-type')!
   const body = new Response(await encoded.arrayBuffer()).body!
@@ -46,6 +46,18 @@ describe('the wizard’s form', () => {
     many.append('inquiry', '{}')
     for (let i = 0; i < 4; i++) many.append('files', file(`${i}.pdf`, 1))
     expect(await read(many)).toEqual({ refused: 'fileCount' })
+  })
+
+  it('stops once the files together pass their total, each within its own size', async () => {
+    const within = new FormData()
+    within.append('inquiry', '{}')
+    for (let i = 0; i < 2; i++) within.append('files', file(`${i}.pdf`, 10))
+    expect(await read(within)).toMatchObject({ files: [{ name: '0.pdf' }, { name: '1.pdf' }] })
+
+    const past = new FormData()
+    past.append('inquiry', '{}')
+    for (let i = 0; i < 3; i++) past.append('files', file(`${i}.pdf`, 10))
+    expect(await read(past)).toEqual({ refused: 'fileTotal' })
   })
 
   it('refuses what the wizard doesn’t send', async () => {

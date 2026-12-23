@@ -274,6 +274,8 @@ export function ContactWizard({
       return t('error.fileCount', { count: uploadLimits.maxFiles })
     if (list.some((file) => file.size > uploadLimits.maxBytes))
       return t('error.fileSize', { size: uploadLimits.maxBytes / 1024 / 1024 })
+    if (list.reduce((sum, file) => sum + file.size, 0) > uploadLimits.maxTotalBytes)
+      return t('error.fileTotal', { size: uploadLimits.maxTotalBytes / 1_000_000 })
     if (list.some((file) => !(file.type in uploadLimits.types))) return t('error.fileType')
     return undefined
   }
@@ -411,7 +413,9 @@ export function ContactWizard({
               ? t('error.fileCount', { count: uploadLimits.maxFiles })
               : code === 'fileSize'
                 ? t('error.fileSize', { size: uploadLimits.maxBytes / 1024 / 1024 })
-                : t(`error.${code as 'required'}`),
+                : code === 'fileTotal'
+                  ? t('error.fileTotal', { size: uploadLimits.maxTotalBytes / 1_000_000 })
+                  : t(`error.${code as 'required'}`),
           ]),
         )
         if (step2Fields[topic].some((name) => name in messages)) {

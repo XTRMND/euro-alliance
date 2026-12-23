@@ -69,6 +69,12 @@ export function routeInquiry(
 export const uploadLimits = {
   maxFiles: 10,
   maxBytes: 20 * 1024 * 1024,
+  /**
+   * All the files of one inquiry together. Cloudflare (Free and Pro) refuses a request body above
+   * 100 MB, so one request stays under it with the form beside the files (v0.103.0): up to four
+   * files of 20 MB, or more smaller ones.
+   */
+  maxTotalBytes: 95_000_000,
   types: {
     'application/pdf': 'pdf',
     'image/jpeg': 'jpg',

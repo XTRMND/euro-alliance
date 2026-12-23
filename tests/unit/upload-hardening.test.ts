@@ -158,20 +158,20 @@ describe('the door for uploads', () => {
   })
 
   it('limits what all addresses send at once, and lets them in again later', () => {
-    const guard = uploadGuard({ ...uploadBudget, windowBytes: 300 * MB })
-    expect(guard(size(200), 'a', 0)).toBe('ok')
-    expect(guard(size(200), 'b', 1000)).toBe('busy')
-    expect(guard(size(100), 'b', 1000)).toBe('ok')
-    expect(guard(size(200), 'c', uploadBudget.windowMs + 2000)).toBe('ok')
+    const guard = uploadGuard({ ...uploadBudget, windowBytes: 150 * MB })
+    expect(guard(size(90), 'a', 0)).toBe('ok')
+    expect(guard(size(90), 'b', 1000)).toBe('busy')
+    expect(guard(size(50), 'b', 1000)).toBe('ok')
+    expect(guard(size(90), 'c', uploadBudget.windowMs + 2000)).toBe('ok')
   })
 
   // M6: what a request declares needn't come, so one address can't hold the window alone.
   it('lets one address hold at most one full request of the window', () => {
     const guard = uploadGuard()
-    expect(guard(size(200), 'a', 0)).toBe('ok')
-    expect(guard(size(200), 'a', 1)).toBe('tooMany')
-    expect(guard(size(200), 'b', 2)).toBe('ok')
-    expect(guard(size(200), 'a', uploadBudget.windowMs + 10)).toBe('ok')
+    expect(guard(size(90), 'a', 0)).toBe('ok')
+    expect(guard(size(90), 'a', 1)).toBe('tooMany')
+    expect(guard(size(90), 'b', 2)).toBe('ok')
+    expect(guard(size(90), 'a', uploadBudget.windowMs + 10)).toBe('ok')
   })
 })
 

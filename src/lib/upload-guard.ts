@@ -1,4 +1,4 @@
-import { rateLimiter } from './inquiries'
+import { rateLimiter, uploadLimits } from './inquiries'
 
 // The door for uploads (src/proxy.ts). A server action's files are read into memory before any
 // of its own checks run, so the size of what's on its way in is limited here, from the request's
@@ -8,8 +8,8 @@ import { rateLimiter } from './inquiries'
 const MB = 1024 * 1024
 
 export const uploadBudget = {
-  /** One request: ten files of 20 MB and the form (src/lib/inquiry-form.ts). */
-  requestBytes: 205 * MB,
+  /** One request: the files, at most 95 MB together, and the form (src/lib/inquiry-form.ts). */
+  requestBytes: uploadLimits.maxTotalBytes + 1 * MB,
   /** Above this a request counts as an upload. */
   largeBytes: 1 * MB,
   /** Large requests per address in ten minutes: above the wizard's own five, so it answers first. */
@@ -18,7 +18,7 @@ export const uploadBudget = {
    * What all addresses together may send within the window: two full requests. The wizard's form
    * is held once while it's read (/api/inquiry, v0.97.14), and the container has 1 GB (H1).
    */
-  windowBytes: 410 * MB,
+  windowBytes: 2 * (uploadLimits.maxTotalBytes + 1 * MB),
   windowMs: 2 * 60 * 1000,
 }
 
