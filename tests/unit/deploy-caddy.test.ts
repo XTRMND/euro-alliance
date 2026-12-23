@@ -53,5 +53,9 @@ describe('edge proxies', () => {
       const block = code.match(new RegExp(`^${host} \\{\\n[\\s\\S]*?\\n\\}$`, 'm'))?.[0] ?? ''
       expect(block).toMatch(/import (origin_tls|site)/)
     }
+    // Authenticated Origin Pulls: only our own zone's client certificate gets in.
+    const tls = code.match(/^\(origin_tls\) \{\n[\s\S]*?\n\}$/m)?.[0] ?? ''
+    expect(tls).toMatch(/mode require_and_verify/)
+    expect(tls).toMatch(/trust_pool file \/etc\/caddy\/certs\/origin-pull-ca\.pem/)
   })
 })

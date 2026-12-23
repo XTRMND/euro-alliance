@@ -66,8 +66,17 @@
 	}
 }
 
+# Only our own Cloudflare zone gets in: Cloudflare shows the client certificate of our own CA,
+# uploaded as the zone's Authenticated Origin Pulls certificate (deploy/README.md, «Cloudflare»).
+# Another Cloudflare account pointed at this server has no such certificate, so it can't skip
+# Cloudflare Access in front of the CRM, nor anything else the zone does.
 (origin_tls) {
-	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin.key
+	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin.key {
+		client_auth {
+			mode require_and_verify
+			trust_pool file /etc/caddy/certs/origin-pull-ca.pem
+		}
+	}
 }
 
 (site) {
@@ -95,8 +104,9 @@ cms.euro-alliance.net {
 	import site
 }
 
-# The CRM. Its own nginx (crm-proxy) keeps the IP allowlist; it reads the visitor's address
-# from X-Forwarded-For, which Caddy sets to the visitor alone.
+# The CRM, behind Cloudflare Access (a login at Cloudflare, v0.103.0). Its own nginx (crm-proxy)
+# keeps its IP allowlist until Access is in use; it reads the visitor's address from
+# X-Forwarded-For, which Caddy sets to the visitor alone.
 crm.euro-alliance.net {
 	import origin_tls
 	reverse_proxy crm-proxy:80 {
